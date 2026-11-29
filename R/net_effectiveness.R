@@ -148,7 +148,6 @@ susceptibility_at <- function(model, e) {
 
 # The break-even susceptibility k*, where e(k*) = e*(D), under each model.
 # Pyrethroid-only nets are the better buy above it, dual-AI nets below. The
-# figure uses Symons et al.'s model, the supplement's version Churcher et
-# al.'s
+# figure uses churcher_cases, the supplement's versions the others
 break_even_susceptibility <- vapply(effectiveness_models, susceptibility_at,
                                     numeric(1), e = break_even)

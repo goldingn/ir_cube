@@ -1,9 +1,11 @@
 # Plot the decline (2000-2025 and projected 2025-2030) in the effectiveness of
 # pyrethroid-only ITNs across Africa due to IR, its cost to the effective
 # coverage of the nets in use, and where pyrethroid-only or dual-AI nets are
-# the better buy (#75). Effectiveness is the relative epidemiological
-# effectiveness e(k) of Symons et al., or, in the supplement's version, of
-# Churcher et al. 2024 (R/net_effectiveness.R).
+# the better buy (#75). Effectiveness e(k) is the share of a pyrethroid-only
+# net's clinical cases averted that it keeps against resistance, from the MINT
+# simulations of Churcher et al. 2024; the supplement's versions use its
+# effect on the log-odds of prevalence instead, under Churcher et al. 2024 or
+# Symons et al. (R/net_effectiveness.R).
 
 # three panel plot:
 
@@ -29,16 +31,15 @@
 # (break_even_effectiveness()), at the mean delivery cost per net of two mass
 # campaigns in Mali (Scates et al. 2020): pyrethroid-only nets where the
 # posterior probability that they do is at least 0.9, dual-AI nets where it is
-# at most 0.1, uncertain between. The supplement's version uses the
-# effectiveness model of Churcher et al. 2024 instead
+# at most 0.1, uncertain between. The supplement's versions use the other
+# effectiveness models instead
 
 # B is projected to 2030 from the two-stage model's forecasts
 # (compute_epi_impact() also holds net use at its 2025 values after 2025,
 # unplotted). The ribbons are credible intervals of the
 # two-stage posterior (compute_epi_draws()), the three pyrethroids taken as
-# perfectly correlated, with Symons et al.'s coefficients
-# at their posterior means. The numbers for the text are printed after the
-# panels' data.
+# perfectly correlated, and the effectiveness curves as known. The numbers for
+# the text are printed after the panels' data.
 
 
 
@@ -349,9 +350,9 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
   }
 
   # Forked workers deadlocked on the Linux box (each waiting on a lock held
-  # at the fork), so this ran in one process (IR_CUBE_MAP_WORKERS = 1): 3 h 15
-  # min with OpenBLAS (8 threads), 21 GB at peak, before the sorting. At 4
-  # workers, memory also ran short: each added a few GB to the parent's ~11 GB
+  # at the fork), so this ran in one process (IR_CUBE_MAP_WORKERS = 1): 5 h 40
+  # min with OpenBLAS (8 threads), 21 GB at peak. At 4 workers, memory also
+  # ran short: each added a few GB to the parent's ~11 GB
   invisible(gc())
   n_workers <- as.integer(Sys.getenv("IR_CUBE_MAP_WORKERS", "1"))
   message(format(Sys.time(), "%H:%M:%S"), " drawing ", length(cells),
@@ -398,7 +399,7 @@ epi <- cached_figure_data(
 )
 
 # the posterior of effectiveness and susceptibility, as the panels weight it
-# (3 h in one process; see compute_epi_draws())
+# (5 h 40 min in one process; see compute_epi_draws())
 llin_weights <- unlist(readRDS("temporary/ingredient_weights.RDS"))
 draws <- cached_figure_data(
   "temporary/fig_ento_epi_impact_draws.rds", compute_epi_draws,
@@ -459,8 +460,7 @@ panel_data <- lapply(setNames(nm = names(effectiveness_models)), function(model)
 # panel C: the classes of 2025 susceptibility by the posterior probability p
 # that pyrethroid-only nets are the better buy (susceptibility above the
 # model's k*): pyrethroid-only where p is at least `confidence`, dual-AI where
-# 1 - p is, uncertain between. Symons et al.'s for panel C, Churcher et al.'s
-# for the supplement. Of n sorted draws, p >= confidence where draw
+# 1 - p is, uncertain between. Of n sorted draws, p >= confidence where draw
 # n (1 - confidence) + 1 is above k*, and 1 - p >= confidence where draw
 # n confidence is not (compute_epi_draws()). The map, and the numbers for
 # the text, are within the limits of transmission (in_limits)
@@ -861,10 +861,12 @@ epi_impact_figure <- function(model) {
     )
 }
 
-# Symons et al.'s for the paper, Churcher et al. 2024's for the supplement;
-# drawn at three quarters of the size, so the text is larger
-figure_files <- c(symons = "figures/epi_impact.png",
-                  churcher = "figures/epi_impact_churcher.png")
+# Churcher et al. 2024's on clinical cases for the paper, those on the
+# log-odds of prevalence for the supplement; drawn at three quarters of the
+# size, so the text is larger
+figure_files <- c(churcher_cases = "figures/epi_impact.png",
+                  churcher = "figures/epi_impact_churcher_log_odds.png",
+                  symons = "figures/epi_impact_symons.png")
 for (model in names(figure_files)) {
   ggsave(
     filename = figure_files[[model]],

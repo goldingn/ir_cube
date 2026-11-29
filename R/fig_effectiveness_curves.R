@@ -1,22 +1,27 @@
 # The relative effectiveness of a pyrethroid-only net against bioassay
-# mortality under the two models of the epi impact figure
-# (R/fig_ento_epi_impact.R): Symons et al., and Churcher et al. 2024's MINT
-# simulations, the median over the settings and each setting. With the
-# break-even effectiveness at the mean delivery cost, and each model's
-# break-even susceptibility k*. For the supplement, alongside
-# figures/epi_impact.png and figures/epi_impact_churcher.png
+# mortality under the three models of the epi impact figures
+# (R/fig_ento_epi_impact.R): Churcher et al. 2024's MINT simulations on
+# clinical cases (the main figure), each setting and the median over them,
+# and on the log-odds of prevalence; and Symons et al. on the log-odds of
+# prevalence. With the break-even effectiveness at the mean delivery cost, and
+# each model's break-even susceptibility k*. For the supplement, alongside
+# figures/epi_impact_churcher_log_odds.png and figures/epi_impact_symons.png
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
 
-# the two models in black and grey, not the net type colours of the epi
-# impact figure; the settings in light grey
-model_labels <- c(symons = "Symons et al.",
-                  churcher = "Churcher et al., median",
-                  setting = "Churcher et al., settings")
-model_cols <- c(symons = "black",
+# the main figure's model in black, the others in grey (Symons et al.'s
+# dashed), not the net type colours of the epi impact figure; the settings in
+# light grey
+model_labels <- c(churcher_cases = "Churcher et al., clinical cases",
+                  setting = "Churcher et al., clinical cases, settings",
+                  churcher = "Churcher et al., log-odds of prevalence",
+                  symons = "Symons et al., log-odds of prevalence")
+model_cols <- c(churcher_cases = "black",
+                setting = grey(0.85),
                 churcher = grey(0.45),
-                setting = grey(0.85))
+                symons = grey(0.45))
+model_lines <- c(churcher_cases = 1, setting = 1, churcher = 1, symons = 2)
 
 curves <- bind_rows(effectiveness_points, .id = "model")
 
@@ -24,11 +29,13 @@ effectiveness_curves <- ggplot(
   mapping = aes(
     x = susceptibility,
     y = effectiveness,
-    colour = model
+    colour = model,
+    linetype = model
   )
 ) +
   geom_line(
-    data = mutate(mint_settings, model = "setting"),
+    data = mutate(mint_settings, model = "setting",
+                  effectiveness = effectiveness_cases),
     aes(group = setting),
     linewidth = 0.3
   ) +
@@ -53,7 +60,7 @@ effectiveness_curves <- ggplot(
   ) +
   # the simulated levels of resistance
   geom_point(
-    data = filter(curves, model == "churcher"),
+    data = filter(curves, model != "symons"),
     size = 1.5
   ) +
   # each model's break-even susceptibility, marked down to the axis
@@ -104,10 +111,22 @@ effectiveness_curves <- ggplot(
     breaks = names(model_labels),
     name = NULL
   ) +
+  scale_linetype_manual(
+    values = model_lines,
+    labels = model_labels,
+    breaks = names(model_labels),
+    name = NULL
+  ) +
   theme_minimal() +
-  # the legend below, clear of the curves and the break-even marks
+  # the legend below, in one column, clear of the curves and the break-even
+  # marks
   theme(
-    legend.position = "bottom"
+    legend.position = "bottom",
+    legend.key.width = unit(1, "cm")
+  ) +
+  guides(
+    colour = guide_legend(ncol = 1),
+    linetype = guide_legend(ncol = 1)
   )
 
 # drawn at three quarters of the size, as the epi impact figure
@@ -116,7 +135,7 @@ ggsave(
   plot = effectiveness_curves,
   bg = "white",
   width = 7,
-  height = 5,
+  height = 6,
   scale = 0.75,
   dpi = 400
 )
