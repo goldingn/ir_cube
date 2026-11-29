@@ -3,9 +3,9 @@
 # coverage of the nets in use, and where pyrethroid-only or dual-AI nets are
 # the better buy (#75). Effectiveness e(k) is the share of a pyrethroid-only
 # net's clinical cases averted that it keeps against resistance, from the MINT
-# simulations of Churcher et al. 2024; the supplement's versions use its
-# effect on the log-odds of prevalence instead, under Churcher et al. 2024 or
-# Symons et al. (R/net_effectiveness.R).
+# simulations of Churcher et al. 2024 (R/net_effectiveness.R). The log also
+# gives the numbers on the log-odds of prevalence, under Churcher et al. or
+# Symons et al., for comparison.
 
 # three panel plot:
 
@@ -30,9 +30,8 @@
 # give more effective coverage for the same budget in 2025
 # (break_even_effectiveness()), at the mean delivery cost per net of two mass
 # campaigns in Mali (Scates et al. 2020): pyrethroid-only nets where the
-# posterior probability that they do is at least 0.9, dual-AI nets where it is
-# at most 0.1, uncertain between. The supplement's versions use the other
-# effectiveness models instead
+# posterior probability that they do is at least 0.9, or at least 0.75, and
+# likewise for dual-AI nets, uncertain between
 
 # B is projected to 2030 from the two-stage model's forecasts
 # (compute_epi_impact() also holds net use at its 2025 values after 2025,
@@ -171,7 +170,7 @@ compute_epi_impact <- function(years_plot, net_type_files) {
 #               use_weight the sum of these weights
 # and for each cell, its population at risk in 2025, and from its 2025
 # susceptibility: the posterior mean; the sorted draws at the ranks that class
-# it at posterior probability 0.9, 0.95 or 0.975 against any break-even
+# it at posterior probability 0.75, 0.9, 0.95 or 0.975 against any break-even
 # susceptibility k* (panel C; better_buy_class()); and the posterior means of
 # the hat functions at k = 0, 0.2, ..., 1, the points of MINT's curves, for
 # the mean of any curve linear between them. So a change in the effectiveness
@@ -248,7 +247,7 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
 
   # the posterior mean of each cell's 2025 susceptibility, and its draws of
   # these ranks, from its sorted draws (draws x cells)
-  confidence_levels <- c(0.9, 0.95, 0.975)
+  confidence_levels <- c(0.75, 0.9, 0.95, 0.975)
   ranks <- round(c(n_draws * (1 - confidence_levels) + 1,
                    n_draws * confidence_levels))
   cell_summary <- function(sorted_2025) {
@@ -459,26 +458,34 @@ panel_data <- lapply(setNames(nm = names(effectiveness_models)), function(model)
 
 # panel C: the classes of 2025 susceptibility by the posterior probability p
 # that pyrethroid-only nets are the better buy (susceptibility above the
-# model's k*): pyrethroid-only where p is at least `confidence`, dual-AI where
-# 1 - p is, uncertain between. Of n sorted draws, p >= confidence where draw
-# n (1 - confidence) + 1 is above k*, and 1 - p >= confidence where draw
-# n confidence is not (compute_epi_draws()). The map, and the numbers for
-# the text, are within the limits of transmission (in_limits)
+# model's k*): pyrethroid-only where p is at least `confidence`, or else at
+# least `probable`; dual-AI likewise where 1 - p is; uncertain between. Of n
+# sorted draws, p >= level where draw n (1 - level) + 1 is above k*, and
+# 1 - p >= level where draw n level is not (compute_epi_draws()). The map,
+# and the numbers for the text, are within the limits of transmission
+# (in_limits)
 confidence <- 0.9
-class_names <- c("pyrethroid", "uncertain", "dual_ai")
+probable <- 0.75
+class_names <- c("pyrethroid", "pyrethroid_probable", "uncertain",
+                 "dual_ai_probable", "dual_ai")
 better_buy_class <- function(model,
                              k_star = break_even_susceptibility[[model]]) {
   draw <- function(rank) draws$cells[[paste0("x", round(rank))]]
-  low <- draw(draws$n_draws * (1 - confidence) + 1)
-  high <- draw(draws$n_draws * confidence)
-  if_else(low > k_star, 1, if_else(high <= k_star, 3, 2))
+  pyrethroid <- function(level) draw(draws$n_draws * (1 - level) + 1) > k_star
+  dual_ai <- function(level) draw(draws$n_draws * level) <= k_star
+  case_when(pyrethroid(confidence) ~ 1,
+            pyrethroid(probable) ~ 2,
+            dual_ai(confidence) ~ 5,
+            dual_ai(probable) ~ 4,
+            .default = 3)
 }
 limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 in_limits <- !is.na(terra::values(limits_mask, mat = FALSE)[draws$cells$cell])
 better_buy_map <- function(model) {
   classes <- rast(rast("data/clean/raster_mask.tif"))
   classes[draws$cells$cell] <- better_buy_class(model)
-  levels(classes) <- data.frame(id = 1:3, band = class_names)
+  levels(classes) <- data.frame(id = seq_along(class_names),
+                                band = class_names)
   terra::mask(classes, limits_mask)
 }
 
@@ -556,9 +563,9 @@ class_shares <- map_dfr(names(effectiveness_models), function(model) {
   ungroup()
 
 cat(sprintf(paste0("\nClasses of panel C, at posterior probability %.2f",
-                   " (share: %% of the population at risk in 2025, within",
-                   " the limits of transmission):\n"),
-            confidence))
+                   " and %.2f (share: %% of the population at risk in 2025,",
+                   " within the limits of transmission):\n"),
+            confidence, probable))
 class_shares %>%
   mutate(text = sprintf("%s, %s: share %.1f", model, class, 100 * share)) %>%
   pull(text) %>%
@@ -674,12 +681,12 @@ effectiveness_panel <- function(model) {
 net_type_labels <- c(pyrethroid = "Pyrethroid-only",
                      pbo = "PBO",
                      dual_ai = "Dual-AI")
-# pyrethroid-only nets blue, dual-AI nets maroon, and PBO nets, a less good
-# next-generation net, the maroon greyed. None is close to the insecticide
-# colours of the other figures (insecticide_colours(), R/functions.R)
+# pyrethroid-only nets blue, dual-AI nets maroon, and PBO nets violet, unlike
+# the lighter maroon of panel C. None is close to the insecticide colours of
+# the other figures (insecticide_colours(), R/functions.R)
 dual_ai_col <- "#AE017E"
 net_type_cols <- c(pyrethroid = "#56B1F7",
-                   pbo = colorRampPalette(c(dual_ai_col, grey(0.8)))(101)[66],
+                   pbo = "#756BB1",
                    dual_ai = dual_ai_col)
 
 # panel A, under an effectiveness model
@@ -793,18 +800,26 @@ africa_bg <- geom_sf(data = borders,
 border_col <- grey(0.4)
 
 # the colours of panel A's pyrethroid-only and dual-AI nets for the classes
-# where they are the better buy, and for the uncertain class a colour halfway
-# between them, lightened three quarters of the way to white. The break-even
-# susceptibilities and the cut are in the log, for the caption
+# where they are the better buy at probability 0.9; lighter at 0.75: the
+# maroon halfway to white, the blue (already light) less, at L* 78 rather
+# than 70, so that both stand out alike from the uncertain class, a colour
+# halfway between them lightened three quarters of the way to white. The
+# break-even susceptibilities are in the log, for the caption
 pyrethroid_col <- net_type_cols[["pyrethroid"]]
 uncertain_col <- colorRampPalette(
   c(colorRampPalette(c(pyrethroid_col, dual_ai_col))(3)[2], "white")
 )(5)[4]
 band_cols <- c(pyrethroid = pyrethroid_col,
+               pyrethroid_probable = "#98C5F4",
                uncertain = uncertain_col,
+               dual_ai_probable = colorRampPalette(c(dual_ai_col,
+                                                     "white"))(3)[2],
                dual_ai = dual_ai_col)
-band_labels <- c(net_type_labels["pyrethroid"], uncertain = "Uncertain",
-                 net_type_labels["dual_ai"])
+band_labels <- c(pyrethroid = "Pyrethroid-only (\u2265 90%)",
+                 pyrethroid_probable = "Pyrethroid-only (\u2265 75%)",
+                 uncertain = "Uncertain",
+                 dual_ai_probable = "Dual-AI (\u2265 75%)",
+                 dual_ai = "Dual-AI (\u2265 90%)")
 
 better_buy_panel <- function(model) {
   ggplot() +
@@ -833,7 +848,7 @@ better_buy_panel <- function(model) {
       plot.margin = unit(rep(0, 4), "cm"),
       # in the Atlantic, at the bottom left
       legend.position = "inside",
-      legend.position.inside = c(0.05, 0.15),
+      legend.position.inside = c(0.01, 0.04),
       legend.justification.inside = c(0, 0),
       legend.key.height = rel(0.8),
       legend.key.width = rel(0.8),
@@ -861,12 +876,9 @@ epi_impact_figure <- function(model) {
     )
 }
 
-# Churcher et al. 2024's on clinical cases for the paper, those on the
-# log-odds of prevalence for the supplement; drawn at three quarters of the
+# Churcher et al. 2024's on clinical cases; drawn at three quarters of the
 # size, so the text is larger
-figure_files <- c(churcher_cases = "figures/epi_impact.png",
-                  churcher = "figures/epi_impact_churcher_log_odds.png",
-                  symons = "figures/epi_impact_symons.png")
+figure_files <- c(churcher_cases = "figures/epi_impact.png")
 for (model in names(figure_files)) {
   ggsave(
     filename = figure_files[[model]],

@@ -5,7 +5,7 @@
 # and on the log-odds of prevalence; and Symons et al. on the log-odds of
 # prevalence. With the break-even effectiveness at the mean delivery cost, and
 # each model's break-even susceptibility k*. For the supplement, alongside
-# figures/epi_impact_churcher_log_odds.png and figures/epi_impact_symons.png
+# figures/epi_impact.png
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
