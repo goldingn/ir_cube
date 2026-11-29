@@ -101,6 +101,9 @@ mint_settings <- mint_index %>%
            effect_cases[susceptibility == 1],
          setting = cur_group_id()) %>%
   ungroup()
+# the settings' prevalences (in children under 5)
+mint_prevalences <- sort(unique(parse_number(mint_settings$currentPrevalence))) /
+  100
 mint_effectiveness <- mint_settings %>%
   group_by(susceptibility) %>%
   summarise(effectiveness = median(effectiveness))

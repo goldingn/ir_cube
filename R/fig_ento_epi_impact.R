@@ -161,27 +161,29 @@ compute_epi_impact <- function(years_plot, net_type_files) {
 # Any effectiveness curve e(k) that is linear between the knots k = 0, 0.01,
 # ..., 1 is a weighted sum of the hat functions at the knots, with weights
 # e(knot), so its sums over cells are those of the hat functions, weighted by
-# e(knot) (curve_draws()). For each draw and year, the sums over cells of the
-# hat functions of k, weighted:
+# e(knot) (curve_draws()). Each cell is in the band of its PfPR in 2000
+# between prevalence_breaks, for the curve of the MINT settings of the
+# band's prevalence. For each draw, band and year, the sums over the band's
+# cells of the hat functions of k, weighted:
 #   basis_2000  by the population at risk in 2000, for the mean effectiveness
 #               (panel B)
 #   basis_use   by pyrethroid-only net use times the year's population at
 #               risk weights, for their effective coverage (panel A);
 #               use_weight the sum of these weights
-# and for each cell, its population at risk in 2025, and from its 2025
-# susceptibility: the posterior mean; the sorted draws at the ranks that class
-# it at posterior probability 0.75, 0.9, 0.95 or 0.975 against any break-even
-# susceptibility k* (panel C; better_buy_class()); and the posterior means of
-# the hat functions at k = 0, 0.2, ..., 1, the points of MINT's curves, for
-# the mean of any curve linear between them; and the number of its draws at
-# or below each knot (below, cells x knots), for its posterior probability of
-# exceeding any k*, or a mixture of them, by interpolation. So a change in the
-# effectiveness curve or in k* needs no rerun. The cells are processed in
-# forked workers (IR_CUBE_MAP_WORKERS; see below), in chunks of chunk_size
-# cells, each holding all the draws of its cells; the results do not depend
-# on either
+# and for each cell, its population at risk in 2025, its band, and from its
+# 2025 susceptibility: the posterior mean; the sorted draws at the ranks that
+# class it at posterior probability 0.75, 0.9, 0.95 or 0.975 against any
+# break-even susceptibility k* (panel C; better_buy_class()); the posterior
+# means of the hat functions at k = 0, 0.2, ..., 1, the points of MINT's
+# curves, for the mean of any curve linear between them; and the number of
+# its draws at or below each knot (below, cells x knots), for its posterior
+# probability of exceeding any k*, or a mixture of them, by interpolation. So
+# a change in the effectiveness curves or in k* needs no rerun. The cells are
+# processed in forked workers (IR_CUBE_MAP_WORKERS; see below), in chunks of
+# chunk_size cells, each holding all the draws of its cells; the results do
+# not depend on either
 compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
-                              chunk_size = 1250) {
+                              prevalence_breaks, chunk_size = 1250) {
   terraOptions(todisk = TRUE)
   baseline_year <- 1995
   years_all <- baseline_year:max(years_plot)
@@ -222,6 +224,8 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
   weight_use <- sweep(people, 2, colSums(people), "/") * at_cells(nets)
   people_2025 <- people[, "2025"]
   map_2025 <- at_cells(ir[["2025"]])[, 1]
+  band <- findInterval(at_cells(pr2000)[, 1], prevalence_breaks) + 1
+  n_bands <- length(prevalence_breaks) + 1
   rm(people, population_at_risk, nets, selected, ir, pop_all, pr2000)
 
   # the draws of each pyrethroid (the map's: same draws, batches and seeds)
@@ -270,18 +274,19 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     lower <- pmin(floor(position), n_knots - 2)
     list(lower = lower, upper_share = position - lower)
   }
-  # the sums over cells of the hat functions at the knots, draws x knots x
-  # columns of weights (cells x 2)
-  basis_sums <- function(k, weights) {
+  # the sums over each band's cells of the hat functions at the knots, draws
+  # x knots x bands x columns of weights (cells x 2), from the cells' bands
+  basis_sums <- function(k, weights, band) {
     knots <- split_knots(k, n_knots)
-    group <- as.integer(c(row(k) + n_draws * knots$lower,
-                          row(k) + n_draws * (knots$lower + 1)))
+    lower <- knots$lower + n_knots * (band[col(k)] - 1)
+    group <- as.integer(c(row(k) + n_draws * lower,
+                          row(k) + n_draws * (lower + 1)))
     sums <- rowsum(c(1 - knots$upper_share, knots$upper_share) *
                      weights[c(col(k), col(k)), , drop = FALSE],
                    group, reorder = FALSE)
-    out <- matrix(0, n_draws * n_knots, ncol(weights))
+    out <- matrix(0, n_draws * n_knots * n_bands, ncol(weights))
     out[as.integer(rownames(sums)), ] <- sums
-    array(out, c(n_draws, n_knots, ncol(weights)))
+    array(out, c(n_draws, n_knots, n_bands, ncol(weights)))
   }
   # the number of draws at or below each knot (cells x knots)
   knots <- seq(0, 1, length.out = n_knots)
@@ -306,7 +311,7 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
   group_sums <- function(group) {
     group_cells <- two_stage_cells(setups[[1]], cells[group], country[group])
     chunks <- split(seq_along(group), ceiling(seq_along(group) / chunk_size))
-    empty <- array(0, c(n_draws, n_knots, length(years_plot)))
+    empty <- array(0, c(n_draws, n_knots, n_bands, length(years_plot)))
     sums <- list(basis_2000 = empty, basis_use = empty)
     stats <- vector("list", length(chunks))
     below <- vector("list", length(chunks))
@@ -339,6 +344,7 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
                             matrix(k_sorted[, , j], n_draws))
       }
       stats[[i]] <- cbind(cell = cells[rows], people_2025 = people_2025[rows],
+                          band = band[rows],
                           cell_summary(matrix(k_sorted[, , index_2025],
                                               n_draws)))
       below[[i]] <- cell_below(matrix(k_sorted[, , index_2025], n_draws))
@@ -348,9 +354,11 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
                   1e-5)
       for (j in seq_along(years_plot)) {
         sums_j <- basis_sums(matrix(k[, , j], n_draws),
-                             cbind(weight_2000[rows], weight_use[rows, j]))
-        sums$basis_2000[, , j] <- sums$basis_2000[, , j] + sums_j[, , 1]
-        sums$basis_use[, , j] <- sums$basis_use[, , j] + sums_j[, , 2]
+                             cbind(weight_2000[rows], weight_use[rows, j]),
+                             band[rows])
+        sums$basis_2000[, , , j] <- sums$basis_2000[, , , j] +
+          sums_j[, , , 1]
+        sums$basis_use[, , , j] <- sums$basis_use[, , , j] + sums_j[, , , 2]
       }
       rm(k, chunk)
       if (i %% 5 == 0) {
@@ -416,10 +424,14 @@ epi <- cached_figure_data(
 # the posterior of effectiveness and susceptibility, as the panels weight it
 # (5 h 40 min in one process; see compute_epi_draws())
 llin_weights <- unlist(readRDS("temporary/ingredient_weights.RDS"))
+# the bands of PfPR in 2000 nearest each of the MINT settings' prevalences
+# (mint_prevalences, R/net_effectiveness.R), between their midpoints
+prevalence_breaks <- head(mint_prevalences, -1) + diff(mint_prevalences) / 2
 draws <- cached_figure_data(
   "temporary/fig_ento_epi_impact_draws.rds", compute_epi_draws,
   args = list(years_plot = years_plot, net_type_files = net_type_files,
-              llin_weights = llin_weights),
+              llin_weights = llin_weights,
+              prevalence_breaks = prevalence_breaks),
   sources = c("R/packages.R", "R/functions.R", "R/model_covariates.R",
               "R/bioassay_subset.R", "R/two_stage_predictions.R"),
   inputs = c(ir_map_files("llin_effective", years_plot), net_type_files,
@@ -428,12 +440,20 @@ draws <- cached_figure_data(
 latest_nets <- epi$latest_nets
 
 # each draw's sum over cells of an effectiveness curve (points: linear between
-# them, as effectiveness_points) from the sums of the hat functions (basis,
-# draws x knots x years; compute_epi_draws()): draws x years
+# them, as effectiveness_points; by prevalence, a curve for each band, or else
+# one for all) from the sums of the hat functions (basis, draws x knots x
+# bands x years; compute_epi_draws()): draws x years
 curve_draws <- function(basis, points) {
-  e_knots <- approx(points$susceptibility, points$effectiveness,
-                    xout = draws$knots)$y
-  `colnames<-`(apply(basis, 3, function(sums) sums %*% e_knots), years_plot)
+  if (!"prevalence" %in% names(points)) {
+    points <- cross_join(tibble(prevalence = mint_prevalences), points)
+  }
+  e_knots <- vapply(mint_prevalences, function(level) {
+    band <- filter(points, prevalence == level)
+    approx(band$susceptibility, band$effectiveness, xout = draws$knots)$y
+  }, numeric(length(draws$knots)))
+  `colnames<-`(apply(basis, 4, function(sums) {
+    matrix(sums, dim(sums)[1]) %*% as.vector(e_knots)
+  }), years_plot)
 }
 
 # the credible intervals of the ribbons
