@@ -234,6 +234,9 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     setup <- two_stage_setup(type, years = years_all, data = data,
                              n_draws = 1000, batch_size = 100,
                              baseline_year = baseline_year)
+    # of the fit, the draws need only the meshes and t0 (project_cells(),
+    # without noise): the rest, mostly the Hessian's factor, is 0.85 GB a type
+    setup$fit <- setup$fit[c("t0", "mesh", "mesh_xi")]
     message(format(Sys.time(), "%H:%M:%S"), " set up ", type)
     setup
   })
