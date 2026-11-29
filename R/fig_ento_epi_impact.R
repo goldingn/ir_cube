@@ -173,10 +173,13 @@ compute_epi_impact <- function(years_plot, net_type_files) {
 # it at posterior probability 0.75, 0.9, 0.95 or 0.975 against any break-even
 # susceptibility k* (panel C; better_buy_class()); and the posterior means of
 # the hat functions at k = 0, 0.2, ..., 1, the points of MINT's curves, for
-# the mean of any curve linear between them. So a change in the effectiveness
-# curve or in k* needs no rerun. The cells are processed in forked workers
-# (IR_CUBE_MAP_WORKERS; see below), in chunks of chunk_size cells, each
-# holding all the draws of its cells; the results do not depend on either
+# the mean of any curve linear between them; and the number of its draws at
+# or below each knot (below, cells x knots), for its posterior probability of
+# exceeding any k*, or a mixture of them, by interpolation. So a change in the
+# effectiveness curve or in k* needs no rerun. The cells are processed in
+# forked workers (IR_CUBE_MAP_WORKERS; see below), in chunks of chunk_size
+# cells, each holding all the draws of its cells; the results do not depend
+# on either
 compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
                               chunk_size = 1250) {
   terraOptions(todisk = TRUE)
@@ -280,6 +283,15 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     out[as.integer(rownames(sums)), ] <- sums
     array(out, c(n_draws, n_knots, ncol(weights)))
   }
+  # the number of draws at or below each knot (cells x knots)
+  knots <- seq(0, 1, length.out = n_knots)
+  cell_below <- function(sorted_2025) {
+    below <- matrix(vapply(knots, function(knot) colSums(sorted_2025 <= knot),
+                           numeric(ncol(sorted_2025))),
+                    ncol = n_knots)
+    storage.mode(below) <- "integer"
+    below
+  }
   # the posterior means of the hat functions at k = 0, 0.2, ..., 1 (cells x 6)
   cell_basis <- function(k) {
     knots <- split_knots(k, 6)
@@ -297,6 +309,7 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     empty <- array(0, c(n_draws, n_knots, length(years_plot)))
     sums <- list(basis_2000 = empty, basis_use = empty)
     stats <- vector("list", length(chunks))
+    below <- vector("list", length(chunks))
     for (i in seq_along(chunks)) {
       rows <- group[chunks[[i]]]
       chunk <- two_stage_chunk(setups[[1]], group_cells, chunks[[i]])
@@ -328,6 +341,7 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
       stats[[i]] <- cbind(cell = cells[rows], people_2025 = people_2025[rows],
                           cell_summary(matrix(k_sorted[, , index_2025],
                                               n_draws)))
+      below[[i]] <- cell_below(matrix(k_sorted[, , index_2025], n_draws))
       rm(k_sorted)
       # check: these are the map's draws (their means)
       stopifnot(max(abs(colMeans(k[, , index_2025]) - map_2025[rows])) <
@@ -345,6 +359,7 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
       }
     }
     sums$stats <- do.call(rbind, stats)
+    sums$below <- do.call(rbind, below)
     sums
   }
 
@@ -371,12 +386,13 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
   }
   list(
     years = years_plot,
-    knots = seq(0, 1, length.out = n_knots),
+    knots = knots,
     basis_2000 = add("basis_2000"),
     basis_use = add("basis_use"),
     use_weight = colSums(weight_use),
     n_draws = n_draws,
-    cells = as_tibble(do.call(rbind, lapply(done, `[[`, "stats")))
+    cells = as_tibble(do.call(rbind, lapply(done, `[[`, "stats"))),
+    below = do.call(rbind, lapply(done, `[[`, "below"))
   )
 }
 
