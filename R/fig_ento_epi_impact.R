@@ -609,7 +609,7 @@ effectiveness_panel <- function(model) {
   ) +
     scale_y_continuous(
       labels = scales::percent,
-      name = "LLIN effectiveness"
+      name = "Pyrethroid-only\nLLIN effectiveness"
     ) +
     # zoomed, without dropping the ribbon where it goes outside
     coord_cartesian(
@@ -662,12 +662,17 @@ effectiveness_panel <- function(model) {
                 "Dual-AI\nmore\ncost-effective"),
       hjust = c(1, 0),
       vjust = c(1, 0),
-      size = 3,
+      size = 2.6,
       lineheight = 0.9,
       colour = grey(0.4)
     ) +
     xlab("") +
-    theme_minimal()
+    theme_minimal() +
+    theme(
+      panel.grid = element_blank(),
+      axis.line = element_line(colour = grey(0.3), linewidth = 0.3),
+      axis.ticks = element_line(colour = grey(0.3), linewidth = 0.3)
+    )
 
   panel_b
 }
@@ -681,12 +686,13 @@ effectiveness_panel <- function(model) {
 net_type_labels <- c(pyrethroid = "Pyrethroid-only",
                      pbo = "PBO",
                      dual_ai = "Dual-AI")
-# pyrethroid-only nets blue, dual-AI nets maroon, and PBO nets violet, unlike
-# the lighter maroon of panel C. None is close to the insecticide colours of
-# the other figures (insecticide_colours(), R/functions.R)
+# pyrethroid-only nets blue, dual-AI nets maroon, and PBO nets violet, at the
+# lightness halfway between them (L* 54), unlike the lighter maroon of panel
+# C. None is close to the insecticide colours of the other figures
+# (insecticide_colours(), R/functions.R)
 dual_ai_col <- "#AE017E"
 net_type_cols <- c(pyrethroid = "#56B1F7",
-                   pbo = "#756BB1",
+                   pbo = "#8279BE",
                    dual_ai = dual_ai_col)
 
 # panel A, under an effectiveness model
@@ -772,6 +778,11 @@ coverage_panel <- function(model) {
     xlab("") +
     theme_minimal() +
     theme(
+      panel.grid = element_blank(),
+      axis.line = element_line(colour = grey(0.3), linewidth = 0.3),
+      axis.ticks = element_line(colour = grey(0.3), linewidth = 0.3)
+    ) +
+    theme(
       legend.position = "inside",
       legend.position.inside = c(0.02, 0.98),
       legend.justification = c(0, 1),
@@ -815,11 +826,6 @@ band_cols <- c(pyrethroid = pyrethroid_col,
                dual_ai_probable = colorRampPalette(c(dual_ai_col,
                                                      "white"))(3)[2],
                dual_ai = dual_ai_col)
-band_labels <- c(pyrethroid = "Pyrethroid-only (\u2265 90%)",
-                 pyrethroid_probable = "Pyrethroid-only (\u2265 75%)",
-                 uncertain = "Uncertain",
-                 dual_ai_probable = "Dual-AI (\u2265 75%)",
-                 dual_ai = "Dual-AI (\u2265 90%)")
 
 better_buy_panel <- function(model) {
   ggplot() +
@@ -833,40 +839,53 @@ better_buy_panel <- function(model) {
             fill = "transparent") +
     scale_fill_manual(
       values = band_cols,
-      labels = band_labels,
-      breaks = names(band_cols),
-      na.translate = FALSE,
-      # note we are using element_markdown() for legend titles so need this
-      # html linebreak version
-      name = "Most cost-effective<br>(2025)",
-      na.value = "transparent"
+      na.value = "transparent",
+      guide = "none"
     ) +
     # no padding around Africa, so it fills the panel
     coord_sf(expand = FALSE) +
     theme_ir_maps() +
     theme(
-      plot.margin = unit(rep(0, 4), "cm"),
-      # in the Atlantic, at the bottom left
-      legend.position = "inside",
-      legend.position.inside = c(0.01, 0.04),
-      legend.justification.inside = c(0, 0),
-      legend.key.height = rel(0.8),
-      legend.key.width = rel(0.8),
-      legend.text.position = "left",
-      legend.text = element_text(size = rel(0.7),
-                                 hjust = 1),
-      legend.ticks = element_blank(),
-      legend.title = element_markdown(size = rel(0.8),
-                                      hjust = 1)
+      plot.margin = unit(rep(0, 4), "cm")
     )
 }
 
+# panel C's legend, drawn as a plot so that the net types are left-aligned
+# and the probabilities right-aligned: the text at the size of the map
+# legends' (theme_ir_maps(), 0.7 and 0.8 of 11 pt), in npc of the inset
+better_buy_legend <- function() {
+  rows <- tibble(
+    class = factor(names(band_cols), levels = names(band_cols)),
+    y = rev(seq_along(band_cols)),
+    type = c("Pyrethroid-only", "", "Uncertain", "", "Dual-AI"),
+    probability = c("\u226590%", "\u226575%", "<75%", "\u226575%",
+                    "\u226590%")
+  )
+  ggplot(rows, aes(y = y)) +
+    geom_tile(aes(x = 0.93, fill = class), width = 0.14, height = 1) +
+    geom_text(aes(x = 0.12, label = type), hjust = 0, size = 0.7 * 11 / .pt) +
+    geom_text(aes(x = 0.83, label = probability), hjust = 1,
+              size = 0.62 * 11 / .pt, colour = grey(0.4)) +
+    annotate("text", x = 1, y = 5.7, label = "Most cost-effective",
+             hjust = 1, vjust = 0, size = 0.8 * 11 / .pt) +
+    scale_fill_manual(values = band_cols, guide = "none") +
+    scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
+    scale_y_continuous(limits = c(0.5, 6.4), expand = c(0, 0)) +
+    coord_cartesian(clip = "off") +
+    theme_void() +
+    # masking the islet of Annobon, which would sit among the labels
+    theme(plot.background = element_rect(fill = "white", colour = NA))
+}
+
 # the figure under an effectiveness model: A and B side by side above, each
-# 3.5 by 2.7, and C below, 7 by 7
+# 3.5 by 2.7, and C below, 7 by 7, its legend in the Atlantic
 epi_impact_figure <- function(model) {
   coverage_panel(model) +
     effectiveness_panel(model) +
     better_buy_panel(model) +
+    inset_element(better_buy_legend(), left = -0.085, bottom = 0.14,
+                  right = 0.275, top = 0.405, align_to = "panel",
+                  ignore_tag = TRUE) +
     plot_layout(
       design = "AB\nCC",
       heights = c(2.7, 7)

@@ -25,6 +25,17 @@ model_lines <- c(churcher_cases = 1, setting = 1, churcher = 1, symons = 2)
 
 curves <- bind_rows(effectiveness_points, .id = "model")
 
+# the spread of the break-even susceptibility on clinical cases across the
+# MINT settings: each setting's k*, from its own curve, 10th to 90th
+# percentiles (the settings are not draws from a distribution)
+setting_k_star <- mint_settings %>%
+  arrange(setting, susceptibility) %>%
+  group_by(setting) %>%
+  summarise(k_star = susceptibility_at(
+    approxfun(susceptibility, effectiveness_cases), break_even
+  ))
+k_star_spread <- quantile(setting_k_star$k_star, c(0.1, 0.9))
+
 effectiveness_curves <- ggplot(
   mapping = aes(
     x = susceptibility,
@@ -62,6 +73,16 @@ effectiveness_curves <- ggplot(
   geom_point(
     data = filter(curves, model != "symons"),
     size = 1.5
+  ) +
+  # the settings' spread of the break-even susceptibility on clinical cases
+  annotate(
+    "errorbar",
+    y = break_even,
+    xmin = k_star_spread[[1]],
+    xmax = k_star_spread[[2]],
+    width = 0.04,
+    orientation = "y",
+    colour = model_cols[["churcher_cases"]]
   ) +
   # each model's break-even susceptibility, marked down to the axis
   annotate(
