@@ -439,18 +439,42 @@ draws <- cached_figure_data(
 )
 latest_nets <- epi$latest_nets
 
-# each draw's sum over cells of an effectiveness curve (points: linear between
-# them, as effectiveness_points; by prevalence, a curve for each band, or else
-# one for all) from the sums of the hat functions (basis, draws x knots x
-# bands x years; compute_epi_draws()): draws x years
-curve_draws <- function(basis, points) {
+# the effectiveness models of the figures, as the points of piecewise linear
+# curves: those of R/net_effectiveness.R, one curve for all places; and
+# Churcher et al. 2024's on clinical cases for a place of known prevalence but
+# unknown biting and seasonality (churcher_cases_prevalence): the curves of
+# the MINT settings of its band's prevalence, equally likely
+curve_points <- c(
+  effectiveness_points,
+  list(churcher_cases_prevalence = transmute(
+    mint_settings,
+    prevalence = parse_number(currentPrevalence) / 100,
+    setting,
+    susceptibility,
+    effectiveness = effectiveness_cases
+  ))
+)
+
+# a model's curves at k, for each prevalence band: k x the band's settings
+band_curves <- function(model, k) {
+  points <- curve_points[[model]]
   if (!"prevalence" %in% names(points)) {
-    points <- cross_join(tibble(prevalence = mint_prevalences), points)
+    points <- cross_join(tibble(prevalence = mint_prevalences, setting = 1),
+                         points)
   }
-  e_knots <- vapply(mint_prevalences, function(level) {
+  lapply(mint_prevalences, function(level) {
     band <- filter(points, prevalence == level)
-    approx(band$susceptibility, band$effectiveness, xout = draws$knots)$y
-  }, numeric(length(draws$knots)))
+    vapply(split(band, band$setting), function(curve) {
+      approx(curve$susceptibility, curve$effectiveness, xout = k)$y
+    }, numeric(length(k)))
+  })
+}
+
+# each draw's sum over cells of a model's effectiveness, its band's settings
+# averaged, from the sums of the hat functions (basis, draws x knots x bands
+# x years; compute_epi_draws()): draws x years
+curve_draws <- function(basis, model) {
+  e_knots <- sapply(band_curves(model, draws$knots), rowMeans)
   `colnames<-`(apply(basis, 4, function(sums) {
     matrix(sums, dim(sums)[1]) %*% as.vector(e_knots)
   }), years_plot)
@@ -475,9 +499,8 @@ posterior_summary <- function(x) {
 #      in 2000
 stopifnot(isTRUE(all.equal(draws$use_weight, epi$coverage$pyrethroid_use,
                            check.attributes = FALSE, tolerance = 1e-6)))
-panel_data <- lapply(setNames(nm = names(effectiveness_models)), function(model) {
-  coverage_pyrethroid <- curve_draws(draws$basis_use,
-                                     effectiveness_points[[model]])
+panel_data <- lapply(setNames(nm = names(curve_points)), function(model) {
+  coverage_pyrethroid <- curve_draws(draws$basis_use, model)
   coverage_total <- sweep(coverage_pyrethroid, 2,
                           epi$coverage$pbo + epi$coverage$dual_ai, "+")
   list(
@@ -487,32 +510,47 @@ panel_data <- lapply(setNames(nm = names(effectiveness_models)), function(model)
         mean = pyrethroid + pbo + dual_ai
       ) %>%
       bind_cols(select(posterior_summary(coverage_total), lower, upper)),
-    b = posterior_summary(curve_draws(draws$basis_2000,
-                                      effectiveness_points[[model]]))
+    b = posterior_summary(curve_draws(draws$basis_2000, model))
   )
 })
 
-# panel C: the classes of 2025 susceptibility by the posterior probability p
-# that pyrethroid-only nets are the better buy (susceptibility above the
-# model's k*): pyrethroid-only where p is at least `confidence`, or else at
-# least `probable`; dual-AI likewise where 1 - p is; uncertain between. Of n
-# sorted draws, p >= level where draw n (1 - level) + 1 is above k*, and
-# 1 - p >= level where draw n level is not (compute_epi_draws()). The map,
-# and the numbers for the text, are within the limits of transmission
+# panel C: the posterior probability p that pyrethroid-only nets are the
+# better buy in each cell in 2025, that its effectiveness is above the
+# break-even e*, averaged over its band's settings. From each cell's counts of
+# draws at or below the knots k = 0, 0.01, ..., 1 (compute_epi_draws()), k
+# taken as uniform between knots: the probability of each interval between
+# knots, times the share of the interval where the curve (linear across it)
+# is above e*
+interval_probability <- (draws$below[, -1] -
+                           draws$below[, -length(draws$knots)]) /
+  draws$n_draws
+above_share <- function(e0, e1, e_star) {
+  share <- (pmax(e0, e1) - e_star) / abs(e1 - e0)
+  share[e0 == e1] <- (e0 > e_star)[e0 == e1]
+  pmin(pmax(share, 0), 1)
+}
+better_buy_probability <- function(model) {
+  shares <- sapply(band_curves(model, draws$knots), function(e) {
+    rowMeans(above_share(e[-nrow(e), , drop = FALSE], e[-1, , drop = FALSE],
+                         break_even))
+  })
+  band <- draws$cells$band
+  (interval_probability %*% shares)[cbind(seq_along(band), band)]
+}
+# the classes: pyrethroid-only where p is at least `confidence`, or else at
+# least `probable`; dual-AI likewise where 1 - p is; uncertain between. The
+# map, and the numbers for the text, are within the limits of transmission
 # (in_limits)
 confidence <- 0.9
 probable <- 0.75
 class_names <- c("pyrethroid", "pyrethroid_probable", "uncertain",
                  "dual_ai_probable", "dual_ai")
-better_buy_class <- function(model,
-                             k_star = break_even_susceptibility[[model]]) {
-  draw <- function(rank) draws$cells[[paste0("x", round(rank))]]
-  pyrethroid <- function(level) draw(draws$n_draws * (1 - level) + 1) > k_star
-  dual_ai <- function(level) draw(draws$n_draws * level) <= k_star
-  case_when(pyrethroid(confidence) ~ 1,
-            pyrethroid(probable) ~ 2,
-            dual_ai(confidence) ~ 5,
-            dual_ai(probable) ~ 4,
+better_buy_class <- function(model) {
+  p <- better_buy_probability(model)
+  case_when(p >= confidence ~ 1,
+            p >= probable ~ 2,
+            1 - p >= confidence ~ 5,
+            1 - p >= probable ~ 4,
             .default = 3)
 }
 limits_mask <- rast("data/clean/pfpr_water_mask.tif")
@@ -587,7 +625,7 @@ cat(sprintf("%s: %.1f", names(break_even_susceptibility),
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, under each model
-class_shares <- map_dfr(names(effectiveness_models), function(model) {
+class_shares <- map_dfr(names(curve_points), function(model) {
   tibble(model = model,
          class = factor(class_names[better_buy_class(model)],
                         levels = class_names),
@@ -611,14 +649,16 @@ class_shares %>%
 # nets with the same budget, where pyrethroid-only nets are the better buy
 # (their class in panel C): (P_dual + D) / (P_pyr + D) e - 1
 # = e / e*(D) - 1, linear in e, so its mean over the population at risk is
-# that at their mean effectiveness: each cell's posterior mean of e(k), from
-# the posterior means of its hat functions at k = 0, 0.2, ..., 1 (exact for
-# the curves, all linear between those points)
+# that at their mean effectiveness: each cell's posterior mean of e(k), its
+# band's settings averaged, from the posterior means of its hat functions at
+# k = 0, 0.2, ..., 1 (exact for the curves, all linear between those points)
 cell_basis <- as.matrix(select(draws$cells, starts_with("basis_")))
-gain <- vapply(names(effectiveness_models), function(model) {
+gain <- vapply(names(curve_points), function(model) {
   better <- better_buy_class(model) == 1 & in_limits
-  e_points <- effectiveness_models[[model]](seq(0, 1, by = 0.2))
-  effectiveness <- weighted.mean((cell_basis %*% e_points)[better],
+  e_points <- sapply(band_curves(model, seq(0, 1, by = 0.2)), rowMeans)
+  cell_effectiveness <- rowSums(cell_basis *
+                                  t(e_points)[draws$cells$band, ])
+  effectiveness <- weighted.mean(cell_effectiveness[better],
                                  draws$cells$people_2025[better])
   effectiveness / break_even - 1
 }, numeric(1))
