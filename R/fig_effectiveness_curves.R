@@ -10,16 +10,9 @@ source("R/packages.R")
 source("R/net_effectiveness.R")
 
 # the mean of the settings of each prevalence (in children under 5), and
-# where it crosses the break-even
-prevalence_curves <- mint_settings %>%
-  mutate(prevalence = parse_number(currentPrevalence) / 100) %>%
-  group_by(prevalence, susceptibility) %>%
-  summarise(effectiveness = mean(effectiveness_cases), .groups = "drop")
-prevalence_k_star <- prevalence_curves %>%
-  group_by(prevalence) %>%
-  summarise(k_star = susceptibility_at(
-    approxfun(susceptibility, effectiveness), break_even
-  )) %>%
+# where it crosses the break-even (R/net_effectiveness.R)
+prevalence_curves <- mint_prevalence_curves
+prevalence_k_star <- prevalence_break_even %>%
   # each marked by a line down from the break-even, to a label at its foot,
   # to its right: the highest k* highest, so no line crosses another's label
   arrange(desc(k_star)) %>%

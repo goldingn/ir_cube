@@ -7,9 +7,7 @@
 # known prevalence but unknown mosquito biting and seasonality: each cell
 # takes the MINT settings of the prevalence nearest its PfPR in 2000, equally
 # likely (churcher_cases_prevalence). The log also gives the numbers under one
-# curve for all places, the settings' median: on clinical cases, and on the
-# log-odds of prevalence under Churcher et al. or Symons et al., for
-# comparison.
+# curve for all places, the settings' median (churcher_cases), for comparison.
 
 # three panel plot:
 
@@ -448,20 +446,23 @@ draws <- cached_figure_data(
 )
 latest_nets <- epi$latest_nets
 
-# the effectiveness models of the figures, as the points of piecewise linear
-# curves: those of R/net_effectiveness.R, one curve for all places; and
-# Churcher et al. 2024's on clinical cases for a place of known prevalence but
-# unknown biting and seasonality (churcher_cases_prevalence): the curves of
-# the MINT settings of its band's prevalence, equally likely
-curve_points <- c(
-  effectiveness_points,
-  list(churcher_cases_prevalence = transmute(
+# the effectiveness models, as the points of piecewise linear curves (of
+# Churcher et al. 2024's MINT settings on clinical cases; R/net_effectiveness.R):
+# for a place of known prevalence but unknown biting and seasonality
+# (churcher_cases_prevalence, the figure's), the curves of the settings of its
+# band's prevalence, equally likely; and for comparison, one curve for all
+# places, the settings' median (churcher_cases)
+curve_points <- list(
+  churcher_cases_prevalence = transmute(
     mint_settings,
     prevalence = parse_number(currentPrevalence) / 100,
     setting,
     susceptibility,
     effectiveness = effectiveness_cases
-  ))
+  ),
+  churcher_cases = mint_settings %>%
+    group_by(susceptibility) %>%
+    summarise(effectiveness = median(effectiveness_cases))
 )
 
 # a model's curves at k, for each prevalence band: k x the band's settings
@@ -627,10 +628,10 @@ cat("\nDelivery cost per net (USD per net distributed; Scates et al. 2020):",
 cat(sprintf(paste0("Mean of the two sites, D: %.2f (2026 USD); break-even",
                    " effectiveness e*(D): %.4f\n"), delivery, break_even))
 
-cat("\nBreak-even susceptibility k* (bioassay mortality, %), where e(k*) =",
-    "e*(D), by effectiveness model:\n")
-cat(sprintf("%s: %.1f", names(break_even_susceptibility),
-            100 * break_even_susceptibility), sep = "\n")
+cat("\nBreak-even susceptibility k* (bioassay mortality, %), where the mean",
+    "of the settings at each prevalence (%) crosses e*(D):\n")
+cat(sprintf("%.0f: %.1f", 100 * prevalence_break_even$prevalence,
+            100 * prevalence_break_even$k_star), sep = "\n")
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, under each model
@@ -736,9 +737,9 @@ effectiveness_panel <- function(model) {
       linetype = 2
     ) +
     # which nets are more cost-effective on either side of the line, in the
-    # corners the effectiveness leaves clear under either model: top right
-    # above it, bottom left below it; on three lines, so the top one stays
-    # clear of Churcher's curve, which is still high in 2010
+    # corners the effectiveness leaves clear: top right above it, bottom left
+    # below it; on three lines, so the top one stays clear of the curve, which
+    # is still high in 2010
     annotate(
       "text",
       x = c(max(years_plot), min(years_plot)),
