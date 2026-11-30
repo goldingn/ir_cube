@@ -3,10 +3,10 @@
 # al. 2024's MINT simulations on clinical cases, the mean of the settings of
 # each prevalence, as the figure's panels A and B average them. With the
 # break-even effectiveness at the mean delivery cost, and where each curve
-# crosses it (its break-even susceptibility k*), marked and labelled. The
-# error bars are 95% intervals of the smoothing's uncertainty (the MINT
-# simulations' noise left in the smoothed cases): the curves' at each
-# simulated k, and k*'s. For the supplement, alongside figures/epi_impact.png
+# crosses it (its break-even susceptibility k*), marked and labelled, with
+# k*'s 95% interval of the smoothing's uncertainty (the MINT simulations'
+# noise left in the smoothed cases). For the supplement, alongside
+# figures/epi_impact.png
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
@@ -28,16 +28,10 @@ band <- match(paste(parse_number(settings$currentPrevalence) / 100,
               paste(band_keys$prevalence, band_keys$susceptibility))
 band_draws <- rowsum(effectiveness_draws, band) / 8
 
-# the mean of the settings of each prevalence (in children under 5), with
-# its 95% interval at each k; and where it crosses the break-even
-# (R/net_effectiveness.R), with its 95% interval
-prevalence_curves <- mint_prevalence_curves %>%
-  left_join(
-    band_keys %>%
-      mutate(lower = apply(band_draws, 1, quantile, 0.025),
-             upper = apply(band_draws, 1, quantile, 0.975)),
-    by = c("prevalence", "susceptibility")
-  )
+# the mean of the settings of each prevalence (in children under 5), and
+# where it crosses the break-even (R/net_effectiveness.R), with its 95%
+# interval
+prevalence_curves <- mint_prevalence_curves
 k_star_draws <- band_keys %>%
   mutate(row = row_number()) %>%
   group_by(prevalence) %>%
@@ -68,17 +62,6 @@ cat(prevalence_k_star$label, sep = "\n")
 # impact figure
 prevalence_cols <- setNames(RColorBrewer::brewer.pal(9, "OrRd")[3:9],
                             unique(prevalence_curves$prevalence))
-
-# the spread of the break-even susceptibility on clinical cases across the
-# MINT settings: each setting's k*, from its own curve, 10th to 90th
-# percentiles (the settings are not draws from a distribution)
-setting_k_star <- mint_settings %>%
-  arrange(setting, susceptibility) %>%
-  group_by(setting) %>%
-  summarise(k_star = susceptibility_at(
-    approxfun(susceptibility, effectiveness_cases), break_even
-  ))
-k_star_spread <- quantile(setting_k_star$k_star, c(0.1, 0.9))
 
 effectiveness_curves <- ggplot(
   mapping = aes(
@@ -130,26 +113,10 @@ effectiveness_curves <- ggplot(
     data = prevalence_curves,
     linewidth = 0.9
   ) +
-  # the simulated levels of resistance, with their intervals beside them
+  # the simulated levels of resistance
   geom_point(
     data = prevalence_curves,
     size = 1.2
-  ) +
-  geom_errorbar(
-    data = prevalence_curves,
-    aes(ymin = lower, ymax = upper, group = factor(prevalence)),
-    width = 0,
-    linewidth = 0.4,
-    position = position_dodge(width = 0.035)
-  ) +
-  # the settings' spread of the break-even susceptibility on clinical cases
-  annotate(
-    "errorbar",
-    y = break_even,
-    xmin = k_star_spread[[1]],
-    xmax = k_star_spread[[2]],
-    width = 0.04,
-    orientation = "y"
   ) +
   geom_point(
     data = prevalence_k_star,
