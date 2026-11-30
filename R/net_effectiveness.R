@@ -125,6 +125,48 @@ mint_settings <- mint_runs %>%
   ungroup()
 stopifnot(nrow(mint_settings) == 56 * 6)
 
+# The smoothing's uncertainty: n_draws draws of each setting's effectiveness
+# at each k (rows of `settings`, mint_settings by setting then k), from
+# draws of its smoothed cases on the log scale, normal around them with their
+# standard errors. With nets, that of the quadratic's fitted value at 60%
+# use, from the residual SD pooled over the setting's six fits (the same
+# design, the nine uses, in each); without nets, that of the mean of the
+# setting's six simulations
+mint_smoothing_draws <- function(n_draws = 2000, seed = 2026) {
+  use_levels <- sort(unique(mint_runs$netUse[mint_runs$intervention == "llin"]))
+  design <- cbind(1, use_levels, use_levels^2)
+  at_06 <- c(1, 0.6, 0.6^2)
+  fit_se_factor <- sqrt(drop(at_06 %*% solve(crossprod(design), at_06)))
+  smoothing_se <- mint_runs %>%
+    group_by(across(all_of(mint_keys)), susceptibility) %>%
+    summarise(
+      residual_var = summary(mint_use_fit(pick(everything())))$sigma^2,
+      none_log = log(meanCases[intervention == "none"]),
+      .groups = "drop_last"
+    ) %>%
+    summarise(
+      nets_se = sqrt(mean(residual_var)) * fit_se_factor,
+      none_se = sd(none_log) / sqrt(n()),
+      .groups = "drop"
+    )
+  settings <- mint_settings %>%
+    left_join(smoothing_se, by = mint_keys) %>%
+    arrange(setting, susceptibility)
+  n_settings <- max(settings$setting)
+  set.seed(seed)
+  none_draws <- exp(log(settings$none_cases_smoothed) +
+                      settings$none_se *
+                      matrix(rnorm(n_settings * n_draws),
+                             n_settings)[settings$setting, ])
+  nets_draws <- exp(log(settings$nets_cases_smoothed) +
+                      settings$nets_se *
+                      matrix(rnorm(nrow(settings) * n_draws), nrow(settings)))
+  effect_draws <- none_draws - nets_draws
+  at_k1 <- which(settings$susceptibility == 1)[settings$setting]
+  list(settings = settings,
+       effectiveness = effect_draws / effect_draws[at_k1, ])
+}
+
 # the settings' prevalences (in children under 5)
 mint_prevalences <- sort(unique(parse_number(mint_settings$currentPrevalence))) /
   100

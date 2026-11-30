@@ -5,7 +5,8 @@
 #     and k, with the quadratic fits; the simulations without nets at net use
 #     0, their mean as a cross
 #   figures/mint_smoothing_effectiveness.png  each setting's effectiveness,
-#     unsmoothed and smoothed
+#     unsmoothed and smoothed, with the 95% interval of the smoothing's
+#     uncertainty (mint_smoothing_draws())
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
@@ -110,7 +111,13 @@ fits_plot <- ggplot(
 
 save_landscape("figures/mint_smoothing_fits.png", fits_plot)
 
-# each setting's effectiveness, unsmoothed and smoothed
+# each setting's effectiveness, unsmoothed and smoothed, and the smoothed
+# one's 95% interval
+smoothing_draws <- mint_smoothing_draws()
+smoothing_interval <- smoothing_draws$settings %>%
+  select(all_of(mint_keys), susceptibility) %>%
+  mutate(lower = apply(smoothing_draws$effectiveness, 1, quantile, 0.025),
+         upper = apply(smoothing_draws$effectiveness, 1, quantile, 0.975))
 effectiveness <- mint_settings %>%
   select(all_of(mint_keys), susceptibility,
          Unsmoothed = effectiveness_unsmoothed,
@@ -123,6 +130,13 @@ effectiveness_plot <- ggplot(
   setting_panels(effectiveness),
   aes(x = susceptibility, y = effectiveness, colour = version)
 ) +
+  geom_ribbon(
+    data = setting_panels(smoothing_interval),
+    aes(x = susceptibility, ymin = lower, ymax = upper),
+    inherit.aes = FALSE,
+    fill = grey(0.8),
+    alpha = 0.7
+  ) +
   geom_hline(
     yintercept = 1,
     colour = grey(0.7),

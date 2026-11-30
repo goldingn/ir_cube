@@ -11,43 +11,12 @@
 source("R/packages.R")
 source("R/net_effectiveness.R")
 
-# The smoothing's uncertainty (R/net_effectiveness.R): draws of each
-# setting's smoothed cases on the log scale, normal around them with their
-# standard errors. With nets, that of the quadratic's fitted value at 60%
-# use, from the residual SD pooled over the setting's six fits (the same
-# design, the nine uses, in each); without nets, that of the mean of the
-# setting's six simulations. Each draw is carried through to the settings'
-# effectiveness, their means by prevalence, and the means' k*
-n_draws <- 2000
-use_levels <- sort(unique(mint_runs$netUse[mint_runs$intervention == "llin"]))
-design <- cbind(1, use_levels, use_levels^2)
-at_06 <- c(1, 0.6, 0.6^2)
-fit_se_factor <- sqrt(drop(at_06 %*% solve(crossprod(design), at_06)))
-smoothing_se <- mint_runs %>%
-  group_by(across(all_of(mint_keys)), susceptibility) %>%
-  summarise(
-    residual_var = summary(mint_use_fit(pick(everything())))$sigma^2,
-    none_log = log(meanCases[intervention == "none"]),
-    .groups = "drop_last"
-  ) %>%
-  summarise(
-    nets_se = sqrt(mean(residual_var)) * fit_se_factor,
-    none_se = sd(none_log) / sqrt(n()),
-    .groups = "drop"
-  )
-settings <- mint_settings %>%
-  left_join(smoothing_se, by = mint_keys) %>%
-  arrange(setting, susceptibility)
-set.seed(2026)
-none_draws <- exp(log(settings$none_cases_smoothed) +
-                    settings$none_se *
-                    matrix(rnorm(56 * n_draws), 56)[settings$setting, ])
-nets_draws <- exp(log(settings$nets_cases_smoothed) +
-                    settings$nets_se *
-                    matrix(rnorm(nrow(settings) * n_draws), nrow(settings)))
-effect_draws <- none_draws - nets_draws
-at_k1 <- which(settings$susceptibility == 1)[settings$setting]
-effectiveness_draws <- effect_draws / effect_draws[at_k1, ]
+# draws of the settings' effectiveness from the smoothing's uncertainty
+# (R/net_effectiveness.R), carried through to their means by prevalence, and
+# the means' k*
+smoothing_draws <- mint_smoothing_draws()
+settings <- smoothing_draws$settings
+effectiveness_draws <- smoothing_draws$effectiveness
 # the means by prevalence (8 settings each), rows by prevalence then k,
 # draws in columns
 band_keys <- settings %>%
