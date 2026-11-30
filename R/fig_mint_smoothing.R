@@ -19,7 +19,7 @@ setting_panels <- function(data) {
     mutate(
       prevalence = factor(
         paste(currentPrevalence, "PfPR"),
-        levels = paste0(c(5, 10, 20, 30, 40, 50, 60), "% PfPR")
+        levels = sprintf("%.0f%% PfPR", 100 * mint_prevalences)
       ),
       biting = paste0("people ", bitingPeople, ", indoors ", bitingIndoors,
                       "\n", seasonalityOfTransmission)
@@ -54,13 +54,16 @@ save_landscape <- function(filename, plot) {
 }
 
 # each setting and k's quadratic fit over net use
-use_fits <- mint_runs %>%
-  group_by(across(all_of(mint_keys)), susceptibility) %>%
-  reframe({
-    fit <- mint_use_fit(pick(everything()))
-    tibble(netUse = seq(0.2, 1, by = 0.01)) %>%
-      mutate(cases = exp(predict(fit, tibble(netUse = netUse))))
-  })
+use_fits <- mint_settings %>%
+  transmute(
+    across(all_of(mint_keys)),
+    susceptibility,
+    curve = map(use_fit, function(fit) {
+      tibble(netUse = seq(0.2, 1, by = 0.01)) %>%
+        mutate(cases = exp(predict(fit, tibble(netUse = netUse))))
+    })
+  ) %>%
+  unnest(curve)
 
 fits_plot <- ggplot(
   mapping = aes(colour = mortality_level(susceptibility))

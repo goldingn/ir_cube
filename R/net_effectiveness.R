@@ -1,8 +1,8 @@
 # The effectiveness of pyrethroid-only nets against resistance, and the
 # break-even effectiveness and susceptibility at which they and dual-AI nets
 # give the same effective coverage for the same budget (#75). Used by
-# R/fig_ento_epi_impact.R and R/fig_effectiveness_curves.R; needs the
-# tidyverse (R/packages.R)
+# R/fig_ento_epi_impact.R, R/fig_effectiveness_curves.R and
+# R/fig_mint_smoothing.R; needs the tidyverse (R/packages.R)
 
 # The break-even effectiveness of a pyrethroid-only net (#75). For a fixed
 # budget, a net of price P with delivery cost D (the cost of delivering a net,
@@ -98,7 +98,10 @@ mint_runs <- mint_index %>%
 # whole curve, above 1 at some k. So the cases are smoothed before the
 # effect is taken: without nets, the mean of the setting's simulations at its
 # six k (k can't change them); with nets, from a quadratic in log cases over
-# net use, fitted to the nine uses of each setting and k (mint_use_fit())
+# net use, fitted to the nine uses of each setting and k (mint_use_fit(),
+# kept as use_fit). The simulations' noise is the SD of one row's log cases:
+# with nets the residual SD of the quadratics, pooled over the setting's six
+# fits (nets_sd); without nets the SD of the setting's six rows (none_sd)
 mint_use_fit <- function(runs) {
   lm(log(meanCases) ~ netUse + I(netUse^2),
      data = filter(runs, intervention == "llin"))
@@ -108,12 +111,18 @@ mint_settings <- mint_runs %>%
   summarise(
     none_cases = meanCases[intervention == "none"],
     nets_cases = meanCases[intervention == "llin" & near(netUse, 0.6)],
-    nets_cases_smoothed = exp(predict(mint_use_fit(pick(everything())),
-                                      tibble(netUse = 0.6))),
+    use_fit = list(mint_use_fit(pick(everything()))),
     .groups = "drop_last"
   ) %>%
   mutate(
+    nets_cases_smoothed = map_dbl(use_fit, function(fit) {
+      exp(predict(fit, tibble(netUse = 0.6)))
+    }),
     none_cases_smoothed = mean(none_cases),
+    nets_sd = sqrt(mean(map_dbl(use_fit, function(fit) {
+      summary(fit)$sigma^2
+    }))),
+    none_sd = sd(log(none_cases)),
     effect_cases = none_cases - nets_cases,
     effect_cases_smoothed = none_cases_smoothed - nets_cases_smoothed,
     effectiveness_unsmoothed = effect_cases /
@@ -122,48 +131,34 @@ mint_settings <- mint_runs %>%
       effect_cases_smoothed[susceptibility == 1],
     setting = cur_group_id()
   ) %>%
-  ungroup()
+  ungroup() %>%
+  mutate(prevalence = parse_number(currentPrevalence) / 100)
 stopifnot(nrow(mint_settings) == 56 * 6)
-
-# The simulations' noise: the SD of one simulation's log cases (one row of
-# MINT's tables), with nets the residual SD of the quadratics, pooled over
-# the setting's six fits; without nets the SD of the setting's six
-# simulations
-mint_noise <- mint_runs %>%
-  group_by(across(all_of(mint_keys)), susceptibility) %>%
-  summarise(
-    residual_var = summary(mint_use_fit(pick(everything())))$sigma^2,
-    none_log = log(meanCases[intervention == "none"]),
-    .groups = "drop_last"
-  ) %>%
-  summarise(
-    nets_sd = sqrt(mean(residual_var)),
-    none_sd = sd(none_log),
-    .groups = "drop"
-  )
 
 # n_draws draws of each setting's effectiveness at each k (rows of
 # `settings`, mint_settings by setting then k), from draws of its cases on
 # the log scale, normal around them. Smoothed: around the smoothed cases,
-# with their standard errors, the quadratic's fitted value at 60% use (the
-# same design, the nine uses, in every fit) and the mean of six simulations;
-# otherwise around each simulation's cases, with its noise (mint_noise)
+# with their standard errors, the quadratic's fitted value at 60% use and the
+# mean of the setting's no-net rows; otherwise around each row's cases, with
+# its noise (nets_sd, none_sd)
 mint_effectiveness_draws <- function(smoothed = TRUE, n_draws = 2000,
                                      seed = 2026) {
+  # the standard error of the quadratic's fitted value at 60% use, as a
+  # multiple of its residual SD: the same in every fit, as all have the same
+  # design, the nine uses
   use_levels <- sort(unique(mint_runs$netUse[mint_runs$intervention == "llin"]))
   design <- cbind(1, use_levels, use_levels^2)
   at_06 <- c(1, 0.6, 0.6^2)
   fit_se_factor <- sqrt(drop(at_06 %*% solve(crossprod(design), at_06)))
-  settings <- mint_settings %>%
-    left_join(mint_noise, by = mint_keys) %>%
-    arrange(setting, susceptibility)
+  settings <- arrange(mint_settings, setting, susceptibility)
   n_settings <- max(settings$setting)
+  n_k <- n_distinct(settings$susceptibility)
   set.seed(seed)
   if (smoothed) {
     # one draw of a setting's no-net mean, shared by its k
     none_z <- matrix(rnorm(n_settings * n_draws), n_settings)[settings$setting, ]
     none_draws <- exp(log(settings$none_cases_smoothed) +
-                        settings$none_sd / sqrt(6) * none_z)
+                        settings$none_sd / sqrt(n_k) * none_z)
     nets_draws <- exp(log(settings$nets_cases_smoothed) +
                         settings$nets_sd * fit_se_factor *
                         matrix(rnorm(nrow(settings) * n_draws),
@@ -186,8 +181,7 @@ mint_effectiveness_draws <- function(smoothed = TRUE, n_draws = 2000,
 }
 
 # the settings' prevalences (in children under 5)
-mint_prevalences <- sort(unique(parse_number(mint_settings$currentPrevalence))) /
-  100
+mint_prevalences <- sort(unique(mint_settings$prevalence))
 
 # the susceptibility at which an effectiveness curve (a function of k) is e:
 # 0 where it is above e at any susceptibility
@@ -203,7 +197,6 @@ susceptibility_at <- function(model, e) {
 # seasonality, and where each crosses the break-even (its break-even
 # susceptibility k*)
 mint_prevalence_curves <- mint_settings %>%
-  mutate(prevalence = parse_number(currentPrevalence) / 100) %>%
   group_by(prevalence, susceptibility) %>%
   summarise(effectiveness = mean(effectiveness_cases), .groups = "drop")
 prevalence_break_even <- mint_prevalence_curves %>%
