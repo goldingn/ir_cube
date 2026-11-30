@@ -6,8 +6,10 @@
 # simulations of Churcher et al. 2024 (R/net_effectiveness.R), for a place of
 # known prevalence but unknown mosquito biting and seasonality: each cell
 # takes the MINT settings of the prevalence nearest its PfPR in 2000, equally
-# likely (churcher_cases_prevalence). The log also gives the numbers under one
-# curve for all places, the settings' median (churcher_cases), for comparison.
+# likely (churcher_cases_prevalence). The break-even, where pyrethroid-only
+# and dual-AI nets give the same effective coverage for the same budget,
+# varies with susceptibility as the dual-AI net's effectiveness does in the
+# same simulations.
 
 # three panel plot:
 
@@ -32,10 +34,10 @@
 # C) Spatial variation in effectiveness: where pyrethroid-only or dual-AI nets
 # give more effective coverage for the same budget in 2025
 # (break_even_effectiveness()), at the mean delivery cost per net of two mass
-# campaigns in Mali (Scates et al. 2020): pyrethroid-only nets where the
-# posterior probability that they do, averaged over the cell's settings, is
-# at least 0.9, or at least 0.75, and likewise for dual-AI nets, uncertain
-# between
+# campaigns in Mali (Scates et al. 2020), each net type's effectiveness from
+# the MINT simulations: pyrethroid-only nets where the posterior probability
+# that they do, averaged over the cell's settings, is at least 0.9, or at
+# least 0.75, and likewise for dual-AI nets, uncertain between
 
 # B is projected to 2030 from the two-stage model's forecasts
 # (compute_epi_impact() also holds net use at its 2025 values after 2025,
@@ -450,41 +452,36 @@ latest_nets <- epi$latest_nets
 # Churcher et al. 2024's MINT settings on clinical cases; R/net_effectiveness.R):
 # for a place of known prevalence but unknown biting and seasonality
 # (churcher_cases_prevalence, the figure's), the curves of the settings of its
-# band's prevalence, equally likely; and for comparison, one curve for all
-# places, the settings' median (churcher_cases)
+# band's prevalence, equally likely: the effectiveness of pyrethroid-only
+# nets, and the break-even e*(D) e_d(k) (threshold)
 curve_points <- list(
   churcher_cases_prevalence = transmute(
     mint_settings,
-    prevalence = parse_number(currentPrevalence) / 100,
+    prevalence,
     setting,
     susceptibility,
-    effectiveness = effectiveness_cases
-  ),
-  churcher_cases = mint_settings %>%
-    group_by(susceptibility) %>%
-    summarise(effectiveness = median(effectiveness_cases))
+    effectiveness = effectiveness_cases,
+    threshold = break_even * effectiveness_dual
+  )
 )
 
-# a model's curves at k, for each prevalence band: k x the band's settings
-band_curves <- function(model, k) {
+# a model's curves (its column `column`) at k, for each prevalence band: k x
+# the band's settings
+band_curves <- function(model, k, column = "effectiveness") {
   points <- curve_points[[model]]
-  if (!"prevalence" %in% names(points)) {
-    points <- cross_join(tibble(prevalence = mint_prevalences, setting = 1),
-                         points)
-  }
   lapply(mint_prevalences, function(level) {
     band <- filter(points, prevalence == level)
     vapply(split(band, band$setting), function(curve) {
-      approx(curve$susceptibility, curve$effectiveness, xout = k)$y
+      approx(curve$susceptibility, curve[[column]], xout = k)$y
     }, numeric(length(k)))
   })
 }
 
-# each draw's sum over cells of a model's effectiveness, its band's settings
+# each draw's sum over cells of a model's curve, its band's settings
 # averaged, from the sums of the hat functions (basis, draws x knots x bands
 # x years; compute_epi_draws()): draws x years
-curve_draws <- function(basis, model) {
-  e_knots <- sapply(band_curves(model, draws$knots), rowMeans)
+curve_draws <- function(basis, model, column = "effectiveness") {
+  e_knots <- sapply(band_curves(model, draws$knots, column), rowMeans)
   `colnames<-`(apply(basis, 4, function(sums) {
     matrix(sums, dim(sums)[1]) %*% as.vector(e_knots)
   }), years_plot)
@@ -506,7 +503,7 @@ posterior_summary <- function(x) {
 #   a  effective coverage by net type, its total and interval, and the
 #      counterfactual without IR
 #   b  the effectiveness of a pyrethroid-only net over the population at risk
-#      in 2000
+#      in 2000, and the break-even there (its posterior mean)
 stopifnot(isTRUE(all.equal(draws$use_weight, epi$coverage$pyrethroid_use,
                            check.attributes = FALSE, tolerance = 1e-6)))
 panel_data <- lapply(setNames(nm = names(curve_points)), function(model) {
@@ -520,17 +517,19 @@ panel_data <- lapply(setNames(nm = names(curve_points)), function(model) {
         mean = pyrethroid + pbo + dual_ai
       ) %>%
       bind_cols(select(posterior_summary(coverage_total), lower, upper)),
-    b = posterior_summary(curve_draws(draws$basis_2000, model))
+    b = posterior_summary(curve_draws(draws$basis_2000, model)) %>%
+      mutate(threshold = colMeans(curve_draws(draws$basis_2000, model,
+                                              "threshold")))
   )
 })
 
 # panel C: the posterior probability p that pyrethroid-only nets are the
 # better buy in each cell in 2025, that its effectiveness is above the
-# break-even e*, averaged over its band's settings. From each cell's counts of
+# break-even, averaged over its band's settings. From each cell's counts of
 # draws at or below the knots k = 0, 0.01, ..., 1 (compute_epi_draws()), k
 # taken as uniform between knots: the probability of each interval between
-# knots, times the share of the interval where the curve (linear across it)
-# is above e*
+# knots, times the share of the interval where the curve is above the
+# break-even (their difference linear across it)
 interval_probability <- (draws$below[, -1] -
                            draws$below[, -length(draws$knots)]) /
   draws$n_draws
@@ -540,9 +539,11 @@ above_share <- function(e0, e1, e_star) {
   pmin(pmax(share, 0), 1)
 }
 better_buy_probability <- function(model) {
-  shares <- sapply(band_curves(model, draws$knots), function(e) {
-    rowMeans(above_share(e[-nrow(e), , drop = FALSE], e[-1, , drop = FALSE],
-                         break_even))
+  differences <- map2(band_curves(model, draws$knots),
+                      band_curves(model, draws$knots, "threshold"), `-`)
+  shares <- sapply(differences, function(d) {
+    rowMeans(above_share(d[-nrow(d), , drop = FALSE], d[-1, , drop = FALSE],
+                         0))
   })
   band <- draws$cells$band
   (interval_probability %*% shares)[cbind(seq_along(band), band)]
@@ -629,9 +630,12 @@ cat(sprintf(paste0("Mean of the two sites, D: %.2f (2026 USD); break-even",
                    " effectiveness e*(D): %.4f\n"), delivery, break_even))
 
 cat("\nBreak-even susceptibility k* (bioassay mortality, %), where the mean",
-    "of the settings at each prevalence (%) crosses e*(D):\n")
-cat(sprintf("%.0f: %.1f", 100 * prevalence_break_even$prevalence,
-            100 * prevalence_break_even$k_star), sep = "\n")
+    "of the settings at each prevalence (%) crosses its break-even e*(D) e_d(k)",
+    "(none: dual-AI nets the better buy at any k):\n")
+cat(sprintf("%.0f: %s", 100 * prevalence_break_even$prevalence,
+            if_else(prevalence_break_even$k_star < 1,
+                    sprintf("%.1f", 100 * prevalence_break_even$k_star),
+                    "none")), sep = "\n")
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, under each model
@@ -657,20 +661,24 @@ class_shares %>%
 
 # the gain in effective coverage from buying pyrethroid-only instead of dual-AI
 # nets with the same budget, where pyrethroid-only nets are the better buy
-# (their class in panel C): (P_dual + D) / (P_pyr + D) e - 1
-# = e / e*(D) - 1, linear in e, so its mean over the population at risk is
-# that at their mean effectiveness: each cell's posterior mean of e(k), its
-# band's settings averaged, from the posterior means of its hat functions at
-# k = 0, 0.2, ..., 1 (exact for the curves, all linear between those points)
+# (their class in panel C): the effective coverage they give over the
+# population at risk, relative to that of dual-AI nets, (P_dual + D) /
+# (P_pyr + D) sum(e) / sum(e_d) - 1 = sum(e) / sum(e*(D) e_d) - 1, both sums
+# linear in the curves, so from each cell's posterior means of e(k) and of
+# the break-even, its band's settings averaged, from the posterior means of
+# its hat functions at k = 0, 0.2, ..., 1 (exact for the curves, all linear
+# between those points)
 cell_basis <- as.matrix(select(draws$cells, starts_with("basis_")))
 gain <- vapply(names(curve_points), function(model) {
   better <- better_buy_class(model) == 1 & in_limits
-  e_points <- sapply(band_curves(model, seq(0, 1, by = 0.2)), rowMeans)
-  cell_effectiveness <- rowSums(cell_basis *
-                                  t(e_points)[draws$cells$band, ])
-  effectiveness <- weighted.mean(cell_effectiveness[better],
-                                 draws$cells$people_2025[better])
-  effectiveness / break_even - 1
+  cell_mean <- function(column) {
+    points <- sapply(band_curves(model, seq(0, 1, by = 0.2), column),
+                     rowMeans)
+    rowSums(cell_basis * t(points)[draws$cells$band, ])
+  }
+  people <- draws$cells$people_2025[better]
+  sum(people * cell_mean("effectiveness")[better]) /
+    sum(people * cell_mean("threshold")[better]) - 1
 }, numeric(1))
 cat("\nGain in effective coverage from pyrethroid-only nets, where they are",
     "the better buy (% of that from dual-AI nets):\n")
@@ -697,9 +705,10 @@ effectiveness_panel <- function(model) {
       labels = scales::percent,
       name = "Pyrethroid-only\nLLIN effectiveness"
     ) +
-    # zoomed, without dropping the ribbon where it goes outside
+    # zoomed, without dropping the ribbon where it goes outside; to 110%, as
+    # the break-even is above 100% while mosquitoes are susceptible
     coord_cartesian(
-      ylim = c(0.6, 1)
+      ylim = c(0.6, 1.1)
     ) +
     # vertical dividing line for past and future, light grey and solid,
     # unlike the break-even line
@@ -728,22 +737,29 @@ effectiveness_panel <- function(model) {
       colour = grey(0.2),
       alpha = 0.5
     ) +
-    # the break-even effectiveness e*(D) at the mean delivery cost: above it,
-    # pyrethroid-only nets give more effective coverage than dual-AI nets for
-    # the same budget
-    geom_hline(
-      yintercept = break_even,
+    # the break-even e*(D) e_d(k) at the mean delivery cost, over the same
+    # population: above it, pyrethroid-only nets give more effective coverage
+    # than dual-AI nets for the same budget
+    geom_line(
+      data = panel_b_data_past,
+      aes(y = threshold),
       colour = grey(0.4),
       linetype = 2
     ) +
+    geom_line(
+      data = panel_b_data_future,
+      aes(y = threshold),
+      colour = grey(0.4),
+      linetype = 2,
+      alpha = 0.5
+    ) +
     # which nets are more cost-effective on either side of the line, in the
     # corners the effectiveness leaves clear: top right above it, bottom left
-    # below it; on three lines, so the top one stays clear of the curve, which
-    # is still high in 2010
+    # below it; on three lines, so the top one stays clear of the line
     annotate(
       "text",
       x = c(max(years_plot), min(years_plot)),
-      y = c(1, 0.6),
+      y = c(1.1, 0.6),
       label = c("Pyrethroid-only\nmore\ncost-effective",
                 "Dual-AI\nmore\ncost-effective"),
       hjust = c(1, 0),
