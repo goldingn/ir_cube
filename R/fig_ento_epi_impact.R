@@ -3,9 +3,13 @@
 # coverage of the nets in use, and where pyrethroid-only or dual-AI nets are
 # the better buy (#75). Effectiveness e(k) is the share of a pyrethroid-only
 # net's clinical cases averted that it keeps against resistance, from the MINT
-# simulations of Churcher et al. 2024 (R/net_effectiveness.R). The log also
-# gives the numbers on the log-odds of prevalence, under Churcher et al. or
-# Symons et al., for comparison.
+# simulations of Churcher et al. 2024 (R/net_effectiveness.R), for a place of
+# known prevalence but unknown mosquito biting and seasonality: each cell
+# takes the MINT settings of the prevalence nearest its PfPR in 2000, equally
+# likely (churcher_cases_prevalence). The log also gives the numbers under one
+# curve for all places, the settings' median: on clinical cases, and on the
+# log-odds of prevalence under Churcher et al. or Symons et al., for
+# comparison.
 
 # three panel plot:
 
@@ -24,20 +28,22 @@
 # giving the effectiveness, relative to a fully susceptible population, that a
 # pyrethroid-only LLIN would have for each person at risk, whether or not nets
 # are in use there: averaged across Africa over the population at risk
-# (population times PfPR, both in 2000, fixed over time)
+# (population times PfPR, both in 2000, fixed over time). In A and B, each
+# cell's effectiveness is the mean of its settings'
 
 # C) Spatial variation in effectiveness: where pyrethroid-only or dual-AI nets
 # give more effective coverage for the same budget in 2025
 # (break_even_effectiveness()), at the mean delivery cost per net of two mass
 # campaigns in Mali (Scates et al. 2020): pyrethroid-only nets where the
-# posterior probability that they do is at least 0.9, or at least 0.75, and
-# likewise for dual-AI nets, uncertain between
+# posterior probability that they do, averaged over the cell's settings, is
+# at least 0.9, or at least 0.75, and likewise for dual-AI nets, uncertain
+# between
 
 # B is projected to 2030 from the two-stage model's forecasts
 # (compute_epi_impact() also holds net use at its 2025 values after 2025,
 # unplotted). The ribbons are credible intervals of the
 # two-stage posterior (compute_epi_draws()), the three pyrethroids taken as
-# perfectly correlated, and the effectiveness curves as known. The numbers for
+# perfectly correlated, and the settings' effectiveness curves as known. The numbers for
 # the text are printed after the panels' data.
 
 
@@ -375,8 +381,8 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
   }
 
   # Forked workers deadlocked on the Linux box (each waiting on a lock held
-  # at the fork), so this ran in one process (IR_CUBE_MAP_WORKERS = 1): 5 h 40
-  # min with OpenBLAS (8 threads), 21 GB at peak. At 4 workers, memory also
+  # at the fork), so this ran in one process (IR_CUBE_MAP_WORKERS = 1): 6 h
+  # with OpenBLAS (8 threads), 23 GB at peak. At 4 workers, memory also
   # ran short: each added a few GB to the parent's ~11 GB
   invisible(gc())
   n_workers <- as.integer(Sys.getenv("IR_CUBE_MAP_WORKERS", "1"))
@@ -425,7 +431,7 @@ epi <- cached_figure_data(
 )
 
 # the posterior of effectiveness and susceptibility, as the panels weight it
-# (5 h 40 min in one process; see compute_epi_draws())
+# (6 h in one process; see compute_epi_draws())
 llin_weights <- unlist(readRDS("temporary/ingredient_weights.RDS"))
 # the bands of PfPR in 2000 nearest each of the MINT settings' prevalences
 # (mint_prevalences, R/net_effectiveness.R), between their midpoints
@@ -976,7 +982,7 @@ epi_impact_figure <- function(model) {
 
 # Churcher et al. 2024's on clinical cases; drawn at three quarters of the
 # size, so the text is larger
-figure_files <- c(churcher_cases = "figures/epi_impact.png")
+figure_files <- c(churcher_cases_prevalence = "figures/epi_impact.png")
 for (model in names(figure_files)) {
   ggsave(
     filename = figure_files[[model]],
