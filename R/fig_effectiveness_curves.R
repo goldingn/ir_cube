@@ -1,25 +1,23 @@
 # The relative effectiveness of a pyrethroid-only net against bioassay
 # mortality in the epi impact figure (R/fig_ento_epi_impact.R): Churcher et
-# al. 2024's MINT simulations on clinical cases, each setting, and the mean
-# of the settings of each prevalence, as the figure's panels A and B average
-# them; and for comparison, the settings' medians on the log-odds of
-# prevalence, under Churcher et al. and Symons et al., with their break-even
-# susceptibility k*. With the break-even effectiveness at the mean delivery
-# cost. For the supplement, alongside figures/epi_impact.png
+# al. 2024's MINT simulations on clinical cases, the mean of the settings of
+# each prevalence, as the figure's panels A and B average them; and for
+# comparison, the settings' medians on the log-odds of prevalence, under
+# Churcher et al. and Symons et al. With the break-even effectiveness at the
+# mean delivery cost, and where each curve crosses it (its break-even
+# susceptibility k*). For the supplement, alongside figures/epi_impact.png
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
 
 # the settings' means by prevalence in a single-hue ramp, not the net type
-# colours of the epi impact figure; the settings in light grey, the
-# comparisons in grey (Symons et al.'s dashed)
-model_labels <- c(setting = "Churcher et al., clinical cases, settings",
-                  churcher = "Churcher et al., log-odds of prevalence",
+# colours of the epi impact figure; the comparisons in grey (Symons et al.'s
+# dashed)
+model_labels <- c(churcher = "Churcher et al., log-odds of prevalence",
                   symons = "Symons et al., log-odds of prevalence")
-model_cols <- c(setting = grey(0.85),
-                churcher = grey(0.45),
+model_cols <- c(churcher = grey(0.45),
                 symons = grey(0.45))
-model_lines <- c(setting = 1, churcher = 1, symons = 2)
+model_lines <- c(churcher = 1, symons = 2)
 
 # the mean of the settings of each prevalence (in children under 5), and
 # where it crosses the break-even
@@ -55,13 +53,6 @@ effectiveness_curves <- ggplot(
     y = effectiveness
   )
 ) +
-  geom_line(
-    data = mutate(mint_settings, model = "setting",
-                  effectiveness = effectiveness_cases),
-    aes(group = setting, linetype = model),
-    colour = model_cols[["setting"]],
-    linewidth = 0.3
-  ) +
   geom_hline(
     yintercept = break_even,
     colour = grey(0.4),
@@ -83,25 +74,16 @@ effectiveness_curves <- ggplot(
     colour = model_cols[curves$model],
     linewidth = 0.6
   ) +
-  # the comparisons' break-even susceptibility, marked down to the axis
+  # where the comparisons cross the break-even
   annotate(
-    "segment",
+    "point",
     x = break_even_susceptibility[comparisons],
-    xend = break_even_susceptibility[comparisons],
-    y = 0,
-    yend = break_even,
-    linetype = 3,
-    colour = model_cols[comparisons]
-  ) +
-  annotate(
-    "text",
-    x = break_even_susceptibility[comparisons],
-    y = 0,
-    label = sprintf("%.1f%%", 100 * break_even_susceptibility[comparisons]),
-    hjust = -0.1,
-    vjust = 0,
-    size = 3,
-    colour = model_cols[comparisons]
+    y = break_even,
+    shape = 21,
+    colour = model_cols[comparisons],
+    fill = "white",
+    size = 2,
+    stroke = 0.8
   ) +
   geom_line(
     data = prevalence_curves,
@@ -143,7 +125,8 @@ effectiveness_curves <- ggplot(
     expand = expansion(mult = 0.02),
     name = "LLIN effectiveness"
   ) +
-  # capped at 100%: the few settings simulated above it are clipped
+  # capped at 100%: the mean at 60% prevalence, above it at 80% mortality,
+  # is clipped
   coord_cartesian(
     ylim = c(0, 1)
   ) +
