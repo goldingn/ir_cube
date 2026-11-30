@@ -17,8 +17,8 @@ setting_panels <- function(data) {
   data %>%
     mutate(
       prevalence = factor(
-        paste(currentPrevalence, "prevalence"),
-        levels = paste0(c(5, 10, 20, 30, 40, 50, 60), "% prevalence")
+        paste(currentPrevalence, "PfPR"),
+        levels = paste0(c(5, 10, 20, 30, 40, 50, 60), "% PfPR")
       ),
       biting = paste0("people ", bitingPeople, ", indoors ", bitingIndoors,
                       "\n", seasonalityOfTransmission)

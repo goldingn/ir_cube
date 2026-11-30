@@ -50,11 +50,11 @@ prevalence_k_star <- prevalence_break_even %>%
   # label at its foot, to its right: the highest k* highest, so no line
   # crosses another's label
   arrange(desc(k_star)) %>%
-  mutate(label = sprintf("%.0f%% prevalence: %.1f%% (%.1f\u2013%.1f)",
+  mutate(label = sprintf("%.0f%% PfPR: %.1f%% (%.1f\u2013%.1f)",
                          100 * prevalence, 100 * k_star, 100 * lower,
                          100 * upper),
          label_y = seq(0.45, by = -0.06, length.out = n()))
-cat("Break-even susceptibility by prevalence (%; 95% interval of the",
+cat("Break-even susceptibility by PfPR (%; 95% interval of the",
     "smoothing's uncertainty):\n")
 cat(prevalence_k_star$label, sep = "\n")
 
@@ -145,7 +145,7 @@ effectiveness_curves <- ggplot(
     labels = function(prevalence) {
       sprintf("%.0f%%", 100 * as.numeric(prevalence))
     },
-    name = "Prevalence"
+    name = "PfPR"
   ) +
   theme_minimal() +
   # the legend below, clear of the curves and the break-even marks
