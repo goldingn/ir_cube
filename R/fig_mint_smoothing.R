@@ -149,7 +149,11 @@ effectiveness_plot <- ggplot(
     linetype = 2
   ) +
   geom_line(linewidth = 0.5) +
-  geom_point(size = 1.1) +
+  # the simulations as points, the smoothed curve as a line
+  geom_point(
+    data = setting_panels(filter(effectiveness, version == "Unsmoothed")),
+    size = 1.1
+  ) +
   facet_grid(prevalence ~ biting) +
   scale_x_continuous(
     labels = scales::percent,
