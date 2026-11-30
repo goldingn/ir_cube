@@ -55,5 +55,6 @@ Running order of scripts:
     and 23 GB in one process; preload OpenBLAS, as for
     `two_stage_maps.R`)
 32. fig_effectiveness_curves.R
-33. fig_temporal_preds_data.R
-34. fig_temporal_preds_net_use.R
+33. fig_mint_smoothing.R
+34. fig_temporal_preds_data.R
+35. fig_temporal_preds_net_use.R

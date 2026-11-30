@@ -61,13 +61,14 @@ break_even <- break_even_effectiveness(
 # susceptibility k (bioassay mortality), in the simulations of the MINT
 # transmission model behind Churcher et al. 2024 (Lancet Global Health
 # 12:e1973-e1983; MINT-data-v20230208, https://doi.org/10.5281/zenodo.8344312):
-# a mass distribution of pyrethroid-only nets ("llin") at 60% use against
-# none, with no nets or IRS before, in each of 56 settings (prevalence in
-# children under 5 of 5-60%, human and indoor biting high or low, seasonal or
-# perennial), at bioassay survival 0, 20, ..., 100%. The nets' effect is the
-# clinical cases they avert (mean cases per person per year, over the three
+# a mass distribution of pyrethroid-only nets ("llin") against none, with no
+# nets or IRS before, in each of 56 settings (prevalence in children under 5
+# of 5-60%, human and indoor biting high or low, seasonal or perennial), at
+# bioassay survival 0, 20, ..., 100%. The nets' effect is the clinical cases
+# they avert at 60% net use (mean cases per person per year, over the three
 # years after distribution), relative to that in the same setting at k = 1
-# (mint_settings); linear between the simulated k
+# (mint_settings); linear between the simulated k. Not MINT's casesAverted,
+# clipped at zero in each simulation before averaging
 mint_dir <- "data/raw/mint_zenodo_8344312"
 mint_index <- readRDS(file.path(mint_dir, "index.rds")) %>%
   filter(itnUsage == "0%", sprayInput == "0%")
@@ -75,23 +76,54 @@ stopifnot(nrow(mint_index) == 56 * 6)
 mint_files <- paste0("table/", mint_index$index, ".rds")
 unzip(file.path(mint_dir, "table.zip"), files = mint_files,
       exdir = tempdir())
-mint_settings <- mint_index %>%
+mint_keys <- c("currentPrevalence", "bitingPeople", "bitingIndoors",
+               "seasonalityOfTransmission")
+
+# MINT's cases (meanCases) without nets, and with them at each net use (0.2,
+# 0.3, ..., 1), for each setting and k
+mint_runs <- mint_index %>%
   mutate(
     susceptibility = 1 - parse_number(levelOfResistance) / 100,
-    effect_cases = map_dbl(file.path(tempdir(), mint_files), function(file) {
-      table <- readRDS(file)
-      none <- filter(table, intervention == "none")
-      nets <- filter(table, intervention == "llin", near(netUse, 0.6))
-      stopifnot(nrow(none) == 1, nrow(nets) == 1)
-      none$meanCases - nets$meanCases
+    runs = map(file.path(tempdir(), mint_files), function(file) {
+      readRDS(file) %>%
+        filter(intervention %in% c("none", "llin")) %>%
+        select(intervention, netUse, meanCases)
     })
   ) %>%
-  group_by(currentPrevalence, bitingPeople, bitingIndoors,
-           seasonalityOfTransmission) %>%
-  mutate(effectiveness_cases = effect_cases /
-           effect_cases[susceptibility == 1],
-         setting = cur_group_id()) %>%
+  unnest(runs)
+
+# Each row of MINT's tables is the mean of only three stochastic simulations,
+# with about 2% noise in their cases, and the effect of nets is a difference
+# of cases, relative to another: one unlucky simulation shifts a setting's
+# whole curve, above 1 at some k. So the cases are smoothed before the
+# effect is taken: without nets, the mean of the setting's simulations at its
+# six k (k can't change them); with nets, from a quadratic in log cases over
+# net use, fitted to the nine uses of each setting and k (mint_use_fit())
+mint_use_fit <- function(runs) {
+  lm(log(meanCases) ~ netUse + I(netUse^2),
+     data = filter(runs, intervention == "llin"))
+}
+mint_settings <- mint_runs %>%
+  group_by(across(all_of(mint_keys)), susceptibility) %>%
+  summarise(
+    none_cases = meanCases[intervention == "none"],
+    nets_cases = meanCases[intervention == "llin" & near(netUse, 0.6)],
+    nets_cases_smoothed = exp(predict(mint_use_fit(pick(everything())),
+                                      tibble(netUse = 0.6))),
+    .groups = "drop_last"
+  ) %>%
+  mutate(
+    none_cases_smoothed = mean(none_cases),
+    effect_cases = none_cases - nets_cases,
+    effect_cases_smoothed = none_cases_smoothed - nets_cases_smoothed,
+    effectiveness_unsmoothed = effect_cases /
+      effect_cases[susceptibility == 1],
+    effectiveness_cases = effect_cases_smoothed /
+      effect_cases_smoothed[susceptibility == 1],
+    setting = cur_group_id()
+  ) %>%
   ungroup()
+stopifnot(nrow(mint_settings) == 56 * 6)
 
 # the settings' prevalences (in children under 5)
 mint_prevalences <- sort(unique(parse_number(mint_settings$currentPrevalence))) /

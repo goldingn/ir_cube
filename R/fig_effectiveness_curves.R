@@ -108,7 +108,7 @@ effectiveness_curves <- ggplot(
     labels = scales::percent,
     breaks = seq(0, 1, by = 0.25),
     expand = expansion(mult = 0.02),
-    name = "LLIN effectiveness"
+    name = "Pyrethroid-only LLIN effectiveness"
   ) +
   # capped at 100%: the mean at 60% prevalence, above it at 80% mortality,
   # is clipped

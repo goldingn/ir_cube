@@ -56,5 +56,6 @@ Running order of scripts:
 1. fig_ento_epi_impact.R: draws from the two-stage posterior (6 h and
    23 GB in one process; preload OpenBLAS, as for `two_stage_maps.R`)
 1. fig_effectiveness_curves.R
+1. fig_mint_smoothing.R
 1. fig_temporal_preds_data.R
 1. fig_temporal_preds_net_use.R
