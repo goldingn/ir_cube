@@ -473,7 +473,7 @@ curve_points <- list(
 # setting, its curves on k = 0, 0.01, ..., 1, from draws of hut mortality
 # from a model average of the joint model's scenarios across both of Nash's
 # forms (mint_sim's main draw set, bma_both_forms): sim_<simulator> the
-# posterior-median curves; and sim_<simulator>_draws every posterior draw of
+# posterior-mean curves; and sim_<simulator>_draws every posterior draw of
 # every stratum as its own setting, equally likely, so that panel C's
 # probability also averages over the curves' posterior
 sim_dir <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/results"
@@ -493,9 +493,12 @@ for (simulator in c("malariasimple", "malariasimulation")) {
   stopifnot(readRDS(file)$draw_set == "bma_both_forms")
   model <- paste0("sim_", simulator)
   sim_models <- c(sim_models, model)
+  # the posterior-MEAN curves, consistent with A and B's posterior means: a
+  # median of the model average lands on full reversion's point mass (e_d
+  # exactly 1, about 40% of draws), which flattens B's break-even line
   curve_points[[model]] <- stratum_curves %>%
     group_by(prevalence, setting = stratum, susceptibility = k) %>%
-    summarise(effectiveness = median(e), threshold = median(threshold),
+    summarise(effectiveness = mean(e), threshold = mean(threshold),
               .groups = "drop")
   curve_points[[paste0(model, "_draws")]] <- stratum_curves %>%
     transmute(prevalence, setting = paste(stratum, draw),
@@ -673,7 +676,7 @@ cat(sprintf("%.0f: %s", 100 * prevalence_break_even$prevalence,
             if_else(prevalence_break_even$k_star < 1,
                     sprintf("%.1f", 100 * prevalence_break_even$k_star),
                     "none")), sep = "\n")
-# the same for the simulation models' posterior-median curves (PfPR2-10)
+# the same for the simulation models' posterior-mean curves (PfPR2-10)
 for (model in sim_models) {
   k_star <- curve_points[[model]] %>%
     group_by(prevalence, susceptibility) %>%
@@ -1052,7 +1055,7 @@ epi_impact_figure <- function(model, model_c = model) {
 # Churcher et al. 2024's on clinical cases; drawn at three quarters of the
 # size, so the text is larger
 figure_files <- c(churcher_cases_prevalence = "figures/epi_impact.png")
-# the simulation models (test): A and B from the posterior-median curves, C
+# the simulation models (test): A and B from the posterior-mean curves, C
 # from all the draws
 for (model in sim_models) {
   figure_files[[model]] <- paste0("figures/epi_impact_", model, ".png")
