@@ -85,6 +85,21 @@ effectiveness_curves <- ggplot(
     size = 3,
     colour = grey(0.4)
   ) +
+  # which nets are more cost-effective on either side of the line, as in
+  # panel B of the epi impact figure, in the corners the curves leave clear:
+  # top left above it, bottom right below it
+  annotate(
+    "text",
+    x = c(0, 1),
+    y = c(1, 0),
+    label = c("Pyrethroid-only\nmore\ncost-effective",
+              "Dual-AI\nmore\ncost-effective"),
+    hjust = c(0, 1),
+    vjust = c(1, 0),
+    size = 2.6,
+    lineheight = 0.9,
+    colour = grey(0.4)
+  ) +
   # each prevalence's break-even susceptibility, labelled at the foot of its
   # line
   geom_segment(
