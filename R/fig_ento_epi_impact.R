@@ -465,6 +465,46 @@ curve_points <- list(
   )
 )
 
+# Test (sim-curves branch, not for the paper): effectiveness curves from our
+# own transmission simulations in place of MINT's tables
+# (/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim, curves.R), for
+# each simulator whose curves exist. Each stratum (MINT's biting and
+# seasonality settings) at each prevalence (PfPR2-10, at MINT's levels) is a
+# setting, its curves on k = 0, 0.01, ..., 1, from the joint model's hut
+# mortality: sim_<simulator> the posterior-median curves; and
+# sim_<simulator>_draws every posterior draw of every stratum as its own
+# setting, equally likely, so that panel C's probability also averages over
+# the curves' posterior. Hut mortality from the joint model's logistic
+# general scenario (F), or (suffix _bma) a model average of the logistic
+# scenarios
+sim_dir <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/results"
+sim_models <- character()
+for (sim in c("malariasimple", "malariasimulation",
+              "malariasimple_bma", "malariasimulation_bma")) {
+  simulator <- str_remove(sim, "_bma$")
+  file <- file.path(sim_dir, simulator,
+                    paste0("curves", str_remove(sim, "^[a-z]+"), ".rds"))
+  if (!file.exists(file)) {
+    next
+  }
+  stratum_curves <- readRDS(file)$stratum_curves %>%
+    mutate(
+      prevalence = mint_prevalences[match(round(prevalence, 6),
+                                          round(mint_prevalences, 6))],
+      threshold = break_even * e_d
+    )
+  stopifnot(!anyNA(stratum_curves$prevalence))
+  model <- paste0("sim_", sim)
+  sim_models <- c(sim_models, model)
+  curve_points[[model]] <- stratum_curves %>%
+    group_by(prevalence, setting = stratum, susceptibility = k) %>%
+    summarise(effectiveness = median(e), threshold = median(threshold),
+              .groups = "drop")
+  curve_points[[paste0(model, "_draws")]] <- stratum_curves %>%
+    transmute(prevalence, setting = paste(stratum, draw),
+              susceptibility = k, effectiveness = e, threshold)
+}
+
 # a model's curves (its column `column`) at k, for each prevalence band: k x
 # the band's settings
 band_curves <- function(model, k, column = "effectiveness") {
@@ -636,6 +676,20 @@ cat(sprintf("%.0f: %s", 100 * prevalence_break_even$prevalence,
             if_else(prevalence_break_even$k_star < 1,
                     sprintf("%.1f", 100 * prevalence_break_even$k_star),
                     "none")), sep = "\n")
+# the same for the simulation models' posterior-median curves (PfPR2-10)
+for (model in sim_models) {
+  k_star <- curve_points[[model]] %>%
+    group_by(prevalence, susceptibility) %>%
+    summarise(effectiveness = mean(effectiveness),
+              threshold = mean(threshold), .groups = "drop") %>%
+    group_by(prevalence) %>%
+    summarise(k_star = break_even_susceptibility(
+      susceptibility, effectiveness - threshold))
+  cat("\nThe same,", model, "(median curves; prevalence PfPR2-10, %):\n")
+  cat(sprintf("%.0f: %s", 100 * k_star$prevalence,
+              if_else(k_star$k_star < 1, sprintf("%.1f", 100 * k_star$k_star),
+                      "none")), sep = "\n")
+}
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, under each model
@@ -980,11 +1034,12 @@ better_buy_legend <- function() {
 }
 
 # the figure under an effectiveness model: A and B side by side above, each
-# 3.5 by 2.7, and C below, 7 by 7, its legend in the Atlantic
-epi_impact_figure <- function(model) {
+# 3.5 by 2.7, and C below, 7 by 7, its legend in the Atlantic; C under
+# model_c (for the simulation models, their draws)
+epi_impact_figure <- function(model, model_c = model) {
   coverage_panel(model) +
     effectiveness_panel(model) +
-    better_buy_panel(model) +
+    better_buy_panel(model_c) +
     inset_element(better_buy_legend(), left = -0.085, bottom = 0.14,
                   right = 0.275, top = 0.405, align_to = "panel",
                   ignore_tag = TRUE) +
@@ -1000,10 +1055,16 @@ epi_impact_figure <- function(model) {
 # Churcher et al. 2024's on clinical cases; drawn at three quarters of the
 # size, so the text is larger
 figure_files <- c(churcher_cases_prevalence = "figures/epi_impact.png")
+# the simulation models (test): A and B from the posterior-median curves, C
+# from all the draws
+for (model in sim_models) {
+  figure_files[[model]] <- paste0("figures/epi_impact_", model, ".png")
+}
 for (model in names(figure_files)) {
+  model_c <- if (model %in% sim_models) paste0(model, "_draws") else model
   ggsave(
     filename = figure_files[[model]],
-    plot = epi_impact_figure(model),
+    plot = epi_impact_figure(model, model_c),
     bg = "white",
     width = 7,
     height = 9.7,
