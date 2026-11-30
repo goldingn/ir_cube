@@ -470,20 +470,16 @@ curve_points <- list(
 # (/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim, curves.R), for
 # each simulator whose curves exist. Each stratum (MINT's biting and
 # seasonality settings) at each prevalence (PfPR2-10, at MINT's levels) is a
-# setting, its curves on k = 0, 0.01, ..., 1, from the joint model's hut
-# mortality: sim_<simulator> the posterior-median curves; and
-# sim_<simulator>_draws every posterior draw of every stratum as its own
-# setting, equally likely, so that panel C's probability also averages over
-# the curves' posterior. Hut mortality from the joint model's logistic
-# general scenario (F), or (suffix _bma) a model average of the logistic
-# scenarios
+# setting, its curves on k = 0, 0.01, ..., 1, from draws of hut mortality
+# from a model average of the joint model's logistic scenarios (mint_sim's
+# main draw set, bma_logistic): sim_<simulator> the
+# posterior-median curves; and sim_<simulator>_draws every posterior draw of
+# every stratum as its own setting, equally likely, so that panel C's
+# probability also averages over the curves' posterior
 sim_dir <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/results"
 sim_models <- character()
-for (sim in c("malariasimple", "malariasimulation",
-              "malariasimple_bma", "malariasimulation_bma")) {
-  simulator <- str_remove(sim, "_bma$")
-  file <- file.path(sim_dir, simulator,
-                    paste0("curves", str_remove(sim, "^[a-z]+"), ".rds"))
+for (simulator in c("malariasimple", "malariasimulation")) {
+  file <- file.path(sim_dir, simulator, "curves.rds")
   if (!file.exists(file)) {
     next
   }
@@ -494,7 +490,8 @@ for (sim in c("malariasimple", "malariasimulation",
       threshold = break_even * e_d
     )
   stopifnot(!anyNA(stratum_curves$prevalence))
-  model <- paste0("sim_", sim)
+  stopifnot(readRDS(file)$draw_set == "bma_logistic")
+  model <- paste0("sim_", simulator)
   sim_models <- c(sim_models, model)
   curve_points[[model]] <- stratum_curves %>%
     group_by(prevalence, setting = stratum, susceptibility = k) %>%
