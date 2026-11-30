@@ -125,42 +125,60 @@ mint_settings <- mint_runs %>%
   ungroup()
 stopifnot(nrow(mint_settings) == 56 * 6)
 
-# The smoothing's uncertainty: n_draws draws of each setting's effectiveness
-# at each k (rows of `settings`, mint_settings by setting then k), from
-# draws of its smoothed cases on the log scale, normal around them with their
-# standard errors. With nets, that of the quadratic's fitted value at 60%
-# use, from the residual SD pooled over the setting's six fits (the same
-# design, the nine uses, in each); without nets, that of the mean of the
-# setting's six simulations
-mint_smoothing_draws <- function(n_draws = 2000, seed = 2026) {
+# The simulations' noise: the SD of one simulation's log cases (one row of
+# MINT's tables), with nets the residual SD of the quadratics, pooled over
+# the setting's six fits; without nets the SD of the setting's six
+# simulations
+mint_noise <- mint_runs %>%
+  group_by(across(all_of(mint_keys)), susceptibility) %>%
+  summarise(
+    residual_var = summary(mint_use_fit(pick(everything())))$sigma^2,
+    none_log = log(meanCases[intervention == "none"]),
+    .groups = "drop_last"
+  ) %>%
+  summarise(
+    nets_sd = sqrt(mean(residual_var)),
+    none_sd = sd(none_log),
+    .groups = "drop"
+  )
+
+# n_draws draws of each setting's effectiveness at each k (rows of
+# `settings`, mint_settings by setting then k), from draws of its cases on
+# the log scale, normal around them. Smoothed: around the smoothed cases,
+# with their standard errors, the quadratic's fitted value at 60% use (the
+# same design, the nine uses, in every fit) and the mean of six simulations;
+# otherwise around each simulation's cases, with its noise (mint_noise)
+mint_effectiveness_draws <- function(smoothed = TRUE, n_draws = 2000,
+                                     seed = 2026) {
   use_levels <- sort(unique(mint_runs$netUse[mint_runs$intervention == "llin"]))
   design <- cbind(1, use_levels, use_levels^2)
   at_06 <- c(1, 0.6, 0.6^2)
   fit_se_factor <- sqrt(drop(at_06 %*% solve(crossprod(design), at_06)))
-  smoothing_se <- mint_runs %>%
-    group_by(across(all_of(mint_keys)), susceptibility) %>%
-    summarise(
-      residual_var = summary(mint_use_fit(pick(everything())))$sigma^2,
-      none_log = log(meanCases[intervention == "none"]),
-      .groups = "drop_last"
-    ) %>%
-    summarise(
-      nets_se = sqrt(mean(residual_var)) * fit_se_factor,
-      none_se = sd(none_log) / sqrt(n()),
-      .groups = "drop"
-    )
   settings <- mint_settings %>%
-    left_join(smoothing_se, by = mint_keys) %>%
+    left_join(mint_noise, by = mint_keys) %>%
     arrange(setting, susceptibility)
   n_settings <- max(settings$setting)
   set.seed(seed)
-  none_draws <- exp(log(settings$none_cases_smoothed) +
-                      settings$none_se *
-                      matrix(rnorm(n_settings * n_draws),
-                             n_settings)[settings$setting, ])
-  nets_draws <- exp(log(settings$nets_cases_smoothed) +
-                      settings$nets_se *
-                      matrix(rnorm(nrow(settings) * n_draws), nrow(settings)))
+  if (smoothed) {
+    # one draw of a setting's no-net mean, shared by its k
+    none_z <- matrix(rnorm(n_settings * n_draws), n_settings)[settings$setting, ]
+    none_draws <- exp(log(settings$none_cases_smoothed) +
+                        settings$none_sd / sqrt(6) * none_z)
+    nets_draws <- exp(log(settings$nets_cases_smoothed) +
+                        settings$nets_sd * fit_se_factor *
+                        matrix(rnorm(nrow(settings) * n_draws),
+                               nrow(settings)))
+  } else {
+    # each k's no-net simulation its own
+    none_draws <- exp(log(settings$none_cases) +
+                        settings$none_sd *
+                        matrix(rnorm(nrow(settings) * n_draws),
+                               nrow(settings)))
+    nets_draws <- exp(log(settings$nets_cases) +
+                        settings$nets_sd *
+                        matrix(rnorm(nrow(settings) * n_draws),
+                               nrow(settings)))
+  }
   effect_draws <- none_draws - nets_draws
   at_k1 <- which(settings$susceptibility == 1)[settings$setting]
   list(settings = settings,

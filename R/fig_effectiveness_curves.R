@@ -14,7 +14,7 @@ source("R/net_effectiveness.R")
 # draws of the settings' effectiveness from the smoothing's uncertainty
 # (R/net_effectiveness.R), carried through to their means by prevalence, and
 # the means' k*
-smoothing_draws <- mint_smoothing_draws()
+smoothing_draws <- mint_effectiveness_draws()
 settings <- smoothing_draws$settings
 effectiveness_draws <- smoothing_draws$effectiveness
 # the means by prevalence (8 settings each), rows by prevalence then k,
@@ -154,7 +154,7 @@ effectiveness_curves <- ggplot(
     legend.key.width = unit(0.5, "cm")
   ) +
   guides(
-    colour = guide_legend(nrow = 1, title.position = "top")
+    colour = guide_legend(nrow = 1, title.position = "left")
   )
 
 # drawn at three quarters of the size, as the epi impact figure

@@ -4,9 +4,10 @@
 #   figures/mint_smoothing_fits.png  cases against net use in each setting
 #     and k, with the quadratic fits; the simulations without nets at net use
 #     0, their mean as a cross
-#   figures/mint_smoothing_effectiveness.png  each setting's effectiveness,
-#     unsmoothed and smoothed, with the 95% interval of the smoothing's
-#     uncertainty (mint_smoothing_draws())
+#   figures/mint_smoothing_effectiveness.png  each setting's effectiveness:
+#     unsmoothed, with its 95% interval from the simulations' noise; and
+#     smoothed, with the 95% interval of the smoothing's uncertainty
+#     (mint_effectiveness_draws())
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
@@ -111,13 +112,16 @@ fits_plot <- ggplot(
 
 save_landscape("figures/mint_smoothing_fits.png", fits_plot)
 
-# each setting's effectiveness, unsmoothed and smoothed, and the smoothed
-# one's 95% interval
-smoothing_draws <- mint_smoothing_draws()
-smoothing_interval <- smoothing_draws$settings %>%
-  select(all_of(mint_keys), susceptibility) %>%
-  mutate(lower = apply(smoothing_draws$effectiveness, 1, quantile, 0.025),
-         upper = apply(smoothing_draws$effectiveness, 1, quantile, 0.975))
+# each setting's effectiveness, unsmoothed and smoothed, with their 95%
+# intervals
+interval_95 <- function(draws) {
+  draws$settings %>%
+    select(all_of(mint_keys), susceptibility) %>%
+    mutate(lower = apply(draws$effectiveness, 1, quantile, 0.025),
+           upper = apply(draws$effectiveness, 1, quantile, 0.975))
+}
+smoothing_interval <- interval_95(mint_effectiveness_draws())
+unsmoothed_interval <- interval_95(mint_effectiveness_draws(smoothed = FALSE))
 effectiveness <- mint_settings %>%
   select(all_of(mint_keys), susceptibility,
          Unsmoothed = effectiveness_unsmoothed,
@@ -148,8 +152,20 @@ effectiveness_plot <- ggplot(
     linewidth = 0.3,
     linetype = 2
   ) +
-  geom_line(linewidth = 0.5) +
-  # the simulations as points, the smoothed curve as a line
+  # the smoothed curve as a line, the simulations as points with their
+  # intervals
+  geom_line(
+    data = setting_panels(filter(effectiveness, version == "Smoothed")),
+    linewidth = 0.5
+  ) +
+  geom_errorbar(
+    data = setting_panels(unsmoothed_interval),
+    aes(x = susceptibility, ymin = lower, ymax = upper),
+    inherit.aes = FALSE,
+    colour = grey(0.6),
+    width = 0,
+    linewidth = 0.4
+  ) +
   geom_point(
     data = setting_panels(filter(effectiveness, version == "Unsmoothed")),
     size = 1.1
@@ -167,6 +183,7 @@ effectiveness_plot <- ggplot(
   ) +
   scale_colour_manual(
     values = c(Unsmoothed = grey(0.6), Smoothed = "black"),
+    breaks = c("Unsmoothed", "Smoothed"),
     name = NULL
   ) +
   theme_settings
