@@ -1,23 +1,13 @@
 # The relative effectiveness of a pyrethroid-only net against bioassay
 # mortality in the epi impact figure (R/fig_ento_epi_impact.R): Churcher et
 # al. 2024's MINT simulations on clinical cases, the mean of the settings of
-# each prevalence, as the figure's panels A and B average them; and for
-# comparison, the settings' medians on the log-odds of prevalence, under
-# Churcher et al. and Symons et al. With the break-even effectiveness at the
-# mean delivery cost, and where each curve crosses it (its break-even
-# susceptibility k*). For the supplement, alongside figures/epi_impact.png
+# each prevalence, as the figure's panels A and B average them. With the
+# break-even effectiveness at the mean delivery cost, and where each curve
+# crosses it (its break-even susceptibility k*), marked and labelled. For the
+# supplement, alongside figures/epi_impact.png
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
-
-# the settings' means by prevalence in a single-hue ramp, not the net type
-# colours of the epi impact figure; the comparisons in grey (Symons et al.'s
-# dashed)
-model_labels <- c(churcher = "Churcher et al., log-odds of prevalence",
-                  symons = "Symons et al., log-odds of prevalence")
-model_cols <- c(churcher = grey(0.45),
-                symons = grey(0.45))
-model_lines <- c(churcher = 1, symons = 2)
 
 # the mean of the settings of each prevalence (in children under 5), and
 # where it crosses the break-even
@@ -29,12 +19,18 @@ prevalence_k_star <- prevalence_curves %>%
   group_by(prevalence) %>%
   summarise(k_star = susceptibility_at(
     approxfun(susceptibility, effectiveness), break_even
-  ))
+  )) %>%
+  # each marked by a line down from the break-even, to a label at its foot,
+  # to its right: the highest k* highest, so no line crosses another's label
+  arrange(desc(k_star)) %>%
+  mutate(label = sprintf("%.0f%% prevalence: %.1f%%", 100 * prevalence,
+                         100 * k_star),
+         label_y = seq(0.45, by = -0.06, length.out = n()))
+
+# the prevalences in a single-hue ramp, not the net type colours of the epi
+# impact figure
 prevalence_cols <- setNames(RColorBrewer::brewer.pal(9, "OrRd")[3:9],
                             unique(prevalence_curves$prevalence))
-
-comparisons <- c("churcher", "symons")
-curves <- bind_rows(effectiveness_points[comparisons], .id = "model")
 
 # the spread of the break-even susceptibility on clinical cases across the
 # MINT settings: each setting's k*, from its own curve, 10th to 90th
@@ -50,7 +46,8 @@ k_star_spread <- quantile(setting_k_star$k_star, c(0.1, 0.9))
 effectiveness_curves <- ggplot(
   mapping = aes(
     x = susceptibility,
-    y = effectiveness
+    y = effectiveness,
+    colour = factor(prevalence)
   )
 ) +
   geom_hline(
@@ -68,32 +65,28 @@ effectiveness_curves <- ggplot(
     size = 3,
     colour = grey(0.4)
   ) +
-  geom_line(
-    data = curves,
-    aes(linetype = model),
-    colour = model_cols[curves$model],
+  # each prevalence's break-even susceptibility, labelled at the foot of its
+  # line
+  geom_segment(
+    data = prevalence_k_star,
+    aes(x = k_star, xend = k_star, y = label_y, yend = break_even),
+    linetype = 3,
     linewidth = 0.6
   ) +
-  # where the comparisons cross the break-even
-  annotate(
-    "point",
-    x = break_even_susceptibility[comparisons],
-    y = break_even,
-    shape = 21,
-    colour = model_cols[comparisons],
-    fill = "white",
-    size = 2,
-    stroke = 0.8
+  geom_text(
+    data = prevalence_k_star,
+    aes(x = k_star + 0.008, y = label_y, label = label),
+    hjust = 0,
+    size = 2.6,
+    colour = grey(0.25)
   ) +
   geom_line(
     data = prevalence_curves,
-    aes(colour = factor(prevalence)),
     linewidth = 0.9
   ) +
   # the simulated levels of resistance
   geom_point(
     data = prevalence_curves,
-    aes(colour = factor(prevalence)),
     size = 1.2
   ) +
   # the settings' spread of the break-even susceptibility on clinical cases
@@ -105,10 +98,9 @@ effectiveness_curves <- ggplot(
     width = 0.04,
     orientation = "y"
   ) +
-  # where each prevalence's mean crosses the break-even
   geom_point(
     data = prevalence_k_star,
-    aes(x = k_star, y = break_even, colour = factor(prevalence)),
+    aes(x = k_star, y = break_even),
     shape = 21,
     fill = "white",
     size = 2,
@@ -132,33 +124,19 @@ effectiveness_curves <- ggplot(
   ) +
   scale_colour_manual(
     values = prevalence_cols,
-    labels = function(prevalence) sprintf("%.0f%%", 100 * as.numeric(prevalence)),
-    name = "Churcher et al., clinical cases, the settings' mean at prevalence"
-  ) +
-  scale_linetype_manual(
-    values = model_lines,
-    labels = model_labels,
-    breaks = names(model_labels),
-    name = NULL
+    labels = function(prevalence) {
+      sprintf("%.0f%%", 100 * as.numeric(prevalence))
+    },
+    name = "Prevalence"
   ) +
   theme_minimal() +
-  # the legends below, one above the other, clear of the curves and the
-  # break-even marks
+  # the legend below, clear of the curves and the break-even marks
   theme(
     legend.position = "bottom",
-    legend.box = "vertical",
-    legend.box.just = "left",
-    legend.key.width = unit(1, "cm"),
-    legend.spacing.y = unit(0.1, "cm")
+    legend.key.width = unit(0.5, "cm")
   ) +
   guides(
-    colour = guide_legend(nrow = 1, order = 1, title.position = "top",
-                          keywidth = unit(0.5, "cm")),
-    linetype = guide_legend(
-      ncol = 1,
-      order = 2,
-      override.aes = list(colour = model_cols[names(model_labels)])
-    )
+    colour = guide_legend(nrow = 1, title.position = "top")
   )
 
 # drawn at three quarters of the size, as the epi impact figure
@@ -167,7 +145,7 @@ ggsave(
   plot = effectiveness_curves,
   bg = "white",
   width = 7,
-  height = 6.5,
+  height = 6,
   scale = 0.75,
   dpi = 400
 )
