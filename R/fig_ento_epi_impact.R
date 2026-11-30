@@ -471,8 +471,8 @@ curve_points <- list(
 # each simulator whose curves exist. Each stratum (MINT's biting and
 # seasonality settings) at each prevalence (PfPR2-10, at MINT's levels) is a
 # setting, its curves on k = 0, 0.01, ..., 1, from draws of hut mortality
-# from a model average of the joint model's logistic scenarios (mint_sim's
-# main draw set, bma_logistic): sim_<simulator> the
+# from a model average of the joint model's scenarios across both of Nash's
+# forms (mint_sim's main draw set, bma_both_forms): sim_<simulator> the
 # posterior-median curves; and sim_<simulator>_draws every posterior draw of
 # every stratum as its own setting, equally likely, so that panel C's
 # probability also averages over the curves' posterior
@@ -490,7 +490,7 @@ for (simulator in c("malariasimple", "malariasimulation")) {
       threshold = break_even * e_d
     )
   stopifnot(!anyNA(stratum_curves$prevalence))
-  stopifnot(readRDS(file)$draw_set == "bma_logistic")
+  stopifnot(readRDS(file)$draw_set == "bma_both_forms")
   model <- paste0("sim_", simulator)
   sim_models <- c(sim_models, model)
   curve_points[[model]] <- stratum_curves %>%
