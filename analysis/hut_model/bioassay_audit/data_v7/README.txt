@@ -133,6 +133,7 @@ Nick's decision, a quote and its location; build_audit.py applies them after the
     deltamethrin row pooling 132/105 and 118/118 (250/223), as rule 6 (hut counts pool both species).
   - Flags only: dual_w28 Nov-23 tests (Oruni 2024 Fig. 4) text_figure_conflict -> _resolved (kept; the Methods sentence is a
     known inconsistency of the paper); dual_w1 conflict(oumbouke2019b) -> conflict_resolved (32% kept as printed).
-  - Not changed (Nick): Bayili 2017 values; dual_w31's 2019 bioassays (still open).
+  - Not changed (Nick): Bayili 2017 values; dual_w31's (Sanou 2026, Tiefora) 2019 bioassays, kept (resolved by Nick 4 Dec;
+    the trial year is not changed: evidence with Nick). No values or flags change, so no changes.csv row.
 Products: share_v1/products/product_key.R now reads this folder's arms.csv; LifeNet appended as product 21
 (product_index.csv); procurement/survey_product_weights.R maps the survey's Lifenet brand to it.
