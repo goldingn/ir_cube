@@ -397,12 +397,18 @@ def agent_flags(x):
     return [f.replace("_", " ") for f in (x or "").split(";") if f.strip() and f not in ("new_pyrethroid", "new_row")]
 new_bio = []
 matched = set()
-# a new row whose N is not printed keeps the id it was given on 1 Dec (when N was entered as 50): the model data's
-# test_id of the row built from it
+# a new or digitised row whose N is not printed keeps the id it was given on 1 Dec (when N was entered as 50): the model
+# data's test_id of the row built from it, or for a test the model data drop, data_v5's decision key
+SRC_ROW = r"(?:bioassays_all|digitised) row \d+"
 ext_id = {}
+for r in rd(f"{V7}/decisions.csv"):
+    if r["table"] == "bioassays" and r["key"].startswith("BA-") and "+" not in r["key"]:
+        for k in re.findall(SRC_ROW, r["note"]):
+            ext_id[k] = r["key"]
 for b in rd(f"{V7}/bioassays.csv"):
-    for k in re.findall(r"bioassays_all row (\d+)", b["source"]):
-        ext_id[int(k)] = b["test_id"]
+    parts = b["test_id"].split("+")
+    for i, k in enumerate(re.findall(SRC_ROW, b["source"])):
+        ext_id[k] = parts[i] if len(parts) > 1 else b["test_id"]
 def not_printed_text(r):
     return (f"The source prints {r['pct_printed']}% mortality but not the number tested, so the extraction records N and "
             "dead as not printed (Nick, 4 Dec). ")
@@ -435,7 +441,7 @@ for k_row, r in enumerate(ALL, start=1):
         continue
     N, Dd = (None, None) if unprinted else (int(float(r["N"])), int(float(r["D"])))
     tr = trials[r["trial"]]
-    bid = ext_id[k_row] if unprinted else bio_id(r["trial"], r["insecticide"], N, Dd)
+    bid = ext_id[f"bioassays_all row {k_row}"] if unprinted else bio_id(r["trial"], r["insecticide"], N, Dd)
     if bid in obs:
         raise SystemExit(f"new bioassay id clashes: {bid}")
     fl = ["new 1 Dec: other pyrethroid"] + agent_flags(r["flags"])
@@ -463,18 +469,21 @@ def dig_crop(r):
         return f"oruni2024_Fig4-{r['insecticide']}.png"
     return {"agbevo2025": "agbevo2025_Fig2.png", "agbevo2024": "agbevo2024_Fig7.png"}[r["paper_id"]]
 for k, r in enumerate(DIG, start=1):
-    N, Dd = int(float(r["N"])), int(float(r["D"]))
+    unprinted = "N_not_printed" in r["flags"]  # since 4 Dec: N, D shown as not printed with the % read (model: imputed)
+    N, Dd = (None, None) if unprinted else (int(float(r["N"])), int(float(r["D"])))
     tr = trials[r["trial"]]
-    bid = bio_id(r["trial"], r["insecticide"], N, Dd) + f"-dig{k}"
+    bid = ext_id[f"digitised row {k}"] if unprinted else bio_id(r["trial"], r["insecticide"], N, Dd) + f"-dig{k}"
     serves = [t for t in r["serves"].split(";") if t != r["trial"]]
     fl = ["digitised 1 Dec"] + agent_flags(r["flags"]) + ([f"also serves {', '.join(serves)}"] if serves else [])
-    obs[bid] = dict(id=bid, kind="bioassay", trial=r["trial"], insecticide=r["insecticide"], N=N, D=Dd, pct=pct(Dd, N),
+    obs[bid] = dict(id=bid, kind="bioassay", trial=r["trial"], insecticide=r["insecticide"], N=N, D=Dd,
+                    pct=num(r["pct_used"]) if unprinted else pct(Dd, N),
                     site=tr["site"], year=num(tr["year"]), year_imputed=tr["year_imputed"] == "TRUE",
                     sources=f"digitised 1 Dec: {r['paper_id']}",
                     datasets=sorted({d for o2 in obs.values() if o2["trial"] == r["trial"] for d in o2["datasets"]}),
                     where=r["figure"],
                     how=f"Digitised ({r['method']} figure): read {r['read_pct']}% (reading uncertainty {r['read_uncertainty_pp']} "
-                        f"points); used {r['pct_used']}%; dead = round(% x N), N by the rule (error bars imply {r['errorbar_counts'] or 'nothing'}).",
+                        f"points); used {r['pct_used']}%; " + ("N not printed (since 4 Dec: N and dead not printed; the model imputes N)"
+                        if unprinted else "dead = round(% x N), N by the rule") + f" (error bars imply {r['errorbar_counts'] or 'nothing'}).",
                     printed=f"{r['test']}, {r['concentration']}, {r['species']}, {r['period']}", note=r["notes"], flags=fl,
                     species=r["species"], test=r["test"], added="2026-12-01", img=f"digitised/{dig_crop(r)}")
     new_bio.append((DIG_PAPER.get(r["paper_id"], r["paper_id"]), bid))
@@ -598,7 +607,8 @@ v6_dec = rd(f"{V6}/decisions.csv")
 v6_prev = {r["test_id"]: r for r in rd(f"{D}/joint_v4/data_v6/bioassays.csv")}
 imputed = {r["arm_id"]: r for r in rd(CHANGES) if r["field"] == "N/D"}
 audit = {r["test_id"]: r for r in rd(f"{D}/bioassay_audit/audit.csv")}
-ext_pct = {int(k): r["pct_printed"] for k, r in enumerate(ALL, start=1) if r["pct_printed"] not in ("", "NA")}
+src_pct = {f"bioassays_all row {k}": (r["pct_printed"], "prints") for k, r in enumerate(ALL, start=1) if r["pct_printed"] not in ("", "NA")}
+src_pct.update({f"digitised row {k}": (r["pct_used"], "figure") for k, r in enumerate(DIG, start=1) if "N_not_printed" in r["flags"]})
 def v6_note(key, starts):
     r = next((x for x in v6_dec if x["key"] == key and x["change"].startswith(starts)), None)
     if r is None:
@@ -629,19 +639,21 @@ for b in v6_bios:
         continue
     o = obs[parts[0]]
     if "N_imputed" in b["flags"]:
-        k = int(re.search(r"bioassays_all row (\d+)", b["source"]).group(1))
-        pc = num(ext_pct[k]); prev = v6_prev[b["test_id"]]
-        why = (f"the source prints {ext_pct[k]}% mortality but not the number tested (Nick, 4 Dec): the model data impute "
-               f"N = infer_sample_size({ext_pct[k]}) = {b['N']} (the IR cube data preparation's rule, R/functions.R: the number "
+        k = re.search(SRC_ROW, b["source"]).group(0)
+        pv, kind = src_pct[k]; pc = num(pv); prev = v6_prev[b["test_id"]]
+        said = (f"the source prints {pv}% mortality" if kind == "prints" else f"the figure reads {pv}% mortality")
+        why = (f"{said} but not the number tested (Nick, 4 Dec): the model data impute "
+               f"N = infer_sample_size({pv}) = {b['N']} (the IR cube data preparation's rule, R/functions.R: the number "
                f"closest to 100 in 50-200 that gives a whole number dead, else 100) and dead = round(N x % / 100) = {b['D']}; "
                f"data_v6 had {prev['N']}/{prev['D']} (" + ("data_v5 rule 4, N = lower bound x replicates of a stated range"
-               if "v5_N_range_lower_bound" in prev["flags"] else "the extraction's N = 50 default") + ", both removed)")
+               if "v5_N_range_lower_bound" in prev["flags"] else "the extraction's N = 50 default" if kind == "prints" else
+               "the digitising rule's N = 50 default") + ", now removed)")
         for f, new in (("N", int(b["N"])), ("D", int(b["D"]))):
             o.setdefault("changes", []).append(dict(field=f, old=int(prev[f]), old_model=int(prev[f]),
                                                     new=f"not printed (model: {new}, imputed)", source=why))
         o["imputed"] = dict(N=int(b["N"]), D=int(b["D"]), pct=pc,
-                            text=f"Not printed in the source. The model imputes {b['N']} tested and {b['D']} dead from the printed "
-                                 f"{ext_pct[k]}%: N = infer_sample_size({ext_pct[k]}) (the IR cube's rule: the number closest to 100 "
+                            text=f"Not printed in the source. The model imputes {b['N']} tested and {b['D']} dead from the "
+                                 f"{'printed' if kind == 'prints' else 'digitised'} {pv}%: N = infer_sample_size({pv}) (the IR cube's rule: the number closest to 100 "
                                  "in 50-200 that gives a whole number dead, else 100), dead = round(N x % / 100).")
         assert o["N"] is None and o["pct"] == pc, b["test_id"]
         o["flags"] += ["N imputed in the model"]

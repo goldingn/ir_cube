@@ -3,7 +3,7 @@
 Artifact: https://claude.ai/artifact/7RFjSBmcWa5hz5c41dciXj (private; capability `db` with default rules).
 Page source: `src/page.html` + `src/data.json`, assembled into `eht-review.html` by `build/assemble.py`.
 
-**Data shown (since 4 Dec 2026, republished 13:31 AWST, version `1796362263-69ef`):** the hut model's data,
+**Data shown (since 4 Dec 2026, republished 14:47 AWST, version `1796366824-328d`):** the hut model's data,
 `bioassay_audit/data_v7/` (see "Model data data_v7" below; from 11:36 AWST to then `joint_v4/data_v6/`)
 (arms.csv incl. untreated and field-aged arms, bioassays.csv, trials.csv). Rows on the page that data_v6 excludes are still
 listed and marked "excluded from the model" with the reason; values data_v6 changed show the model value with the change and
@@ -123,6 +123,15 @@ none). Nick's marks were kept: backup `db_backup_2026-12-04b.json` (31 obs marks
 
 Marked items changed by this rebuild: `BA-Nash_trial_8-per-50-22` and `BA-Nash_trial_8-del-50-5` (marked correct at
 12:59 AWST; their page shows "Changed after your review"); paper `koudou2011` (status Reviewed) holds them.
+
+## Digitised tests with no N (4 Dec 2026, third rebuild)
+
+Republished 4 Dec 2026 14:47 AWST (version `1796366824-328d`); backup before `db_backup_2026-12-04c.json` (36 documents,
+identical to the 13:31 backup), 36 unchanged documents after. The 18 digitised tests with no N printed or stated (Sanou
+2026: dual_w30, dual_w31; Oruni 2024: dual_w28, Nov and May 2023) show Tested and Dead as not printed with the %
+read from the figure ("Mortality (read from figure)"); the 15 in the model get the imputed box and change entries as
+above. Their ids are unchanged (from the model data's test_id, or data_v5's decision key for the three May 2023 tests).
+`changed_at` of every row changed on 4 Dec after 11:36 AWST is now this rebuild's time. No marked item changed.
 
 ## Rebuilding
 
