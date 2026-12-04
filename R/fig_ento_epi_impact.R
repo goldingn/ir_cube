@@ -499,7 +499,11 @@ sim_runs <- tribble(
   "malariasimulation", "share_spl", "curves_share_spl.rds",
   "sim_malariasimulation_spl", FALSE,
   "malariasimulation_v2", "f3a_splPDENL_v7", "curves_f3a_splPDENL_v7.rds",
-  "sim_malariasimulation_v2", TRUE
+  "sim_malariasimulation_v2", TRUE,
+  # the third design (5 Dec): net retention from durability cohorts (half-life
+  # 2.5 y, kappa 20; design_v3.R), decay fitted with those retention weights
+  "malariasimulation_v3", "f3a_splPDENL_v7_r25",
+  "curves_f3a_splPDENL_v7_r25.rds", "sim_malariasimulation_v3", TRUE
 )
 # the quantiles of the hut-model posterior at which the main figure's maps pin
 # the break-even difference: the 10th and 90th percentiles, or others given as
@@ -559,6 +563,22 @@ for (run in seq_len(nrow(sim_runs))) {
   }
 }
 map_only_models <- str_subset(names(curve_points), "_pinned_")
+# for the main figure's panel C (second design): the break-even at each pinned
+# quantile q, threshold_<lo|hi>(k) = e(k) - d_q(k), with e the posterior-mean
+# effectiveness curve (the model's) and d_q the pinned break-even difference
+# of the maps, per setting; so where the effectiveness is above it, d_q > 0
+for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
+  for (quantile_name in names(pinned_quantiles)) {
+    pinned <- curve_points[[paste0(model, "_pinned_", quantile_name)]] %>%
+      select(prevalence, setting, susceptibility, d = effectiveness)
+    curve_points[[model]] <- curve_points[[model]] %>%
+      left_join(pinned, by = c("prevalence", "setting", "susceptibility")) %>%
+      mutate("threshold_{quantile_name}" := effectiveness - d) %>%
+      select(-d)
+    stopifnot(!anyNA(curve_points[[model]][[paste0("threshold_",
+                                                   quantile_name)]]))
+  }
+}
 
 # a model's curves (its column `column`) at k, for each prevalence band: k x
 # the band's settings
@@ -732,11 +752,41 @@ panel_data <- lapply(setNames(nm = setdiff(names(curve_points),
         mean = pyrethroid + pbo + dual_ai
       ) %>%
       bind_cols(select(posterior_summary(coverage_total), lower, upper)),
-    b = posterior_summary(curve_draws(draws$basis_2000, model)) %>%
-      mutate(threshold = colMeans(curve_draws(draws$basis_2000, model,
-                                              "threshold")))
+    b = reduce(
+      intersect(paste0("threshold_", names(pinned_quantiles)),
+                names(curve_points[[model]])),
+      function(b, column) {
+        b[[column]] <- colMeans(curve_draws(draws$basis_2000, model, column))
+        b
+      },
+      .init = posterior_summary(curve_draws(draws$basis_2000, model)) %>%
+        mutate(threshold = colMeans(curve_draws(draws$basis_2000, model,
+                                                "threshold")))
+    )
   )
 })
+
+# the main figure's panel C break-evens at the maps' quantiles: check that
+# the effectiveness line minus each is the population-weighted mean of the
+# pinned difference d_q in each year (so their signs agree), and the 2025
+# values
+for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
+  b <- panel_data[[model]]$b
+  cat(sprintf("\nPanel C of the main figure under %s in 2025 (%%): effectiveness %.1f",
+              model, 100 * b$mean[b$year == 2025]))
+  for (quantile_name in names(pinned_quantiles)) {
+    threshold_q <- b[[paste0("threshold_", quantile_name)]]
+    d_mean <- colMeans(curve_draws(draws$basis_2000,
+                                   paste0(model, "_pinned_", quantile_name)))
+    stopifnot(max(abs((b$mean - threshold_q) - d_mean)) < 1e-9,
+              all(sign(b$mean - threshold_q) == sign(d_mean)))
+    cat(sprintf("; break-even at the %.0fth percentile %.1f (mean d %.2f)",
+                100 * pinned_quantiles[[quantile_name]],
+                100 * threshold_q[b$year == 2025],
+                100 * d_mean[years_plot == 2025]))
+  }
+  cat("\n")
+}
 
 # panel C: the posterior probability p that pyrethroid-only nets are the
 # better buy in each cell in 2025, that its effectiveness is above the
@@ -944,7 +994,7 @@ for (model in pbo_models) {
 }
 
 # panel B: Declining effectiveness of nets, under an effectiveness model
-effectiveness_panel <- function(model) {
+effectiveness_panel <- function(model, thresholds = "threshold") {
   panel_b_data <- panel_data[[model]]$b
 
   # split into past and future, both including the latest year of data so there is
@@ -999,19 +1049,24 @@ effectiveness_panel <- function(model) {
     # the break-even e*(D) e_d(k) at the mean delivery cost, over the same
     # population: above it, pyrethroid-only nets give more effective coverage
     # than dual-AI nets for the same budget
-    geom_line(
-      data = panel_b_data_past,
-      aes(y = threshold),
-      colour = grey(0.4),
-      linetype = 2
-    ) +
-    geom_line(
-      data = panel_b_data_future,
-      aes(y = threshold),
-      colour = grey(0.4),
-      linetype = 2,
-      alpha = 0.5
-    ) +
+    # (or the break-evens named in thresholds, each so drawn)
+    lapply(thresholds, function(column) {
+      list(
+        geom_line(
+          data = panel_b_data_past,
+          aes(y = .data[[column]]),
+          colour = grey(0.4),
+          linetype = 2
+        ),
+        geom_line(
+          data = panel_b_data_future,
+          aes(y = .data[[column]]),
+          colour = grey(0.4),
+          linetype = 2,
+          alpha = 0.5
+        )
+      )
+    }) +
     # which nets are more cost-effective on either side of the line, in the
     # corners the effectiveness leaves clear: top right above it, bottom left
     # below it; on three lines, so the top one stays clear of the line
@@ -1043,16 +1098,19 @@ effectiveness_panel <- function(model) {
 # design: the ratio of the effective coverage of dual-AI to pyrethroid-only
 # nets, e_d(k) / e(k), against bioassay mortality k, at the mean PfPR2-10 in
 # 2000 over the population at risk in 2025 (about 50%); the spread over the
-# hut-model draws (strata averaged) as a 95% band and the 25% and 75%
-# quantiles as lines, pointwise in k; the break-even 1 / e*(D) dotted, above
-# which dual-AI nets are more cost-effective; and where each quantile line
-# crosses it, a dashed line to the x axis labelled with k. From
+# hut-model draws (strata averaged) as a 95% band and, dashed, the quantiles
+# ratio_quantiles as lines (by default 75% and 25%; in the main figure those
+# that match its maps), pointwise in k; the break-even 1 / e*(D) dotted,
+# above which dual-AI nets are more cost-effective; and where each quantile
+# line crosses it, a dashed line to the x axis labelled with k. From
 # ~/ir_cube_checks/2026-11-30_epi_impact/dual_ai/fig5_v2/ratio_panel.R
-# (ratio_quantiles_<draw set>.csv: k, lo95, q25, q75, hi95, prevalence;
-# ratio_crossings_<draw set>.csv: quantity, value for threshold, prevalence,
-# cross_q25, cross_q75). Styled as panel B
-ratio_panel <- function(draw_set) {
-  folder <- file.path(sim_dir, "malariasimulation_v2")
+# (ratio_quantiles_<draw set>.csv: k, lo95, q10, q25, q75, q90, hi95,
+# prevalence; ratio_crossings_<draw set>.csv: quantity, value for threshold,
+# prevalence, cross_q10, ..., cross_q90). Styled as panel B
+ratio_panel <- function(draw_set, results_folder = "malariasimulation_v2",
+                        ratio_quantiles = c(0.75, 0.25)) {
+  columns <- paste0("q", round(100 * ratio_quantiles))
+  folder <- file.path(sim_dir, results_folder)
   quantiles <- read_csv(file.path(folder, paste0("ratio_quantiles_", draw_set,
                                                  ".csv")),
                         show_col_types = FALSE)
@@ -1061,8 +1119,9 @@ ratio_panel <- function(draw_set) {
                         show_col_types = FALSE)
   threshold <- crossings$value[crossings$quantity == "threshold"]
   stopifnot(isTRUE(all.equal(threshold, 1 / break_even, tolerance = 1e-6)))
+  stopifnot(all(columns %in% names(quantiles)))
   drops <- crossings %>%
-    filter(quantity %in% c("cross_q25", "cross_q75"), !is.na(value)) %>%
+    filter(quantity %in% paste0("cross_", columns), !is.na(value)) %>%
     transmute(k = value)
   ggplot(quantiles, aes(x = k)) +
     geom_ribbon(
@@ -1070,8 +1129,10 @@ ratio_panel <- function(draw_set) {
       fill = "#B7CDB0",
       alpha = 0.6
     ) +
-    geom_line(aes(y = q25), colour = dual_ai_col, linewidth = 0.5) +
-    geom_line(aes(y = q75), colour = dual_ai_col, linewidth = 0.5) +
+    # the quantile lines styled as panel C's break-even line
+    lapply(columns, function(column) {
+      geom_line(aes(y = .data[[column]]), colour = grey(0.4), linetype = 2)
+    }) +
     geom_hline(yintercept = threshold, colour = grey(0.4), linetype = 3) +
     geom_segment(
       data = drops,
@@ -1328,22 +1389,32 @@ better_buy_legend <- function() {
 # overhang to the left of the map. The legend's place is set so that it has
 # the size and place relative to the map that it has in epi_impact_figure()
 pinned_heights <- c(1.14, 0.95, 1.14)
+pinned_map_width <- 4.46
 epi_impact_pinned_figure <- function(model) {
   # A's axis title next to its axis, as in epi_impact_figure(), not aligned
   # with the panels' below it; A's empty x axis title dropped, so that its
   # space does not separate A from B
   free(coverage_panel(model) + labs(x = NULL), type = "label", side = "l") +
-    ratio_panel(sim_runs$draw_set[sim_runs$model == model]) +
-    effectiveness_panel(model) +
+    # B: the ratio's quantiles that match the maps' (map D's lower quantile q
+    # of d is the ratio's 1 - q)
+    ratio_panel(sim_runs$draw_set[sim_runs$model == model],
+                sim_runs$folder[sim_runs$model == model],
+                ratio_quantiles = 1 - pinned_quantiles) +
+    # C's empty x axis title and bottom margin dropped, so that the maps
+    # can reach down to the bottom of its axis labels
+    # C: the break-evens at the maps' two quantiles in place of the mean's
+    (effectiveness_panel(model, paste0("threshold_", names(pinned_quantiles))) +
+       labs(x = NULL) +
+       theme(plot.margin = margin(5.5, 5.5, 0, 5.5))) +
     better_buy_panel(paste0(model, "_pinned_lo")) +
-    inset_element(better_buy_legend(), left = -0.0874, bottom = 0.1414,
-                  right = 0.2726, top = 0.4064, align_to = "panel",
+    inset_element(better_buy_legend(), left = -0.0716, bottom = 0.1446,
+                  right = 0.2713, top = 0.3988, align_to = "panel",
                   ignore_tag = TRUE) +
     better_buy_panel(paste0(model, "_pinned_hi")) +
     plot_layout(
-      design = "A#DE\nB#DE\nC#DE",
-      widths = unit(c(1.63, 0.3, 4.2487, 4.2487), "in"),
-      heights = unit(pinned_heights, "in")
+      design = "A#DE\nB#DE\nC#DE\n##DE",
+      widths = unit(c(1.63, 0.3, pinned_map_width, pinned_map_width), "in"),
+      heights = unit(c(pinned_heights, 0), "in")
     ) +
     plot_annotation(
       tag_levels = "A"
@@ -1405,8 +1476,8 @@ for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
     filename = paste0("figures/epi_impact_", model, "_pinned", pinned_suffix, ".png"),
     plot = epi_impact_pinned_figure(model),
     bg = "white",
-    width = 15.8,
-    height = 7.33,
+    width = 16.36,
+    height = 6.983,
     scale = 0.75,
     dpi = 400
   )
