@@ -2,6 +2,9 @@ bioassays_all: every eligible pyrethroid bioassay for the joint_v4 trials, not o
 4 Dec 2026 (Nick): where the source prints a % but not the number tested, N and D are NA (flag N_not_printed) and the %
 is in pct_printed; the N = 50 default is gone. The number tested is imputed in the model data (bioassay_audit/data_v7,
 bioassay_audit/impute_n.R: the IR cube's infer_sample_size()). 18 rows; no other row changed.
+4 Dec 2026 (afternoon), full-text check (bioassay_audit/fulltext_check_2026-12-04.csv): Mosha 2008, Ngufor 2016 (Sci Transl Med)
+and Adeogun 2012 rows now from the full texts (same N and D; N printed); Nash trial 24 (Tungu 2010) now N_not_printed with
+the printed 100%, which the extraction had missed. 19 rows N_not_printed.
 DATA ONLY: nothing was fitted and no existing file was changed. joint_v4/bioassays.csv (66 rows) is untouched.
 
 FILES

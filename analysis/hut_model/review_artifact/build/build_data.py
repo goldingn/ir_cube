@@ -600,6 +600,9 @@ print("time points:", sum("tp" in o for o in obs.values()), "rows with status;",
 REBUILT = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
 REBUILT_AT = REBUILT.strftime("%Y-%m-%dT%H:%M:%SZ")
 REBUILT_LABEL = (REBUILT + datetime.timedelta(hours=8)).strftime("%-d %b %Y %H:%M AWST")
+# rows changed by the 4 Dec data_v7 rebuilds (conditioned-sample drops, N not printed) keep the time of that rebuild, so a
+# later rebuild does not flag marks made since then; REBUILT_AT is for rows this build changes (full-text check below)
+V7_AT, V7_LABEL = "2026-12-04T06:46:43Z", "4 Dec 2026 14:46 AWST"
 V6 = V7  # the variable names below date from the data_v6 rebuild
 v6_arms = {r["arm_id"]: r for r in rd(f"{V6}/arms.csv")}
 v6_bios = rd(f"{V6}/bioassays.csv")
@@ -646,7 +649,9 @@ for b in v6_bios:
                f"N = infer_sample_size({pv}) = {b['N']} (the IR cube data preparation's rule, R/functions.R: the number "
                f"closest to 100 in 50-200 that gives a whole number dead, else 100) and dead = round(N x % / 100) = {b['D']}; "
                f"data_v6 had {prev['N']}/{prev['D']} (" + ("data_v5 rule 4, N = lower bound x replicates of a stated range"
-               if "v5_N_range_lower_bound" in prev["flags"] else "the extraction's N = 50 default" if kind == "prints" else
+               if "v5_N_range_lower_bound" in prev["flags"] else "Nash's imputed value, kept by data_v5 rule 2 while no "
+               "result had been located; the result was found in the full-text check of 4 Dec" if "v5_current_value_kept" in prev["flags"]
+               else "the extraction's N = 50 default" if kind == "prints" else
                "the digitising rule's N = 50 default") + ", now removed)")
         for f, new in (("N", int(b["N"])), ("D", int(b["D"]))):
             o.setdefault("changes", []).append(dict(field=f, old=int(prev[f]), old_model=int(prev[f]),
@@ -670,13 +675,13 @@ for bid, o in obs.items():
             a = audit[bid]
             o["dropped"] = (f"bioassay audit (3 Dec; data_v7): the tested mosquitoes were selected by another exposure. {a['reason']} "
                             f"{a['quote_location']}: '{a['mosquito_source_quote']}'")
-            o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+            o["changed_at"], o["changed_label"] = V7_AT, V7_LABEL
             continue
         o["dropped"] = v6_note(bid, ("dropped", "entered once", "not added"))
 for o in obs.values():  # the rows whose N the extraction now records as not printed (in the model or not)
     if o["kind"] == "bioassay" and "N not printed" in o["flags"]:
         assert o["N"] is None
-        o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+        o["changed_at"], o["changed_label"] = V7_AT, V7_LABEL
         o["datasets"] = sorted(set(o["datasets"]) | {"nimp"})
 for o in obs.values():
     if o.get("dropped"):
@@ -688,6 +693,36 @@ for o in obs.values():
     if o["trial"] == "Nash trial 13": o["flags"].append("year corrected 2012 → 2014 (data_v5 rule 13c)")
 assert sum(o["kind"] == "arm" and not o.get("dropped") for o in obs.values()) == len(v6_arms)
 assert len({p for p in in_v6}) == sum(o["kind"] == "bioassay" and not o.get("dropped") for o in obs.values())
+# --------------------------------------------------------------------------- full-text check (4 Dec 2026, afternoon)
+# Every paper re-read in full (Nick's nine PDFs for the papers read before only from abstracts or compilations:
+# ~/Dropbox/github/ir_cube/data/raw/papers/). Rows whose page content this changed get `fulltext` (shown as a box) and
+# changed_at = this build; values follow the agreed rules only (data_v7/changes.csv, bioassay_audit/audit.csv).
+FULLTEXT = {
+    "BA-Nash_trial_24-del-50-50": "Tungu 2010 prints this test's result after all (Results 'Resistance status', p. 6: 'WHO resistance "
+        "tests with deltamethrin 0.05% test papers on adults collected from huts at the start of the trial indicated that An. gambiae "
+        "was susceptible (100% mortality)'), but not the number tested. By the agreed rule N and D become not printed and the model "
+        "imputes them: 100/100 (was Nash's 50/50). Which huts (treated or untreated nets) the adults came from is not stated: the "
+        "bioassay audit keeps it as unverified.",
+    "BA-Nash_trial_12-per-100-96": "Mosha 2008 full text (PDF from Nick): Methods p. 368 confirm the abstract: the tests were on "
+        "'24-h survivors' of An. arabiensis from the verandah traps of the trial 1 huts with untreated and permethrin-treated nets. "
+        "Still excluded (conditioned sample). N = 100 is printed (Results p. 370: 96.0% (N=100)).",
+    "BA-Nash_trial_12-del-100-100": "Mosha 2008 full text (PDF from Nick): Methods p. 368 confirm the abstract: the tests were on "
+        "'24-h survivors' of An. arabiensis from the verandah traps of the trial 1 huts with untreated and permethrin-treated nets. "
+        "Still excluded (conditioned sample). N = 100 is printed (Results p. 370: 100% (N=100)).",
+    "BA-Nash_trial_16-per-100-10": "Ngufor 2016 full text (PDF from Nick): 10% after 1 h exposure (Results p. 3), four replicates of 25 "
+        "(Methods p. 10), so 100/10 as before, now from the paper. Tested adults were reared from larvae collected near the huts: "
+        "bioassay audit verdict unverified -> keep.",
+    "BA-pbo_adeogun2012_NewBussa-per-140-106": "Adeogun 2012 full text (PDF from Nick): Table 1 prints 140 (75.7%) for An. gambiae "
+        "s.s., so 140/106 as before, now from the paper (not only Churcher 2016's compilation). Tested adults were reared from larvae "
+        "collected around the hut site before the trial: audit verdict unverified -> keep. Table 1 also prints deltamethrin 0.05% "
+        "132 (79.5%) for An. gambiae s.s. and An. arabiensis tests (102, 118 at 100%), not in the model data (listed for Nick).",
+}
+for bid, text in FULLTEXT.items():
+    o = obs[bid]
+    o["fulltext"] = text
+    o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+    o["flags"].append("full-text check 4 Dec")
+    o["datasets"] = sorted(set(o["datasets"]) | {"fulltext"})
 print("model data (data_v7):", sum("dropped" in o for o in obs.values()), "excluded;", sum("changes" in o for o in obs.values()),
       "with changed values;", sum("pooled" in o for o in obs.values()), "pooled;", sum("imputed" in o for o in obs.values()),
       "N imputed; changed at", REBUILT_AT)

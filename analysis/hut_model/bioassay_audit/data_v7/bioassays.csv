@@ -17,7 +17,7 @@ Nash trial 22,permethrin,153,8,bioassays_all row 18: toe2018,0.140060452637559,B
 Nash trial 22,deltamethrin,163,4,bioassays_all row 19: toe2018,0.149181332635438,BA-Nash_trial_22-del-163-4,toe2018,derived_D
 Nash trial 23,permethrin,101,14,bioassays_all row 20: toe2018,0.140060452637559,BA-Nash_trial_23-per-101-14,toe2018,derived_D
 Nash trial 23,deltamethrin,85,29,bioassays_all row 21: toe2018,0.149181332635438,BA-Nash_trial_23-del-85-29,toe2018,derived_D
-Nash trial 24,deltamethrin,50,50,"Churcher 51: Nash trial 24 (current value; not printed in tungu2010, bioassays_all row 22)",0.149181332635438,BA-Nash_trial_24-del-50-50,tungu2010,not_in_source;v5_current_value_kept
+Nash trial 24,deltamethrin,100,100,bioassays_all row 22: tungu2010,0.149181332635438,BA-Nash_trial_24-del-50-50,tungu2010,N_not_printed;N_imputed
 Nash trial 26,permethrin,100,57,bioassays_all row 23: tungu2021,0.140060452637559,BA-Nash_trial_26-per-50-29,tungu2021,N_not_printed;N_imputed
 Nash trial 3,deltamethrin,80,15,bioassays_all row 24: asale2014,0.149181332635438,BA-Nash_trial_3-del-80-15,asale2014,
 Nash trial 3,lambda-cyhalothrin,80,29,bioassays_all row 25: asale2014,0.122363980117075,BA-Nash_trial_3-lam-80-29,asale2014,new_pyrethroid

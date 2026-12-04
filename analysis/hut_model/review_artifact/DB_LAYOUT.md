@@ -133,6 +133,18 @@ read from the figure ("Mortality (read from figure)"); the 15 in the model get t
 above. Their ids are unchanged (from the model data's test_id, or data_v5's decision key for the three May 2023 tests).
 `changed_at` of every row changed on 4 Dec after 11:36 AWST is now this rebuild's time. No marked item changed.
 
+## Full-text check (4 Dec 2026, fourth rebuild)
+
+Republished 4 Dec 2026 15:58 AWST (version `1796371082-9b2b`); backup before: `db_backup_2026-12-04d.json` (55 documents:
+47 obs, 1 groups, 7 papers; the 36 of the 14:50 backup unchanged, 19 added 15:14-15:22 AWST); all 55 unchanged after.
+Every source was re-read in full (`bioassay_audit/fulltext_check_2026-12-04.csv`). Five rows changed content and carry
+`fulltext` (a blue "Full-text check (4 Dec)" box, flag "full-text check 4 Dec", dataset tag `fulltext`, filter chip
+"Full-text check (4 Dec)") and `changed_at` = this build: `BA-Nash_trial_24-del-50-50` (N not printed, model 100/100),
+`BA-Nash_trial_12-per-100-96`, `BA-Nash_trial_12-del-100-100` (exclusion reason now from the Methods),
+`BA-Nash_trial_16-per-100-10`, `BA-pbo_adeogun2012_NewBussa-per-140-106` (source now the paper; values unchanged). None
+of them is marked. Rows changed by the earlier 4 Dec rebuilds now keep that rebuild's time (`V7_AT`, 06:46:43 UTC) rather
+than each build's, so marks made since are not flagged.
+
 ## Rebuilding
 
     python3 ../untreated/build/build_untreated.py   # untreated/data_untreated_arms.csv, data_aged_arms.csv (if the checks changed)

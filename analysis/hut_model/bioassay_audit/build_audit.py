@@ -16,9 +16,9 @@ TRIALS = {r['trial']: r for r in csv.DictReader(open(os.path.join(V6, 'trials.cs
 # paper_id -> (verdict, quote, location, reason)
 P = {
  'mosha2008': ('remove_conditioned',
-   "Anopheles arabiensis survivors collected from the verandahs of the experimental huts and tested on 0.75%-permethrin and 0.05%-deltamethrin papers",
-   "Abstract (Europe PMC PMID 18510817; full text paywalled)",
-   "Tested mosquitoes were survivors of the hut trial (collected from hut verandahs), i.e. conditioned on surviving net exposure."),
+   "Susceptibility tests on the Dondotha strain and on '24-h survivors' of An. arabiensis, collected from the verandah traps of huts in which untreated nets and permethrin-treated nets had been tested",
+   "Methods 'Study Design' (p. 368); Results 'WHO susceptibility tests' (p. 370: 96.0% (N=100), 100% (N=100)); full text (PDF supplied by Nick) read 4 Dec 2026, confirming the abstract",
+   "Tested mosquitoes were the 24-h survivors of the trial 1 hut collections (huts with untreated and permethrin-treated nets), i.e. selected by surviving net exposure and the 24 h holding."),
  'malima2013': ('unverified',
    "Confirmation of the resistance status of the wild adult mosquitoes was established during the trial by testing with alpha-cypermethrin 0.05% papers in WHO test kits",
    "Methods, study site paragraph (p. 3)",
@@ -35,8 +35,8 @@ P = {
    "Methods 'Susceptibility tests'", "Reared from larvae."),
  'ngufor2017': ('keep', "mosquitoes that emerged from larvae collected from breeding sites at the experimental hut station were tested in WHO cylinder bioassays",
    "Methods (p. 3)", "Reared from larvae."),
- 'ngufor2016stm': ('unverified', "", "Paper closed (Sci Transl Med 8:356, doi 10.1126/scitranslmed.aad3270); no open copy found; value from Nash 2021 compilation",
-   "Methods not obtainable."),
+ 'ngufor2016stm': ('keep', "we tested mosquitoes collected as larvae from breeding sites close to the experimental huts in WHO resistance kits lined with 0.75% permethrin-treated papers",
+   "Results (p. 3); Methods 'Susceptibility tests' (p. 10); full text (PDF supplied by Nick) read 4 Dec 2026", "Reared from larvae."),
  'ngufor2014b': ('keep', "samples of adult An. gambiae which emerged from larvae collected from the experimental hut site (Valley du Kou 5) were tested in WHO test kits",
    "Methods 'Susceptibility tests'", "Reared from larvae."),
  'pennetier2013': ('keep', "larvae of An. gambiae mosquito were collected twice per year ... from a wide range of breeding sites",
@@ -44,9 +44,9 @@ P = {
    "Cited source tested larva-reared adults."),
  'toe2018': ('keep', "Anopheles gambiae s.l. larvae were collected in Tengrela and VK5 and reared to adults in local insectaries",
    "Methods (p. 2)", "Reared from larvae."),
- 'tungu2010': ('unverified', "The wild adult mosquitoes were characterized for resistance by testing with deltamethin 0.05% papers in WHO test kits",
-   "Methods 'Study area and hut design'",
-   "No result printed (row is Nash's imputed 50/50); wild adults of unstated origin."),
+ 'tungu2010': ('unverified', "WHO resistance tests with deltamethrin 0.05% test papers on adults collected from huts at the start of the trial",
+   "Results 'Resistance status' (p. 6); full-text check 4 Dec 2026",
+   "Adults collected from the trial huts at the start of the trial; whether from huts with treated or untreated nets is not stated (5 of the 6 arms were treated)."),
  'tungu2021': ('keep', "WHO susceptibility tests ... were conducted against F1 progeny of mosquitoes collected from huts containing untreated nets before and during the trial",
    "Results 'Resistance status'",
    "Parents caught in untreated-net huts (no insecticide exposure); not conditioned on a treated net."),
@@ -94,7 +94,8 @@ P = {
    "Methods (p. 4)", "Reared from larvae."),
  'nounagnon2025': ('keep', "2- to 5-day-old, unfed adult F1 female mosquitoes reared from larvae collected around the experimental huts",
    "Methods; Table 1 title", "Reared from larvae."),
- 'adeogun2012': ('unverified', "", "Churcher 2016 compilation only; Adeogun 2012b not obtainable", "Methods not obtainable."),
+ 'adeogun2012': ('keep', "Prior to the commencement of the experimental hut evaluation, Anopheles and Culex larvae were collected around the field site and reared to adulthood",
+   "Methods 'Insecticide susceptibility test' (p. 34); Table 1 (p. 35); full text (PDF supplied by Nick) read 4 Dec 2026", "Reared from larvae, tested before the hut trial."),
  'alou2026': ('keep', "A subset of An. gambiae s.l. collected at the larval stage and reared until adults emerged were tested",
    "Supplementary File 1 'Insecticide susceptibility test'", "Reared from larvae."),
  'menze2018': ('keep', "Indoor resting blood-fed Anopheles mosquitoes were collected from houses at Mibellon in 2017 and forced to lay eggs to generate F1 adult mosquitoes",
@@ -164,7 +165,7 @@ imp = {r['test_id']: r for r in csv.DictReader(open(IMP))}
 with open(os.path.join(V7, 'bioassays.csv'), newline='') as f:
     lines = f.read().splitlines(keepends=True)
 hdr = next(csv.reader([lines[0]]))
-OBSOLETE = {'derived_D', 'N_default_50', 'v5_N_range_lower_bound'}
+OBSOLETE = {'derived_D', 'N_default_50', 'v5_N_range_lower_bound', 'not_in_source', 'v5_current_value_kept'}
 out, chg = [lines[0]], []
 for l in lines[1:]:
     r = dict(zip(hdr, next(csv.reader([l]))))
@@ -172,6 +173,9 @@ for l in lines[1:]:
     if m is None:
         out.append(l); continue
     assert (r['N'], r['D']) == (m['N_old'], m['D_old']), r['test_id']
+    kept = 'v5_current_value_kept' in r['flags']  # Nash trial 24: data_v5 rule 2 kept Nash's 50/50, the result found 4 Dec
+    if kept:
+        r['source'] = f"{m['from']}: {r['paper_id']}"
     tags = [t for t in r['flags'].split(';') if t and t not in OBSOLETE]
     r['flags'] = ';'.join((['N_not_printed'] if 'N_not_printed' not in tags else []) + tags + ['N_imputed'])
     r['N'], r['D'] = m['N_new'], m['D_new']
@@ -180,7 +184,8 @@ for l in lines[1:]:
     chg.append(dict(arm_id=r['test_id'], field='N/D', old=f"{m['N_old']}/{m['D_old']}", new=f"{m['N_new']}/{m['D_new']}",
                     source=f"Nick 4 Dec: N not printed ({m['pct_printed']}% {'read from the figure' if m['from'].startswith('digitised') else 'printed'}, {m['from']}); N = infer_sample_size("
                            f"{m['pct_printed']}) (R/functions.R, as the IR cube data preparation), D = round(N x % / 100); "
-                           f"data_v6 had the N = 50 default or data_v5 rule 4 (both removed)"))
+                           + ("data_v6 had Nash's imputed 50/50, kept by data_v5 rule 2 while no result had been located; full-text check 4 Dec 2026"
+                              if kept else "data_v6 had the N = 50 default or data_v5 rule 4 (both removed)")))
 assert len(chg) == len(imp), (len(chg), len(imp))
 open(os.path.join(V7, 'bioassays.csv'), 'w', newline='').write(''.join(out))
 with open(os.path.join(V7, 'changes.csv'), 'a', newline='') as f:

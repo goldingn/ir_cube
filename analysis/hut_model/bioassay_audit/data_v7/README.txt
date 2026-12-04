@@ -94,3 +94,21 @@ C. quinquefasciatus and A. arabiensis mosquitoes to insecticide test papers in W
 "Anopheles arabiensis showed 100% mortality on deltamethrin test papers in resistance tests ... (n = 100 mosquitoes
 per test)". Wild-caught, origin unstated, not stated to be hut survivors: same status as the Zeneti wild-adult tests,
 which are kept (exclusion needs evidence of conditioning).
+
+## Full-text check of every source (4 Dec 2026, afternoon)
+Every paper behind the review page's rows was read in full, including the nine read before only from abstracts or
+compilations (PDFs supplied by Nick; copies of all papers in ~/Dropbox/github/ir_cube/data/raw/papers/, INDEX.csv there;
+not in git). Values against the papers, the bioassay audit question, hut holding times and the species of the hut counts:
+one row per checked value in ../fulltext_check_2026-12-04.csv (paper, item, field, ours, paper, status, action, short
+quote, location). Only the agreed rules were applied:
+  N not printed: BA-Nash_trial_24-del-50-50 (Tungu 2010 Results p. 6 prints 100% mortality, no N; data_v5 rule 2 had kept
+    Nash's imputed 50/50 as 'no result printed'): N, D = NA in the extraction, imputed 100/100 here (changes.csv). The only
+    value change; the _v7 Stan data were rebuilt and differ from before only in that test's N_b (50 -> 100).
+  Conditioned-sample drop: Mosha 2008 confirmed from the Methods (p. 368: the tests were on "'24-h survivors' of An.
+    arabiensis, collected from the verandah traps of huts in which untreated nets and permethrin-treated nets had been
+    tested"); still dropped. N = 100 is printed (p. 370).
+  Audit verdicts (../audit.csv): Adeogun 2012 and Ngufor 2016 (Sci Transl Med) unverified -> keep (reared from larvae);
+    Tungu 2010 still unverified (adults "collected from huts at the start of the trial", which huts not stated).
+  Adeogun 2012's 140/106 and Ngufor 2016's 100/10 are now from the papers (Table 1; Results + Methods 4 x 25): same values.
+No arm, trial or other bioassay value changed. Items the rules do not settle are listed for Nick in the check's report
+(action for_Nick in the CSV), not applied.

@@ -114,15 +114,16 @@ for sp, ins, n, lab in [("An. gambiae (s.s.)", "permethrin", 164, "Permethrin 0.
         f"Table 1, block '{sp.split(' (')[0]}', row '{lab}', columns 'No. of mosquitoes tested (n)' and '24 h Mortality' (100)", True,
         (ins, n, n), notes="100% of N printed, so D = N exactly.")
 
-# ---- Nash trial 12: Mosha 2008 (paywalled); the open abstract gives the %
-SP = "An. arabiensis (survivors collected from the verandahs of the experimental huts)"
+# ---- Nash trial 12: Mosha 2008 (full text read 4 Dec 2026, PDF supplied by Nick)
+SP = "An. arabiensis ('24-h survivors' from the verandah traps of the trial 1 huts with untreated and permethrin-treated nets)"
 for ins, pct, conc in [("permethrin", 96, "0.75%"), ("deltamethrin", 100, "0.05%")]:
-    row("Nash trial 12", ins, 100, pct, SP, "not printed in the abstract (trial year 2005 is Nash's estimate)", conc, "WHO tube", "mosha2008",
-        "abstract (Europe PMC, PMID 18510817): '...tested on 0.75%-permethrin and 0.05%-deltamethrin papers, in WHO susceptibility kits, "
-        "showed mortalities of 96% and 100%'; N = 100 from Nash 2021 Database A1 trial 12 (Bioassay_N_known = 1)", False,
-        (ins, 100, pct), flags="not_checkable;N_from_compilation;hut_survivors",
-        notes="Paper paywalled (Ann Trop Med Parasitol 102:367); only the abstract is open. The % agree with the existing row; N cannot be "
-              "checked. The tested mosquitoes were survivors caught in the hut verandahs, not a random sample of the population.")
+    row("Nash trial 12", ins, 100, pct, SP, "during trial 1 (huts Jun-Aug 2005); the Olyset trial (trial 2, this trial's arms) ran Sep-Oct 2005", conc,
+        "WHO tube", "mosha2008",
+        "Results, Trial 1 'WHO susceptibility tests' (p. 370): 'Of the wild An. arabiensis tested, 96.0% (N=100) died when exposed to 0.75%-permethrin "
+        "papers and 100% (N=100) when exposed to 0.05%-deltamethrin'", True,
+        (ins, 100, pct), flags="hut_survivors",
+        notes="N printed (100 each). Methods (Study Design, p. 368): the tests were on ''24-h survivors' of An. arabiensis, collected from the verandah "
+              "traps of huts in which untreated nets and permethrin-treated nets had been tested', i.e. survivors of hut exposure and 24 h holding.")
 
 # ---- Nash trial 13: N'Guessan 2016, Cove
 SP = "An. gambiae s.l. 'Cove strain' (local strain colonized from rice fields near the huts; 2-3 day old adults)"
@@ -154,12 +155,13 @@ for tr, flagx in [("Nash trial 15", "duplicate_trial(Nash trial 34)"), ("Nash tr
                    "Nash trial 34 is this trial entered from the WHOPES 2017 report; that report prints no bioassay for 'Cove study 2'. "
                    "Nash's 8% and 10% (n imputed 50) are this Table S1's results, so the counts are used here. Same test as Nash trial 15."))
 
-# ---- Nash trial 16: Ngufor 2016 Sci Transl Med (not obtained)
-row("Nash trial 16", "permethrin", 100, 10, "An. gambiae (Nash)", "not checkable (Nash's 2010 is an estimate)", "0.75% (Nash)", "WHO (Nash)", "ngufor2016stm",
-    "Nash 2021 Database A1 trial 16 only (Bioassay_N_known = 1); paper not obtained", False, ("permethrin", 100, 10), meets=None,
-    flags="not_checkable;compilation_only",
-    notes="Paper closed (Unpaywall: oa_status closed); the journal's 'free pdf' link is behind a browser challenge and could not be fetched. "
-          "Values copied from the existing row; not verified.")
+# ---- Nash trial 16: Ngufor 2016 Sci Transl Med (full text read 4 Dec 2026, PDF supplied by Nick)
+row("Nash trial 16", "permethrin", 100, 10, "An. gambiae (adults from larvae collected at breeding sites close to the huts)",
+    "not printed (no trial dates printed; Nash's 2010 is an estimate)", "0.75%", "WHO tube (resistance kit)", "ngufor2016stm",
+    "Results (p. 3): 'After 1-hour exposure, mortality was 100% with the susceptible strain and 10% with the wild A. gambiae from Cove'; "
+    "Methods 'Susceptibility tests' (p. 10): exposed 'for a range of times in four replicates of 25 mosquitoes', deaths scored 24 h later",
+    True, ("permethrin", 100, 10), flags="N_from_methods",
+    notes="10% printed; N stated as four replicates of 25 at each exposure time (100); dead = 10. Same values as Nash 2021 Database A1 trial 16.")
 
 # ---- Nash trials 17 and 18: Ngufor 2014b, VK5, Aug-Nov 2011 (one test, two trials)
 for tr, oth in [("Nash trial 17", "Nash trial 18"), ("Nash trial 18", "Nash trial 17")]:
@@ -196,13 +198,13 @@ for tr, site, d1, d2 in [("Nash trial 22", "VK5", "PBO + deltamethrin 45% (n = 1
     nu(tr, "toe2018", f"{site}: {d1}", "Results text; Fig. 1", "synergist pre-exposure (PBO 4%)")
     nu(tr, "toe2018", f"{site}: {d2}", "Results text; Fig. 1", "synergist pre-exposure (PBO 4%)")
 
-# ---- Nash trial 24: Tungu 2010 (no test result printed)
-row("Nash trial 24", "deltamethrin", None, None, "An. gambiae s.s.", "none", "0.05%", "WHO tube (stated, no result)", "tungu2010",
-    "not located: Methods state the wild adults 'were characterized for resistance by testing with deltamethin 0.05% papers in WHO test kits' "
-    "but no result is printed; the study-area text only says An. gambiae and An. funestus 'are susceptible to pyrethroids' (ref 36 is about Culex)",
-    False, ("deltamethrin", 50, 50), meets=False, flags="not_in_source",
-    notes="Existing row 50/50 is Nash's imputation from the statement (Bioassay_N_known = 0). Churcher 2016 source data 2 lists 100/100 for this "
-          "trial, also not printed in the paper.")
+# ---- Nash trial 24: Tungu 2010 (result located in the full-text check, 4 Dec 2026)
+row("Nash trial 24", "deltamethrin", None, None, "An. gambiae (adults collected from the huts at the start of the trial)",
+    "start of the hut trial (dates as the trial's)", "0.05%", "WHO tube", "tungu2010",
+    "Results 'Resistance status' (p. 6): 'WHO resistance tests with deltamethrin 0.05% test papers on adults collected from huts at the start "
+    "of the trial indicated that An. gambiae was susceptible (100% mortality)'", False, ("deltamethrin", 50, 50), flags="N_not_printed", pct="100",
+    notes="100% printed; N not printed, so N and D are NA. Existing row 50/50 is Nash's imputation (Bioassay_N_known = 0); Churcher 2016 source "
+          "data 2 lists 100/100. Which huts (treated or untreated nets) the tested adults came from is not stated.")
 
 # ---- Nash trials 26 and 35: Tungu 2021 (IG2), Zeneti, An. funestus
 SP = "An. funestus (F1 of adults collected from huts with untreated nets)"
@@ -463,13 +465,13 @@ for ins, pct, conc, ex in [("alpha-cypermethrin", "34.4", "0.05%", ("alpha-cyper
 # ---- dual_w33: Zahouli 2023 (no bioassay of the wild population)
 
 # ============================================================================ PBO trials
-# ---- pbo_adeogun2012_NewBussa: compilation only
-row("pbo_adeogun2012_NewBussa", "permethrin", 140, 106, "An. gambiae s.l. (Churcher)", "not available", "0.75%", "WHO tube (Churcher 2016 Table 3)",
-    "adeogun2012", "Churcher et al. 2016 eLife, Figure 2-source data 2 (elife-16090-fig2-data2.xlsx), row 12: Nigeria, Olyset Net hut arm 368/144, "
-    "permethrin 0.75%, Total_Tested_In_Bioassay 140, Total_Dead_In_Bioassay 106", True, meets=None, flags="compilation_only;new_row;site_period_unverified",
-    notes="Churcher 2016 pairs this trial's Olyset Net arm (368/144, the joint_v4 arm) with a bioassay from 'Adeogun et al. (2012b)', the village-scale "
-          "PermaNet 3.0 study (Malar Chemother Control Elimin 1:1-9, doi 10.4303/mcce/235543; CC-BY per Unpaywall but the DOI no longer resolves to the "
-          "article). Neither Adeogun paper was obtained, so site and period cannot be checked.")
+# ---- pbo_adeogun2012_NewBussa: Adeogun 2012 (full text read 4 Dec 2026, PDF supplied by Nick)
+row("pbo_adeogun2012_NewBussa", "permethrin", 140, dead(140, "75.7"), "An. gambiae s.s. (PCR; adults from larvae collected around the hut site)",
+    "before the hut trial (dates not printed)", "0.75%", "WHO tube", "adeogun2012",
+    "Table 1 (p. 35), row 'Anopheles gambiae s.s.', column 'Permethrin (0.75%)': '140 (75.7)' (No. exposed (24 h % mortality)); "
+    "same 140/106 in Churcher et al. 2016 eLife Figure 2-source data 2 row 12", False, meets=True, flags="derived_D;before_trial;new_row",
+    notes="75.7% of 140 printed; dead = round(75.7% x 140) = 106. Table 1 also prints deltamethrin 0.05% 132 (79.5) for An. gambiae s.s. and "
+          "An. arabiensis permethrin 102 (100), deltamethrin 118 (100); the PBO + pyrethroid tests used F1 of survivors (synergist).")
 
 # ---- pbo_alou2026_Mbe: M'be, Nov 2020 - Apr 2021
 SRC = "Supplementary Table S1 (alou2026_supp.pdf), row '{}', column 'An. gambiae s.l. (M'Be, Cote d'Ivoire)' (% only)"
@@ -542,8 +544,6 @@ for r in ROWS:
             agree = "NA"  # N not printed: the counts cannot be compared (the printed % is in pct_printed)
         elif r["N"] is None:
             agree = "FALSE"
-        elif r["paper_id"] in ("mosha2008", "ngufor2016stm"):
-            agree = "NA"
         else:
             agree = "TRUE" if (r["insecticide"], r["N"], r["D"]) == ek else "FALSE"
         r["agrees_with_existing"] = agree
