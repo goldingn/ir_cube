@@ -1,0 +1,91 @@
+trial,insecticide,N,D,source,rho,test_id,paper_id,flags
+Nash trial 10,alpha-cypermethrin,351,351,bioassays_all row 1: malima2013,0.0933352986139949,BA-Nash_trial_10-alp-351-351,malima2013,
+Nash trial 10,alpha-cypermethrin,401,401,bioassays_all row 2: malima2013,0.0933352986139949,BA-Nash_trial_10-alp-401-401,malima2013,
+Nash trial 11,permethrin,164,164,bioassays_all row 3: malima2008,0.140060452637559,BA-Nash_trial_11-per-164-164,malima2008,
+Nash trial 11,permethrin,229,229,bioassays_all row 4: malima2008,0.140060452637559,BA-Nash_trial_11-per-229-229,malima2008,
+Nash trial 11,deltamethrin,166,166,bioassays_all row 5: malima2008,0.149181332635438,BA-Nash_trial_11-del-166-166,malima2008,
+Nash trial 11,deltamethrin,104,104,bioassays_all row 6: malima2008,0.149181332635438,BA-Nash_trial_11-del-104-104,malima2008,
+Nash trial 13,permethrin,50,4,bioassays_all row 9: nguessan2016,0.140060452637559,BA-Nash_trial_13-per-50-4,nguessan2016,derived_D;N_default_50;colony_strain
+Nash trial 13,deltamethrin,50,6,bioassays_all row 10: nguessan2016,0.149181332635438,BA-Nash_trial_13-del-50-6,nguessan2016,derived_D;N_default_50;colony_strain
+Nash trial 14,deltamethrin,99,43,bioassays_all row 11: ngufor2014a,0.149181332635438,BA-Nash_trial_14-del-99-43,ngufor2014a,derived_D
+Nash trial 15,permethrin,106,8,bioassays_all row 12: ngufor2017,0.140060452637559,BA-Nash_trial_15-per-100-8,ngufor2017,duplicate_trial(Nash trial 34)
+Nash trial 15,deltamethrin,103,10,bioassays_all row 13: ngufor2017,0.149181332635438,BA-Nash_trial_15-del-100-10,ngufor2017,duplicate_trial(Nash trial 34)
+Nash trial 16,permethrin,100,10,bioassays_all row 14: ngufor2016stm,0.140060452637559,BA-Nash_trial_16-per-100-10,ngufor2016stm,not_checkable;compilation_only
+Nash trial 17,deltamethrin,100,2,bioassays_all row 15: ngufor2014b,0.149181332635438,BA-Nash_trial_17-del-100-2,ngufor2014b,derived_D;shared_test(Nash trial 18)
+Nash trial 21,permethrin,50,11,bioassays_all row 17: pennetier2013,0.140060452637559,BA-Nash_trial_21-per-100-22,pennetier2013,derived_D;N_default_50;cited_source;before_trial
+Nash trial 22,permethrin,153,8,bioassays_all row 18: toe2018,0.140060452637559,BA-Nash_trial_22-per-153-8,toe2018,derived_D
+Nash trial 22,deltamethrin,163,4,bioassays_all row 19: toe2018,0.149181332635438,BA-Nash_trial_22-del-163-4,toe2018,derived_D
+Nash trial 23,permethrin,101,14,bioassays_all row 20: toe2018,0.140060452637559,BA-Nash_trial_23-per-101-14,toe2018,derived_D
+Nash trial 23,deltamethrin,85,29,bioassays_all row 21: toe2018,0.149181332635438,BA-Nash_trial_23-del-85-29,toe2018,derived_D
+Nash trial 24,deltamethrin,50,50,"Churcher 51: Nash trial 24 (current value; not printed in tungu2010, bioassays_all row 22)",0.149181332635438,BA-Nash_trial_24-del-50-50,tungu2010,not_in_source;v5_current_value_kept
+Nash trial 26,permethrin,50,28,bioassays_all row 23: tungu2021,0.140060452637559,BA-Nash_trial_26-per-50-29,tungu2021,derived_D;N_default_50
+Nash trial 3,deltamethrin,80,15,bioassays_all row 24: asale2014,0.149181332635438,BA-Nash_trial_3-del-80-15,asale2014,
+Nash trial 3,lambda-cyhalothrin,80,29,bioassays_all row 25: asale2014,0.122363980117075,BA-Nash_trial_3-lam-80-29,asale2014,new_pyrethroid
+Nash trial 33,permethrin,114,2,"Churcher 51: Nash trial 33 (current value; not printed in bayili2017, bioassays_all row 26)",0.140060452637559,BA-Nash_trial_33-per-114-2,bayili2017,not_in_source;v5_current_value_kept
+Nash trial 33,deltamethrin,113,0,"Churcher 51: Nash trial 33 (current value; not printed in bayili2017, bioassays_all row 27)",0.149181332635438,BA-Nash_trial_33-del-113-0,bayili2017,not_in_source;v5_current_value_kept
+Nash trial 35,permethrin,50,26,bioassays_all row 30: tungu2021,0.140060452637559,BA-Nash_trial_35-per-50-26,tungu2021,derived_D;N_default_50
+Nash trial 37,permethrin,100,8,bioassays_all row 32: unpub_pyr,0.140060452637559,BA-Nash_trial_37-per-100-8,unpub_pyr,compilation_only
+Nash trial 37,deltamethrin,100,12,bioassays_all row 33: unpub_pyr,0.149181332635438,BA-Nash_trial_37-del-100-12,unpub_pyr,compilation_only
+Nash trial 4,deltamethrin,100,85,bioassays_all row 34: corbel2010,0.149181332635438,BA-Nash_trial_4-del-100-85,corbel2010,derived_D;N_from_methods
+Nash trial 5,deltamethrin,100,23,bioassays_all row 35: corbel2010,0.149181332635438,BA-Nash_trial_5-del-100-23,corbel2010,derived_D;N_from_methods
+Nash trial 6,deltamethrin,100,70,bioassays_all row 36: corbel2010,0.149181332635438,BA-Nash_trial_6-del-100-70,corbel2010,derived_D;N_from_methods
+Nash trial 7,permethrin,80,6,bioassays_all row 37: ketoh2018,0.140060452637559,BA-Nash_trial_7-per-80-6,ketoh2018,derived_D
+Nash trial 7,deltamethrin,74,11,bioassays_all row 38: ketoh2018,0.149181332635438,BA-Nash_trial_7-del-74-11,ketoh2018,derived_D
+Nash trial 7,lambda-cyhalothrin,85,1,bioassays_all row 39: ketoh2018,0.122363980117075,BA-Nash_trial_7-lam-85-1,ketoh2018,derived_D
+Nash trial 8,permethrin,80,35,bioassays_all row 40: koudou2011,0.140060452637559,BA-Nash_trial_8-per-50-22,koudou2011,derived_D;N_range_stated;v5_N_range_lower_bound
+Nash trial 8,deltamethrin,80,8,bioassays_all row 41: koudou2011,0.149181332635438,BA-Nash_trial_8-del-50-5,koudou2011,derived_D;N_range_stated;v5_N_range_lower_bound
+Nash trial 9,permethrin,50,15,bioassays_all row 42: kweka2017,0.140060452637559,BA-Nash_trial_9-per-100-29,kweka2017,derived_D;N_default_50
+Nash trial 9,deltamethrin,50,14,bioassays_all row 43: kweka2017,0.149181332635438,BA-Nash_trial_9-del-100-29,kweka2017,derived_D;N_default_50
+agbevo2025_Cove,alpha-cypermethrin,100,17,bioassays_all row 44: agbevo2025,0.0933352986139949,BA-agbevo2025_Cove-alp-100-17,agbevo2025,derived_D;N_approx
+agbevo2025_Mbe,permethrin,100,15,bioassays_all row 45: agbevo2025,0.140060452637559,BA-agbevo2025_Mbe-per-100-15,agbevo2025,derived_D;N_approx;text_figure_conflict
+agbevo2025_Mibellon,permethrin,100,30,bioassays_all row 46: agbevo2025,0.140060452637559,BA-agbevo2025_Mibellon-per-100-30,agbevo2025,derived_D;N_approx;text_figure_conflict;new_pyrethroid
+agbevo2025_Mibellon,alpha-cypermethrin,100,41,bioassays_all row 47: agbevo2025,0.0933352986139949,BA-agbevo2025_Mibellon-alp-100-41,agbevo2025,derived_D;N_approx
+bayili2019_VK_2016,permethrin,109,8,bioassays_all row 48: bayili2019,0.140060452637559,BA-bayili2019_VK_2016-per-109-8,bayili2019,derived_D;conflicting_record;new_pyrethroid
+bayili2019_VK_2016,deltamethrin,98,6,bioassays_all row 49: bayili2019,0.149181332635438,BA-bayili2019_VK_2016-del-98-6,bayili2019,derived_D;conflicting_record
+dual_w1,alpha-cypermethrin,104,33,bioassays_all row 50: oumbouke2019a,0.0933352986139949,BA-dual_w1-alp-104-33,oumbouke2019a,derived_D;other_paper_same_station;conflict(oumbouke2019b)
+dual_w10,permethrin,160,33,bioassays_all row 51 + bioassays_all row 52: sovegnon2024,0.140060452637559,BA-dual_w10-per-114-20+BA-dual_w10-per-46-13,sovegnon2024,shared_test(dual_w19);species_split;new_pyrethroid;v5_species_pooled
+dual_w10,deltamethrin,160,98,bioassays_all row 53 + bioassays_all row 54: sovegnon2024,0.149181332635438,BA-dual_w10-del-116-73+BA-dual_w10-del-44-25,sovegnon2024,shared_test(dual_w19);species_split;new_pyrethroid;v5_species_pooled
+dual_w10,alpha-cypermethrin,170,156,bioassays_all row 55 + bioassays_all row 56: sovegnon2024,0.0933352986139949,BA-dual_w10-alp-122-111+BA-dual_w10-alp-48-45,sovegnon2024,shared_test(dual_w19);species_split;new_row;v5_species_pooled
+dual_w20,deltamethrin,96,10,bioassays_all row 63: syme2023b,0.149181332635438,BA-dual_w20-del-96-10,syme2023b,other_round;new_pyrethroid
+dual_w21,deltamethrin,96,3,bioassays_all row 65: syme2025,0.149181332635438,BA-dual_w21-del-96-3,syme2025,new_pyrethroid
+dual_w21,alpha-cypermethrin,89,3,bioassays_all row 66: syme2025,0.0933352986139949,BA-dual_w21-alp-89-3,syme2025,
+dual_w22,alpha-cypermethrin,50,29,bioassays_all row 67: kibondo2022,0.0933352986139949,BA-dual_w22-alp-50-29,kibondo2022,derived_D;N_default_50;before_trial;test_type_not_stated
+dual_w32,permethrin,80,48,bioassays_all row 71: djokotagne2025,0.140060452637559,BA-dual_w32-per-50-30,djokotagne2025,derived_D;N_range_stated;cited_source;new_pyrethroid;v5_N_range_lower_bound
+dual_w32,deltamethrin,80,56,bioassays_all row 72: djokotagne2025,0.149181332635438,BA-dual_w32-del-50-35,djokotagne2025,derived_D;N_range_stated;cited_source;new_pyrethroid;v5_N_range_lower_bound
+dual_w32,alpha-cypermethrin,80,28,bioassays_all row 73: djokotagne2025,0.0933352986139949,BA-dual_w32-alp-50-17,djokotagne2025,derived_D;N_range_stated;cited_source;v5_N_range_lower_bound
+hughes2020_Tengrela_2017wild,deltamethrin,149,3,bioassays_all row 75: hughes2020,0.149181332635438,BA-hughes2020_Tengrela_2017wild-del-149-3,hughes2020,derived_D;shared_test(hughes2020_Tengrela_2016wild);after_trial
+kweka2019_MAGNet,permethrin,64,28,bioassays_all row 76: kweka2019,0.140060452637559,BA-kweka2019_MAGNet-per-64-28,kweka2019,derived_D
+ngufor2022_cove_2017,permethrin,104,20,bioassays_all row 77: ngufor2022,0.140060452637559,BA-ngufor2022_cove_2017-per-104-20,ngufor2022,
+ngufor2022_cove_2017,deltamethrin,91,38,bioassays_all row 78: ngufor2022,0.149181332635438,BA-ngufor2022_cove_2017-del-91-38,ngufor2022,new_pyrethroid
+ngufor2022_cove_2017,alpha-cypermethrin,102,0,bioassays_all row 79: ngufor2022,0.0933352986139949,BA-ngufor2022_cove_2017-alp-102-0,ngufor2022,new_pyrethroid
+nounagnon2025_cove_2022,permethrin,94,2,bioassays_all row 80: nounagnon2025,0.140060452637559,BA-nounagnon2025_cove_2022-per-94-2,nounagnon2025,new_pyrethroid
+nounagnon2025_cove_2022,alpha-cypermethrin,99,4,bioassays_all row 81: nounagnon2025,0.0933352986139949,BA-nounagnon2025_cove_2022-alp-99-4,nounagnon2025,
+oumbouke2019b_Mbe_2014,alpha-cypermethrin,108,73,bioassays_all row 82: oumbouke2019b,0.0933352986139949,BA-oumbouke2019b_Mbe_2014-alp-108-73,oumbouke2019b,derived_D;conflict(oumbouke2019a)
+pbo_adeogun2012_NewBussa,permethrin,140,106,bioassays_all row 83: adeogun2012,0.140060452637559,BA-pbo_adeogun2012_NewBussa-per-140-106,adeogun2012,compilation_only;site_period_unverified;new_pyrethroid
+pbo_alou2026_Mbe,permethrin,100,6,bioassays_all row 84: alou2026,0.140060452637559,BA-pbo_alou2026_Mbe-per-50-3,alou2026,derived_D;N_from_methods
+pbo_alou2026_Mbe,deltamethrin,100,9,bioassays_all row 85: alou2026,0.149181332635438,BA-pbo_alou2026_Mbe-del-100-9,alou2026,derived_D;N_from_methods;new_pyrethroid
+pbo_alou2026_Mbe,alpha-cypermethrin,100,7,bioassays_all row 86: alou2026,0.0933352986139949,BA-pbo_alou2026_Mbe-alp-100-7,alou2026,derived_D;N_from_methods;new_pyrethroid
+pbo_menze2020_mibellon_2016,permethrin,50,24,bioassays_all row 87: menze2018,0.140060452637559,BA-pbo_menze2020_mibellon_2016-per-50-24,menze2018,derived_D;N_default_50;cited_source;after_trial
+pbo_menze2020_mibellon_2016,deltamethrin,50,19,bioassays_all row 88: menze2018,0.149181332635438,BA-pbo_menze2020_mibellon_2016-del-50-19,menze2018,derived_D;N_default_50;cited_source;after_trial
+syme2021_cove_2018,permethrin,105,21,bioassays_all row 89: syme2021,0.140060452637559,BA-syme2021_cove_2018-per-105-21,syme2021,new_pyrethroid
+syme2021_cove_2018,alpha-cypermethrin,102,11,bioassays_all row 90: syme2021,0.0933352986139949,BA-syme2021_cove_2018-alp-102-11,syme2021,
+agbevo2025_Cove,permethrin,100,25,digitised row 1: agbevo2025,0.140060452637559,BA-agbevo2025_Cove-per-100-25-dig1,agbevo2025,derived_D;N_approx;errorbar_N;new_pyrethroid
+agbevo2025_Mbe,alpha-cypermethrin,100,14,digitised row 2: agbevo2025,0.0933352986139949,BA-agbevo2025_Mbe-alp-100-14-dig2,agbevo2025,derived_D;N_approx;errorbar_N;text_figure_conflict;new_pyrethroid
+dual_w20,alpha-cypermethrin,100,24,digitised row 3: agbevo2024,0.0933352986139949,BA-dual_w20-alp-100-24-dig3,agbevo2024,derived_D;N_approx;errorbar_N;text_figure_conflict;text_value_used;new_row
+dual_w20,deltamethrin,100,28,digitised row 4: agbevo2024,0.149181332635438,BA-dual_w20-del-100-28-dig4,agbevo2024,derived_D;N_approx;errorbar_N;text_figure_conflict;text_value_used;new_row
+dual_w20,alpha-cypermethrin,100,4,digitised row 5: agbevo2024,0.0933352986139949,BA-dual_w20-alp-100-4-dig5,agbevo2024,derived_D;N_approx;errorbar_N;new_row
+dual_w30,alpha-cypermethrin,50,1,digitised row 6: sanou2026,0.0933352986139949,BA-dual_w30-alp-50-1-dig6,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w30,alpha-cypermethrin,50,1,digitised row 7: sanou2026,0.0933352986139949,BA-dual_w30-alp-50-1-dig7,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w30,alpha-cypermethrin,50,1,digitised row 8: sanou2026,0.0933352986139949,BA-dual_w30-alp-50-1-dig8,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w30,deltamethrin,50,1,digitised row 9: sanou2026,0.149181332635438,BA-dual_w30-del-50-1-dig9,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w30,deltamethrin,50,1,digitised row 10: sanou2026,0.149181332635438,BA-dual_w30-del-50-1-dig10,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w30,deltamethrin,50,2,digitised row 11: sanou2026,0.149181332635438,BA-dual_w30-del-50-2-dig11,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w31,alpha-cypermethrin,50,2,digitised row 12: sanou2026,0.0933352986139949,BA-dual_w31-alp-50-2-dig12,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w31,alpha-cypermethrin,50,5,digitised row 13: sanou2026,0.0933352986139949,BA-dual_w31-alp-50-5-dig13,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w31,alpha-cypermethrin,50,4,digitised row 14: sanou2026,0.0933352986139949,BA-dual_w31-alp-50-4-dig14,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w31,deltamethrin,50,5,digitised row 15: sanou2026,0.149181332635438,BA-dual_w31-del-50-5-dig15,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w31,deltamethrin,50,7,digitised row 16: sanou2026,0.149181332635438,BA-dual_w31-del-50-7-dig16,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w31,deltamethrin,50,11,digitised row 17: sanou2026,0.149181332635438,BA-dual_w31-del-50-11-dig17,sanou2026,derived_D;N_default_50;errorbar_N_rough;new_trial
+dual_w28,permethrin,50,0,digitised row 18: oruni2024,0.140060452637559,BA-dual_w28-per-50-0-dig18,oruni2024,derived_D;N_default_50;cited_source;text_figure_conflict;new_trial
+dual_w28,alpha-cypermethrin,50,2,digitised row 19: oruni2024,0.0933352986139949,BA-dual_w28-alp-50-2-dig19,oruni2024,derived_D;N_default_50;cited_source;text_figure_conflict;new_trial
+dual_w28,deltamethrin,50,1,digitised row 20: oruni2024,0.149181332635438,BA-dual_w28-del-50-1-dig20,oruni2024,derived_D;N_default_50;cited_source;text_figure_conflict;new_trial

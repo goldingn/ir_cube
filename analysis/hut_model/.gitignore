@@ -21,6 +21,7 @@ digitised/*.jpg
 lit/
 procurement/raw/
 joint_v4_nearby/records.csv
+bioassay_audit/nearby_sweep/ircube_all.csv
 review_artifact/eht-review.html
 review_artifact/db_backup*.json
 __pycache__/

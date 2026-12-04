@@ -22,6 +22,9 @@ same variables (`HUT_DIR`, `HUT_OUT`).
      `churcher2024_dual_ai_data_both_arms.csv`;
    - compilation: `joint_v3/build_data.R` -> `joint_v4/build_data.R` -> `joint_v4/build_data_v5.R` (`data_v5/`, agreed
      rules in `decisions.csv`) -> `joint_v4/build_data_v6.py` (`data_v6/`: arms, trials, bioassays, `changes.csv`);
+   - bioassay audit: `bioassay_audit/build_audit.py` (`audit.csv`; `data_v7/` = data_v6 without the bioassays on
+     conditioned samples; `data_v7/nearby_exclusions.csv`: IR cube records never used as nearby bioassays, from the
+     sweep in `nearby_sweep/`, see `nearby_duplicates_README.txt`);
    - nearby bioassays: `joint_v4_nearby/build_nearby.R` (IR cube bioassay records within 200 km of each hut site);
    - products: `share_v1/products/product_key.R` (each treated arm's product); survey weights of products within net
      types: `procurement/survey_product_weights.R` (DHS/MIS nets 2017-2022).
@@ -64,6 +67,8 @@ launchers (`share_v1/runpod/launch.sh`, `nearby_v2/**/runpod/*.sh`, `*/run_queue
 ## Not in the repository
 
 - Outputs: Stan data, fits, jobs, draws, results, figures (output folder; see above).
+- The IR cube export the nearby-duplicate sweep reads (`bioassay_audit/nearby_sweep/ircube_all.csv`): licensed; in
+  the working folder.
 - Papers, publisher XML and full texts, digitised figure images (`bioassays_all/digitised/*.png`, review page PDFs):
   copyright; in the working folder under the same paths (`*/lit/`, `review_artifact/pdf/`, `review_artifact/build/xml/`).
 - Raw procurement and survey files (`procurement/raw/`: Global Fund PQR export) and the IR cube bioassay records
