@@ -3,7 +3,8 @@
 Artifact: https://claude.ai/artifact/7RFjSBmcWa5hz5c41dciXj (private; capability `db` with default rules).
 Page source: `src/page.html` + `src/data.json`, assembled into `eht-review.html` by `build/assemble.py`.
 
-**Data shown (since 4 Dec 2026, republished 11:36 AWST, version `1796355383-5962`):** the hut model's data, `joint_v4/data_v6/`
+**Data shown (since 4 Dec 2026, republished 13:31 AWST, version `1796362263-69ef`):** the hut model's data,
+`bioassay_audit/data_v7/` (see "Model data data_v7" below; from 11:36 AWST to then `joint_v4/data_v6/`)
 (arms.csv incl. untreated and field-aged arms, bioassays.csv, trials.csv). Rows on the page that data_v6 excludes are still
 listed and marked "excluded from the model" with the reason; values data_v6 changed show the model value with the change and
 its reason. See "Model data (4 Dec 2026)" below. All of Nick's earlier marks were cleared at this rebuild (backup
@@ -99,10 +100,34 @@ Changed values: 46 rows (34 arms, 12 bioassays). Pooled: 6 rows (3 model rows). 
 model rows. Database backup before this rebuild: `db_backup_2026-12-04.json` (15 obs marks, 0 group marks, 2 paper documents,
 as on 2 Dec); all were then deleted on Nick's instruction, so the database started empty.
 
+## Model data data_v7; number tested not printed (4 Dec 2026, second rebuild)
+
+Republished 4 Dec 2026 13:31 AWST (version `1796362263-69ef`). The values shown are now `bioassay_audit/data_v7`'s
+(data_v6 without Nash trial 12's two hut-survivor bioassays, with the number tested imputed where the source prints
+none). Nick's marks were kept: backup `db_backup_2026-12-04b.json` (31 obs marks, 1 group document, 4 paper documents;
+36 documents before and after the republish, none changed).
+
+- The extraction (`bioassays_all/data_bioassays_all.csv`) now records N, D = NA where the source prints the % but not
+  the number tested (flag N_not_printed, column pct_printed). Those 18 rows show Tested and Dead as "not printed" and a
+  third cell "Mortality (printed)"; flag "N not printed"; dataset tag `nimp` (filter chip "N not printed (4 Dec)").
+- The 15 of them in the model get `imputed` (`N`, `D`, `pct`, `text`: the model's N = infer_sample_size(%) and dead =
+  round(N x % / 100)), shown as a blue box, and `changes` entries for N and D (`old` = `old_model` = data_v6's value,
+  `new` = "not printed (model: <value>, imputed)"); flag "N imputed in the model".
+- Nash trial 12's two bioassays get `dropped` (the bioassay audit's reason and quote).
+- Every row changed by this rebuild (the 18 rows, Nash trial 12's two) has `changed_at` = the build time in UTC (compared
+  with the marks' `updated`) and `changed_label` (the same time in AWST, shown in "Changed after your review"); a dropped
+  row without `changes` shows that warning too.
+- New rows with N not printed (dual_w32 permethrin, deltamethrin) keep their 1 Dec ids (`BA-dual_w32-per-50-30`,
+  `BA-dual_w32-del-50-35`), taken from the model data's `test_id`.
+- `observations.csv` gives the model's (imputed) N and D for those rows.
+
+Marked items changed by this rebuild: `BA-Nash_trial_8-per-50-22` and `BA-Nash_trial_8-del-50-5` (marked correct at
+12:59 AWST; their page shows "Changed after your review"); paper `koudou2011` (status Reviewed) holds them.
+
 ## Rebuilding
 
     python3 ../untreated/build/build_untreated.py   # untreated/data_untreated_arms.csv, data_aged_arms.csv (if the checks changed)
-    python3 build/build_data.py   # src/data.json, src/observations.csv from joint_v3, untreated/, the extraction files and joint_v4/data_v6
+    python3 build/build_data.py   # src/data.json, src/observations.csv from joint_v3, untreated/, the extraction files and bioassay_audit/data_v7
     python3 build/assemble.py     # eht-review.html
 
 Then copy `eht-review.html` (as `index.html`; plus `pdf/` or `digitised/` files only if they changed) into the scratchpad

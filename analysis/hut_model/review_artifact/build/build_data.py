@@ -1,9 +1,11 @@
 # Build the review page's data (src/data.json) and the observation key (src/observations.csv) from the rows first
 # taken from joint_v3 (arms.csv, bioassays.csv, trials.csv) and the extraction files they were built from, plus the 2 Dec
 # time-point overlay (time_points/, joint_v4/data_v6/changes.csv); since 4 Dec the values shown are the model data's
-# (joint_v4/data_v6: arms, bioassays, trials), with excluded rows kept and marked.
+# (bioassay_audit/data_v7 since the second 4 Dec rebuild; before, joint_v4/data_v6: arms, bioassays, trials), with
+# excluded rows kept and marked. A bioassay whose source prints no number tested shows N and dead as not printed, with the
+# printed %, and the number the model imputes.
 # Read-only on all data outside review_artifact/. Run: python3 build/build_data.py
-import csv, json, os, re, glob, sys
+import csv, json, os, re, glob, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -31,7 +33,8 @@ def na(x):
 arms = rd(f"{D}/joint_v3/arms.csv")
 bios = rd(f"{D}/joint_v3/bioassays.csv")
 trials = {r["trial"]: r for r in rd(f"{D}/joint_v3/trials.csv")}
-trials.update({r["trial"]: r for r in rd(f"{D}/joint_v4/data_v6/trials.csv")})  # model data (Nash trial 13 year 2014)
+V7 = f"{D}/bioassay_audit/data_v7"  # the model data shown (data_v6 - conditioned samples + imputed N)
+trials.update({r["trial"]: r for r in rd(f"{V7}/trials.csv")})  # model data (Nash trial 13 year 2014)
 pyr = [r for r in rd(f"{D}/joint_v2/data_pyr.csv") if r["source"] != "source"]
 dt = rd(f"{D}/joint_v2/data_dual_trials.csv")
 da = rd(f"{D}/joint_v2/data_dual_arms.csv")
@@ -394,7 +397,16 @@ def agent_flags(x):
     return [f.replace("_", " ") for f in (x or "").split(";") if f.strip() and f not in ("new_pyrethroid", "new_row")]
 new_bio = []
 matched = set()
-for r in ALL:
+# a new row whose N is not printed keeps the id it was given on 1 Dec (when N was entered as 50): the model data's
+# test_id of the row built from it
+ext_id = {}
+for b in rd(f"{V7}/bioassays.csv"):
+    for k in re.findall(r"bioassays_all row (\d+)", b["source"]):
+        ext_id[int(k)] = b["test_id"]
+def not_printed_text(r):
+    return (f"The source prints {r['pct_printed']}% mortality but not the number tested, so the extraction records N and "
+            "dead as not printed (Nick, 4 Dec). ")
+for k_row, r in enumerate(ALL, start=1):
     if r["existing"] == "TRUE":
         m = re.search(r"EXISTING: ([a-z-]+) N (\d+), D (\d+)", r["notes"])
         key = (r["trial"], m.group(1), int(m.group(2)), int(m.group(3))) if m else \
@@ -404,7 +416,12 @@ for r in ALL:
             raise SystemExit(f"re-extraction row not matched once: {key}")
         matched.add(bid)
         o = obs[bid]
-        if r["agrees_with_existing"] == "FALSE":
+        if "N_not_printed" in r["flags"]:  # shown as not printed, with the printed % (the model's value: below)
+            o["N"], o["D"], o["pct"] = None, None, num(r["pct_printed"])
+            o["flags"] = [f for f in o["flags"] if f not in ("n imputed (50)", "n default 50", "derived count")] + ["N not printed"]
+            o["how"] = "Not printed: the source gives the % mortality only."
+            o["note"] = (f"Re-check (1 Dec; 4 Dec): {not_printed_text(r)}" + r["notes"] + (" " + o["note"] if o["note"] else "")).strip()
+        elif r["agrees_with_existing"] == "FALSE":
             got = f"{r['insecticide']} {r['N']}/{r['D']}".replace(".0/", "/") if r["N"] not in ("", "NA") else "no usable count"
             o["flags"].append("re-check: source differs")
             o["note"] = (f"Re-check (1 Dec): source gives {got}. " + r["notes"] + (" " + o["note"] if o["note"] else "")).strip()
@@ -413,22 +430,26 @@ for r in ALL:
             o["note"] = ("Re-check (1 Dec): " + r["notes"] + (" " + o["note"] if o["note"] else "")).strip()
         if r["meets_rules"] == "FALSE": o["flags"].append(f"fails WHO tube rule ({r['test']})")
         continue
-    if r["N"] in ("", "NA") or r["D"] in ("", "NA"):
+    unprinted = "N_not_printed" in r["flags"]
+    if (r["N"] in ("", "NA") or r["D"] in ("", "NA")) and not unprinted:
         continue
-    N, Dd = int(float(r["N"])), int(float(r["D"]))
+    N, Dd = (None, None) if unprinted else (int(float(r["N"])), int(float(r["D"])))
     tr = trials[r["trial"]]
-    bid = bio_id(r["trial"], r["insecticide"], N, Dd)
+    bid = ext_id[k_row] if unprinted else bio_id(r["trial"], r["insecticide"], N, Dd)
     if bid in obs:
         raise SystemExit(f"new bioassay id clashes: {bid}")
     fl = ["new 1 Dec: other pyrethroid"] + agent_flags(r["flags"])
     if r["meets_rules"] != "TRUE": fl.append("rules not confirmed" if r["meets_rules"] in ("", "NA") else f"fails rule ({r['test']})")
-    obs[bid] = dict(id=bid, kind="bioassay", trial=r["trial"], insecticide=r["insecticide"], N=N, D=Dd, pct=pct(Dd, N),
+    obs[bid] = dict(id=bid, kind="bioassay", trial=r["trial"], insecticide=r["insecticide"], N=N, D=Dd,
+                    pct=num(r["pct_printed"]) if unprinted else pct(Dd, N),
                     site=tr["site"], year=num(tr["year"]), year_imputed=tr["year_imputed"] == "TRUE",
                     sources=f"re-extraction 1 Dec: {r['paper_id']}",
                     datasets=sorted({d for o2 in obs.values() if o2["trial"] == r["trial"] for d in o2["datasets"]}),
                     where=r["counts_source"],
-                    how="Printed directly." if r["counts_exact"] == "TRUE" else "Derived or n assumed (see note).",
-                    printed=f"{r['test']}, {r['concentration']}, {r['species']}, {r['period']}", note=r["notes"], flags=fl,
+                    how="Not printed: the source gives the % mortality only." if unprinted else
+                        "Printed directly." if r["counts_exact"] == "TRUE" else "Derived or n assumed (see note).",
+                    printed=f"{r['test']}, {r['concentration']}, {r['species']}, {r['period']}",
+                    note=(not_printed_text(r) if unprinted else "") + r["notes"], flags=fl + (["N not printed"] if unprinted else []),
                     species=r["species"], test=r["test"], added="2026-12-01")
     new_bio.append((r["paper_id"], bid))
 # digitised figure-only bioassays (bioassays_all/digitised/, 1 Dec 2026): ids carry the row number ("-dig<k>")
@@ -518,7 +539,7 @@ for g in AGED:
 # TP_DATE has changed ("changed after your review"), without touching his mark.
 TP_DATE = "2026-12-02"
 TP_FILES = [f"{D}/time_points/time_points_primary.csv", f"{D}/time_points/time_points_churcher.csv"]
-CHANGES = f"{D}/joint_v4/data_v6/changes.csv"
+CHANGES = f"{V7}/changes.csv"  # = data_v6's (2 Dec) plus the 4 Dec imputations (field N/D: the model-data block below)
 TP_IMG = {"dual_w1": ("digitised/camara2018_Fig3.jpg", "Camara 2018 Fig. 3 (the 24 h and 72 h bars read for these counts)")}
 STATUS_TEXT = {"reported": "printed in the paper or summed from its published dataset",
                "reported (24 h only)": "the source reports 24 h only",
@@ -531,6 +552,7 @@ for f in TP_FILES:
         if r["arm_id"]: tp_rows[r["arm_id"]] = r
 chg = {}
 for r in rd(CHANGES):
+    if r["field"] == "N/D": continue
     chg.setdefault(r["arm_id"], []).append(r)
 for aid in sorted(set(tp_rows) | set(chg)):
     if aid not in obs:
@@ -557,14 +579,26 @@ for aid in sorted(set(tp_rows) | set(chg)):
 print("time points:", sum("tp" in o for o in obs.values()), "rows with status;", sum("changes" in o for o in obs.values()),
       "rows with changed values;", sum("dropped" in o for o in obs.values()), "dropped")
 
-# --------------------------------------------------------------------------- model data: joint_v4/data_v6 (4 Dec 2026)
-# The values shown are data_v6's. A row not in data_v6 stays listed with `dropped` (the reason, from changes.csv or
-# decisions.csv); a value data_v6 changed gets a `changes` entry (shown value -> model value, with the decision's note);
-# a test data_v6 pools with its sibling-species test gets `pooled`. Ids unchanged. Dataset tags "excluded" and "changed".
-V6 = f"{D}/joint_v4/data_v6"
+# --------------------------------------------------------------------------- model data: bioassay_audit/data_v7 (4 Dec 2026)
+# The values shown are the model data's (data_v7 = data_v6 without the conditioned-sample bioassays, with the number
+# tested imputed where the source prints none). A row not in data_v7 stays listed with `dropped` (the reason, from
+# changes.csv, decisions.csv or the bioassay audit); a value the model data changed gets a `changes` entry (shown value ->
+# model value, with the decision's note); a test the model pools with its sibling-species test gets `pooled`. A bioassay
+# whose N is imputed (flag N_imputed) shows N and dead as not printed with the printed %, `imputed` (the model's N and
+# dead) and `changes` entries. Ids unchanged. Dataset tags "excluded", "changed" and "nimp" (N not printed).
+# Rows changed by the second 4 Dec rebuild carry `changed_at` (UTC, for the "changed after your review" check against
+# the marks' times) and `changed_label` (the time shown, AWST).
+REBUILT = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+REBUILT_AT = REBUILT.strftime("%Y-%m-%dT%H:%M:%SZ")
+REBUILT_LABEL = (REBUILT + datetime.timedelta(hours=8)).strftime("%-d %b %Y %H:%M AWST")
+V6 = V7  # the variable names below date from the data_v6 rebuild
 v6_arms = {r["arm_id"]: r for r in rd(f"{V6}/arms.csv")}
 v6_bios = rd(f"{V6}/bioassays.csv")
 v6_dec = rd(f"{V6}/decisions.csv")
+v6_prev = {r["test_id"]: r for r in rd(f"{D}/joint_v4/data_v6/bioassays.csv")}
+imputed = {r["arm_id"]: r for r in rd(CHANGES) if r["field"] == "N/D"}
+audit = {r["test_id"]: r for r in rd(f"{D}/bioassay_audit/audit.csv")}
+ext_pct = {int(k): r["pct_printed"] for k, r in enumerate(ALL, start=1) if r["pct_printed"] not in ("", "NA")}
 def v6_note(key, starts):
     r = next((x for x in v6_dec if x["key"] == key and x["change"].startswith(starts)), None)
     if r is None:
@@ -594,13 +628,44 @@ for b in v6_bios:
             obs[p]["flags"].append("pooled in the model")
         continue
     o = obs[parts[0]]
+    if "N_imputed" in b["flags"]:
+        k = int(re.search(r"bioassays_all row (\d+)", b["source"]).group(1))
+        pc = num(ext_pct[k]); prev = v6_prev[b["test_id"]]
+        why = (f"the source prints {ext_pct[k]}% mortality but not the number tested (Nick, 4 Dec): the model data impute "
+               f"N = infer_sample_size({ext_pct[k]}) = {b['N']} (the IR cube data preparation's rule, R/functions.R: the number "
+               f"closest to 100 in 50-200 that gives a whole number dead, else 100) and dead = round(N x % / 100) = {b['D']}; "
+               f"data_v6 had {prev['N']}/{prev['D']} (" + ("data_v5 rule 4, N = lower bound x replicates of a stated range"
+               if "v5_N_range_lower_bound" in prev["flags"] else "the extraction's N = 50 default") + ", both removed)")
+        for f, new in (("N", int(b["N"])), ("D", int(b["D"]))):
+            o.setdefault("changes", []).append(dict(field=f, old=int(prev[f]), old_model=int(prev[f]),
+                                                    new=f"not printed (model: {new}, imputed)", source=why))
+        o["imputed"] = dict(N=int(b["N"]), D=int(b["D"]), pct=pc,
+                            text=f"Not printed in the source. The model imputes {b['N']} tested and {b['D']} dead from the printed "
+                                 f"{ext_pct[k]}%: N = infer_sample_size({ext_pct[k]}) (the IR cube's rule: the number closest to 100 "
+                                 "in 50-200 that gives a whole number dead, else 100), dead = round(N x % / 100).")
+        assert o["N"] is None and o["pct"] == pc, b["test_id"]
+        o["flags"] += ["N imputed in the model"]
+        o["datasets"] = sorted(set(o["datasets"]) | {"nimp"})
+        continue
     for f in ("N", "D"):
         if int(b[f]) != o[f]:
             v6_change(o, f, int(b[f]), v6_note(parts[0], "N"))
     o["pct"] = pct(o["D"], o["N"])
+assert sum("imputed" in o for o in obs.values()) == len(imputed)
 for bid, o in obs.items():
     if o["kind"] == "bioassay" and bid not in in_v6:
+        if bid in audit and audit[bid]["verdict"] == "remove_conditioned":
+            a = audit[bid]
+            o["dropped"] = (f"bioassay audit (3 Dec; data_v7): the tested mosquitoes were selected by another exposure. {a['reason']} "
+                            f"{a['quote_location']}: '{a['mosquito_source_quote']}'")
+            o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+            continue
         o["dropped"] = v6_note(bid, ("dropped", "entered once", "not added"))
+for o in obs.values():  # the rows whose N the extraction now records as not printed (in the model or not)
+    if o["kind"] == "bioassay" and "N not printed" in o["flags"]:
+        assert o["N"] is None
+        o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+        o["datasets"] = sorted(set(o["datasets"]) | {"nimp"})
 for o in obs.values():
     if o.get("dropped"):
         o["flags"].append("excluded from the model")
@@ -611,8 +676,9 @@ for o in obs.values():
     if o["trial"] == "Nash trial 13": o["flags"].append("year corrected 2012 → 2014 (data_v5 rule 13c)")
 assert sum(o["kind"] == "arm" and not o.get("dropped") for o in obs.values()) == len(v6_arms)
 assert len({p for p in in_v6}) == sum(o["kind"] == "bioassay" and not o.get("dropped") for o in obs.values())
-print("data_v6:", sum("dropped" in o for o in obs.values()), "excluded;", sum("changes" in o for o in obs.values()),
-      "with changed values;", sum("pooled" in o for o in obs.values()), "pooled")
+print("model data (data_v7):", sum("dropped" in o for o in obs.values()), "excluded;", sum("changes" in o for o in obs.values()),
+      "with changed values;", sum("pooled" in o for o in obs.values()), "pooled;", sum("imputed" in o for o in obs.values()),
+      "N imputed; changed at", REBUILT_AT)
 
 # --------------------------------------------------------------------------- papers
 def resolve(item):
@@ -762,7 +828,7 @@ for o in obs.values():
         o["how"] = "Dead derived: % x n."
 
 os.makedirs(f"{ROOT}/src", exist_ok=True)
-data = {"built": "2026-12-04", "papers": out_papers, "obs": obs}
+data = {"built": "2026-12-04", "model_data": "bioassay_audit/data_v7", "papers": out_papers, "obs": obs}
 json.dump(data, open(f"{ROOT}/src/data.json", "w"), indent=None, separators=(",", ":"))
 with open(f"{ROOT}/src/observations.csv", "w", newline="") as f:
     w = csv.writer(f)
@@ -776,5 +842,6 @@ with open(f"{ROOT}/src/observations.csv", "w", newline="") as f:
         elif o["kind"] == "arm":
             w.writerow([o["id"], "arm", o.get("paper"), o.get("group"), o["trial"], o["product"], o["n"], o["d24"], o["d72"], "", "", o["comparator"], o["sources"], "", "", o.get("dropped", "")])
         else:
-            w.writerow([o["id"], "bioassay", o.get("paper"), o.get("group"), o["trial"], o["insecticide"], "", "", "", o["N"], o["D"], "", o["sources"], "", "", o.get("dropped", "")])
+            mN, mD = (o["imputed"]["N"], o["imputed"]["D"]) if o.get("imputed") else (o["N"], o["D"])  # the model's values
+            w.writerow([o["id"], "bioassay", o.get("paper"), o.get("group"), o["trial"], o["insecticide"], "", "", "", mN, mD, "", o["sources"], "", "", o.get("dropped", "")])
 print("wrote", f"{ROOT}/src/data.json", os.path.getsize(f"{ROOT}/src/data.json"), "bytes")
