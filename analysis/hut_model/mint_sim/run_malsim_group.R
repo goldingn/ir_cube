@@ -23,6 +23,12 @@ args <- commandArgs(trailingOnly = TRUE)
 design <- read.csv(args[1])
 group <- design[design$burn_in == args[2], ]
 stopifnot(nrow(group) > 0, length(unique(group$log_eir)) == 1)
+# the logistic retention's half-life (days) and k from the design, if given
+# (design_v3.R), else common.R's (the MITN curve)
+if ("retention_half_life_days" %in% names(group)) {
+  net_logistic_half_life_days <- group$retention_half_life_days[1]
+  net_logistic_k <- group$retention_k[1]
+}
 
 out <- results_dir(if (length(args) > 2) args[3] else "malariasimulation")
 state_dir <- Sys.getenv("MINT_STATE_DIR", file.path(out, "state"))

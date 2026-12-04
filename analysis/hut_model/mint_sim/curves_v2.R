@@ -32,7 +32,7 @@ suppressMessages({
 source(file.path(HUT, "mint_sim/common.R"))
 source(file.path(HUT, "mint_sim", "load_runs.R"))
 args <- commandArgs(trailingOnly = TRUE)
-simulator <- "malariasimulation_v2"
+simulator <- Sys.getenv("SIM", "malariasimulation_v2")   # results folder (SIM=malariasimulation_v3: design_v3.R)
 draw_set <- if (length(args) > 0) args[1] else "f3a_splPDENL_v7"
 measure <- if (length(args) > 1) args[2] else "pfpr_2_10_mean365"
 stopifnot(measure %in% prevalence_columns)

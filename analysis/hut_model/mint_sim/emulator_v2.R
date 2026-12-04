@@ -22,11 +22,11 @@ suppressMessages({
 })
 source(file.path(HUT, "mint_sim/common.R"))
 source(file.path(HUT, "mint_sim", "load_runs.R"))
-simulator <- "malariasimulation_v2"
+simulator <- Sys.getenv("SIM", "malariasimulation_v2")   # results folder (SIM=malariasimulation_v3: design_v3.R)
 k_effect <- c(8, 6, 5)
 
 runs <- load_runs(simulator, file.path(mint_sim_dir, "results",
-                                       "design_v2.csv"))
+                                       Sys.getenv("DESIGN", "design_v2.csv")))
 nets <- net_branches(runs) %>%
   mutate(log_g = log(gamman_days))
 burn_ins <- filter(runs, branch == 0) %>%
@@ -132,6 +132,6 @@ p_h <- ggplot(cv, aes(half_life_years, y_hat - y, colour = m)) +
   theme_minimal(base_size = 8)
 fig <- (p_y | p_a) / p_e / p_h + plot_layout(heights = c(1, 1.1, 0.7))
 file <- file.path(mint_sim_dir, "figures",
-                  "emulator_validation_malariasimulation_v2.png")
+                  paste0("emulator_validation_", simulator, ".png"))
 ggsave(file, fig, width = 9, height = 10, dpi = 200, bg = "white")
 cat("wrote", file, "\n")
