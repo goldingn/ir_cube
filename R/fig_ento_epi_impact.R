@@ -176,18 +176,17 @@ compute_epi_impact <- function(years_plot, net_type_files) {
 #   basis_use   by pyrethroid-only net use times the year's population at
 #               risk weights, for their effective coverage (panel A);
 #               use_weight the sum of these weights
+#   basis_use_pbo, basis_use_dual_ai (and use_weight_pbo,
+#               use_weight_dual_ai)  likewise for PBO and dual-AI net use
 # and for each cell, its population at risk in 2025, its band, and from its
-# 2025 susceptibility: the posterior mean; the sorted draws at the ranks that
-# class it at posterior probability 0.75, 0.9, 0.95 or 0.975 against any
-# break-even susceptibility k* (panel C; better_buy_class()); the posterior
-# means of the hat functions at k = 0, 0.2, ..., 1, the points of MINT's
-# curves, for the mean of any curve linear between them; and the number of
-# its draws at or below each knot (below, cells x knots), for its posterior
-# probability of exceeding any k*, or a mixture of them, by interpolation. So
-# a change in the effectiveness curves or in k* needs no rerun. The cells are
-# processed in forked workers (IR_CUBE_MAP_WORKERS; see below), in chunks of
-# chunk_size cells, each holding all the draws of its cells; the results do
-# not depend on either
+# 2025 susceptibility: the posterior means of the hat functions at k = 0,
+# 0.2, ..., 1, the points of MINT's curves, for the mean of any curve linear
+# between them; and the number of its draws at or below each knot (below,
+# cells x knots), for its posterior probability of exceeding any break-even
+# susceptibility k* (panel C; better_buy_class()), or a mixture of them, by
+# interpolation. So a change in the effectiveness curves or in k* needs no
+# rerun. The cells are processed in chunks of chunk_size cells, each holding
+# all the draws of its cells; the results do not depend on it
 compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
                               prevalence_breaks, chunk_size = 1250) {
   terraOptions(todisk = TRUE)
@@ -205,9 +204,11 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
   names(pop_all) <- str_remove(names(pop_all), "^pop_")
   population_at_risk <- terra::mask(pop_all[[as.character(years_plot)]] *
                                       pr2000, ir)
-  nets <- rast(net_type_files[["pyrethroid"]])
-  names(nets) <- str_remove(names(nets), "^nets_")
-  nets <- post_pad_cube(nets, max(years_plot))[[as.character(years_plot)]]
+  nets_by_type <- lapply(net_type_files, function(file) {
+    nets <- rast(file)
+    names(nets) <- str_remove(names(nets), "^nets_")
+    post_pad_cube(nets, max(years_plot))[[as.character(years_plot)]]
+  })
   selected <- terra::app(population_at_risk, sum, na.rm = TRUE) > 0 |
     !is.na(rast("data/clean/pfpr_water_mask.tif"))
   selected <- terra::mask(selected, ir[["2025"]])
@@ -227,12 +228,17 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     global(population_at_risk, "sum", na.rm = TRUE)$sum,
     check.attributes = FALSE)))
   weight_2000 <- people[, "2000"] / sum(people[, "2000"])
-  weight_use <- sweep(people, 2, colSums(people), "/") * at_cells(nets)
+  # net use weights by type: cells x years each
+  weight_people <- sweep(people, 2, colSums(people), "/")
+  weight_use <- lapply(nets_by_type, function(nets) {
+    weight_people * at_cells(nets)
+  })
   people_2025 <- people[, "2025"]
   map_2025 <- at_cells(ir[["2025"]])[, 1]
   band <- findInterval(at_cells(pr2000)[, 1], prevalence_breaks) + 1
   n_bands <- length(prevalence_breaks) + 1
-  rm(people, population_at_risk, nets, selected, ir, pop_all, pr2000)
+  rm(people, weight_people, population_at_risk, nets_by_type, selected, ir,
+     pop_all, pr2000)
 
   # the draws of each pyrethroid (the map's: same draws, batches and seeds)
   data <- modelled_bioassays(baseline_year)$df
@@ -261,16 +267,11 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     x
   }
 
-  # the posterior mean of each cell's 2025 susceptibility, and its draws of
-  # these ranks, from its sorted draws (draws x cells)
-  confidence_levels <- c(0.75, 0.9, 0.95, 0.975)
-  ranks <- round(c(n_draws * (1 - confidence_levels) + 1,
-                   n_draws * confidence_levels))
-  cell_summary <- function(sorted_2025) {
-    out <- cbind(colMeans(sorted_2025), t(sorted_2025[ranks, , drop = FALSE]),
-                 cell_basis(sorted_2025))
-    colnames(out) <- c("mean", paste0("x", ranks),
-                       paste0("basis_", seq(0, 100, by = 20)))
+  # the posterior means of the hat functions at k = 0, 0.2, ..., 1 of each
+  # cell's 2025 susceptibility, from its draws (draws x cells)
+  cell_summary <- function(k_2025) {
+    out <- cell_basis(k_2025)
+    colnames(out) <- paste0("basis_", seq(0, 100, by = 20))
     out
   }
 
@@ -284,7 +285,7 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     list(lower = lower, upper_share = position - lower)
   }
   # the sums over each band's cells of the hat functions at the knots, draws
-  # x knots x bands x columns of weights (cells x 2), from the cells' bands
+  # x knots x bands x columns of weights (cells x 4), from the cells' bands
   basis_sums <- function(k, weights, band) {
     knots <- split_knots(k, n_knots)
     lower <- knots$lower + n_knots * (band[col(k)] - 1)
@@ -306,13 +307,14 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     storage.mode(below) <- "integer"
     below
   }
-  # the posterior means of the hat functions at k = 0, 0.2, ..., 1 (cells x 6)
+  # the posterior means of the hat functions at k = 0, 0.2, ..., 1 (cells x 6,
+  # a matrix also for one cell)
   cell_basis <- function(k) {
     knots <- split_knots(k, 6)
-    sapply(0:5, function(knot) {
+    matrix(sapply(0:5, function(knot) {
       colMeans((knots$lower == knot) * (1 - knots$upper_share) +
                  (knots$lower == knot - 1) * knots$upper_share)
-    })
+    }), ncol = 6)
   }
 
   # the sums of a group of cells (rows of the cells above): the draws of all
@@ -321,7 +323,8 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     group_cells <- two_stage_cells(setups[[1]], cells[group], country[group])
     chunks <- split(seq_along(group), ceiling(seq_along(group) / chunk_size))
     empty <- array(0, c(n_draws, n_knots, n_bands, length(years_plot)))
-    sums <- list(basis_2000 = empty, basis_use = empty)
+    sums <- list(basis_2000 = empty, basis_use = empty, basis_use_pbo = empty,
+                 basis_use_dual_ai = empty)
     stats <- vector("list", length(chunks))
     below <- vector("list", length(chunks))
     for (i in seq_along(chunks)) {
@@ -359,15 +362,18 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
       below[[i]] <- cell_below(matrix(k_sorted[, , index_2025], n_draws))
       rm(k_sorted)
       # check: these are the map's draws (their means)
-      stopifnot(max(abs(colMeans(k[, , index_2025]) - map_2025[rows])) <
-                  1e-5)
+      stopifnot(max(abs(colMeans(matrix(k[, , index_2025], n_draws)) -
+                          map_2025[rows])) < 1e-5)
       for (j in seq_along(years_plot)) {
         sums_j <- basis_sums(matrix(k[, , j], n_draws),
-                             cbind(weight_2000[rows], weight_use[rows, j]),
+                             cbind(weight_2000[rows],
+                                   weight_use$pyrethroid[rows, j],
+                                   weight_use$pbo[rows, j],
+                                   weight_use$dual_ai[rows, j]),
                              band[rows])
-        sums$basis_2000[, , , j] <- sums$basis_2000[, , , j] +
-          sums_j[, , , 1]
-        sums$basis_use[, , , j] <- sums$basis_use[, , , j] + sums_j[, , , 2]
+        for (w in seq_along(sums)) {
+          sums[[w]][, , , j] <- sums[[w]][, , , j] + sums_j[, , , w]
+        }
       }
       rm(k, chunk)
       if (i %% 5 == 0) {
@@ -380,36 +386,24 @@ compute_epi_draws <- function(years_plot, net_type_files, llin_weights,
     sums
   }
 
-  # Forked workers deadlocked on the Linux box (each waiting on a lock held
-  # at the fork), so this ran in one process (IR_CUBE_MAP_WORKERS = 1): 6 h
-  # with OpenBLAS (8 threads), 23 GB at peak. At 4 workers, memory also
-  # ran short: each added a few GB to the parent's ~11 GB
+  # in one process: 6 h with OpenBLAS (8 threads), 23 GB at peak (forked
+  # workers deadlocked on the Linux box, each waiting on a lock held at the
+  # fork)
   invisible(gc())
-  n_workers <- as.integer(Sys.getenv("IR_CUBE_MAP_WORKERS", "1"))
-  message(format(Sys.time(), "%H:%M:%S"), " drawing ", length(cells),
-          " cells in ", n_workers, " workers")
-  groups <- split(seq_along(cells),
-                  ceiling(seq_along(cells) /
-                            ceiling(length(cells) / n_workers)))
-  done <- parallel::mclapply(groups, group_sums, mc.cores = n_workers,
-                             mc.preschedule = FALSE)
-  failed <- !vapply(done, is.list, logical(1))
-  if (any(failed)) {
-    stop("drawing failed for ", sum(failed), " groups of cells: ",
-         paste(unique(unlist(done[failed])), collapse = "; "))
-  }
-  add <- function(name) {
-    Reduce(`+`, lapply(done, `[[`, name))
-  }
+  message(format(Sys.time(), "%H:%M:%S"), " drawing ", length(cells), " cells")
+  sums <- group_sums(seq_along(cells))
   list(
-    years = years_plot,
     knots = knots,
-    basis_2000 = add("basis_2000"),
-    basis_use = add("basis_use"),
-    use_weight = colSums(weight_use),
+    basis_2000 = sums$basis_2000,
+    basis_use = sums$basis_use,
+    basis_use_pbo = sums$basis_use_pbo,
+    basis_use_dual_ai = sums$basis_use_dual_ai,
+    use_weight = colSums(weight_use$pyrethroid),
+    use_weight_pbo = colSums(weight_use$pbo),
+    use_weight_dual_ai = colSums(weight_use$dual_ai),
     n_draws = n_draws,
-    cells = as_tibble(do.call(rbind, lapply(done, `[[`, "stats"))),
-    below = do.call(rbind, lapply(done, `[[`, "below"))
+    cells = as_tibble(sums$stats),
+    below = sums$below
   )
 }
 
@@ -471,15 +465,32 @@ curve_points <- list(
 # each simulator whose curves exist. Each stratum (MINT's biting and
 # seasonality settings) at each prevalence (PfPR2-10, at MINT's levels) is a
 # setting, its curves on k = 0, 0.01, ..., 1, from draws of hut mortality
-# from a model average of the joint model's scenarios across both of Nash's
-# forms (mint_sim's main draw set, bma_both_forms): sim_<simulator> the
-# posterior-mean curves; and sim_<simulator>_draws every posterior draw of
-# every stratum as its own setting, equally likely, so that panel C's
-# probability also averages over the curves' posterior
+# from the additive-hazard hut-trial model (mint_sim's main draw set, hazard):
+# sim_<simulator> the posterior-mean curves; and sim_<simulator>_draws every
+# posterior draw of every stratum as its own setting, equally likely, so that
+# panel C's probability also averages over the curves' posterior. For
+# malariasimulation also, as supplementary versions, the two dual-AI
+# scenarios the evidence cannot tell from the free model: no advantage when
+# susceptible (hazard_reversion, sim_malariasimulation_reversion) and an
+# advantage irrespective of resistance (hazard_superiority,
+# sim_malariasimulation_superiority); and the conditional-share hut model with
+# the spline k form (share_spl, sim_malariasimulation_spl; provisional, data_v6)
 sim_dir <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/results"
+sim_runs <- tribble(
+  ~simulator, ~draw_set, ~suffix,
+  "malariasimple", "hazard", "",
+  "malariasimulation", "hazard", "",
+  "malariasimulation", "hazard_reversion", "_reversion",
+  "malariasimulation", "hazard_superiority", "_superiority",
+  "malariasimulation", "share_spl", "_spl"
+)
 sim_models <- character()
-for (simulator in c("malariasimple", "malariasimulation")) {
-  file <- file.path(sim_dir, simulator, "curves.rds")
+for (run in seq_len(nrow(sim_runs))) {
+  simulator <- sim_runs$simulator[run]
+  draw_set <- sim_runs$draw_set[run]
+  file <- file.path(sim_dir, simulator,
+                    paste0("curves", if (draw_set == "hazard") "" else
+                      paste0("_", draw_set), ".rds"))
   if (!file.exists(file)) {
     next
   }
@@ -490,8 +501,8 @@ for (simulator in c("malariasimple", "malariasimulation")) {
       threshold = break_even * e_d
     )
   stopifnot(!anyNA(stratum_curves$prevalence))
-  stopifnot(readRDS(file)$draw_set == "bma_both_forms")
-  model <- paste0("sim_", simulator)
+  stopifnot(readRDS(file)$draw_set == draw_set)
+  model <- paste0("sim_", simulator, sim_runs$suffix[run])
   sim_models <- c(sim_models, model)
   # the posterior-MEAN curves, consistent with A and B's posterior means: a
   # median of the model average lands on full reversion's point mass (e_d
