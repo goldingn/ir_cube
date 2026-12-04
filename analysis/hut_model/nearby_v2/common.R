@@ -43,11 +43,15 @@ all_populations <- function(sites) {
 }
 
 # nearby IR cube bioassays for one range: each goes to the nearest located site within km (ties: all tied sites,
-# with equal weights); in windowed ranges it is kept only if within `window` years of some population at its site(s)
+# with equal weights); in windowed ranges it is kept only if within `window` years of some population at its site(s).
+# Records the data folder lists in nearby_exclusions.csv (bioassay_audit/data_v7: copies of trial bioassays and other
+# tests of the same paper on the same population; Nick, 3-4 Dec 2026) are never used
 nearby_for <- function(km, window, sites) {
   if (km == 0) return(NULL)
   dist <- read_csv(file.path(NB, "nearby", "distances.csv"), show_col_types = FALSE)
   rec <- read_csv(file.path(HUT_OUT, "joint_v4_nearby", "nearby", "records.csv"), show_col_types = FALSE)
+  excl <- file.path(DATA, "nearby_exclusions.csv")
+  if (file.exists(excl)) rec <- rec %>% filter(!rid %in% read_csv(excl, show_col_types = FALSE)$rid)
   pops <- all_populations(sites)
   att <- dist %>% filter(km <= !!km, site %in% sites$site) %>% group_by(rid) %>%
     filter(km == min(km)) %>% summarise(sites = list(sort(unique(site))), km = first(km), .groups = "drop")
