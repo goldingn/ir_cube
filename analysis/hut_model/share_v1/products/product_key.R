@@ -1,5 +1,6 @@
 # Product key for the product random effect on the pyrethroid hazard (3 Dec 2026): each treated arm's product name in
-# joint_v4/data_v6/arms.csv mapped to one product. Rules, in order: strip manufacturer and arm notes (text in brackets
+# bioassay_audit/data_v7/arms.csv (joint_v4/data_v6 until 4 Dec 2026; data_v7 holds every data_v6 arm plus the arms added on
+# 4 Dec) mapped to one product. Rules, in order: strip manufacturer and arm notes (text in brackets
 # after the name, ", unwashed", " unwashed", ", new, ...", " alone (no IRS)", " LN", " LLIN"); "Interceptor (G1)" and "Interceptor
 # (assumed)" are Interceptor; "Olyset" is Olyset Net; "Veeralin"/"VEERALIN" one product. Brand versions stay separate
 # (PermaNet vs PermaNet 2.0, Royal Sentry vs Royal Sentry 2.0, DawaPlus 2.0 / 3.0 / 4.0): different formulations.
@@ -7,7 +8,7 @@
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
 D <- HUT
-arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
+arms <- read_csv(file.path(D, "bioassay_audit/data_v7/arms.csv"), show_col_types = FALSE)
 key <- arms %>% filter(type != "untreated") %>%
   transmute(arm_id, type, product_raw = product,
             product = product_raw %>%

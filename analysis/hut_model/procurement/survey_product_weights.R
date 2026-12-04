@@ -53,6 +53,7 @@ product_of <- function(family, type, brand) case_when(
   family == "DawaPlus" & type == "Pyrethroid-only" ~ "DawaPlus 2.0",
   family == "DawaPlus" & type == "PBO" ~ "DawaPlus 3.0",
   family == "Tsara" & type == "PBO" ~ "Tsara Boost",
+  family == "Lifenet" & type == "Pyrethroid-only" ~ "LifeNet",   # hut data product name (4 Dec 2026)
   TRUE ~ family)
 
 x <- nets %>% mutate(family = family_of(brand),

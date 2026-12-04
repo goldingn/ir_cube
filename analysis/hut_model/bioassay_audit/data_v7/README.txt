@@ -112,3 +112,27 @@ quote, location). Only the agreed rules were applied:
   Adeogun 2012's 140/106 and Ngufor 2016's 100/10 are now from the papers (Table 1; Results + Methods 4 x 25): same values.
 No arm, trial or other bioassay value changed. Items the rules do not settle are listed for Nick in the check's report
 (action for_Nick in the CSV), not applied.
+
+Nick's decisions on the full-text check (4 Dec 2026, evening)
+--------------------------------------------------------------
+Inputs: bioassay_audit/fulltext_decisions/ (set.csv: values or flags set; new_trials.csv, new_arms.csv, new_bioassays.csv:
+rows added; hut_design.csv: hut designs the papers state; tchouakui2023_fig6.csv: the Fig. 6 reading). Each row carries
+Nick's decision, a quote and its location; build_audit.py applies them after the imputation and logs each to changes.csv
+(source starting "Nick 4 Dec (<item>)"). New rows are appended at the end of each file, so existing rows keep their order.
+  - Years: Nash trial 35 2015 -> 2016 (Tungu 2021); dual_w21 2022.5 -> 2023 (Syme 2025); dual_w26/27 2021 -> 2020 (Martin
+    2024a, start year); Nash trial 9 year_imputed TRUE (Kweka 2017 prints no trial dates).
+  - A29/A30 (Fagbohoun 2026): S2 Table's new Interceptor G2 columns swapped: text p. 13 (59% at 6 months, 67% at 24),
+    Fig. 4 and S2's own deterrence, blood-feeding and corrected-mortality values all reconcile only with A29 = 73/43, A30 = 166/112.
+  - A2 d24 = 338 (N'Guessan 2016 S1 immdead, as P20/U13). Tchouakui 2023 d24 = Table S1 'Immediate Mortality' (D47 19, Q48
+    43, A49 87, U75 6): Fig. 6's two series are Table S1's immediate and overall 72 h %, so no other 24 h count exists.
+  - Added: B45 (N'Guessan 2010 Olyset Net 197/54), B46 (Allossogbe 2017 LifeNet 362, 33 dead back-calculated from the
+    Abbott-corrected 3.56%), Syme 2023b trial 2 on dual_w20 (U77, Q63, A52, A53; 72 h), new trial pbo_alou2026_Lupiro
+    (Lupiro, Tanzania, Nov-Dec 2020, Ifakara huts, An. arabiensis; B47, Q59-Q62, 24 h; no untreated arm printed; three
+    Table S1 bioassays, N = 4 x 25, Feb 2021; the Methods text gives other % for the same tests).
+  - Adeogun 2012 Table 1: An. arabiensis permethrin 102/102 pooled with the An. gambiae s.s. 140/106 (242/208), and a new
+    deltamethrin row pooling 132/105 and 118/118 (250/223), as rule 6 (hut counts pool both species).
+  - Flags only: dual_w28 Nov-23 tests (Oruni 2024 Fig. 4) text_figure_conflict -> _resolved (kept; the Methods sentence is a
+    known inconsistency of the paper); dual_w1 conflict(oumbouke2019b) -> conflict_resolved (32% kept as printed).
+  - Not changed (Nick): Bayili 2017 values; dual_w31's 2019 bioassays (still open).
+Products: share_v1/products/product_key.R now reads this folder's arms.csv; LifeNet appended as product 21
+(product_index.csv); procurement/survey_product_weights.R maps the survey's Lifenet brand to it.

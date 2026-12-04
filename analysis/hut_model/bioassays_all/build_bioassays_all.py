@@ -355,9 +355,10 @@ nu("agbevo2025_Mbe", "agbevo2025", "PBO 4% + alpha-cypermethrin 73%; PBO + perme
 row("dual_w1", "alpha-cypermethrin", 104, dead(104, 32), "An. gambiae s.l. (2-3 day old adults from larvae collected at the M'be station)",
     "prior to Oumbouke 2019a's hut trial (Oct-Nov 2014); Camara 2018 prints no trial dates", "0.05%", "WHO tube", "oumbouke2019a",
     "Oumbouke 2019a Results 'Susceptibility tests': '0.05% alpha-cypermethrin-treated papers resulted in 32% mortality (n tested = 104)'",
-    False, ("alpha-cypermethrin", 104, 33), flags="derived_D;other_paper_same_station;conflict(oumbouke2019b)",
+    False, ("alpha-cypermethrin", 104, 33), flags="derived_D;other_paper_same_station;conflict_resolved(oumbouke2019b)",
     notes="Camara 2018 itself reports only CDC bottle dose-response tests. Methods: approximately 100 in batches of 25. Same station and year as "
-          "Oumbouke 2019b's 68% (n 108), which is the bioassay of trial oumbouke2019b_Mbe_2014.")
+          "Oumbouke 2019b's 68% (n 108), which is the bioassay of trial oumbouke2019b_Mbe_2014. This 32% mortality equals Oumbouke 2019b's 32% "
+          "resistance frequency (100 - 68): checked and resolved by Nick (4 Dec 2026), kept as printed.")
 nu("dual_w1", "camara2018", "CDC bottle alpha-cypermethrin dose-response (LC50 24.258 mg/L, resistance ratio 450)", "Table 1; Fig. 1", "CDC bottle intensity assay")
 nu("dual_w1", "oumbouke2019b", "alpha-cypermethrin 0.05%, M'be 2014: 108 tested, 68%", "Oumbouke 2019b Results 'WHO susceptibility assays'",
    "same station and year but already the bioassay of trial oumbouke2019b_Mbe_2014 (would be used twice); conflicts with the 32% used here")
@@ -469,7 +470,7 @@ for ins, pct, conc, ex in [("alpha-cypermethrin", "34.4", "0.05%", ("alpha-cyper
 row("pbo_adeogun2012_NewBussa", "permethrin", 140, dead(140, "75.7"), "An. gambiae s.s. (PCR; adults from larvae collected around the hut site)",
     "before the hut trial (dates not printed)", "0.75%", "WHO tube", "adeogun2012",
     "Table 1 (p. 35), row 'Anopheles gambiae s.s.', column 'Permethrin (0.75%)': '140 (75.7)' (No. exposed (24 h % mortality)); "
-    "same 140/106 in Churcher et al. 2016 eLife Figure 2-source data 2 row 12", False, meets=True, flags="derived_D;before_trial;new_row",
+    "same 140/106 in Churcher et al. 2016 eLife Figure 2-source data 2 row 12", False, meets=True, flags="derived_D;before_trial;species_split;new_row",
     notes="75.7% of 140 printed; dead = round(75.7% x 140) = 106. Table 1 also prints deltamethrin 0.05% 132 (79.5) for An. gambiae s.s. and "
           "An. arabiensis permethrin 102 (100), deltamethrin 118 (100); the PBO + pyrethroid tests used F1 of survivors (synergist).")
 
@@ -519,14 +520,42 @@ def read_existing():
         return list(csv.DictReader(f))
 
 
+# ============================================================================ added 4 Dec 2026 (Nick's decisions on the full-text check)
+# Appended after the sorted rows (LATE), so the row numbers the model data cite ("bioassays_all row k") stay as they were.
+LATE_FROM = len(ROWS)
+SP_SS = "An. gambiae s.s. (PCR; adults from larvae collected around the hut site)"
+SP_AR = "An. arabiensis (PCR; adults from larvae collected around the hut site)"
+T1 = "Table 1 (p. 35), row '{}', column '{}': '{}' (No. exposed (24 h % mortality))"
+row("pbo_adeogun2012_NewBussa", "deltamethrin", 132, dead(132, "79.5"), SP_SS, "before the hut trial (dates not printed)", "0.05%", "WHO tube",
+    "adeogun2012", T1.format("Anopheles gambiae s.s.", "Deltamethrin (0.05%", "132(79.5)"), False, flags="derived_D;before_trial;species_split",
+    notes="79.5% of 132 printed; dead = round(79.5% x 132) = 105. Hut counts pool An. gambiae s.s. and An. arabiensis (62.2/37.8%): pooled "
+          "with the An. arabiensis test in the model data (Nick 4 Dec, as rule 6).")
+row("pbo_adeogun2012_NewBussa", "permethrin", 102, 102, SP_AR, "before the hut trial (dates not printed)", "0.75%", "WHO tube",
+    "adeogun2012", T1.format("Anopheles arabiensis", "Permethrin (0.75%)", "102 (100)"), True, flags="before_trial;species_split",
+    notes="100% of 102 printed, so D = N. Pooled with the An. gambiae s.s. test in the model data (Nick 4 Dec, as rule 6).")
+row("pbo_adeogun2012_NewBussa", "deltamethrin", 118, 118, SP_AR, "before the hut trial (dates not printed)", "0.05%", "WHO tube",
+    "adeogun2012", T1.format("Anopheles arabiensis", "Deltamethrin (0.05%", "118(100)"), True, flags="before_trial;species_split",
+    notes="100% of 118 printed, so D = N. Pooled with the An. gambiae s.s. test in the model data (Nick 4 Dec, as rule 6).")
+SP = "An. arabiensis (Lupiro; 'collected at the larval stage and reared until adults emerged')"
+for ins, conc, pct in [("permethrin", "0.75%", "4"), ("deltamethrin", "0.05%", "37"), ("alpha-cypermethrin", "0.05%", "21")]:
+    row("pbo_alou2026_Lupiro", ins, 100, dead(100, pct), SP, "February 2021 per Methods (about two months after the Nov-Dec 2020 hut trial)",
+        conc, "WHO tube", "alou2026",
+        f"Supplementary Table S1 (alou2026_supp.pdf), row '{ins.capitalize()} {conc}', column 'An. arabiensis (Lupiro, Tanzania)': {pct}%; "
+        "N from Supplementary File 1: 'Four replicates of 25 unfed An. gambiae s.l. females'", False,
+        flags="N_from_methods;derived_D;after_trial;text_table_conflict",
+        notes=f"{pct}% printed in Table S1; N = 4 x 25 = 100. The Methods text ('Study areas', p. 13) gives other values for Lupiro in "
+              "February 2021: permethrin 16%, deltamethrin 48%, alpha-cypermethrin 22%; Table S1 is used as for the M'Be tests (listed for Nick).")
+LATE = ROWS[LATE_FROM:]
+del ROWS[LATE_FROM:]
 existing = read_existing()
 ex_count = Counter((r["trial"], r["insecticide"], int(r["N"]), int(r["D"])) for r in existing)
 used = Counter()
 trials = [r["trial"] for r in csv.DictReader(open(os.path.join(V4, "trials.csv")))]
+TRIALS_ADDED = ["pbo_alou2026_Lupiro"]  # bioassay_audit/fulltext_decisions/new_trials.csv (4 Dec 2026), not in joint_v4
 
 out = []
-for r in ROWS:
-    assert r["trial"] in trials, r["trial"]
+for r in ROWS + LATE:
+    assert r["trial"] in trials + TRIALS_ADDED, r["trial"]
     ek = r.pop("existing_key")
     if ek is None:
         r["existing"] = "FALSE"
@@ -562,7 +591,10 @@ assert not missing, f"existing rows not re-located: {missing}"
 COLS = ["trial", "insecticide", "N", "D", "pct_printed", "species", "period", "concentration", "test", "paper_id", "counts_source", "counts_exact",
         "existing", "agrees_with_existing", "meets_rules", "flags", "notes"]
 order = {t: i for i, t in enumerate(trials)}
-out.sort(key=lambda r: (order[r["trial"]], ["permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin"].index(r["insecticide"])))
+out.sort(key=lambda r: (order.get(r["trial"], len(order)), ["permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin"].index(r["insecticide"])))
+n_sorted = len(out) - len(LATE)
+late_ids = {id(r) for r in LATE}
+out = [r for r in out if id(r) not in late_ids] + [r for r in out if id(r) in late_ids]
 with open(os.path.join(HERE, "data_bioassays_all.csv"), "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=COLS)
     w.writeheader()

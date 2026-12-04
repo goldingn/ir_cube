@@ -145,6 +145,21 @@ Every source was re-read in full (`bioassay_audit/fulltext_check_2026-12-04.csv`
 of them is marked. Rows changed by the earlier 4 Dec rebuilds now keep that rebuild's time (`V7_AT`, 06:46:43 UTC) rather
 than each build's, so marks made since are not flagged.
 
+## Nick's decisions and cited sources (4 Dec 2026, fifth rebuild)
+
+Rows touched by Nick's decisions on the full-text check (bioassay_audit/fulltext_decisions/) get a `changes` entry (field
+year, year_imputed, n, d24 or d72) or a `fulltext` box with the decision and its quote, the flag "Nick's decision 4 Dec",
+dataset tag `fulltext` and `changed_at` = this build. Added rows (B45-B47, Q59-Q63, A52, A53, U77; the Adeogun 2012 and
+Lupiro bioassays) are in new tables appended after each paper's existing ones (group ids `<paper>-g<k>` of existing tables
+unchanged). The full-text check rows of the previous build keep that build's time (`FT_AT`, 07:56:53 UTC).
+
+Rows whose values come from a paper other than the trial's own are listed under that source paper and cross-listed (`also`)
+under the trial's paper, with `cited` (full citation, whether the trial's paper cites it, the citing sentence and its
+location) and the flag "from a cited paper (not the trial's paper)" or "from another paper (not the trial's paper; not
+cited by it)" (dataset tag `cited`). New paper entries: `oruni2024` (hosted PDF) and `djegbe2011` (no PDF: automated
+download refused). The Nash trial 21 test moved from `pennetier2013-g2` (removed) to `djegbe2011-g1`; the dual_w28 tests
+from `oruni2026-g1` to `oruni2024-g1`. Ids unchanged, so marks stay on the same rows.
+
 ## Rebuilding
 
     python3 ../untreated/build/build_untreated.py   # untreated/data_untreated_arms.csv, data_aged_arms.csv (if the checks changed)

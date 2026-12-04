@@ -9,7 +9,7 @@ A15,dual_w9,dual,Interceptor G2 (assumed),alpha-cypermethrin,184,NA,93,0,dual-AI
 A16,dual_w10,dual,Interceptor G2,alpha-cypermethrin,251,167,NA,0,"dual-AI arm 16 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)"
 A17,dual_w11,dual,Interceptor G2 (assumed),alpha-cypermethrin,392,NA,351,0,dual-AI arm 17
 A18,dual_w12,dual,Interceptor G2 (assumed),alpha-cypermethrin,180,NA,84,0,dual-AI arm 18
-A2,Nash trial 13,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,697,NA,467,0,dual-AI arm 2
+A2,Nash trial 13,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,697,338,467,0,dual-AI arm 2
 A20,dual_w14,dual,Interceptor G2 (assumed),alpha-cypermethrin,24,NA,13,0,dual-AI arm 20
 A22,dual_w16,dual,Interceptor G2 (assumed),alpha-cypermethrin,35,NA,24,0,dual-AI arm 22
 A23,dual_w17,dual,Interceptor G2 (assumed),alpha-cypermethrin,434,NA,391,0,dual-AI arm 23
@@ -18,9 +18,9 @@ A25,dual_w18,dual,Interceptor G2 (assumed),alpha-cypermethrin,131,NA,129,0,dual-
 A26,dual_w19,dual,Interceptor G2,alpha-cypermethrin,103,83,85,0,"dual-AI arm 26 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)"
 A27,dual_w20,dual,Interceptor G2,alpha-cypermethrin,2123,1113,1227,0,dual-AI arm 27
 A28,Nash trial 33,dual,Interceptor G2,alpha-cypermethrin,626,488,501,0,dual-AI arm 28
-A29,dual_w20,dual,Interceptor G2,alpha-cypermethrin,166,NA,112,0,dual-AI arm 29
+A29,dual_w20,dual,Interceptor G2,alpha-cypermethrin,73,NA,43,0,dual-AI arm 29
 A3,Nash trial 15,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,251,137,185,0,dual-AI arm 3
-A30,dual_w21,dual,Interceptor G2,alpha-cypermethrin,73,NA,43,0,dual-AI arm 30
+A30,dual_w21,dual,Interceptor G2,alpha-cypermethrin,166,NA,112,0,dual-AI arm 30
 A31,dual_w22,dual,Interceptor G2 (BASF),alpha-cypermethrin,690,314,359,0,dual-AI arm 31
 A32,dual_w22,dual,Interceptor G2 (BASF),alpha-cypermethrin,20,NA,6,0,dual-AI arm 32
 A33,dual_w22,dual,Interceptor G2 (BASF),alpha-cypermethrin,390,NA,272,0,dual-AI arm 33
@@ -40,7 +40,7 @@ A45,dual_w30,dual,Interceptor G2,alpha-cypermethrin,1880,573,670,0,dual-AI arm 4
 A46,dual_w31,dual,Interceptor G2,alpha-cypermethrin,475,192,263,0,dual-AI arm 46
 A47,dual_w20,dual,Interceptor G2,alpha-cypermethrin,309,NA,253,0,dual-AI arm 47
 A48,dual_w21,dual,Interceptor G2,alpha-cypermethrin,828,NA,510,0,dual-AI arm 48
-A49,dual_w32,dual,Interceptor G2,alpha-cypermethrin,221,NA,194,0,dual-AI arm 49
+A49,dual_w32,dual,Interceptor G2,alpha-cypermethrin,221,87,194,0,dual-AI arm 49
 A50,dual_w33,dual,PermaNet Dual,deltamethrin,421,386,392,0,dual-AI arm 50
 A51,dual_w33,dual,PermaNet Dual,deltamethrin,381,349,351,0,dual-AI arm 51
 A6,Nash trial 35,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,103,31,55,0,dual-AI arm 6
@@ -92,7 +92,7 @@ D43,dual_w30,pyrethroid,Interceptor (G1),alpha-cypermethrin,1098,119,165,0,dual-
 D44,dual_w31,pyrethroid,Interceptor (G1),alpha-cypermethrin,431,77,115,0,dual-AI new: Tiefora 2019-2021 pooled
 D45,dual_w20,pyrethroid,Interceptor,alpha-cypermethrin,352,NA,79,0,dual-AI new: syme2023b_T1 | PBO trial: syme2023b_T1
 D46,dual_w21,pyrethroid,Interceptor,alpha-cypermethrin,753,NA,74,0,dual-AI new: syme2025_T1 | PBO trial: syme2025_T1
-D47,dual_w32,pyrethroid,Royal Sentry,alpha-cypermethrin,253,NA,46,0,dual-AI new: tchouakui2023_T1 | PBO trial: tchouakui2023_T1
+D47,dual_w32,pyrethroid,Royal Sentry,alpha-cypermethrin,253,19,46,0,dual-AI new: tchouakui2023_T1 | PBO trial: tchouakui2023_T1
 D48,dual_w33,pyrethroid,PermaNet 2.0,deltamethrin,381,69,72,0,dual-AI new: zahouli2023_T1 | PBO trial: zahouli2023_T1
 D7,dual_w2,pyrethroid,Interceptor (assumed),alpha-cypermethrin,234,NA,81,0,dual-AI Churcher 26: row 7
 D8,dual_w3,pyrethroid,PermaNet 2.0 (Vestergaard),deltamethrin,490,NA,113,0,dual-AI Churcher 26: syme2023a_cove_2020 | PBO trial: syme2023a_cove_2020
@@ -183,7 +183,7 @@ Q44,dual_w19,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,77,48,57,0,"PBO arm 44 
 Q45,dual_w3,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,591,NA,331,0,PBO arm 45
 Q46,dual_w20,pbo,DuraNet Plus (Shobikaa Impex),alpha-cypermethrin,644,NA,241,0,PBO arm 46
 Q47,dual_w21,pbo,PermaNet 3.0,deltamethrin,504,NA,163,0,PBO arm 47
-Q48,dual_w32,pbo,PermaNet 3.0,deltamethrin,104,NA,56,0,PBO arm 48
+Q48,dual_w32,pbo,PermaNet 3.0,deltamethrin,104,43,56,0,PBO arm 48
 Q49,Nash trial 23,pbo,Olyset Plus,permethrin,695,196,NA,0,PBO arm 49
 Q5,agbevo2025_Mbe,pbo,Olyset Plus (Sumitomo Chemical),permethrin,908,139,NA,0,PBO arm 5
 Q50,Nash trial 23,pbo,PermaNet 3.0,deltamethrin,795,371,NA,0,PBO arm 50
@@ -308,5 +308,16 @@ U71,dual_w28,untreated,untreated,NA,343,NA,46,0,Oruni 2026: oruni2026_mayuge_wil
 U72,dual_w29,untreated,untreated,NA,86,NA,20,0,Oruni 2026: oruni2026_mayuge_wild
 U73,dual_w30,untreated,untreated,NA,3004,199,263,0,Sanou 2026 (preprint): Tengrela 2019-2021 pooled
 U74,dual_w31,untreated,untreated,NA,1098,93,114,0,Sanou 2026 (preprint): Tiefora 2019-2021 pooled
-U75,dual_w32,untreated,untreated,NA,213,NA,13,0,Tchouakui 2023: tchouakui2023_T1
+U75,dual_w32,untreated,untreated,NA,213,6,13,0,Tchouakui 2023: tchouakui2023_T1
 U76,dual_w33,untreated,untreated,NA,519,2,3,0,Zahouli 2023: zahouli2023_T1
+B45,pbo_nguessan2010_Akron_2008,pyrethroid,Olyset Net,permethrin,197,54,NA,0,N'Guessan 2010: Table 1 (4 Dec full-text check)
+B46,pbo_allossogbe2017_cove,pyrethroid,LifeNet,deltamethrin,362,33,NA,0,Allossogbe 2017: Table 4 (4 Dec full-text check)
+B47,pbo_alou2026_Lupiro,pyrethroid,Olyset Net,permethrin,1514,598,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check)
+Q59,pbo_alou2026_Lupiro,pbo,Olyset Plus,permethrin,1489,719,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check)
+Q60,pbo_alou2026_Lupiro,pbo,PermaNet 3.0,deltamethrin,1170,737,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check)
+Q61,pbo_alou2026_Lupiro,pbo,Tsara Boost,deltamethrin,869,443,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check)
+Q62,pbo_alou2026_Lupiro,pbo,Veeralin,alpha-cypermethrin,1710,1031,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check)
+U77,dual_w20,untreated,untreated,NA,179,NA,5,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check)
+Q63,dual_w20,pbo,PermaNet 3.0,deltamethrin,213,NA,80,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check)
+A52,dual_w20,dual,Interceptor G2,alpha-cypermethrin,195,NA,143,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check)
+A53,dual_w20,dual,PermaNet Dual,deltamethrin,164,NA,111,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check)

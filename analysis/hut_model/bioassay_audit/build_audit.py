@@ -194,3 +194,73 @@ os.remove(IMP)
 print('N imputed:', len(chg))
 for c in chg:
     print('  ', c['arm_id'], c['old'], '->', c['new'])
+
+# Nick's decisions on the full-text check (4 Dec 2026, afternoon): fulltext_decisions/ holds every change with its quote
+# and location (set.csv: values of trials and arms; new_trials.csv, new_arms.csv: rows added; new_bioassays.csv: tests
+# added or pooled from the extraction rows, bioassays_all/data_bioassays_all.csv rows 91-96). New rows are appended at
+# the end of each file so existing rows keep their order. Each change is a row of changes.csv (arm_id = the arm, trial or
+# test id; field 'row' for an added row, 'N/D (pooled)' for a pooled test).
+FD = os.path.join(HERE, 'fulltext_decisions')
+def rd_csv(p):
+    with open(p, newline='') as f:
+        return list(csv.reader(f))
+def wr_csv(p, rows):
+    buf = io.StringIO(); csv.writer(buf, lineterminator='\n').writerows(rows)
+    open(p, 'w', newline='').write(buf.getvalue())
+def src(r):
+    return f"{r['decision']}: '{r['quote']}' ({r['location']})"
+chg = []
+tab = {t: rd_csv(os.path.join(V7, t + '.csv')) for t in ('trials', 'arms', 'bioassays')}
+for r in csv.DictReader(open(os.path.join(FD, 'set.csv'))):
+    rows = tab[r['table']]; hdr = rows[0]; kcol = hdr.index({'trials': 'trial', 'arms': 'arm_id', 'bioassays': 'test_id'}[r['table']]); fcol = hdr.index(r['field'])
+    hit = [x for x in rows[1:] if x[kcol] == r['key']]
+    assert len(hit) == 1 and hit[0][fcol] == r['old'], (r['key'], r['field'], hit)
+    hit[0][fcol] = r['new']
+    chg.append(dict(arm_id=r['key'], field=r['field'], old=r['old'], new=r['new'], source=src(r)))
+for t, fn in (('trials', 'new_trials.csv'), ('arms', 'new_arms.csv')):
+    rows = tab[t]; hdr = rows[0]
+    for r in csv.DictReader(open(os.path.join(FD, fn))):
+        key = r['trial' if t == 'trials' else 'arm_id']
+        assert key not in {x[0] for x in rows[1:]}, key
+        rows.append([r[c] for c in hdr])
+        desc = (f"{r['site']} {r['year']}" if t == 'trials' else f"{r['type']} {r['product']} n {r['n']}, d24 {r['d24']}, d72 {r['d72']}")
+        chg.append(dict(arm_id=key, field='row', old='', new='added: ' + desc, source=src(r)))
+# bioassays: rho per insecticide as the existing rows; N, D = the sum of the extraction rows
+rows = tab['bioassays']; hdr = rows[0]; H = {c: i for i, c in enumerate(hdr)}
+rho = {x[H['insecticide']]: x[H['rho']] for x in rows[1:]}
+for r in csv.DictReader(open(os.path.join(FD, 'new_bioassays.csv'))):
+    ks = [int(k) for k in r['extraction_rows'].split('+')]
+    ex = [ALL[k - 1] for k in ks]
+    assert all(e['trial'] == r['trial'] and e['insecticide'] == r['insecticide'] for e in ex), r['test_id']
+    N = sum(int(e['N']) for e in ex); Dd = sum(int(e['D']) for e in ex)
+    flags = ';'.join(dict.fromkeys(t for e in ex for t in e['flags'].split(';') if t and t not in ('new_pyrethroid', 'new_row'))
+                     ) + (';species_pooled_4dec' if len(ks) > 1 else '')
+    new = [r['trial'], r['insecticide'], str(N), str(Dd), ' + '.join(f'bioassays_all row {k}' for k in ks) + f": {ex[0]['paper_id']}",
+           rho[r['insecticide']], r['test_id'], ex[0]['paper_id'], flags]
+    if r['replaces']:
+        hit = [x for x in rows[1:] if x[H['test_id']] == r['replaces']]
+        assert len(hit) == 1, r['replaces']
+        old = f"{hit[0][H['N']]}/{hit[0][H['D']]}"
+        hit[0][:] = new
+        chg.append(dict(arm_id=r['test_id'], field='N/D (pooled)', old=old, new=f'{N}/{Dd}', source=src(r)))
+    else:
+        rows.append(new)
+        chg.append(dict(arm_id=r['test_id'], field='row', old='', new=f"added: {r['insecticide']} {N}/{Dd}", source=src(r)))
+for t, rows in tab.items():
+    wr_csv(os.path.join(V7, t + '.csv'), rows)
+with open(os.path.join(V7, 'changes.csv'), 'a', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=['arm_id', 'field', 'old', 'new', 'source'], lineterminator='\n'); w.writerows(chg)
+print('full-text decisions:', len(chg), 'changes')
+# audit rows for the tests added on 4 Dec (same per-paper verdicts)
+have = {a['test_id'] for a in audit}
+sites7 = {t['trial']: t['site'] for t in csv.DictReader(open(os.path.join(V7, 'trials.csv')))}
+for r in csv.DictReader(open(os.path.join(V7, 'bioassays.csv'))):
+    if r['test_id'] in have: continue
+    sr = src_rows(r['source'])
+    v, q, loc, why = P[r['paper_id']]
+    audit.append(dict(test_id=r['test_id'], trial=r['trial'], site=sites7[r['trial']], insecticide=r['insecticide'], N=r['N'], D=r['D'], paper_id=r['paper_id'],
+                      species_bioassays=' + '.join(dict.fromkeys(x['species'] for x in sr)), mosquito_source_quote=q,
+                      quote_location=loc, verdict=v, reason=why))
+with open(os.path.join(HERE, 'audit.csv'), 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=list(audit[0])); w.writeheader(); w.writerows(audit)
+print('audit rows:', len(audit))

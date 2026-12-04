@@ -1,4 +1,7 @@
-# share_v1: hut design of every data_v6 trial (West African, East African, Ifakara, other), from the extractions:
+# share_v1: hut design of every trial of the hut data (HUT_DATA: data_v6 by default; bioassay_audit/data_v7 has every data_v6
+# trial plus pbo_alou2026_Lupiro) (West African, East African, Ifakara, other). First the designs the papers state, decided
+# by Nick on 4 Dec 2026 (bioassay_audit/fulltext_decisions/hut_design.csv, with quote and location); otherwise from the
+# extractions:
 #   Nash trials: Nash et al. 2021 database A1, column Hut (churcher_check/data/nash2021_databaseA1_bioassay_eht.csv).
 #   dual_w trials: the trial's source papers (time_points/time_points_primary.csv) -> va/dual_ai_eht_arms.csv hut_design
 #     (at the trial's site where a paper has more than one design); "not stated" is ignored when a co-paper states it.
@@ -9,7 +12,8 @@
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
 D <- HUT; SV <- file.path(D, "share_v1")
-trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
+trials <- read_csv(file.path(HUT_DATA, "trials.csv"), show_col_types = FALSE)
+fixed <- read_csv(file.path(D, "bioassay_audit/fulltext_decisions/hut_design.csv"), show_col_types = FALSE)
 simplify <- function(x) case_when(str_detect(x, "^West African") ~ "West African", str_detect(x, "^East African") ~ "East African",
                                   str_detect(x, "Ifakara") ~ "Ifakara", str_detect(x, "^not stated") | is.na(x) ~ NA_character_,
                                   TRUE ~ "other")
@@ -32,6 +36,8 @@ site_pick <- tribble(~trial, ~key, ~site_pattern,
                      "dual_w22", "kibondo2022", "Lupiro", "dual_w23", "kibondo2022", "Lupiro",
                      "dual_w24", "lissenden2025", "Tiassale", "dual_w25", "lissenden2025", "Misungwi")
 one <- function(tr) {
+  f <- fixed %>% filter(trial == tr)
+  if (nrow(f)) return(tibble(design = f$hut_design, basis = paste0(f$location, " (Nick 4 Dec 2026)")))
   if (str_detect(tr, "^Nash trial")) {
     x <- nash %>% filter(trial == tr)
     return(tibble(design = unique(x$design), basis = "Nash 2021 database A1, Hut"))

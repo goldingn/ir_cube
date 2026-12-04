@@ -397,6 +397,10 @@ def agent_flags(x):
     return [f.replace("_", " ") for f in (x or "").split(";") if f.strip() and f not in ("new_pyrethroid", "new_row")]
 new_bio = []
 matched = set()
+# extraction rows added by Nick's decisions of 4 Dec (bioassay_audit/fulltext_decisions/new_bioassays.csv): shown in their
+# paper's own added table (ADDED_GROUPS below), flagged "added 4 Dec"
+ROWS_4DEC = {int(k) for r in rd(f"{D}/bioassay_audit/fulltext_decisions/new_bioassays.csv")
+             for k, t in zip(r["extraction_rows"].split("+"), r["test_id"].split("+")) if t != r["replaces"]}
 # a new or digitised row whose N is not printed keeps the id it was given on 1 Dec (when N was entered as 50): the model
 # data's test_id of the row built from it, or for a test the model data drop, data_v5's decision key
 SRC_ROW = r"(?:bioassays_all|digitised) row \d+"
@@ -444,24 +448,28 @@ for k_row, r in enumerate(ALL, start=1):
     bid = ext_id[f"bioassays_all row {k_row}"] if unprinted else bio_id(r["trial"], r["insecticide"], N, Dd)
     if bid in obs:
         raise SystemExit(f"new bioassay id clashes: {bid}")
-    fl = ["new 1 Dec: other pyrethroid"] + agent_flags(r["flags"])
+    late = k_row in ROWS_4DEC
+    fl = (["added 4 Dec"] if late else ["new 1 Dec: other pyrethroid"]) + agent_flags(r["flags"])
     if r["meets_rules"] != "TRUE": fl.append("rules not confirmed" if r["meets_rules"] in ("", "NA") else f"fails rule ({r['test']})")
     obs[bid] = dict(id=bid, kind="bioassay", trial=r["trial"], insecticide=r["insecticide"], N=N, D=Dd,
                     pct=num(r["pct_printed"]) if unprinted else pct(Dd, N),
                     site=tr["site"], year=num(tr["year"]), year_imputed=tr["year_imputed"] == "TRUE",
-                    sources=f"re-extraction 1 Dec: {r['paper_id']}",
+                    sources=f"{'full-text check 4 Dec' if late else 're-extraction 1 Dec'}: {r['paper_id']}",
                     datasets=sorted({d for o2 in obs.values() if o2["trial"] == r["trial"] for d in o2["datasets"]}),
                     where=r["counts_source"],
                     how="Not printed: the source gives the % mortality only." if unprinted else
                         "Printed directly." if r["counts_exact"] == "TRUE" else "Derived or n assumed (see note).",
                     printed=f"{r['test']}, {r['concentration']}, {r['species']}, {r['period']}",
                     note=(not_printed_text(r) if unprinted else "") + r["notes"], flags=fl + (["N not printed"] if unprinted else []),
-                    species=r["species"], test=r["test"], added="2026-12-01")
+                    species=r["species"], test=r["test"], added="2026-12-04" if late else "2026-12-01")
+    if late:
+        obs[bid]["datasets"] = sorted(set(obs[bid]["datasets"]) | {"fulltext"})
+        obs[bid]["changed_at"], obs[bid]["changed_label"] = None, None  # set by decided() in the model-data block
     new_bio.append((r["paper_id"], bid))
 # digitised figure-only bioassays (bioassays_all/digitised/, 1 Dec 2026): ids carry the row number ("-dig<k>")
 # because one trial can have several tests with the same counts; each shows its marked figure crop
 DIG = rd(f"{D}/bioassays_all/digitised/digitised.csv")
-DIG_PAPER = {"oruni2024": "oruni2026"}
+DIG_PAPER = {}  # until 4 Dec Oruni 2024's tests were listed under Oruni 2026; now under their own paper
 def dig_crop(r):
     if r["paper_id"] == "sanou2026":
         return "sanou2026_Fig2-" + ("Tengrela" if "Tengrela" in r["figure"] else "Tiefora") + ".png"
@@ -561,7 +569,7 @@ for f in TP_FILES:
         if r["arm_id"]: tp_rows[r["arm_id"]] = r
 chg = {}
 for r in rd(CHANGES):
-    if r["field"] == "N/D": continue
+    if r["field"] == "N/D" or r["source"].startswith("Nick 4 Dec ("): continue  # 4 Dec decisions: model-data block below
     chg.setdefault(r["arm_id"], []).append(r)
 for aid in sorted(set(tp_rows) | set(chg)):
     if aid not in obs:
@@ -603,6 +611,18 @@ REBUILT_LABEL = (REBUILT + datetime.timedelta(hours=8)).strftime("%-d %b %Y %H:%
 # rows changed by the 4 Dec data_v7 rebuilds (conditioned-sample drops, N not printed) keep the time of that rebuild, so a
 # later rebuild does not flag marks made since then; REBUILT_AT is for rows this build changes (full-text check below)
 V7_AT, V7_LABEL = "2026-12-04T06:46:43Z", "4 Dec 2026 14:46 AWST"
+FT_AT, FT_LABEL = "2026-12-04T07:56:53Z", "4 Dec 2026 15:56 AWST"  # the full-text check build (rows in FULLTEXT below)
+# Nick's decisions on the full-text check (4 Dec, afternoon; bioassay_audit/fulltext_decisions/): values set, rows added.
+# Every row they touch gets changed_at = this build (REBUILT_AT), the flag "Nick's decision 4 Dec" and the dataset "fulltext".
+FD = f"{D}/bioassay_audit/fulltext_decisions"
+def fd_src(r):
+    return f"{r['decision']}: '{r['quote']}' ({r['location']})"
+FD_SET = {(r["key"], r["field"]): r for r in rd(f"{FD}/set.csv")}
+FD_BIO = {r["test_id"]: r for r in rd(f"{FD}/new_bioassays.csv")}
+def decided(o):
+    o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+    if "Nick's decision 4 Dec" not in o["flags"]: o["flags"].append("Nick's decision 4 Dec")
+    o["datasets"] = sorted(set(o["datasets"]) | {"fulltext"})
 V6 = V7  # the variable names below date from the data_v6 rebuild
 v6_arms = {r["arm_id"]: r for r in rd(f"{V6}/arms.csv")}
 v6_bios = rd(f"{V6}/bioassays.csv")
@@ -620,6 +640,31 @@ def v6_note(key, starts):
 def v6_change(o, f, new, source):
     o.setdefault("changes", []).append(dict(field=f, old=o[f], old_model=o[f], new=new, source=source))
     o[f] = new
+for r in rd(f"{FD}/new_arms.csv"):  # arms added by Nick's decisions (not in joint_v3)
+    a = v6_arms[r["arm_id"]]; tr = trials[r["trial"]]; n = int(a["n"]); d24 = num(a["d24"]); d72 = num(a["d72"])
+    peers = [o2 for o2 in obs.values() if o2["trial"] == r["trial"] and o2["kind"] == "arm"]
+    obs[r["arm_id"]] = dict(id=r["arm_id"], kind="arm", type=a["type"], product="Untreated net" if a["type"] == "untreated" else a["product"],
+                            pyrethroid="none" if a["type"] == "untreated" else a["pyrethroid"], n=n, d24=d24, d72=d72,
+                            p24=pct(d24, n), p72=pct(d72, n), comparator=None, trial=r["trial"], site=tr["site"], year=num(tr["year"]),
+                            year_imputed=tr["year_imputed"] == "TRUE", records=1, sources=a["sources"],
+                            datasets=sorted({"fulltext", "pbo" if r["trial"].startswith("pbo_") else "dual"} |
+                                            ({"untreated"} if a["type"] == "untreated" else set())),
+                            species=next((o2["species"] for o2 in peers if o2["species"]), None) or
+                                    ("An. arabiensis" if r["trial"] == "pbo_alou2026_Lupiro" else None),
+                            where=r["location"], how="Derived (see note)." if "derived" in r["flags"] else "Printed directly.",
+                            printed=r["quote"], note=r["decision"] + ".", flags=["added 4 Dec"] + [f for f in r["flags"].split(";") if f],
+                            added="2026-12-04", fulltext=f"Added by Nick's decision (4 Dec): {r['decision']}. Source: '{r['quote']}' ({r['location']}).")
+    if a["type"] == "untreated":
+        obs[r["arm_id"]]["serves"] = [x["arm_id"] for x in rd(f"{FD}/new_arms.csv") if x["trial"] == r["trial"] and x["type"] != "untreated"]
+    decided(obs[r["arm_id"]])
+for (key, f), r in FD_SET.items():  # trial-level values (year, year imputed): a change entry on every row of the trial
+    if r["table"] != "trials": continue
+    for o in obs.values():
+        if o["trial"] != key: continue
+        old, new = (num(r["old"]), num(r["new"])) if f == "year" else (r["old"] == "TRUE", r["new"] == "TRUE")
+        assert o[f] == new, (o["id"], f, o[f])
+        o.setdefault("changes", []).append(dict(field=f, old=old, old_model=old, new=new, source=fd_src(r)))
+        decided(o)
 for aid, o in obs.items():
     if o["kind"] != "arm": continue
     a = v6_arms.get(aid)
@@ -627,7 +672,10 @@ for aid, o in obs.items():
         o.setdefault("dropped", v6_note(aid, "dropped"))
         continue
     for f in ("n", "d24", "d72"):
-        if num(a[f]) != o[f]:
+        if (aid, f) in FD_SET:
+            assert num(FD_SET[aid, f]["new"]) == num(a[f]), (aid, f)
+            v6_change(o, f, num(a[f]), fd_src(FD_SET[aid, f])); decided(o)
+        elif num(a[f]) != o[f]:
             v6_change(o, f, num(a[f]), v6_note(aid, f))
     o["p24"], o["p72"] = pct(o["d24"], o["n"]), pct(o["d72"], o["n"])
 in_v6 = set()
@@ -637,7 +685,9 @@ for b in v6_bios:
     if len(parts) > 1:
         for p in parts:
             obs[p]["pooled"] = (f"In the model this test is pooled with {', '.join(x for x in parts if x != p)} as one row, "
-                                f"{b['insecticide']} {b['N']}/{b['D']}. " + v6_note(b["test_id"], "An."))
+                                f"{b['insecticide']} {b['N']}/{b['D']}. " + (fd_src(FD_BIO[b["test_id"]]) if b["test_id"] in FD_BIO
+                                                                             else v6_note(b["test_id"], "An.")))
+            if b["test_id"] in FD_BIO: decided(obs[p])
             obs[p]["flags"].append("pooled in the model")
         continue
     o = obs[parts[0]]
@@ -693,6 +743,16 @@ for o in obs.values():
     if o["trial"] == "Nash trial 13": o["flags"].append("year corrected 2012 → 2014 (data_v5 rule 13c)")
 assert sum(o["kind"] == "arm" and not o.get("dropped") for o in obs.values()) == len(v6_arms)
 assert len({p for p in in_v6}) == sum(o["kind"] == "bioassay" and not o.get("dropped") for o in obs.values())
+for b in v6_bios:  # tests added by Nick's decisions: the decision as a box
+    if b["test_id"] not in FD_BIO: continue
+    r = FD_BIO[b["test_id"]]
+    for part in b["test_id"].split("+"):
+        o = obs[part]
+        if o.get("added") != "2026-12-04": continue
+        o["fulltext"] = (f"Added by Nick's decision (4 Dec): {r['decision']}. Source: '{r['quote']}' ({r['location']}). "
+                         f"Model row: {b['insecticide']} {b['N']}/{b['D']}.")
+        decided(o)
+assert all(o.get("changed_at") for o in obs.values() if o.get("added") == "2026-12-04")
 # --------------------------------------------------------------------------- full-text check (4 Dec 2026, afternoon)
 # Every paper re-read in full (Nick's nine PDFs for the papers read before only from abstracts or compilations:
 # ~/Dropbox/github/ir_cube/data/raw/papers/). Rows whose page content this changed get `fulltext` (shown as a box) and
@@ -715,14 +775,24 @@ FULLTEXT = {
     "BA-pbo_adeogun2012_NewBussa-per-140-106": "Adeogun 2012 full text (PDF from Nick): Table 1 prints 140 (75.7%) for An. gambiae "
         "s.s., so 140/106 as before, now from the paper (not only Churcher 2016's compilation). Tested adults were reared from larvae "
         "collected around the hut site before the trial: audit verdict unverified -> keep. Table 1 also prints deltamethrin 0.05% "
-        "132 (79.5%) for An. gambiae s.s. and An. arabiensis tests (102, 118 at 100%), not in the model data (listed for Nick).",
+        "132 (79.5%) for An. gambiae s.s. and An. arabiensis tests (102, 118 at 100%). Added later on 4 Dec by Nick's decision: the "
+        "An. arabiensis permethrin test pooled with this one (242/208), as data_v5 rule 6.",
 }
+FULLTEXT_4DEC_LATER = {"BA-pbo_adeogun2012_NewBussa-per-140-106"}  # its text changed with Nick's decisions: changed_at = this build
 for bid, text in FULLTEXT.items():
     o = obs[bid]
-    o["fulltext"] = text
-    o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+    o["fulltext"] = text + (" " + o["fulltext"] if o.get("fulltext") else "")
+    if bid not in FULLTEXT_4DEC_LATER and o.get("changed_at") != REBUILT_AT: o["changed_at"], o["changed_label"] = FT_AT, FT_LABEL
     o["flags"].append("full-text check 4 Dec")
     o["datasets"] = sorted(set(o["datasets"]) | {"fulltext"})
+for (key, f), r in FD_SET.items():  # flags set by Nick's decisions (values unchanged): the decision as a box
+    if r["table"] != "bioassays": continue
+    o = obs[key]
+    o["fulltext"] = ((o["fulltext"] + " ") if o.get("fulltext") else "") + \
+        f"Nick's decision (4 Dec): {r['decision']}. Source: '{r['quote']}' ({r['location']})."
+    decided(o)
+for o in obs.values():  # rows touched by Nick's decisions: this build's time (after the earlier blocks' pinned times)
+    if "Nick's decision 4 Dec" in o["flags"]: o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
 print("model data (data_v7):", sum("dropped" in o for o in obs.values()), "excluded;", sum("changes" in o for o in obs.values()),
       "with changed values;", sum("pooled" in o for o in obs.values()), "pooled;", sum("imputed" in o for o in obs.values()),
       "N imputed; changed at", REBUILT_AT)
@@ -738,6 +808,17 @@ def resolve(item):
         raise SystemExit(f"arm not found: {item}")
     return item
 
+# tables added by Nick's decisions of 4 Dec, after each paper's existing tables (existing group ids and contents unchanged)
+ADDED_GROUPS = {
+    "nguessan2010": [("Olyset Net, unwashed (Table 1; added 4 Dec)", ["B45"])],
+    "allossogbe2017": [("LifeNet, unwashed (Table 4; added 4 Dec)", ["B46"])],
+    "syme2023b": [("Trial 2 single nets, May-Oct 2022 (Table 3, 72 h; added 4 Dec)", ["U77", "Q63", "A52", "A53"])],
+    "alou2026": [("Lupiro hut trial, Tanzania, Nov-Dec 2020 (Supplementary Tables S4b and S1; added 4 Dec)",
+                  ["B47", "Q59", "Q60", "Q61", "Q62", "BA-pbo_alou2026_Lupiro-per-100-4", "BA-pbo_alou2026_Lupiro-del-100-37",
+                   "BA-pbo_alou2026_Lupiro-alp-100-21"])],
+    "adeogun2012": [("Bioassays, Table 1 (added 4 Dec)", ["BA-pbo_adeogun2012_NewBussa-per-102-102",
+                     "BA-pbo_adeogun2012_NewBussa-del-132-105", "BA-pbo_adeogun2012_NewBussa-del-118-118"])],
+}
 LIC = {"cc by": "CC BY", "cc by-nc-nd": "CC BY-NC-ND", "cc0": "CC0", "cc by-nc": "CC BY-NC"}
 out_papers = []
 primary = {}
@@ -783,6 +864,7 @@ for p in PAPERS:
         for sp in sps:
             rows = [g["arm_id"] for g in aged_here if short_species(g["species"]) == sp]
             spec_groups.append((f"Field-aged nets{', ' + sp if len(sps) > 1 else ''} ({AGED_TABLE[p['id']]})", rows))
+    spec_groups += ADDED_GROUPS.get(p["id"], [])
     for gi, (title, items) in enumerate(spec_groups):
         ids = [resolve(i) for i in items]
         # untreated arms: in the group holding the treated arms they serve, right after the last of them
@@ -794,13 +876,14 @@ for p in PAPERS:
         groups.append({"id": gid, "title": title, "obs": ids})
     # re-extracted bioassays of the trial's other pyrethroids: after the trial's bioassays (else its arms) in this source
     for pid, bid in new_bio:
-        if pid != p["id"]: continue
+        if pid != p["id"] or any(bid in g["obs"] for g in groups): continue
         tr = obs[bid]["trial"]
         def last_of(g, kind=None):
             hit = [k for k, i in enumerate(g["obs"]) if obs[i]["trial"] == tr and (kind is None or obs[i]["kind"] == kind)]
             return hit[-1] if hit else None
-        target = next((g for g in groups if last_of(g, "bioassay") is not None), None) or \
-                 next((g for g in groups if last_of(g) is not None), None)
+        base = groups[:len(groups) - len(ADDED_GROUPS.get(p["id"], []))]  # not into a table added on 4 Dec
+        target = next((g for g in base if last_of(g, "bioassay") is not None), None) or \
+                 next((g for g in base if last_of(g) is not None), None)
         if target is None:
             raise SystemExit(f"no table for new bioassay {bid} in {pid}")
         at = last_of(target, "bioassay")
@@ -833,6 +916,58 @@ for p in PAPERS:
         tables=tables, no_pdf=p.get("no_pdf"), links=[{"label": l, "url": u} for l, u in links], supps=supps,
         where=p.get("where", []) + EXTRA.get(p["id"], {}).get("where", []),
         gotchas=p.get("gotchas", []) + EXTRA.get(p["id"], {}).get("gotchas", []), groups=groups, also=also, datasets=sorted(ds)))
+
+# --------------------------------------------------------------------------- rows from a paper other than the trial's (4 Dec)
+# Each is listed under its own source paper (cross-listed under the trial's paper) with a box: the full citation, whether the
+# trial's paper cites it, and the citing sentence with its location. Ids unchanged (Nick's marks stay on the same rows).
+CITED = {
+    "oruni2024": dict(trial="oruni2026", rows=papers_spec.ORUNI2024_DIG, cites=True,
+        sentence="In Mayuge district where the trial was conducted, we previously showed that An. funestus is the dominant vector and both "
+                 "vectors exhibit extreme pyrethroid resistance, up to ten times the diagnostic dose36,37, threatening LLIN efficacy5,36–38.",
+        location="Oruni 2026, Introduction, p. 2 (ref 36 = Oruni 2024)", note=""),
+    "djegbe2011": dict(trial="pennetier2013", rows=["BA-Nash_trial_21-per-100-22"], cites=True,
+        sentence="Increased resistance of malaria vectors to pyrethroids (22% mortality with 0.75% permethrin test papers in 2010) was recently "
+                 "reported in Malanville due to increased oxidase activity and high prevalence of the 1014F Kdr mutation (freqKdr = 0.5 in 2010) [30].",
+        location="Pennetier 2013, Methods (study sites: Malanville), p. 3 (ref 30 = Djègbè 2011)",
+        note="The 22% is printed in Pennetier 2013; Djègbè 2011 shows the Malanville tests only in figures."),
+    "oumbouke2019a": dict(trial="camara2018", rows=["BA-dual_w1-alp-104-33"], cites=False, sentence="", location="",
+        note="Camara 2018 prints no WHO tube test and does not cite Oumbouke 2019a (published later); same M'bé station and year (2014)."),
+    "syme2023b": dict(trial="agbevo2024", rows=["BA-dual_w20-alp-97-16", "BA-dual_w20-del-96-10"], cites=True,
+        sentence="Previous studies characterizing the resistance profile of the vector population using WHO susceptibility bioassays have "
+                 "demonstrated a high frequency (> 90% bioassay survival) and intensity (200-fold) of pyrethroid resistance but continued "
+                 "susceptibility to other insecticides including CFP and PPF [23–25].",
+        location="Agbevo 2024, Methods 'Study site and experimental huts', p. 3 (ref 24 = Syme 2023b)",
+        note="Syme 2023b's own trial 2 (May-Oct 2022) is also in dual_w20 (arms U77, Q63, A52, A53, added 4 Dec); the test is "
+             "assigned to dual_w20 by data_v5 rule 5b."),
+    "syme2025": dict(trial="fagbohoun2026", rows=["BA-dual_w21-alp-89-3", "BA-dual_w21-del-96-3"], cites=False, sentence="", location="",
+        note="Fagbohoun 2026 does not cite Syme 2025; Syme 2025's own trial (May-Jul 2023, same Covè station) is part of dual_w21 (D46, A48, Q47)."),
+    "djokotagne2025": dict(trial="tchouakui2023", rows=["BA-dual_w32-alp-50-17", "BA-dual_w32-per-50-30", "BA-dual_w32-del-50-35"],
+        cites=False, sentence="", location="",
+        note="Tchouakui 2023 does not cite it (published later); the tests are on An. funestus from Elende, the hut village (2022)."),
+    "menze2018": dict(trial="menze2020", rows=["BA-pbo_menze2020_mibellon_2016-per-50-24", "BA-pbo_menze2020_mibellon_2016-del-50-19"],
+        cites=True,
+        sentence="The low level of mortality observed is likely due to the level of pyrethroid resistance in An. funestus in Mibellon with "
+                 "permethrin mortality around 48.88 ± 5.76% and deltamethrin mortality around 38.34 ± 5.79% [18].",
+        location="Menze 2020, Discussion, pp. 15-16 (ref 18 = Menze 2018)", note=""),
+}
+pap = {p["id"]: p for p in out_papers}
+def citation(p):
+    doi = p.get("doi") or next((l["url"].split("doi.org/")[1] for l in p["links"] if l["label"] == "DOI"), None)
+    return f"{p['authors']}. {p['year']}. {p['title']}. {p['journal']}." + (f" doi:{doi}" if doi else "")
+for src, c in CITED.items():
+    sp, tp = pap[src], pap[c["trial"]]
+    for i in c["rows"]:
+        o = obs[i]
+        assert primary.get(i, [(None,)])[0][0] == src, (i, primary.get(i))
+        o["cited"] = dict(source=src, source_short=sp["short"], citation=citation(sp), trial_paper=c["trial"],
+                          trial_short=tp["short"], cites=c["cites"], sentence=c["sentence"], location=c["location"], note=c["note"])
+        o["flags"].append("from a cited paper (not the trial's paper)" if c["cites"] else "from another paper (not the trial's paper; not cited by it)")
+        o["datasets"] = sorted(set(o["datasets"]) | {"cited"})
+        o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+for p in out_papers:  # the paper lists' dataset tags, again (the new tag)
+    if p["kind"] == "compiled": continue
+    p["datasets"] = sorted({d for g in p["groups"] for i in g["obs"] for d in obs[i]["datasets"]})
+print("cited-source rows:", sum("cited" in o for o in obs.values()))
 
 # every observation listed in exactly one primary group
 missing = [i for i in obs if i not in primary]

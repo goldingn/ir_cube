@@ -104,7 +104,8 @@ for site, tr, sp, yr, ins, r1, r2, m, lo, hi, eb in SAN:
 SP_O = "An. funestus s.l. (F1 progeny of indoor-resting females from four Mayuge villages, including Kigandalo, the hut village)"
 MEANS = ("Oruni 2024 Methods: bioassays 'at all the time points except for November 2023', but Fig. 4 plots Nov-23 points and the Results "
          "averages (permethrin 1x 10.8%, alpha-cypermethrin 6.6%, deltamethrin 8.2%) equal the five-point means of the read values "
-         "(10.84, 6.60, 8.21), not the four-point means without Nov-23 (13.55, 7.27, 9.82).")
+         "(10.84, 6.60, 8.21), not the four-point means without Nov-23 (13.55, 7.27, 9.82). Resolved by Nick (4 Dec 2026): Fig. 4 "
+         "clearly has November 2023 data, so the Nov-23 tests are kept; the Methods sentence is a known inconsistency of the paper.")
 CITE = "Oruni 2026 has no bioassay of its own; it cites Oruni 2024 (ref 36) for the site's resistance. N not printed, so N and D are NA."
 # (time, insecticide, conc, marker read, polyline read, used read, error bar text)
 ORU = [
@@ -122,7 +123,7 @@ for t, ins, conc, r1, r2, m, ebt in ORU:
     zero = " On the 0 gridline: 0%." if m == 0 else ""
     row("dual_w28", "dual_w28", ins, None, m, 0.25, SP_O, per, conc, "WHO tube", "oruni2024",
         "Fig. 4, top row, %s panel, 1x (red) point at %s" % (ins.capitalize(), t[:3] + "-" + t[-2:]), "raster", "",
-        "N_not_printed;cited_source;" + ("text_figure_conflict" if nov else "before_trial") + ";new_trial",
+        "N_not_printed;cited_source;" + ("text_figure_conflict_resolved" if nov else "before_trial") + ";new_trial",
         "Point: marker centre %.2f, polyline vertex %.2f; %s.%s " % (r1, r2, ebt, zero) + CITE + (" " + MEANS if nov else ""))
 
 with open(os.path.join(HERE, "digitised.csv"), "w", newline="") as f:
