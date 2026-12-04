@@ -612,15 +612,16 @@ REBUILT_LABEL = (REBUILT + datetime.timedelta(hours=8)).strftime("%-d %b %Y %H:%
 # later rebuild does not flag marks made since then; REBUILT_AT is for rows this build changes (full-text check below)
 V7_AT, V7_LABEL = "2026-12-04T06:46:43Z", "4 Dec 2026 14:46 AWST"
 FT_AT, FT_LABEL = "2026-12-04T07:56:53Z", "4 Dec 2026 15:56 AWST"  # the full-text check build (rows in FULLTEXT below)
+D4_AT, D4_LABEL = "2026-12-04T08:47:32Z", "4 Dec 2026 16:47 AWST"  # the build with Nick's 4 Dec decisions and cited sources
 # Nick's decisions on the full-text check (4 Dec, afternoon; bioassay_audit/fulltext_decisions/): values set, rows added.
-# Every row they touch gets changed_at = this build (REBUILT_AT), the flag "Nick's decision 4 Dec" and the dataset "fulltext".
+# Every row they touch gets changed_at = that build (D4_AT), the flag "Nick's decision 4 Dec" and the dataset "fulltext".
 FD = f"{D}/bioassay_audit/fulltext_decisions"
 def fd_src(r):
     return f"{r['decision']}: '{r['quote']}' ({r['location']})"
 FD_SET = {(r["key"], r["field"]): r for r in rd(f"{FD}/set.csv")}
 FD_BIO = {r["test_id"]: r for r in rd(f"{FD}/new_bioassays.csv")}
 def decided(o):
-    o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+    o["changed_at"], o["changed_label"] = D4_AT, D4_LABEL
     if "Nick's decision 4 Dec" not in o["flags"]: o["flags"].append("Nick's decision 4 Dec")
     o["datasets"] = sorted(set(o["datasets"]) | {"fulltext"})
 V6 = V7  # the variable names below date from the data_v6 rebuild
@@ -782,7 +783,7 @@ FULLTEXT_4DEC_LATER = {"BA-pbo_adeogun2012_NewBussa-per-140-106"}  # its text ch
 for bid, text in FULLTEXT.items():
     o = obs[bid]
     o["fulltext"] = text + (" " + o["fulltext"] if o.get("fulltext") else "")
-    if bid not in FULLTEXT_4DEC_LATER and o.get("changed_at") != REBUILT_AT: o["changed_at"], o["changed_label"] = FT_AT, FT_LABEL
+    if bid not in FULLTEXT_4DEC_LATER and o.get("changed_at") != D4_AT: o["changed_at"], o["changed_label"] = FT_AT, FT_LABEL
     o["flags"].append("full-text check 4 Dec")
     o["datasets"] = sorted(set(o["datasets"]) | {"fulltext"})
 for (key, f), r in FD_SET.items():  # flags set by Nick's decisions (values unchanged): the decision as a box
@@ -792,7 +793,7 @@ for (key, f), r in FD_SET.items():  # flags set by Nick's decisions (values unch
         f"Nick's decision (4 Dec): {r['decision']}. Source: '{r['quote']}' ({r['location']})."
     decided(o)
 for o in obs.values():  # rows touched by Nick's decisions: this build's time (after the earlier blocks' pinned times)
-    if "Nick's decision 4 Dec" in o["flags"]: o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+    if "Nick's decision 4 Dec" in o["flags"]: o["changed_at"], o["changed_label"] = D4_AT, D4_LABEL
 print("model data (data_v7):", sum("dropped" in o for o in obs.values()), "excluded;", sum("changes" in o for o in obs.values()),
       "with changed values;", sum("pooled" in o for o in obs.values()), "pooled;", sum("imputed" in o for o in obs.values()),
       "N imputed; changed at", REBUILT_AT)
@@ -854,6 +855,9 @@ for p in PAPERS:
         supps.append({"label": label[:140], "file": s["file"], "url": url})
     if p.get("supp_pdf"):
         supps.insert(0, {"label": "Supplement (hosted here)", "file": p["supp_pdf"], "url": None, "hosted": f"pdf/{p['supp_pdf']}"})
+    for k, f in reversed(list(enumerate(p.get("supp_pdfs", []), start=1))):  # supplements hosted since 4 Dec (data/raw/papers)
+        lab = "Supplement (hosted here)" if len(p["supp_pdfs"]) == 1 else f"Supplement {k} (hosted here)"
+        supps.insert(0, {"label": lab, "file": f, "url": None, "hosted": f"pdf/{f}"})
     groups = []
     spec_groups = list(p.get("groups", []))
     # field-aged arms: their own groups, appended after the paper's existing groups (existing group ids unchanged)
@@ -913,7 +917,7 @@ for p in PAPERS:
         authors=cite.get("authors") or m.get("authorString", ""), title=cite.get("title") or (m.get("title") or "").rstrip("."),
         journal=journal or "", year=cite.get("year", m.get("pubYear")), doi=doi, pmcid=pmcid, licence=lic,
         pdf=f"pdf/{pdf}" if pdf else None, pdf_pages=(pdf_pages.get(pdf[:-4], {}).get("pages") if pdf else None),
-        tables=tables, no_pdf=p.get("no_pdf"), links=[{"label": l, "url": u} for l, u in links], supps=supps,
+        tables=tables, no_pdf=p.get("no_pdf"), pdf_note=p.get("pdf_note"), links=[{"label": l, "url": u} for l, u in links], supps=supps,
         where=p.get("where", []) + EXTRA.get(p["id"], {}).get("where", []),
         gotchas=p.get("gotchas", []) + EXTRA.get(p["id"], {}).get("gotchas", []), groups=groups, also=also, datasets=sorted(ds)))
 
@@ -963,7 +967,7 @@ for src, c in CITED.items():
                           trial_short=tp["short"], cites=c["cites"], sentence=c["sentence"], location=c["location"], note=c["note"])
         o["flags"].append("from a cited paper (not the trial's paper)" if c["cites"] else "from another paper (not the trial's paper; not cited by it)")
         o["datasets"] = sorted(set(o["datasets"]) | {"cited"})
-        o["changed_at"], o["changed_label"] = REBUILT_AT, REBUILT_LABEL
+        o["changed_at"], o["changed_label"] = D4_AT, D4_LABEL
 for p in out_papers:  # the paper lists' dataset tags, again (the new tag)
     if p["kind"] == "compiled": continue
     p["datasets"] = sorted({d for g in p["groups"] for i in g["obs"] for d in obs[i]["datasets"]})

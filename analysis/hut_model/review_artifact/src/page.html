@@ -22,6 +22,7 @@
   --f-label: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --hdr-h: 52px;
+  --priv-h: 26px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -63,7 +64,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .banner { padding: 8px 16px; background: var(--warn-soft); color: var(--warn); font-size: 13px; border-bottom: 1px solid var(--rule); }
 
 /* app grid */
-.app { display: grid; grid-template-columns: minmax(270px, 330px) 1fr; height: calc(100% - var(--hdr-h)); }
+.privnote { height: var(--priv-h); box-sizing: border-box; padding: 4px 16px; font-size: 12px; line-height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: var(--warn-soft); color: var(--warn); border-bottom: 1px solid var(--rule); }
+.app { display: grid; grid-template-columns: minmax(270px, 330px) 1fr; height: calc(100% - var(--hdr-h) - var(--priv-h)); }
 .app.nav-hidden { grid-template-columns: 0 1fr; }
 .app.nav-hidden .nav { display: none; }
 .nav { border-right: 1px solid var(--rule); overflow-y: auto; background: var(--paper); }
@@ -167,7 +169,7 @@ details.note p { margin: 6px 0 0; max-width: 90ch; }
 
 /* pdf */
 .pdfcol { border-left: 1px solid var(--rule); background: color-mix(in srgb, var(--chip) 60%, var(--paper)); min-width: 0; }
-.pdfwrap { position: sticky; top: 0; height: calc(100vh - var(--hdr-h)); display: grid; grid-template-rows: auto 1fr; }
+.pdfwrap { position: sticky; top: 0; height: calc(100vh - var(--hdr-h) - var(--priv-h)); display: grid; grid-template-rows: auto 1fr; }
 .pdfbar { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--sheet); font-size: 13px; }
 .pdfbar input { width: 54px; padding: 3px 6px; border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); text-align: right; }
 .pdfbar .sep { flex: 1; }
@@ -213,6 +215,7 @@ details.note p { margin: 6px 0 0; max-width: 90ch; }
   <div class="sync" id="sync" data-s="">Connecting</div>
   <button class="iconbtn" id="helpbtn" type="button">Help</button>
 </header>
+<div class="privnote" role="note">This page hosts PDFs that are not open access, for Nick's private review: do not share it.</div>
 <div class="banner" id="banner" hidden></div>
 <div class="app" id="app">
   <nav class="nav" aria-label="Sources">
@@ -631,6 +634,7 @@ function openPaper(id, keepScroll) {
   const links = el("div", "links");
   p.links.forEach(l => { const u = safeUrl(l.url); if (u) links.append(link(l.label, u)); });
   col.append(eb, head, cite, links);
+  if (p.pdf_note) { const an = el("div", "links"); an.append(el("span", "lbl", "Access"), document.createTextNode(p.pdf_note)); col.append(an); }
   // supplements
   if (p.supps.length) {
     const sb = el("div", "links");
@@ -859,7 +863,7 @@ function openHelp() {
     "Pooled rounds: some papers pool the untreated and new-net arms over several rounds or years (Agbevo 2024, Sanou 2026), while field-aged nets were tested in one round each; the pooled control then serves every round. Check that the control matches the treated arms' rounds and species.",
     "Field-aged nets are holed from use (mean hole index up to 500-800 after 2-3 years in Agbevo 2024 and Syme 2025, against 138 for new nets with six 4 × 4 cm holes), so their hut mortality mixes insecticide loss with physical damage; some papers print no hole index. Many Martin 2024 arms, new and field-aged, are small (n under 50, some under 20), so check those denominators carefully.",
     "New 2 Dec (filter 'New 2 Dec (24 h / 72 h)'): a re-extraction of 24 h and 72 h counts from the papers and their datasets. Rows whose model values changed show a blue box (earlier value → model value, with the source); every re-checked row has a '24 h / 72 h re-extraction' note giving the 24 h status (printed, derived from a dataset, read from a figure, or not reported, with where it was checked).",
-    "Churcher 51 rows come from Nash et al. 2021's database; the Context entries explain those compilations. Sources without an open licence are linked, not hosted.",
+    "Churcher 51 rows come from Nash et al. 2021's database; the Context entries explain those compilations. Some sources without an open licence are hosted for Nick's private review (their 'Access' line says so); do not share this page.",
   ].forEach(t => b.append(el("p", null, t)));
   col.append(b);
   main.replaceChildren(col); main.scrollTop = 0;

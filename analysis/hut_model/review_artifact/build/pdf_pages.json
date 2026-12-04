@@ -1,4 +1,14 @@
 {
+ "adeogun2012": {
+  "pages": 11,
+  "Table 1": 3,
+  "Fig 1": 4,
+  "Table 2": 5,
+  "Table 3": 6,
+  "Fig 2": 7,
+  "Fig 3": 7,
+  "Fig 4": 8
+ },
  "agbevo2024": {
   "pages": 18,
   "Fig 1": 4,
@@ -25,8 +35,18 @@
   "Fig 6": 11,
   "Table 4": 11
  },
+ "allossogbe2017": {
+  "pages": 7,
+  "Table 1": 5,
+  "Table 2": 5,
+  "Table 3": 5,
+  "Table 4": 5
+ },
  "alou2026": {
   "pages": 22
+ },
+ "alou2026_supp": {
+  "pages": 21
  },
  "asale2014": {
   "pages": 9,
@@ -52,6 +72,17 @@
   "Table 5": 10,
   "Table 6": 10
  },
+ "bayili2019_supp": {
+  "pages": 12
+ },
+ "camara2018": {
+  "pages": 11,
+  "Fig 1": 4,
+  "Fig 2": 5,
+  "Table 1": 5,
+  "Table 2": 6,
+  "Table 3": 7
+ },
  "churcher2024": {
   "pages": 11,
   "Fig 1": 4,
@@ -60,6 +91,30 @@
   "Fig 3": 7,
   "Fig 4": 8,
   "Table 2": 9
+ },
+ "churcher2024_supp": {
+  "pages": 41,
+  "Table S1": 3,
+  "Fig S1": 3,
+  "Table S2": 3,
+  "Table S3": 3,
+  "Fig S2": 3,
+  "Fig S4": 3,
+  "Fig S5": 3,
+  "Fig S6": 3,
+  "Fig S7": 3,
+  "Fig S8": 3,
+  "Fig S9": 3,
+  "Fig S10": 3,
+  "Fig S11": 3,
+  "Fig S12": 3,
+  "Table S6": 4,
+  "Table S4": 18,
+  "Table S5": 25,
+  "Fig S3": 27
+ },
+ "churcher2024_supp_2": {
+  "pages": 30
  },
  "corbel2010": {
   "pages": 12,
@@ -71,6 +126,15 @@
   "Fig 4": 8,
   "Table 3": 9
  },
+ "djokotagne2025": {
+  "pages": 16,
+  "Table 1": 3,
+  "Fig 1": 6,
+  "Fig 2": 7,
+  "Fig 3": 8,
+  "Fig 4": 10,
+  "Fig 5": 11
+ },
  "fagbohoun2026": {
   "pages": 20,
   "Table 1": 5,
@@ -79,6 +143,11 @@
   "Table 4": 11,
   "Table 5": 12,
   "Table 6": 12
+ },
+ "guillet2001": {
+  "pages": 12,
+  "Table 1": 5,
+  "Table 2": 6
  },
  "hughes2020": {
   "pages": 11,
@@ -199,6 +268,18 @@
   "Table 7": 15,
   "Fig S1": 18
  },
+ "menze2020_supp": {
+  "pages": 2,
+  "Table S1": 1,
+  "Table S2": 1,
+  "Table S3": 2,
+  "Fig S1": 2
+ },
+ "mosha2008": {
+  "pages": 11,
+  "Table 1": 6,
+  "Table 2": 7
+ },
  "nash2021": {
   "pages": 13,
   "Fig 1": 4,
@@ -206,6 +287,14 @@
   "Fig 3": 7,
   "Fig 4": 8,
   "Fig S7": 8
+ },
+ "nash2021_supp": {
+  "pages": 24
+ },
+ "nguessan2010": {
+  "pages": 8,
+  "Fig 1": 6,
+  "Fig 2": 7
  },
  "nguessan2016": {
   "pages": 14,
@@ -234,6 +323,23 @@
   "Table 5": 8,
   "Fig 3": 8,
   "Table 6": 9,
+  "Table 7": 9
+ },
+ "ngufor2016stm": {
+  "pages": 13,
+  "Fig 1": 2,
+  "Fig 2": 3,
+  "Table 1": 3,
+  "Fig 3": 4,
+  "Fig 4": 4,
+  "Table 2": 5,
+  "Fig 5": 5,
+  "Table 3": 6,
+  "Fig 6": 6,
+  "Table 4": 7,
+  "Table 5": 7,
+  "Fig 7": 8,
+  "Table 6": 8,
   "Table 7": 9
  },
  "ngufor2017": {
@@ -273,6 +379,17 @@
   "Table 6": 11,
   "Table 7": 11
  },
+ "oruni2024": {
+  "pages": 14,
+  "Fig 1": 3,
+  "Table 1": 4,
+  "Fig 2": 5,
+  "Fig 3": 5,
+  "Fig 4": 6,
+  "Fig 5": 7,
+  "Fig 6": 8,
+  "Fig 7": 8
+ },
  "oruni2026": {
   "pages": 18,
   "Fig 1": 3,
@@ -287,6 +404,9 @@
   "Fig 6": 11,
   "Fig 7": 12,
   "Fig 8": 13
+ },
+ "oruni2026_supp": {
+  "pages": 7
  },
  "oumbouke2019a": {
   "pages": 11,
@@ -321,6 +441,9 @@
   "Fig 3": 13,
   "Table 5": 15,
   "Fig 4": 21
+ },
+ "sanou2026_supp": {
+  "pages": 4
  },
  "sovegnon2024": {
   "pages": 14,
@@ -358,6 +481,12 @@
   "Fig 6": 10,
   "Fig 7": 10,
   "Table 5": 11
+ },
+ "syme2023a_supp": {
+  "pages": 3,
+  "Table S1": 1,
+  "Table S2": 2,
+  "Table S3": 3
  },
  "syme2023b": {
   "pages": 16,
@@ -436,6 +565,29 @@
   "Table 2": 6,
   "Table 3": 8,
   "Table 4": 9
+ },
+ "tungu2021veeralin": {
+  "pages": 6
+ },
+ "whopes2012": {
+  "pages": 107,
+  "Table 1": 28,
+  "Table 2": 29,
+  "Table 3": 30,
+  "Fig 1": 31,
+  "Table 4": 32,
+  "Table 5": 33,
+  "Table 6": 34,
+  "Table 7": 35,
+  "Fig 2": 52,
+  "Table 8": 53,
+  "Table 9": 54,
+  "Table 10": 55,
+  "Table 11": 66,
+  "Table 12": 67,
+  "Table 13": 82,
+  "Table 14": 83,
+  "Table 15": 85
  },
  "whopes2017": {
   "pages": 130,

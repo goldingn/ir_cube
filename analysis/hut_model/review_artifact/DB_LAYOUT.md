@@ -160,6 +160,17 @@ cited by it)" (dataset tag `cited`). New paper entries: `oruni2024` (hosted PDF)
 download refused). The Nash trial 21 test moved from `pennetier2013-g2` (removed) to `djegbe2011-g1`; the dual_w28 tests
 from `oruni2026-g1` to `oruni2024-g1`. Ids unchanged, so marks stay on the same rows.
 
+## Hosted non-open PDFs (4 Dec 2026, sixth rebuild)
+
+At Nick's request the page hosts every review-page paper and supplement in `~/Dropbox/github/ir_cube/data/raw/papers/`
+(INDEX.csv), whatever the licence: the artifact is private to Nick. Papers newly hosted: mosha2008, ngufor2016stm,
+guillet2001, camara2018, djokotagne2025, adeogun2012, allossogbe2017, nguessan2010, whopes2012, tungu2021veeralin (each
+with `pdf_note`, its licence or access, shown as an 'Access' line); supplements (`supp_pdfs`): bayili2019, churcher2024 (2),
+menze2020, nash2021, oruni2026, syme2023a. A line at the top of the page says it hosts non-open PDFs and must not be shared.
+Local copies are in `review_artifact/pdf/` as `<paper_id>.pdf` / `<paper_id>_supp[_k].pdf` (gitignored; never commit
+PDFs); `build/pdf_pages.py` reads that folder. Rows changed by the fifth rebuild keep its time (`D4_AT`, 08:47:32 UTC).
+Before publishing, run `node --check` on the page's inline script.
+
 ## Rebuilding
 
     python3 ../untreated/build/build_untreated.py   # untreated/data_untreated_arms.csv, data_aged_arms.csv (if the checks changed)
