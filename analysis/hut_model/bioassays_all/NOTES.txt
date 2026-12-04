@@ -1,0 +1,170 @@
+bioassays_all: every eligible pyrethroid bioassay for the joint_v4 trials, not only the net's pyrethroid (1 Dec 2026)
+DATA ONLY: nothing was fitted and no existing file was changed. joint_v4/bioassays.csv (66 rows) is untouched.
+
+FILES
+  data_bioassays_all.csv   90 rows, one per (trial, bioassay); includes all 66 joint_v4 rows (existing = TRUE)
+  not_used.csv             62 pyrethroid bioassays (or bioassay statements) the same sources report that fail the rules
+  build_bioassays_all.py   holds every row with its source location; writes the two CSVs and checks that each of the 66
+                           existing rows is matched exactly once (python3 build_bioassays_all.py; build.log is its summary)
+  lit/                     downloads: djegbe2011 (Pennetier 2013's cited bioassay source, PMC3179749 full text);
+                           churcher2016 (eLife Figure 2-source data 2, elife-16090-fig2-data2.xlsx)
+  Local PDFs (review_artifact/pdf) were converted to text in the session scratchpad only.
+
+COLUMNS (data_bioassays_all.csv)
+  trial                 joint_v4/trials.csv key
+  insecticide           permethrin | deltamethrin | alpha-cypermethrin | lambda-cyhalothrin
+  N                     mosquitoes exposed (count); NA = existing row whose value could not be found in its source
+  D                     of those, dead 24 h after exposure (count)
+  species               species (and generation/origin) as the source describes the tested mosquitoes
+  period                collection or test dates as printed, with the hut trial's dates for comparison
+  concentration         as printed (e.g. 0.05%, 12.5 ug/bottle)
+  test                  test type as printed (WHO tube / cylinder; WHO bottle; CDC bottle; 'not stated')
+  paper_id              review_artifact paper id of the source the counts come from
+  counts_source         exact location (table/figure/supplement/text, rows and columns, quoted where text)
+  counts_exact          TRUE = N and D both printed (or D = N at 100%); FALSE = D derived, or N defaulted/approximate/compiled
+  existing              TRUE = this test is a joint_v4/bioassays.csv row
+  agrees_with_existing  TRUE/FALSE for existing rows (insecticide, N and D all equal); NA = new row, or source not checkable.
+                        When not TRUE, notes start with 'EXISTING: <insecticide> N <n>, D <d>'
+  meets_rules           TRUE = meets every rule below; FALSE = fails one (kept only because it is an existing row); NA = cannot
+                        be judged (source not open or compilation only)
+  flags                 short tags, ';'-separated (list below)
+  notes                 printed %, how D was derived, conflicts
+  Two columns beyond the brief: test, meets_rules.
+  not_used.csv: trial (';' when it applies to several), paper_id, description (% or counts as printed), location, reason.
+
+FLAGS
+  derived_D             D = round(% x N), half up (the existing rows' convention: 57% x 50 = 28.5 -> 29)
+  N_default_50          N not printed and no stated N: 50 (Nash 2021 default)
+  N_approx              paper states an approximate N ('approximately 100'): that N
+  N_from_methods        paper states the replicate structure with single numbers ('four batches of 25'): N = product (100)
+  N_range_stated        paper states a range ('4 replicates of 20-25', 'batches of 20-25, at least four'): N = 50 default (see Q2)
+  N_from_compilation    N only in Nash 2021 Database A1 (paper not open)
+  new_pyrethroid / new_row   not in joint_v4; new_pyrethroid = the trial had no row of that insecticide, new_row = it had one
+  shared_test(x)        the same test is entered for trial x as well
+  duplicate_trial(x)    the trial is the same hut trial as x (Nash 15 = Nash 34)
+  species_split         the source reports sibling species separately (same species group)
+  cited_source          the counts come from another paper the trial's paper or the existing data cite
+  other_paper_same_station   from another paper at the same station and year (dual_w1, as joint_v2)
+  other_round           from a round of the source that is not a sub-trial of this joint_v4 trial (see Q5)
+  before_trial / after_trial   tested before / after the hut trial
+  bottle_test           WHO or CDC bottle test: fails the WHO tube rule
+  not_in_source / not_checkable / compilation_only / site_period_unverified   see notes
+  insecticide_mismatch  the source names a different insecticide from the existing row
+  text_figure_conflict / conflicting_record / conflict(x)   the source, or another source, gives a different value
+  colony_strain, hut_survivors, test_type_not_stated   see notes
+
+RULES AS APPLIED
+  1. WHO tube test, discriminating concentration, no synergist; permethrin, deltamethrin, alpha-cypermethrin or lambda-cyhalothrin.
+  2. Same site, the hut arms' species group (An. gambiae s.l. vs An. funestus), and the hut trial's period: the bioassay the
+     paper ties to the trial or round. Sources read: the trial's papers in review_artifact/src/observations.csv, the sources the
+     existing rows already use (Oumbouke 2019a for dual_w1, Syme 2023b/2025 for dual_w20/21, Djoko Tagne 2025 for dual_w32,
+     Menze 2018 for pbo_menze2020), and sources a paper cites for its site bioassay when open (Djegbe 2011 for Pennetier 2013).
+     Other papers at the same station within a year and Vector Atlas rows (the broader joint_v2/pbo tier 4-5 rule) were NOT
+     searched (Q10).
+  3. Mortality 24 h after exposure; uncorrected counts. No source printed only Abbott-corrected values for a used test.
+  4. N, D as printed. % only: D = round(% x N) half up. N not printed: approximate N if stated, else 50 (flags above).
+  5. Values only in figures were not digitised (listed in not_used.csv).
+  6. not_used.csv lists pyrethroid tests only (other pyrethroids, bottle tests, intensity doses, synergists, other species,
+     periods, sexes, figure-only values, qualitative statements). Non-pyrethroid tests (DDT, carbamates, organophosphates,
+     chlorfenapyr, pyriproxyfen) and laboratory colonies (Fagbohoun 2026 KISUMU/VKPER/AKRON, listed once; Kibondo 2022 Kingani;
+     Alou 2026 Kingani; Zahouli 2023 Tiassale lab strain) are not listed.
+  7. Shared tests are entered once per trial and flagged, as the existing rows already do (Nash 17/18, Hughes 2016/2017).
+  8. Existing rows that fail a rule or cannot be found are kept with meets_rules FALSE/NA and N, D = NA where not found.
+
+COUNTS (rows; meets_rules TRUE in brackets)
+  pyrethroid            existing (joint_v4)   now (all rows)   new rows
+  permethrin                    24              33 (28)           10
+  deltamethrin                  27              35 (31)            8
+  alpha-cypermethrin            14              20 (18)            5
+  lambda-cyhalothrin             1               2 (2)             1
+  total                         66              90 (79)           24
+  The 24 new rows are 18 distinct tests: Sovegnon 2024's tests serve both dual_w10 and dual_w19 (4 new tests entered twice, and
+  each trial's existing test entered for the other trial).
+  Existing rows: 49 agree, 14 disagree, 3 not checkable (list below). One existing row changes insecticide (Nash trial 36).
+
+  Trials gaining a pyrethroid they had no row for (13): Nash trial 3 (lambda-cyhalothrin; Asale 2014 Table 1, the reviewer's
+  example), agbevo2025_Mibellon (permethrin), bayili2019_VK_2016 (permethrin), dual_w10 (deltamethrin, permethrin), dual_w19
+  (alpha-cypermethrin, permethrin), dual_w20 (deltamethrin, tube), dual_w21 (deltamethrin), dual_w32 (deltamethrin, permethrin),
+  ngufor2022_cove_2017 (deltamethrin, alpha-cypermethrin), nounagnon2025_cove_2022 (permethrin), pbo_alou2026_Mbe
+  (alpha-cypermethrin, deltamethrin), syme2021_cove_2018 (permethrin), pbo_adeogun2012_NewBussa (permethrin; compilation only,
+  meets_rules NA).
+  Trials newly covered: none under the rules. pbo_adeogun2012 gains its first row (compilation only, NA). dual_w20 gains its
+  first tube test (its existing row is a bottle test).
+  Trials with no row at all (14, besides the 15 unpublished Churcher trials): Nash trial 27 (Guillet 2001: statement only),
+  dual_w23 (only bioassay is An. arabiensis), dual_w24 (Lissenden CSRS: none), dual_w25 (Lissenden NIMR: qualitative only),
+  dual_w28, dual_w29 (Oruni 2026: none; cited Oruni 2024 is figure-only), dual_w30, dual_w31 (Sanou 2026: figure only),
+  dual_w33 (Zahouli 2023: none), pbo_allossogbe2017 (none), pbo_mahande2018 (2011 tests, cited, not open), pbo_nguessan2010
+  (paper not open; abstract has none), pbo_whopes2012 Muheza (qualitative), pbo_yewhalaw2022 (earlier work, qualitative).
+  Trials with rows but none meeting the rules: Nash 16 and 37 (not checkable), Nash 24 and 33 (existing values not in the
+  source), dual_w3, dual_w26, dual_w27 (bottle tests only), pbo_adeogun2012 (compilation only).
+
+EXISTING ROWS THAT DISAGREE (existing -> here)
+  Nash trial 9   permethrin 100/29 -> 50/15; deltamethrin 100/29 -> 50/14. Kweka 2017 prints % only (29.0, 28.8) and no N.
+  Nash trial 15  permethrin 100/8 -> 106/8; deltamethrin 100/10 -> 103/10. Ngufor 2017 Additional file 1 Table S1 prints counts.
+  Nash trial 34  permethrin 50/4 -> 106/8; deltamethrin 50/5 -> 103/10. Same trial and test as Nash 15; the WHOPES 2017 report
+                 prints no bioassay for 'Cove study 2'.
+  Nash trial 21  permethrin 100/22 -> 50/11. Pennetier 2013 prints 22% (2010, cited) and no N.
+  Nash trial 24  deltamethrin 50/50 -> not found. Tungu 2010 says a deltamethrin test was done but prints no result.
+  Nash trial 26  permethrin 50/29 -> 50/28. Tungu 2021 prints 56.7% (Nash used 57%).
+  Nash trial 33  permethrin 114/2, deltamethrin 113/0 -> not found in Bayili 2017 or the WHOPES 2017 report.
+  Nash trial 36  permethrin 50/36 -> alpha-cypermethrin 50/36. WHOPES 2017 report: 'resistant to alpha-cypermethrin with 71%
+                 mortality in WHO susceptibility tests' (see OTHER FINDINGS).
+  dual_w3        deltamethrin 50/14 -> 100/28. Syme 2023a states 'approximately 100 ... in four batches of 25' (WHO bottle).
+  pbo_alou2026   permethrin 50/3 -> 100/6. Alou 2026 supplement: 'Four replicates of 25 ... were tested'.
+  Not checkable (agrees NA): Nash trial 12 x2 (Mosha 2008 paywalled; the open abstract confirms 96% and 100%, N = 100 is Nash's),
+  Nash trial 16 (Ngufor 2016 Sci Transl Med closed; free PDF behind a browser challenge).
+
+JUDGEMENT CALLS
+  - Nash 34 takes Ngufor 2017's counts (106/8, 103/10): the % Nash entered are that table's, and it is the same trial.
+  - Nash 36 identified as the WHOPES 2017 'Mabogini' trial (Kirby et al. 2017) by its arms: Mosq-Net-Efficacy Orig_ID 112
+    (untreated 105/0, Interceptor 74/45, Interceptor 20x 59/25, IG2 106/75 at 24 h) = WHOPES Table 2.2 Mabogini row (0, 61, 42, 71%).
+  - Kweka 2019 and Tungu 2021 (Veeralin) print the same An. funestus 44% (31.8-56.2): one test, one row (Kweka's n 64).
+  - Sovegnon 2024: Table 2 pools July and September 2021 collections, so both trials take all six tests (3 pyrethroids x 2
+    sibling species). The Figshare dataset's test dates are 12 Jun and 6 Aug 2021, not the printed months; the tests were not
+    split by date.
+  - Bayili 2019: Table 1 used (matches the existing deltamethrin row); the S4 data file's cylinder rows (93/0, 92/0) differ and
+    are in not_used.csv.
+  - Agbevo 2025 Mibellon permethrin 30% (new) and M'be permethrin 15% (existing) come from one sentence ('approximately 15% in
+    Cote d'Ivoire to 30% in Cameroon') that Fig. 2 contradicts (bars about 12% and 21%); used as printed, flagged.
+  - Syme 2023b trial-2 deltamethrin tube test (May-Oct 2022) put in dual_w20 (Q5).
+  - pbo_adeogun2012: Churcher 2016 source data 2 pairs this trial's Olyset Net arm (368/144) with a permethrin bioassay 140/106
+    from Adeogun et al. 2012b (a village-scale PermaNet 3.0 study). Neither Adeogun paper could be obtained; kept with
+    meets_rules NA.
+  - Nash 12, Nash 37, Nash 16: values copied from the compilations with meets_rules TRUE (Nash 12: test, dose and species confirmed
+    by the abstract) or NA.
+
+RULE QUESTIONS FOR THE REVIEWER
+  Q1  Bottle tests. Four existing rows are bottle tests: dual_w3 (WHO bottle), dual_w20 (WHO bottle), dual_w26 and dual_w27 (CDC
+      bottle). They fail the WHO tube rule. Keep them? If yes, Martin 2024a's CDC bottle permethrin 12% (An. gambiae s.l.) should
+      join dual_w26 (in not_used.csv).
+  Q2  N for replicate statements. Used k x m when single numbers are printed (Corbel 4 x 25, Alou 4 x 25 -> 100; Alou's existing
+      row used 50) and 50 when a range is printed (Koudou 'batches of 20-25, at least four'; Djoko Tagne '4 replicates of 20-25').
+      Use the range's lower bound (80) instead?
+  Q3  Shared tests (Sovegnon w10/w19, Hughes 2016/2017, Ngufor 2014b Nash 17/18, Nash 15/34): the same test now enters up to two
+      trials. Share one latent per test, or keep one trial's copy?
+  Q4  Sibling species reported separately (Sovegnon: An. coluzzii and An. gambiae s.s.) are separate rows. Pool to An. gambiae s.l.?
+  Q5  Syme 2023b trial 2 (May-Oct 2022) is not a sub-trial of any joint_v4 trial. Its deltamethrin tube test (96/10) is in
+      dual_w20 (Agbevo 2024's pooled arms run to 2023); it could go to dual_w21 (Fagbohoun 24 m round, year assumed 2022).
+  Q6  Figure-only values (Agbevo 2025 Cove permethrin and M'be alpha-cypermethrin; Agbevo 2024 yearly Cove tests; Sanou 2026
+      Tengrela/Tiefora yearly tests; Oruni 2024 Mayuge): digitise? Sanou would give dual_w30/w31 their first bioassays, Agbevo
+      2024 more Cove rounds.
+  Q7  Agbevo 2025 permethrin text vs Fig. 2 (above): use the text, the figure, or neither?
+  Q8  Tungu 2021 trial 2: deltamethrin 73.8% and lambda-cyhalothrin 50.6% with no species named (the sentence follows the An.
+      gambiae alpha-cypermethrin result). Hut arms are An. funestus; left out.
+  Q9  Nash trial 36: insecticide alpha-cypermethrin (WHOPES 2017) instead of permethrin (Nash's file)?
+  Q10 Broader station rule: other papers at the same station within a year (and Vector Atlas rows) were not searched. Trials
+      without bioassays at well-studied stations (Tiassale: dual_w24, dual_w33; Tengrela/Tiefora: dual_w30/31; Mayuge: dual_w28/29;
+      Misungwi: dual_w25) might gain rows that way. Search?
+  Q11 Timing: kept the existing rows' period rule, which accepts Pennetier 2013's 2010 test (trial 2011), Hughes 2020's 2018 test
+      (trials 2016-17), Menze 2018's Jan 2017 test (trial Jul-Oct 2016) and Kibondo's Nov 2020 test (trials 2021).
+  Q12 Mosha 2008 (Nash 12): the tested mosquitoes were survivors from the hut verandahs (abstract), not a random sample.
+  Q13 Oumbouke 2019a (32%, n 104; dual_w1) and 2019b (68%, n 108; oumbouke2019b_Mbe_2014): same station, dose and year.
+
+OTHER FINDINGS (outside this task; not acted on)
+  - Nash trial 36 is the WHOPES 2017 report's Mabogini trial. The report says 'Instead of human volunteers as prescribed in WHOPES
+    guidelines, cows were placed under the nets', and 30 holes were cut per net. joint_v4 uses it as a human-baited East African
+    hut trial (Mosq-Net-Efficacy lists Hut 'East'). Its Interceptor arm is also the comparator of Churcher's dual-AI row 5.
+  - Churcher 2016 source data 2 compiles bioassays the papers do not print: Tungu 2010 deltamethrin 100/100, Koudou 2011
+    deltamethrin 100/11, Toe 2018 Tengrela deltamethrin 85/28 (the paper's Results give 34%, i.e. 29).
+  - The WHOPES 2017 report dates Tungu's An. gambiae alpha-cypermethrin 52.7% to early 2016; Tungu 2021 says the first trial (2015).
+  - The WHOPES 2012 report prints the same 22% permethrin result for the Pennetier 2013 Malanville trial.

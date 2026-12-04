@@ -1,0 +1,24 @@
+Rscript stepping_stone.R free free free treated 20 500 600 3000 drop_pbo=1
+Rscript stepping_stone.R free reversion-only free treated 20 500 600 3000 drop_pbo=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 3000 drop_pbo=1
+Rscript stepping_stone.R free churcher free treated 20 500 600 3000 drop_pbo=1
+Rscript fit.R free reversion-only free 1000 2000 2026 drop_pbo=1
+Rscript fit.R free superiority-only free 1000 2000 2026 drop_pbo=1
+Rscript fit.R free churcher free 1000 2000 2026 drop_pbo=1
+Rscript fit.R free reversion-only free 1000 2000 2026
+Rscript fit.R free superiority-only free 1000 2000 2026
+Rscript fit.R free churcher free 1000 2000 2026
+Rscript stepping_stone.R free free free treated 20 500 600 3000 theta_scale_dual=0.75 drop_pbo=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 3000 theta_scale_dual=0.75 drop_pbo=1
+Rscript stepping_stone.R free free free treated 20 500 600 3000 theta_scale_dual=3 drop_pbo=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 3000 theta_scale_dual=3 drop_pbo=1
+Rscript stepping_stone.R free free free treated 20 500 600 4000 drop_pbo=1
+Rscript stepping_stone.R free reversion-only free treated 20 500 600 4000 drop_pbo=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 4000 drop_pbo=1
+Rscript stepping_stone.R free churcher free treated 20 500 600 4000 drop_pbo=1
+Rscript stepping_stone.R free free free treated 20 500 600 3000
+Rscript stepping_stone.R free reversion-only free treated 20 500 600 3000
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 3000
+Rscript stepping_stone.R free churcher free treated 20 500 600 3000
+Rscript fit.R free free free 1000 2000 2026 concave=1 drop_pbo=1
+Rscript stepping_stone.R free free free treated 20 500 600 3000 concave=1 drop_pbo=1

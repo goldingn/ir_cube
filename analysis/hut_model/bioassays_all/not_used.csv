@@ -1,0 +1,63 @@
+trial,paper_id,description,location,reason
+Nash trial 6,corbel2010,"permethrin 0.75%, 84/100 (Nash 2021 Database A1 trial 6, the row with Net = NA, not the PermaNet 2.0 row)","Nash 2021 Database A1 (mmc2.xlsx) sheet 'Data', Trial_code 6","not in Corbel 2010, which prints only deltamethrin results; source unknown, so it cannot be checked"
+Nash trial 7,ketoh2018,"PBO 5% + deltamethrin 0.05%: 87 tested, 100% (24 h)","Table 1, row 'PBO 5% + Deltamethrin 0.05%'",synergist pre-exposure
+Nash trial 7,ketoh2018,"PBO 5% + permethrin 0.75%: 83 tested, 92.8% (24 h)","Table 1, row 'PBO 5% + Permethrin 0.75%'",synergist pre-exposure
+Nash trial 13,nguessan2016,"CDC bottle alpha-cypermethrin dose-response (LC50 0.083 ug/ml, resistance ratio 207)",Table 1,CDC bottle intensity assay
+Nash trial 21,pennetier2013,"Djegbe 2011 (ref 30): Malanville permethrin and deltamethrin tests, with and without PBO, Oct 2008 - Jun 2010",Djegbe et al. 2011 Malar J 10:261 Figs 2-3,"cited source; values in figures only (not digitised); 2008-2010, before the trial"
+Nash trial 22,toe2018,VK5: PBO + deltamethrin 45% (n = 158),Results text; Fig. 1,synergist pre-exposure (PBO 4%)
+Nash trial 22,toe2018,VK5: PBO + permethrin 26% (n = 156),Results text; Fig. 1,synergist pre-exposure (PBO 4%)
+Nash trial 23,toe2018,Tengrela: PBO + deltamethrin 63% (n = 84),Results text; Fig. 1,synergist pre-exposure (PBO 4%)
+Nash trial 23,toe2018,Tengrela: PBO + permethrin 42% (n = 104),Results text; Fig. 1,synergist pre-exposure (PBO 4%)
+Nash trial 26,tungu2021,"permethrin, F1 from Zeneti 'in the year before the hut trials': An. funestus 62%, An. gambiae s.s. 56%",Methods 'Study site and experimental huts',other period (year before the hut trials)
+Nash trial 35,tungu2021,"permethrin, F1 from Zeneti 'in the year before the hut trials': An. funestus 62%, An. gambiae s.s. 56%",Methods 'Study site and experimental huts',other period (year before the hut trials)
+Nash trial 26,tungu2021,"permethrin 0.75%, An. gambiae, first trial (2015): 46.7%",Results 'Resistance status',other species group (hut arms are An. funestus)
+Nash trial 26,tungu2021,"alpha-cypermethrin 0.05%, An. gambiae, first trial: 52.7% (WHOPES 2017 dates it early 2016)",Results 'Resistance status',other species group (hut arms are An. funestus)
+Nash trial 26,tungu2021,"intensity bottle bioassay, An. gambiae s.s.: over 30-fold resistance to permethrin",Methods; Results 'Resistance status',intensity assay; other species group
+Nash trial 35,tungu2021,"permethrin 0.75%, An. gambiae, second trial (2016): 43%",Results 'Resistance status',other species group (hut arms are An. funestus)
+Nash trial 35,tungu2021,"deltamethrin 0.05%: 73.8% and lambda-cyhalothrin 0.05%: 50.6%, second trial (2016)",Results 'Resistance status',species not stated (the sentence follows the An. gambiae alpha-cypermethrin result and calls them 'similar'); hut arms are An. funestus. Rule question in NOTES
+Nash trial 27,guillet2001,statement that the Yaokoffikro An. gambiae are 'highly resistant to pyrethroids due to kdr mutation' (citations),Methods (IRD Horizon open copy),no test result printed
+bayili2019_VK_2016,bayili2019,WHO cylinder (tube) tests in the S4 data file: permethrin 0.75% 93 tested 0 dead; deltamethrin 0.05% 92 tested 0 dead,"S4 File (pone.0226191.s004.xlsx), sheet 'field strain', cylinder reps 1-4",conflicting record of the Table 1 tests (different n and %); not used to avoid counting one test twice
+bayili2019_VK_2016,bayili2019,"CDC bottle permethrin 21.5 ug/bottle, 60 min: 51 tested, 27% (14 dead)",Table 2; S4 File bottle rows,CDC bottle
+bayili2019_VK_2016,bayili2019,"CDC bottle PBO 400 ug + permethrin 21.5 ug (same bottle): 51, 88%; PBO then permethrin: 50, 92%",Table 2,CDC bottle; synergist
+hughes2020_Tengrela_2016wild;hughes2020_Tengrela_2017wild,hughes2020,"deltamethrin 0.25% (110, 54.55%), 0.50% (118, 76.27%), 0.75% (135, 74.07%), 1.00% (n 129 or 139, 56%)",Additional file 1 Fig. S1; Results 'WHO intensity assays',intensity concentrations (5x-20x)
+kweka2019_MAGNet,kweka2019,"permethrin 0.75%, An. gambiae (Zenet collected): 68 tested, 27% (16.4-37.5)",Table 2; also Tungu 2021 (Veeralin) Results,other species group (hut arms are An. funestus)
+kweka2019_MAGNet,tungu2021veeralin,"permethrin 5x (80, 83.75%) and 10x (80, 78.75%); deltamethrin 5x (80, 80.75%) and 10x (80, 88.50%); species per text An. gambiae",Tungu 2021 (Veeralin) Table 2,intensity concentrations; probably other species group
+ngufor2022_cove_2017,ngufor2022,"PBO 4% then permethrin 0.75%: 99, 52 dead",Table 1,synergist pre-exposure
+ngufor2022_cove_2017,ngufor2022,"PBO 4% then deltamethrin 0.05%: 99, 69 dead",Table 1,synergist pre-exposure
+ngufor2022_cove_2017,ngufor2022,"PBO 4% then alpha-cypermethrin 0.05%: 102, 84 dead",Table 1,synergist pre-exposure
+nounagnon2025_cove_2022,nounagnon2025,"PBO + permethrin: 98, 2 dead; PBO + alpha-cypermethrin: 94, 32 dead",Table 1,synergist pre-exposure
+agbevo2025_Cove,agbevo2025,permethrin 0.75% (Fig. 2 bar about 25%; no value printed),Fig. 2,value in a figure only (not digitised); rule question in NOTES
+agbevo2025_Mbe,agbevo2025,alpha-cypermethrin 0.05% (Fig. 2 bar about 14%; no value printed; text range implies >= 17%),Fig. 2,value in a figure only (not digitised); text/figure conflict
+agbevo2025_Cove,agbevo2025,"PBO 4% + alpha-cypermethrin 55%; PBO + permethrin ('no effect', bar about 24%)",Results text; Fig. 2,synergist pre-exposure
+agbevo2025_Mibellon,agbevo2025,PBO 4% + alpha-cypermethrin 100%; PBO + permethrin 'over 60%',Results text; Fig. 2,synergist pre-exposure
+agbevo2025_Mbe,agbevo2025,PBO 4% + alpha-cypermethrin 73%; PBO + permethrin 'over 60%',Results text; Fig. 2,synergist pre-exposure
+dual_w1,camara2018,"CDC bottle alpha-cypermethrin dose-response (LC50 24.258 mg/L, resistance ratio 450)",Table 1; Fig. 1,CDC bottle intensity assay
+dual_w1,oumbouke2019b,"alpha-cypermethrin 0.05%, M'be 2014: 108 tested, 68%",Oumbouke 2019b Results 'WHO susceptibility assays',same station and year but already the bioassay of trial oumbouke2019b_Mbe_2014 (would be used twice); conflicts with the 32% used here
+dual_w3,syme2023a,"WHO bottle deltamethrin 2x (76%), 5x (96%), 10x (96%)",Results; Fig. 1,intensity concentrations; bottle test
+dual_w3,syme2023a,WHO bottle PBO 400 ug then deltamethrin 12.5 ug: 100%,Results; Fig. 1,synergist pre-exposure; bottle test
+dual_w10,sovegnon2024,"PBO 4% + deltamethrin 0.05%: An. coluzzii 120/120, An. gambiae s.s. 40/40",Table 2; Figshare dataset,synergist pre-exposure
+dual_w19,sovegnon2024,"PBO 4% + deltamethrin 0.05%: An. coluzzii 120/120, An. gambiae s.s. 40/40",Table 2; Figshare dataset,synergist pre-exposure
+dual_w20,syme2023b,"trial 1 bottles: alpha-cypermethrin 2x 99/66, 5x 99/70, 10x 97/70; PBO + alpha-cypermethrin 89/89",Additional file 1 Table S2,intensity concentrations; synergist; bottle tests
+dual_w20,syme2023b,"trial 2 tubes: deltamethrin 5x (0.25%) 85/45, 10x (0.5%) 100/86; PBO 4% + deltamethrin 93/55",Additional file 1 Table S3,intensity concentrations; synergist
+dual_w20,agbevo2024,"WHO tube alpha-cypermethrin 0.05% and deltamethrin 0.05% in 2021, 2022, 2023 (text: ranges 3-24% and 3-28%); 5x, 10x; PBO pre-exposure",Fig. 7; Results 'Monitoring susceptibility of the Cove vector population results',values in a figure only (not digitised); intensity; synergist
+dual_w20;dual_w21,fagbohoun2026,"WHO/CDC bottle alpha-cypermethrin and WHO tube permethrin with laboratory strains KISUMU, VKPER, AKRON",Methods 'WHO susceptibility bioassays'; Fig. 2,"laboratory colonies, not the hut trial's wild population"
+dual_w21,syme2025,"alpha-cypermethrin 5x 90/24, 10x 93/47; deltamethrin 5x 99/34, 10x 93/62; PBO + alpha-cypermethrin 97/17; PBO + deltamethrin 93/38",Additional file 1 Tables S4,intensity concentrations; synergist
+dual_w23,kibondo2022,"alpha-cypermethrin 1x, An. arabiensis, Nov 2020: 57%",Methods 'Study area',other species group (dual_w23 is the An. funestus arm)
+dual_w25,lissenden2025,Mwagagala (Misungwi): 'The vectors were resistant to deltamethrin (0.05%)',"Methods, site description 'NIMR Mwanza - Mwagagala'","qualitative statement only (no %, n, date or species)"
+dual_w26,martin2024a,"CDC bottle permethrin, An. gambiae s.l., baseline: 12%",Methods (study site),CDC bottle (would qualify if the existing CDC-bottle rows are kept)
+dual_w26,martin2024a,"CDC bottle permethrin, An. funestus s.l., baseline: 25%",Methods (study site),other species group; CDC bottle
+dual_w27,martin2024a,"CDC bottle alpha-cypermethrin 69% and permethrin 12%, An. gambiae s.l., baseline",Methods (study site),other species group; CDC bottle
+dual_w26;dual_w27,martin2024a,"yearly WHO/CDC bottle intensity tests (1x, 2x, 5x, 10x; LD50 by year and species) and PBO pre-exposure tests",Methods 'Resistance monitoring'; Results 'Insecticide resistance in malaria vectors',intensity assays; synergist; bottle tests; no per-test counts
+dual_w28,oruni2026,"Oruni 2024 (ref 36; Sci Rep 14:32027, PMC11685729): Mayuge An. funestus WHO tube permethrin, alpha-cypermethrin, deltamethrin 1x/5x/10x at time points 2021-2023 (none in Nov 2023)",Oruni 2024 Fig. 4 (text gives only averages),"cited background, not tied to the hut trial; values in a figure only"
+dual_w28;dual_w29,oruni2026,"'Both malaria vector species are very resistant ... even at higher concentrations (5x and 10x)' (refs 36, 37)",Methods 'Study area',qualitative statement; cited earlier studies
+dual_w30;dual_w31,sanou2026,"WHO tube alpha-cypermethrin 0.05% and deltamethrin 0.05%, per site and year 2019-2022 (text: alpha-cypermethrin 'not exceeding 10% on either site')",Figure 2; Results 'Insecticide resistance profile',values in a figure only (not digitised)
+pbo_alou2026_Mbe,alou2026,"PBO 4% + alpha-cypermethrin 34%, + deltamethrin 22%, + permethrin 25% (M'Be)",Supplementary Table S1,synergist pre-exposure
+pbo_alou2026_Mbe,alou2026,"'Previous characterisation showed 51% mortality to permethrin, 68% to alpha-cypermethrin, and 76% to deltamethrin' (refs 23, 24)",Methods 'Study areas',other period (earlier studies)
+pbo_mahande2018_magugu_2015,mahande2018,"pyrethroid mortality 98-99% in tests conducted in 2011 (Kabula et al. 2012, not open)","Methods, study area",other period (2011; hut trial Jul-Dec 2015); cited source not open
+pbo_menze2020_mibellon_2016,menze2018,"etofenprox 0.05%, An. funestus females: 82.9%",Menze 2018 Results,other pyrethroid (etofenprox)
+pbo_menze2020_mibellon_2016,menze2018,"An. funestus males: permethrin 90.72%, deltamethrin 53.96%, etofenprox 97.83%",Menze 2018 Results,males (hut outcome counts females)
+pbo_menze2020_mibellon_2016,menze2018,"An. gambiae s.s. females: permethrin 0%, deltamethrin 0%, etofenprox 9.92%",Menze 2018 Results; Fig. 2,other species group (hut arms are An. funestus)
+pbo_menze2020_mibellon_2016,menze2018,"PBO + permethrin 98.81%, PBO + deltamethrin 96.54% (An. funestus females)",Menze 2018 Results; Fig. 1b,synergist pre-exposure
+pbo_menze2020_mibellon_2016,menze2020,permethrin 0.75% and deltamethrin 0.05% with 30 min and 90 min exposures (4 x 25 each) to make extreme phenotypes for genotyping,Menze 2020 Methods 2.3,non-standard exposure time; no mortality results printed
+pbo_whopes2012olysetplus_Muheza_2012,whopes2012,"'In the United Republic of Tanzania, An. gambiae s.s. was the main vector in the area and showed susceptibility to pyrethroids'",WHOPES 2012 report section 2.3.2,"qualitative statement only (no %, n or insecticide)"
+pbo_yewhalaw2022_asendabo_2020,yewhalaw2022,"'Earlier work showed that An. arabiensis population from the study area was resistant to DDT, pyrethroids and malathion' (ref 10)","Methods, study area",qualitative statement; other period

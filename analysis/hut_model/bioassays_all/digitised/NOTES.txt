@@ -1,0 +1,144 @@
+digitised: pyrethroid WHO tube bioassays that the sources show only in figures (1 Dec 2026)
+DATA ONLY: nothing was fitted and no file outside this folder was changed. Same rules as ../NOTES.txt, plus the reviewer's
+decisions of 1 Dec: WHO tube only; printed text wins over a figure (only values printed nowhere are digitised); N = stated N,
+else a range's lower bound, else the stated approximate N, else 50; one bioassay entered once, with the trials it serves in
+`serves`; An. coluzzii and An. gambiae s.s. pooled.
+
+FILES
+  digitised.csv           23 rows, one per bioassay (written by build_digitised.py, which holds every reading)
+  <paper_id>_<figure>.png one crop per figure panel read, with the read values marked (blue = used, grey = read but not used,
+                          orange = printed text value): agbevo2025_Fig2, agbevo2024_Fig7, sanou2026_Fig2-Tengrela,
+                          sanou2026_Fig2-Tiefora, oruni2024_Fig4-permethrin / -alpha-cypermethrin / -deltamethrin
+  work/                   the readers (Python, R), two downloaded figure images and run_all.sh, which reruns every read, the
+                          crops and the CSV from the local PDFs (cd work; ./run_all.sh)
+
+COLUMNS (digitised.csv)
+  trial, insecticide, N, D, species, period, concentration, test, paper_id, counts_exact, flags, notes: as in ../data_bioassays_all.csv
+  serves                trials the test serves (';'-separated); `trial` is the trial whose source it is
+  read_pct              mortality read from the figure (%, 24 h), mean of the two reads
+  read_uncertainty_pp   reading uncertainty (percentage points): about the largest of one image pixel (raster), the difference
+                        between the two reads, and the method's error on bars whose values are printed elsewhere
+  pct_used              mortality D is computed from (%): read_pct, or the printed text value where the text rule applies
+  figure                figure, panel and bar or point read
+  method                vector (PDF drawing operators) or raster (pixel positions)
+  errorbar_counts       D/N implied by the error bar where the figure's interval is a binomial one; '~' = rough (interval
+                        method unconfirmed); empty = no binomial error bar
+  D = round(pct_used x N / 100), half up. counts_exact is FALSE for every row.
+  Columns beyond the brief: pct_used, errorbar_counts.
+
+FLAGS (new ones; the rest as in ../NOTES.txt)
+  errorbar_N            the error bar pins the counts (errorbar_counts); N still follows the rule
+  errorbar_N_rough      the error bar suggests N only roughly (Sanou)
+  text_value_used       D is from a printed text value, not the read value (Agbevo 2024, 2021)
+  new_trial             the trial had no bioassay row before (dual_w28, dual_w30, dual_w31)
+
+---------------------------------------------------------------------------------------------------------------- SOURCES
+1. Agbevo 2025, Fig. 2 (review_artifact/pdf/agbevo2025.pdf, page 6): VECTOR
+   pdftocairo -svg; bars are filled rectangles (one path per country colour) with separate black outlines; error bars are grey
+   strokes. x axis: '0' tick at 208.750 pt, '100' at 523.547 pt, ticks every 10%. Bar end read from the fill path and the
+   outline path (agree to 0.001 pp) and the error-bar centre; independent raster re-read (300 dpi render, outline centroids,
+   rendered ticks): Cove permethrin 24.72 (vector 24.744), M'be alpha-cypermethrin 13.91 (vector 13.902).
+   Digitised (not printed anywhere): Cove permethrin 24.74%, M'be alpha-cypermethrin 13.90%. Text-printed values (Cove alpha 17,
+   Mibellon alpha 41, Mibellon permethrin 30, M'be permethrin ~15) are already in ../data_bioassays_all.csv and were not touched.
+   The error bars are Wald intervals with the half-width rounded to 0.1 pp, and the bar ends are d/n of real counts. Counts
+   that fit both (bar within 0.02 pp, half-width within 0.05 pp), for every bar:
+     test                       Benin (Cove)              Cameroon (Mibellon)       Cote d'Ivoire (M'be)
+     permethrin 0.75%           24.74  24/97              21.24  17/80 (text 30)    12.30  none (text ~15)
+     alpha-cypermethrin 0.05%   16.82  17/101 (text 17)   41.05  39/95 (text 41)    13.90  16/115
+     PBO + permethrin           24.51  none               72.92  70/96              61.30  none
+     PBO + alpha-cypermethrin   54.62  59/108 (text 55)   100.0  (no error bar)     72.81  83/114 (text 73)
+     (values: bar end, % mortality 24 h; counts: dead/exposed; 'none' = no integer pair within tolerance)
+   So N per test was 80-115, consistent with the stated ~100. The rule gives N = 100 (stated approximate N).
+
+2. Agbevo 2024, Fig. 7 (review_artifact/pdf/agbevo2024.pdf, page 12; embedded 1847 x 802 px image, 300 ppi): RASTER
+   Axis: centroids of the 11 gridlines (0-100%), linear fit, residuals <= 0.09 pp, 0.148 pp per px. Bar top = centroid of the
+   top outline, averaged over ~20 columns clear of the error bar; second read = midpoint of the error-bar caps.
+   Check against the 12 bars whose tests are printed as counts elsewhere (read vs printed, %): 24 m delta 1x 10.38 vs 10.42
+   (Syme 2023b Table S3, 96/10), 5x 52.91 vs 52.94, 10x 85.97 vs 86.00, PBO+delta 59.04 vs 59.14; 36 m alpha 1x 3.44 vs 3.37
+   (Syme 2025 Table S4, 89/3), 5x 26.61 vs 26.67, 10x 50.53 vs 50.54, PBO+alpha 17.48 vs 17.53; delta 1x 3.15 vs 3.13,
+   5x 34.26 vs 34.34, 10x 66.64 vs 66.67, PBO+delta 40.95 vs 40.86. Largest difference 0.10 pp. Error-bar recovery returns the
+   true counts among its candidates for all six checked bars.
+   Time points: 12, 24, 36 months = hut rounds May-Sep 2021, Apr-Jun 2022, May-Jul 2023 (Methods).
+   So the 24-month deltamethrin tests are Syme 2023b trial 2's and every 36-month test is Syme 2025's. Digitised only the three
+   1x bars not printed anywhere: 2021 alpha-cypermethrin and deltamethrin, 2022 alpha-cypermethrin.
+   2021: the text ('alpha-cypermethrin: 3-24%, deltamethrin: 3-28%' at all time points) gives the maxima, which are the 2021
+   bars; the bars read alpha 28.46, delta 23.88, i.e. the text maxima swapped. Text rule applied: alpha 24%, delta 28% (Q1).
+   N: 'at least ~100 ... in four replicates of ~25' -> 100.
+
+3. Sanou 2026 Figure 2 (preprint, review_artifact/pdf/sanou2026.pdf, page 9; embedded 863 x 603 px JPEG): RASTER, two copies
+   Copy 1: the preprint's JPEG. Copy 2: the published version's figure (Sanou et al., Sci Rep 2026, doi 10.1038/s41598-026-71491-5,
+   published 16 Sep 2026, CC BY), full-size PNG from the Springer figure server (work/sanou2026_published_Fig2.png; an
+   upscaled copy of the same figure, lossless). Each copy read separately: y-axis tick centroids (5 ticks, residuals <= 0.06 pp;
+   0.244 and 0.154 pp per px); each year's bars share one bottom outline, whose dark run gives the group's extent, split evenly
+   into 3 bars (2019-2020) or 4 (2021-2022, + chlorfenapyr); bar value = outer edge of the top outline + half the outline
+   thickness (measured on the tall bars). The bottom outline reads 0.0 (-0.01 to -0.07 pp) in every bar.
+   Check against the two values the text prints (Tiefora chlorfenapyr): 2021 '88% (95%CI: 76.5 - 95.5)' read 88.04 / 88.15,
+   CI 76.45-95.52 / 76.48-95.50; 2022 '97.6% (95% CI: 93.8 - 99.5)' read 97.63 / 97.72, CI 93.83-99.56 / 93.77-99.53.
+   The two copies agree within 0.11 pp on every pyrethroid bar.
+   Used: 2019, 2020, 2021 (hut trials ran late Aug - early Nov of those years and are pooled by site). Not used, after the trials:
+     2022  Tengrela alpha-cypermethrin 1.64, deltamethrin 7.86; Tiefora alpha-cypermethrin 5.37, deltamethrin 34.01  (% mortality)
+   Controls (untreated papers, not used): Tengrela 0.3-0.5%, Tiefora 0.6-0.9% in every year.
+   N: not printed (Methods give no number tested) -> 50. Error bars: no standard binomial interval reproduces the two printed
+   chlorfenapyr CIs (closest Clopper-Pearson: 45/51 = 88.2% (76.1-95.6) and 135/138 = 97.8% (93.8-99.6), whose point values
+   are not the printed 88.0 and 97.6), so the CIs may come from a model. Read as Clopper-Pearson anyway, the widths imply far
+   more than 50 per test: Tengrela about 245-480, Tiefora about 70-180 (errorbar_counts, '~'). (Q3)
+   Not checked: the published article page is an accepted-manuscript preview (abstract only) and its PDF download was refused
+   by this session's permissions, so whether the published text prints N or values is unknown. Its supplement (MOESM1, Supp.
+   Tables 1-5) has no bioassay table. Sanou Table 1 (species of the bioassay mosquitoes by year, an image) was not read.
+
+4. Oruni 2024 Fig. 4, top row (Sci Rep 14:32027, PMC11685729, CC BY; cited by Oruni 2026 as ref 36): RASTER
+   Full-size PNG from the Springer figure server (work/oruni2024_Fig4_full.png, 1983 x 1112 px). Supplements checked first: MOESM1
+   (knockdown figures) and MOESM2 (genotyping methods) print no mortality values.
+   Axis: y-tick centroids, shared by the three top panels (residuals <= 0.06 pp, 0.250 pp per px); x = x-axis tick centroids.
+   Read 1: centre of the red 1x marker (mean-shift of red-pixel weight in a 2.2 px disc). Read 2: vertex of straight lines fitted
+   to the red line segments either side (residual SD <= 0.14 px). The two agree within 0.11 pp; where the 1x error bar could be
+   isolated, its cap midpoint agrees within 0.1 pp. Error bars are SEM-based (caption): no N.
+   1x mortality read (%, mean of the two reads; 0 = on the 0 gridline):
+     time point   permethrin 0.75%   alpha-cypermethrin 0.05%   deltamethrin 0.05%
+     Oct 2021          3.32                 6.76                     4.76
+     Mar 2022         23.12                18.05                    27.79
+     Nov 2022          5.43                 4.26                     6.74
+     May 2023         22.34                 0                        0
+     Nov 2023          0                    3.92                     1.74
+   Used for dual_w28 (hut trial 26 Aug - 18 Nov 2023, Oruni 2026): Nov 2023 (in the trial period) and May 2023 (3 months
+   before). Earlier points not used (9-22 months before).
+   Conflict: Oruni 2024's Methods say bioassays were done 'at all the time points except for November 2023', but Fig. 4 plots
+   Nov-23 points and the Results averages (permethrin 1x 10.8%, alpha-cypermethrin 6.6%, deltamethrin 8.2%) equal the
+   five-point means of the table above (10.84, 6.60, 8.21), not the four-point means without Nov 2023 (13.55, 7.27, 9.82).
+   So the printed Results support the Nov 2023 tests; the Methods sentence looks wrong (Q4).
+   N: not printed -> 50. The bioassay mosquitoes came from four Mayuge villages, one of them Kigandalo, the hut village.
+   Oruni 2026's own supplement (Supp. Figs 1-4, Table 1) has no bioassay. Neither paper has an An. gambiae s.l. bioassay, so
+   dual_w29 still has none (Oruni 2026 ref 37, Tchouakui 2021, Mayuge, predates the trial by >= 2 years; not read).
+
+---------------------------------------------------------------------------------------------------------------- RESULT
+  trial                 rows  tests (insecticide, year: read % -> D/N)
+  agbevo2025_Cove        1    permethrin 24.74 -> 25/100 (now has permethrin; alpha-cypermethrin 17/100 existing)
+  agbevo2025_Mbe         1    alpha-cypermethrin 13.90 -> 14/100 (now has the DuraNet's pyrethroid; permethrin 15/100 existing)
+  dual_w20               3    alpha 2021 24 (read 28.46) -> 24/100; delta 2021 28 (read 23.88) -> 28/100; alpha 2022 3.98 -> 4/100
+                              (the 2022 test also serves dual_w21)
+  dual_w30 (Tengrela)    6    alpha 2019-21: 1.09, 2.88, 2.70 -> 1, 1, 1 /50; delta: 1.83, 2.62, 4.35 -> 1, 1, 2 /50
+  dual_w31 (Tiefora)     6    alpha 2019-21: 3.58, 9.26, 8.61 -> 2, 5, 4 /50; delta: 9.94, 13.67, 21.43 -> 5, 7, 11 /50
+  dual_w28               6    Nov 2023: permethrin 0, alpha 3.92, delta 1.74 -> 0, 2, 1 /50;
+                              May 2023: permethrin 22.34, alpha 0, delta 0 -> 11, 0, 0 /50
+  Trials newly covered: dual_w28, dual_w30, dual_w31. Still none: dual_w29 (An. gambiae s.l. arm at Mayuge).
+
+  Tests these figures show that are already rows (not re-entered; their `serves` may need updating in ../data_bioassays_all.csv):
+    Syme 2025 Table S4 alpha 89/3 and delta 96/3 (rows in dual_w21) = Agbevo 2024's 36-month tests (May-Jul 2023), so they
+      also serve dual_w20.
+    Syme 2023b Table S3 delta 96/10 (row in dual_w20) = Agbevo 2024's 24-month test (2022), which also falls in dual_w21's
+      assumed 2022 round (the earlier extraction's Q5).
+
+---------------------------------------------------------------------------------------------------------------- QUESTIONS
+  Q1  Agbevo 2024, 2021: text maxima (alpha 24, delta 28) vs bars (alpha 28.46, delta 23.88). Used the text, per the rule. The
+      figure's twelve checkable bars match Syme's counts to 0.10 pp, but the 2021 bars cannot be checked, so either the text
+      swapped the two or the figure did. Keep the text values, or take the figure (D 28 and 24 instead of 24 and 28)?
+  Q2  Error-bar counts: Agbevo 2025 bars give exact counts (Cove permethrin 24/97, M'be alpha-cypermethrin 16/115) and Agbevo
+      2024's give near-exact ones (25/88 or 26/91, 22/92, 4/97-101). The rule gave N = 100. Use the error-bar counts where they
+      are unique? The same bars give counts for the existing Agbevo 2025 rows: Cove alpha 17/101, Mibellon alpha 39/95, and
+      Mibellon permethrin 17/80 = 21.2%, where the row uses the text's 30%.
+  Q3  Sanou N: rule default 50 makes Tengrela's 1-4% values 1-2 dead of 50. The error bars suggest N of roughly 245-480
+      (Tengrela) and 70-180 (Tiefora), but the interval method is unconfirmed. Keep 50?
+  Q4  Oruni dual_w28: keep the Nov 2023 tests (in the trial period; Results averages include them; Methods sentence says none)?
+      Keep May 2023 as well (3 months before the trial), or only one of the two?
+  Q5  Agbevo 2025 M'be alpha-cypermethrin 13.90% conflicts with the text range (17-41%, implying >= 17% at M'be), though no
+      M'be value is printed. Used the figure; drop it instead?

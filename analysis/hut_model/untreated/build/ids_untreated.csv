@@ -1,0 +1,77 @@
+key,id
+Nash trial 3 | Nash trial 3 | ,U1
+Nash trial 4 | Nash trial 4 | ,U2
+Nash trial 5 | Nash trial 5 | ,U3
+Nash trial 6 | Nash trial 6 | ,U4
+Nash trial 7 | Nash trial 7 | ,U5
+Nash trial 8 | Nash trial 8 | ,U6
+Nash trial 9 | Nash trial 9 | ,U7
+Nash trial 10 | Malima 2013 | An. gambiae,U8
+Nash trial 10 | Malima 2013 | An. funestus,U9
+Nash trial 11 | Malima 2008 | An. gambiae s.s.,U10
+Nash trial 11 | Malima 2008 | An. funestus,U11
+Nash trial 12 | Nash trial 12 | ,U12
+Nash trial 13 | Nash trial 13 | ,U13
+Nash trial 14 | Nash trial 14 | ,U14
+Nash trial 15 | Nash trial 15 | ,U15
+Nash trial 16 | Nash trial 16 | ,U16
+Nash trial 17 | Nash trial 17 | ,U17
+Nash trial 18 | Nash trial 18 | ,U18
+Nash trial 21 | Nash trial 21 | ,U19
+Nash trial 22 | Nash trial 22 | ,U20
+Nash trial 23 | Nash trial 23 | ,U21
+Nash trial 24 | Nash trial 24 | ,U22
+Nash trial 26 | Nash trial 26 | ,U23
+Nash trial 27 | Nash trial 27 | ,U24
+Nash trial 33 | Nash trial 33 | ,U25
+Nash trial 34 | Nash trial 34 | ,U26
+Nash trial 35 | Nash trial 35 | ,U27
+Nash trial 36 | Nash trial 36 (unpublished) | An. arabiensis,U28
+Nash trial 37 | Nash trial 37 (unpublished) | An. gambiae s.l.,U29
+agbevo2025_Cove | agbevo2025_Cove | ,U30
+agbevo2025_Mibellon | agbevo2025_Mibellon | ,U31
+agbevo2025_Mbe | agbevo2025_Mbe | ,U32
+bayili2019_VK_2016 | bayili2019_VK_2016 | ,U33
+hughes2020_Tengrela_2016wild | hughes2020_Tengrela_2016wild | ,U34
+hughes2020_Tengrela_2017wild | hughes2020_Tengrela_2017wild | ,U35
+ngufor2022_cove_2017 | ngufor2022_cove_2017 | ,U36
+nounagnon2025_cove_2022 | nounagnon2025_cove_2022 | ,U37
+oumbouke2019b_Mbe_2014 | oumbouke2019b_Mbe_2014 | ,U38
+syme2021_cove_2018 | syme2021_cove_2018 | ,U39
+kweka2019_MAGNet | Kweka 2019 (MAGNet trial) | An. funestus,U40
+kweka2019_MAGNet | Tungu 2021 (Veeralin trial) | An. funestus,U41
+pbo_adeogun2012_NewBussa | pbo_adeogun2012_NewBussa | ,U42
+pbo_allossogbe2017_cove | pbo_allossogbe2017_cove | ,U43
+pbo_alou2026_Mbe | pbo_alou2026_Mbe | ,U44
+pbo_mahande2018_magugu_2015 | pbo_mahande2018_magugu_2015 | ,U45
+pbo_menze2020_mibellon_2016 | pbo_menze2020_mibellon_2016 | ,U46
+pbo_nguessan2010_Akron_2008 | pbo_nguessan2010_Akron_2008 | ,U47
+pbo_whopes2012olysetplus_Muheza_2012 | pbo_whopes2012olysetplus_Muheza_2012 | ,U48
+pbo_yewhalaw2022_asendabo_2020 | pbo_yewhalaw2022_asendabo_2020 | ,U49
+dual_w1 | camara2018_T1 | ,U50
+dual_w3 | syme2023a_cove_2020 | ,U51
+dual_w10 | sovegnon2024_T1 | ,U52
+dual_w19 | sovegnon2024_T2 | ,U53
+dual_w20 | agbevo2024_pooled_new | ,U54
+dual_w20 | fagbohoun2026_6m | ,U55
+dual_w20 | syme2023b_T1 | ,U56
+dual_w21 | fagbohoun2026_24m | ,U57
+dual_w21 | syme2025_T1 | ,U58
+dual_w22 | kibondo2022_main | ,U59
+dual_w22 | kibondo2022_design1_exittrap | ,U60
+dual_w22 | kibondo2022_design2_exittrap | arabiensis,U61
+dual_w23 | kibondo2022_design2_exittrap | funestus,U62
+dual_w24 | CSRS IG2 | ,U63
+dual_w25 | NIMR IG2 | ,U64
+dual_w26 | martin2024a_12m | gambiae,U65
+dual_w26 | martin2024a_24m | gambiae,U66
+dual_w26 | martin2024a_36m | gambiae,U67
+dual_w27 | martin2024a_12m | funestus,U68
+dual_w27 | martin2024a_24m | funestus,U69
+dual_w27 | martin2024a_36m | funestus,U70
+dual_w28 | oruni2026_mayuge_wild | funestus,U71
+dual_w29 | oruni2026_mayuge_wild | gambiae,U72
+dual_w30 | Tengrela 2019-2021 pooled | ,U73
+dual_w31 | Tiefora 2019-2021 pooled | ,U74
+dual_w32 | tchouakui2023_T1 | ,U75
+dual_w33 | zahouli2023_T1 | ,U76

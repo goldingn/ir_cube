@@ -1,0 +1,19 @@
+Rscript fit.R free free free 1000 2000 2026
+Rscript fit.R free free zero 1000 2000 2026
+Rscript fit.R free reversion-only free 1000 2000 2026
+Rscript fit.R free superiority-only free 1000 2000 2026
+Rscript fit.R reversion-only free free 1000 2000 2026
+Rscript fit.R superiority-only free free 1000 2000 2026
+Rscript fit.R reversion-only superiority-only free 1000 2000 2026
+Rscript stepping_stone.R free free free treated 20 500 600 3000
+Rscript stepping_stone.R free free zero treated 20 500 600 3000
+Rscript stepping_stone.R free free free dual 12 500 600 3000
+Rscript stepping_stone.R free reversion-only free dual 12 500 600 3000
+Rscript stepping_stone.R free superiority-only free dual 12 500 600 3000
+Rscript stepping_stone.R free free free pbo 12 500 600 3000
+Rscript stepping_stone.R reversion-only free free pbo 12 500 600 3000
+Rscript stepping_stone.R superiority-only free free pbo 12 500 600 3000
+Rscript stepping_stone.R reversion-only superiority-only free dual 12 500 600 3000
+Rscript stepping_stone.R free free free treated 20 500 600 4000
+Rscript stepping_stone.R free free free dual 12 500 600 4000
+Rscript stepping_stone.R free free free pbo 12 500 600 4000

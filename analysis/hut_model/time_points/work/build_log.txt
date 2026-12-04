@@ -1,0 +1,50 @@
+target dual arms covered 33 trials 22
+target dual arms now with both: 20 trials: 15
+   derived from dataset 2
+   figure read 1
+   not reported 13
+   reported 17
+trials (target) by status:
+   Nash trial 13 nguessan2016 [('A2', 'not reported')]
+   Nash trial 15 ngufor2017 [('A3', 'reported')]
+   Nash trial 26 tungu2021 [('A4', 'reported')]
+   Nash trial 35 tungu2021 [('A6', 'reported')]
+   dual_w1 camara2018 [('A1', 'figure read')]
+   dual_w10 sovegnon2024 [('A16', 'derived from dataset')]
+   dual_w19 sovegnon2024 [('A26', 'derived from dataset')]
+   dual_w20 agbevo2024 [('A27', 'reported'), ('A29', 'not reported'), ('A47', 'not reported')]
+   dual_w21 fagbohoun2026 [('A30', 'not reported'), ('A48', 'not reported')]
+   dual_w22 kibondo2022 [('A31', 'reported'), ('A32', 'not reported'), ('A33', 'not reported')]
+   dual_w23 kibondo2022 [('A34', 'not reported')]
+   dual_w24 lissenden2025 [('A35', 'reported')]
+   dual_w25 lissenden2025 [('A36', 'reported')]
+   dual_w26 martin2024a [('A37', 'reported'), ('A39', 'reported'), ('A41', 'reported')]
+   dual_w27 martin2024a [('A38', 'reported'), ('A40', 'reported'), ('A42', 'reported')]
+   dual_w28 oruni2026 [('A43', 'not reported')]
+   dual_w29 oruni2026 [('A44', 'not reported')]
+   dual_w3 syme2023a [('A8', 'not reported'), ('A9', 'not reported')]
+   dual_w30 sanou2026 [('A45', 'reported')]
+   dual_w31 sanou2026 [('A46', 'reported')]
+   dual_w32 tchouakui2023 [('A49', 'not reported')]
+   dual_w33 zahouli2023 [('A50', 'reported'), ('A51', 'reported')]
+diffs:
+   ('dual_w1', 'U50', 'd24', '74', 43, 'figure read')
+   ('dual_w1', 'U50', 'd72', '89', 56, 'figure read')
+   ('dual_w1', 'D1', 'd24', '49', 40, 'figure read')
+   ('dual_w1', 'D1', 'd72', '59', 50, 'figure read')
+   ('dual_w1', 'A1', 'd72', '278', 272, 'figure read')
+new unwashed, excl. figure-read | untreated 18 14  rise med 0.028 [0.001, 0.508] pooled 0.025 | surv med 0.028 [0.001, 0.511] pooled 0.026
+new unwashed, excl. figure-read | pyrethroid 24 14  rise med 0.090 [0.000, 0.388] pooled 0.062 | surv med 0.103 [0.000, 0.489] pooled 0.072
+new unwashed, excl. figure-read | pbo 9 5  rise med 0.095 [0.000, 0.240] pooled 0.031 | surv med 0.143 [0.000, 0.500] pooled 0.050
+new unwashed, excl. figure-read | dual 19 14  rise med 0.065 [0.000, 0.267] pooled 0.064 | surv med 0.171 [0.000, 0.798] pooled 0.121
+new unwashed, n>=50, excl. figure-read | untreated 18 14  rise med 0.028 [0.001, 0.508] pooled 0.025 | surv med 0.028 [0.001, 0.511] pooled 0.026
+new unwashed, n>=50, excl. figure-read | pyrethroid 18 14  rise med 0.090 [0.008, 0.388] pooled 0.061 | surv med 0.105 [0.010, 0.489] pooled 0.072
+new unwashed, n>=50, excl. figure-read | pbo 3 3  rise med 0.028 [0.003, 0.117] pooled 0.027 | surv med 0.043 [0.006, 0.310] pooled 0.044
+new unwashed, n>=50, excl. figure-read | dual 13 12  rise med 0.054 [0.005, 0.267] pooled 0.064 | surv med 0.171 [0.040, 0.798] pooled 0.121
+field-aged | pyrethroid 12 6  rise med 0.079 [0.023, 0.549] pooled 0.085 | surv med 0.090 [0.026, 0.645] pooled 0.096
+field-aged | pbo 10 4  rise med 0.063 [0.016, 0.180] pooled 0.044 | surv med 0.076 [0.020, 0.423] pooled 0.053
+field-aged | dual 12 6  rise med 0.068 [0.016, 0.185] pooled 0.059 | surv med 0.088 [0.023, 0.435] pooled 0.074
+washed 20x | pyrethroid 4 4  rise med 0.061 [0.013, 0.196] pooled 0.085 | surv med 0.080 [0.015, 0.229] pooled 0.111
+washed 20x | pbo 1 1  rise med 0.018 [0.018, 0.018] pooled 0.018 | surv med 0.026 [0.026, 0.026] pooled 0.026
+washed 20x | dual 6 6  rise med 0.086 [0.003, 0.326] pooled 0.072 | surv med 0.144 [0.028, 0.389] pooled 0.122
+rows 192

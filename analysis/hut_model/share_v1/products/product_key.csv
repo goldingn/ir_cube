@@ -1,0 +1,240 @@
+arm_id,type,product_raw,product
+A1,dual,Interceptor G2,Interceptor G2
+A10,dual,Interceptor G2 (assumed),Interceptor G2
+A11,dual,Interceptor G2 (assumed),Interceptor G2
+A12,dual,Interceptor G2 (assumed),Interceptor G2
+A13,dual,Interceptor G2 (assumed),Interceptor G2
+A14,dual,Interceptor G2 (assumed),Interceptor G2
+A15,dual,Interceptor G2 (assumed),Interceptor G2
+A16,dual,Interceptor G2,Interceptor G2
+A17,dual,Interceptor G2 (assumed),Interceptor G2
+A18,dual,Interceptor G2 (assumed),Interceptor G2
+A2,dual,Interceptor G2 LN (BASF),Interceptor G2
+A20,dual,Interceptor G2 (assumed),Interceptor G2
+A22,dual,Interceptor G2 (assumed),Interceptor G2
+A23,dual,Interceptor G2 (assumed),Interceptor G2
+A24,dual,Interceptor G2 (assumed),Interceptor G2
+A25,dual,Interceptor G2 (assumed),Interceptor G2
+A26,dual,Interceptor G2,Interceptor G2
+A27,dual,Interceptor G2,Interceptor G2
+A28,dual,Interceptor G2,Interceptor G2
+A29,dual,Interceptor G2,Interceptor G2
+A3,dual,Interceptor G2 LN (BASF),Interceptor G2
+A30,dual,Interceptor G2,Interceptor G2
+A31,dual,Interceptor G2 (BASF),Interceptor G2
+A32,dual,Interceptor G2 (BASF),Interceptor G2
+A33,dual,Interceptor G2 (BASF),Interceptor G2
+A34,dual,Interceptor G2 (BASF),Interceptor G2
+A35,dual,Interceptor G2,Interceptor G2
+A36,dual,Interceptor G2,Interceptor G2
+A37,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",Interceptor G2
+A38,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",Interceptor G2
+A39,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",Interceptor G2
+A4,dual,Interceptor G2 LN (BASF),Interceptor G2
+A40,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",Interceptor G2
+A41,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",Interceptor G2
+A42,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",Interceptor G2
+A43,dual,Interceptor G2,Interceptor G2
+A44,dual,Interceptor G2,Interceptor G2
+A45,dual,Interceptor G2,Interceptor G2
+A46,dual,Interceptor G2,Interceptor G2
+A47,dual,Interceptor G2,Interceptor G2
+A48,dual,Interceptor G2,Interceptor G2
+A49,dual,Interceptor G2,Interceptor G2
+A50,dual,PermaNet Dual,PermaNet Dual
+A51,dual,PermaNet Dual,PermaNet Dual
+A6,dual,Interceptor G2 LN (BASF),Interceptor G2
+A7,dual,Interceptor G2 (assumed),Interceptor G2
+A8,dual,Interceptor G2 (BASF),Interceptor G2
+A9,dual,PermaNet Dual (Vestergaard),PermaNet Dual
+B1,pyrethroid,Olyset Net,Olyset Net
+B16,pyrethroid,"DuraNet, unwashed",DuraNet
+B23,pyrethroid,Olyset,Olyset Net
+B24,pyrethroid,PermaNet 2.0,PermaNet 2.0
+B25,pyrethroid,PermaNet 2.0,PermaNet 2.0
+B43,pyrethroid,Olyset Net unwashed,Olyset Net
+B44,pyrethroid,PermaNet 2.0 alone (no IRS),PermaNet 2.0
+B6,pyrethroid,Olyset Net,Olyset Net
+B7,pyrethroid,PermaNet 2.0,PermaNet 2.0
+B8,pyrethroid,Olyset Net unwashed,Olyset Net
+D1,pyrethroid,Interceptor,Interceptor
+D10,pyrethroid,Interceptor (assumed),Interceptor
+D11,pyrethroid,Interceptor (assumed),Interceptor
+D12,pyrethroid,Interceptor (assumed),Interceptor
+D13,pyrethroid,Interceptor (assumed),Interceptor
+D14,pyrethroid,Interceptor (assumed),Interceptor
+D15,pyrethroid,Interceptor,Interceptor
+D16,pyrethroid,Interceptor (assumed),Interceptor
+D17,pyrethroid,Interceptor (assumed),Interceptor
+D19,pyrethroid,Interceptor (assumed),Interceptor
+D21,pyrethroid,Interceptor (assumed),Interceptor
+D22,pyrethroid,Interceptor (assumed),Interceptor
+D23,pyrethroid,Interceptor (assumed),Interceptor
+D24,pyrethroid,PermaNet 2.0,PermaNet 2.0
+D25,pyrethroid,Interceptor,Interceptor
+D27,pyrethroid,Interceptor,Interceptor
+D28,pyrethroid,Interceptor,Interceptor
+D29,pyrethroid,Interceptor LN (BASF),Interceptor
+D30,pyrethroid,Interceptor LN (BASF),Interceptor
+D31,pyrethroid,Interceptor LN (BASF),Interceptor
+D32,pyrethroid,Interceptor LN (BASF),Interceptor
+D33,pyrethroid,Interceptor,Interceptor
+D34,pyrethroid,Interceptor,Interceptor
+D35,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",Interceptor
+D36,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",Interceptor
+D37,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",Interceptor
+D38,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",Interceptor
+D39,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",Interceptor
+D40,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",Interceptor
+D41,pyrethroid,Interceptor,Interceptor
+D42,pyrethroid,Interceptor,Interceptor
+D43,pyrethroid,Interceptor (G1),Interceptor
+D44,pyrethroid,Interceptor (G1),Interceptor
+D45,pyrethroid,Interceptor,Interceptor
+D46,pyrethroid,Interceptor,Interceptor
+D47,pyrethroid,Royal Sentry,Royal Sentry
+D48,pyrethroid,PermaNet 2.0,PermaNet 2.0
+D7,pyrethroid,Interceptor (assumed),Interceptor
+D8,pyrethroid,PermaNet 2.0 (Vestergaard),PermaNet 2.0
+D9,pyrethroid,Interceptor (assumed),Interceptor
+P1,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P10,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P12,pyrethroid,Interceptor,Interceptor
+P13,pyrethroid,Interceptor,Interceptor
+P14,pyrethroid,Olyset Net,Olyset Net
+P16,pyrethroid,Olyset Net,Olyset Net
+P18,pyrethroid,Olyset Net,Olyset Net
+P2,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P20,pyrethroid,Interceptor,Interceptor
+P22,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P23,pyrethroid,Interceptor,Interceptor
+P25,pyrethroid,Olyset Net,Olyset Net
+P26,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P27,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P28,pyrethroid,Olyset Net,Olyset Net
+P29,pyrethroid,DawaPlus 2.0,DawaPlus 2.0
+P3,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P31,pyrethroid,Olyset Net,Olyset Net
+P33,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P35,pyrethroid,DawaPlus 2.0,DawaPlus 2.0
+P37,pyrethroid,Olyset Net,Olyset Net
+P39,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P4,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P41,pyrethroid,PermaNet 2.0,PermaNet 2.0
+P42,pyrethroid,Interceptor,Interceptor
+P43,pyrethroid,PermaNet,PermaNet
+P44,pyrethroid,Interceptor,Interceptor
+P48,pyrethroid,Interceptor,Interceptor
+P5,pyrethroid,Yorkool,Yorkool
+P50,pyrethroid,Olyset Net,Olyset Net
+P52,pyrethroid,MAGNet LN (VKA Polymers),MAGNet
+P53,pyrethroid,DawaPlus 2.0 LN (TANA Netting),DawaPlus 2.0
+P54,pyrethroid,PermaNet 2.0 (Vestergaard Frandsen),PermaNet 2.0
+P55,pyrethroid,PermaNet 2.0 (Vestergaard Frandsen),PermaNet 2.0
+P56,pyrethroid,MAGNet,MAGNet
+P57,pyrethroid,DuraNet,DuraNet
+P58,pyrethroid,Interceptor,Interceptor
+P59,pyrethroid,DuraNet,DuraNet
+P60,pyrethroid,Olyset Net,Olyset Net
+P61,pyrethroid,Royal Sentry 2.0,Royal Sentry 2.0
+P62,pyrethroid,DuraNet,DuraNet
+P63,pyrethroid,DuraNet,DuraNet
+P64,pyrethroid,DuraNet,DuraNet
+P8,pyrethroid,PermaNet 2.0,PermaNet 2.0
+Q1,pbo,PermaNet 3.0,PermaNet 3.0
+Q10,pbo,PermaNet 3.0,PermaNet 3.0
+Q11,pbo,Olyset Plus,Olyset Plus
+Q12,pbo,PermaNet 3.0,PermaNet 3.0
+Q13,pbo,Tsara Boost,Tsara Boost
+Q14,pbo,Veeralin,Veeralin
+Q15,pbo,DawaPlus 3.0 LN (TANA Netting),DawaPlus 3.0
+Q16,pbo,DawaPlus 4.0 LN (TANA Netting),DawaPlus 4.0
+Q17,pbo,PermaNet 3.0,PermaNet 3.0
+Q18,pbo,PermaNet 3.0,PermaNet 3.0
+Q19,pbo,PermaNet 3.0,PermaNet 3.0
+Q2,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q20,pbo,PermaNet 3.0,PermaNet 3.0
+Q21,pbo,Olyset Plus,Olyset Plus
+Q22,pbo,PermaNet 3.0,PermaNet 3.0
+Q23,pbo,PermaNet 3.0,PermaNet 3.0
+Q24,pbo,PermaNet 3.0,PermaNet 3.0
+Q25,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",Olyset Plus
+Q26,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",Olyset Plus
+Q27,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",Olyset Plus
+Q28,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",Olyset Plus
+Q29,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",Olyset Plus
+Q3,pbo,Olyset Plus (Sumitomo Chemical),Olyset Plus
+Q30,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",Olyset Plus
+Q31,pbo,Olyset Plus,Olyset Plus
+Q32,pbo,PermaNet 3.0,PermaNet 3.0
+Q33,pbo,PermaNet 3.0,PermaNet 3.0
+Q34,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q35,pbo,Olyset Plus (Sumitomo),Olyset Plus
+Q36,pbo,Olyset Plus (Sumitomo),Olyset Plus
+Q37,pbo,"Vector Guard (Disease Control Technologies; now SafeNet Plus, Mainpol)",Vector Guard
+Q38,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q39,pbo,Olyset Plus (Sumitomo Chemical),Olyset Plus
+Q4,pbo,DuraNet Plus (Shobikaa Impex),DuraNet Plus
+Q40,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q41,pbo,Olyset Plus (Sumitomo Chemical),Olyset Plus
+Q42,pbo,VEERALIN LN (VKA Polymers),Veeralin
+Q43,pbo,Olyset Plus,Olyset Plus
+Q44,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q45,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q46,pbo,DuraNet Plus (Shobikaa Impex),DuraNet Plus
+Q47,pbo,PermaNet 3.0,PermaNet 3.0
+Q48,pbo,PermaNet 3.0,PermaNet 3.0
+Q49,pbo,Olyset Plus,Olyset Plus
+Q5,pbo,Olyset Plus (Sumitomo Chemical),Olyset Plus
+Q50,pbo,PermaNet 3.0,PermaNet 3.0
+Q51,pbo,Olyset Plus,Olyset Plus
+Q52,pbo,PermaNet 3.0,PermaNet 3.0
+Q53,pbo,PermaNet 3.0,PermaNet 3.0
+Q54,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q55,pbo,Veeralin LLIN (VKA Polymers / Vector Control Innovations),Veeralin
+Q56,pbo,Olyset Plus,Olyset Plus
+Q57,pbo,PermaNet 3.0,PermaNet 3.0
+Q58,pbo,PermaNet 3.0 (Vestergaard),PermaNet 3.0
+Q6,pbo,DuraNet Plus (Shobikaa Impex),DuraNet Plus
+Q7,pbo,Olyset Plus (Sumitomo Chemical),Olyset Plus
+Q8,pbo,DuraNet Plus (Shobikaa Impex),DuraNet Plus
+Q9,pbo,Olyset Plus,Olyset Plus
+G1,pyrethroid,Interceptor,Interceptor
+G2,dual,Interceptor G2,Interceptor G2
+G3,pyrethroid,Interceptor,Interceptor
+G4,dual,Interceptor G2,Interceptor G2
+G5,pyrethroid,Interceptor,Interceptor
+G6,dual,Interceptor G2,Interceptor G2
+G7,dual,Interceptor G2,Interceptor G2
+G8,dual,Interceptor G2,Interceptor G2
+G9,pyrethroid,Interceptor,Interceptor
+G10,pyrethroid,Interceptor,Interceptor
+G11,dual,Interceptor G2,Interceptor G2
+G12,dual,Interceptor G2,Interceptor G2
+G13,pyrethroid,Interceptor,Interceptor
+G14,pyrethroid,Interceptor,Interceptor
+G15,dual,Interceptor G2,Interceptor G2
+G16,dual,Interceptor G2,Interceptor G2
+G17,pyrethroid,Interceptor,Interceptor
+G18,pyrethroid,Interceptor,Interceptor
+G19,dual,Interceptor G2,Interceptor G2
+G20,dual,Interceptor G2,Interceptor G2
+G21,pyrethroid,Interceptor,Interceptor
+G22,dual,Interceptor G2,Interceptor G2
+G23,pyrethroid,Interceptor,Interceptor
+G24,dual,Interceptor G2,Interceptor G2
+G25,pyrethroid,Interceptor,Interceptor
+G26,dual,Interceptor G2,Interceptor G2
+G27,pyrethroid,Interceptor,Interceptor
+G28,dual,Interceptor G2,Interceptor G2
+G29,pbo,PermaNet 3.0,PermaNet 3.0
+G30,pbo,PermaNet 3.0,PermaNet 3.0
+G31,pbo,PermaNet 3.0,PermaNet 3.0
+G32,pbo,Olyset Plus,Olyset Plus
+G33,pbo,Olyset Plus,Olyset Plus
+G34,pbo,Olyset Plus,Olyset Plus
+G35,pbo,Olyset Plus,Olyset Plus
+G36,pbo,Olyset Plus,Olyset Plus
+G37,pbo,Olyset Plus,Olyset Plus
+G38,pbo,PermaNet 3.0,PermaNet 3.0
+G39,pbo,PermaNet 3.0,PermaNet 3.0

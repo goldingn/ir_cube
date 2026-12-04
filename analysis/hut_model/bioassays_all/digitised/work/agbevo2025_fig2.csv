@@ -1,0 +1,13 @@
+site,test,fill_end_pct,outline_end_pct,errorbar_centre_pct,ci_lo,ci_hi,halfwidth_pp,implied_counts_wald
+Benin (Cove),PBO 4% + alpha-cypermethrin 0.05%,54.621,54.621,54.621,45.23,64.03,9.40,59/108
+Cameroon (Mibellon),PBO 4% + alpha-cypermethrin 0.05%,99.995,99.995,,,,,
+Cote d'Ivoire (M'be),PBO 4% + alpha-cypermethrin 0.05%,72.807,72.807,72.806,64.60,81.00,8.20,83/114
+Benin (Cove),PBO 4% + permethrin 0.75%,24.510,24.510,24.510,16.11,32.91,8.40,none
+Cameroon (Mibellon),PBO 4% + permethrin 0.75%,72.915,72.915,72.915,64.02,81.82,8.90,70/96
+Cote d'Ivoire (M'be),PBO 4% + permethrin 0.75%,61.297,61.296,61.296,52.00,70.60,9.30,none
+Benin (Cove),alpha-cypermethrin 0.05%,16.824,16.824,16.824,9.53,24.13,7.30,17/101
+Cameroon (Mibellon),alpha-cypermethrin 0.05%,41.054,41.053,41.053,31.15,50.95,9.90,39/95
+Cote d'Ivoire (M'be),alpha-cypermethrin 0.05%,13.902,13.902,13.902,7.60,20.20,6.30,16/115
+Benin (Cove),permethrin 0.75%,24.744,24.744,24.744,16.14,33.34,8.60,24/97
+Cameroon (Mibellon),permethrin 0.75%,21.245,21.244,21.244,12.25,30.25,9.00,17/80
+Cote d'Ivoire (M'be),permethrin 0.75%,12.296,12.296,12.296,6.00,18.60,6.30,none

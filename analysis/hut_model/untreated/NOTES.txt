@@ -1,0 +1,88 @@
+untreated: untreated (control) hut arms for every joint_v3 trial, and field-aged hut arms (1 Dec 2026)
+DATA ONLY: nothing was fitted and no model or existing data file was changed.
+
+FILES
+  data_untreated_arms.csv  74 untreated arms (U1-U76; U44 and U49 are reserved for Alou 2026 and Yewhalaw 2022, whose
+                           controls have no usable counts)
+  untreated_missing.csv    the 17 joint_v3 trials without an untreated arm, and why
+  data_aged_arms.csv       39 field-aged arms (G1-G39)
+  build/skeleton.py        one slot per untreated arm needed: (joint_v3 trial, hut sub-trial or round, species), the treated
+                           arms it serves, candidate counts from compilations/extractions -> work/skeleton.csv
+  build/aged_skeleton.py   the field-aged arms from va/extract and pbo/extract (the six papers of
+                           durability/hut_field_aged_arms.csv) with their reference arms -> work/aged_skeleton.csv
+  build/BRIEF.txt          the brief for the four paper checks -> work/{nash,newpyr_pbo,dual,aged}_checked.csv
+  build/build_untreated.py assembles the three output files from the skeletons and checks (OVERRIDE: decisions taken
+                           over a check, with reasons); build/ids_untreated.csv, ids_aged.csv keep ids stable
+  lit/                     downloads made by the checks (Camara 2018 Europe PMC full text, N'Guessan 2010 abstract)
+
+COLUMNS
+  data_untreated_arms.csv
+    trial          joint_v3 trial key (joint_v3/trials.csv)
+    arm_id         U...; product "untreated"
+    n              females collected in the untreated arm, on the same basis as the trial's treated arms
+    d24, d72       dead (immediate + delayed) after 24 h and 72 h holding; NA = not printed
+    hut_design     as the source describes it
+    source         paper (short name): hut sub-trial / round
+    counts_source  exact location (table / figure / supplement / dataset, rows and columns)
+    counts_exact   FALSE = derived (% x n, or back-calculated), see notes
+    flags          short tags (derived count, compilation only, control mortality > 10%, ...)
+    species, sub_trial, paper_id (review page id), treated_arms (joint_v3 arm_ids this control serves: same trial,
+    round and species), agrees_with_compiled (TRUE/FALSE vs the compiled or earlier-extracted value; NA not checkable),
+    compiled_candidate (that value and its file), notes
+  data_aged_arms.csv: the joint_v3/arms.csv columns (arm_id, trial, type, product, pyrethroid, n, d24, d72, comparator,
+    records, sources), then
+    months         months of household use
+    source, counts_source   as above
+    ref_new_arm    joint_v3 arm_id of the unused net of the same product in the same trial/round/species
+    untreated_arm  U... of the same hut trial
+    comparator     the unused pyrethroid-only arm that ref_new_arm is compared with in joint_v3 (for a field-aged
+                   pyrethroid-only net, the unused arm of the same product)
+    species, sub_trial, paper_id, counts_exact, agrees_with_extraction, tested_when (round/dates, and whether the
+    reference arms share that round), holes (hole index or hole area where printed), flags, notes
+  type: pyrethroid (pyrethroid-only), pbo, dual (pyrethroid-chlorfenapyr), as joint_v3.
+
+RULES
+  One untreated arm per hut trial, round and species, from the same trial or round as its treated arms (pooled
+  control where the treated arms are pooled). joint_v3 trials that hold several hut trials sharing one bioassay
+  (dual_w20, dual_w21, dual_w22, dual_w26, dual_w27) and kweka2019_MAGNet (Kweka 2019 and Tungu 2021 Veeralin arms)
+  have one untreated arm per hut trial; Malima 2013 and Malima 2008 one per species.
+  Sources: Nash 2021 Database A1 (Control_total, Control_dead; 24 h) for Churcher's 51 rows, checked against each
+  open paper, 72 h added where printed; va/dual_ai_eht_arms.csv for the dual-AI trials, checked and re-summed from
+  the authors' datasets; joint_v2/extract for the newer pyrethroid-only rows; the papers (and Nash 2021 Database A2
+  where the paper is not open) for the PBO trials; Mosq-Net-Efficacy public files for unpublished Nash trials 36, 37.
+  Where a paper and a compilation differ, the paper's value is used unless the trial's treated arms are the
+  compilation's values (then the compilation's, to keep both arms on one definition; e.g. Nash trial 33's 24 h).
+
+COUNTS
+  Untreated: 74 arms in 62 of 79 trials. None for the 15 unpublished Churcher dual-AI trials (dual_w2, w4-w9, w11-w18:
+  no source), Alou 2026 (control not printed) and Yewhalaw 2022 (no 24 h count for the control).
+  Derived (counts_exact FALSE) 15: Corbel 2010 x3, Malima 2008 x2 (% x n, as their treated arms), Nash trial 33
+  (72 h from the WHOPES 2017 report's %), Nash trial 34 (WHOPES %), Hughes 2020 x2 (known-fate n recovered from the
+  printed % and CI), Oumbouke 2019b (WHOPES 2016 %), Allossogbe 2017 (back-calculated from Abbott-corrected %),
+  Menze 2020, WHOPES 2012 Muheza, Oruni 2026 x2 (% x n).
+  Compilation or unpublished file only: Nash trials 12 (an untreated bedsheet), 16, 22 and 23 (dead), 36, 37;
+  Adeogun 2012; N'Guessan 2010 (dead); Camara 2018 (dead; the paper's text says 9%, the compiled 72 h count is 14.6%,
+  which reproduces its Table 3).
+  Control mortality > 10%: Asale 2014 (57.5%), Sovegnon 2024 trial 1 (51%) and trial 2 (20%), Kibondo 2022 design
+  experiment 2 (42%, 27%), Oruni 2026 (13%, 23%), Toe 2018 VK5 (19%), N'Guessan 2010 (16%), Ngufor 2014a, 2014b
+  trial 1, Tungu 2010, Tungu 2021 (both trials), Malima 2013 An. funestus, Corbel 2010 Pitoa, Bayili 2019, Bayili
+  2017 (72 h), Camara 2018, Kibondo main trial (72 h), Sanou Tiefora (72 h).
+  Field-aged: 39 arms, all in joint_v3 trials (no new trial keys): Agbevo 2024 (9, dual_w20), Fagbohoun 2026 (2,
+  dual_w20 and dual_w21), Martin 2024 (18, dual_w26 and dual_w27), Sanou 2026 (4, dual_w30 and dual_w31), Sovegnon
+  2024 (3, dual_w10 and dual_w19; two of them, aged Interceptor and aged Interceptor G2, are not in
+  durability/hut_field_aged_arms.csv), Syme 2025 (3, dual_w21). Every count agrees with the earlier extractions.
+  Not added: aged Royal Guard (pyrethroid-pyriproxyfen) arms in Agbevo 2024, Martin 2024 and Syme 2025, whose unused
+  Royal Guard arms are not in joint_v3.
+
+POINTS FOR THE MODEL (not acted on)
+  1. Agbevo 2024 and Sanou 2026 print their untreated and new-net arms pooled over rounds, while each field-aged arm
+     comes from one round (Agbevo: 12 m in 2021, 24 m in 2022, 36 m in 2023; Sanou: aged nets in 2021 only).
+  2. Syme 2025 and Agbevo 2024's 36-month round are separate trials run at the same time at Cove with the same net
+     cohort (different arms, nights and counts), not one trial reported twice.
+  3. Field-aged nets are holed (Agbevo hole index 86-820 and Syme 369-566 vs 138 for new nets; Martin hole area
+     281-2697 cm2 vs 96 cm2), so their hut mortality mixes insecticide loss with damage.
+  4. Kweka 2019 and Tungu 2021 (Veeralin) are two trials in the same huts; Tungu's PBO arms point to Kweka's DuraNet
+     arm (P57), so Q54/Q55 and P57 have different untreated arms (U41, U40).
+  5. Oruni 2026's control count is used by the paper for both the 24 h and the 72 h arms; entered as 72 h.
+  6. Martin 2024's printed S2/S3 Tables differ slightly from S1 Data for four field-aged arms; S1 Data kept, as for
+     the new arms.

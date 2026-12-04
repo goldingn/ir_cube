@@ -1,0 +1,865 @@
+<title>EHT data review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a field-notebook ledger. Sources list on the left, the paper's numbers in the middle,
+   the PDF beside them on wide screens; one column on a phone. */
+:root {
+  --paper: #f4f6f5;        /* page ground, faint green-grey */
+  --sheet: #ffffff;        /* cards */
+  --ink: #17201e;          /* text */
+  --ink-2: #4c5856;        /* secondary text */
+  --rule: #d6dddb;         /* hairlines */
+  --accent: #1f5f8b;       /* net blue: links, focus, selection */
+  --accent-soft: #e3eef6;
+  --ok: #2c7a4b;  --ok-soft: #e2f1e8;
+  --bad: #b3261e; --bad-soft: #f8e3e1;
+  --warn: #8a5a00; --warn-soft: #f7ecd6;
+  --chip: #eaefee;
+  --shadow: 0 1px 2px rgba(20, 35, 32, .06), 0 2px 8px rgba(20, 35, 32, .05);
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-label: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --hdr-h: 52px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #111716; --sheet: #182120; --ink: #e5ecea; --ink-2: #9fb0ad; --rule: #2c3836;
+    --accent: #7db7e0; --accent-soft: #1b3142; --ok: #6cc592; --ok-soft: #173326; --bad: #f2948c; --bad-soft: #3d1f1d;
+    --warn: #e6b65c; --warn-soft: #3a2e14; --chip: #22302e; --shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #111716; --sheet: #182120; --ink: #e5ecea; --ink-2: #9fb0ad; --rule: #2c3836;
+  --accent: #7db7e0; --accent-soft: #1b3142; --ok: #6cc592; --ok-soft: #173326; --bad: #f2948c; --bad-soft: #3d1f1d;
+  --warn: #e6b65c; --warn-soft: #3a2e14; --chip: #22302e; --shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-body); -webkit-text-size-adjust: 100%; }
+a { color: var(--accent); }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.lbl { font-family: var(--f-label); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+/* header */
+.hdr { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; height: var(--hdr-h); display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.hdr h1 { margin: 0; font: 600 17px/1 var(--f-label); letter-spacing: .02em; white-space: nowrap; }
+.hdr .prog { display: flex; gap: 14px; align-items: center; font-size: 13px; color: var(--ink-2); min-width: 0; overflow: hidden; white-space: nowrap; }
+.hdr .prog b { color: var(--ink); font-weight: 600; }
+.hdr .spacer { flex: 1; }
+.sync { font-size: 12px; color: var(--ink-2); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rule); }
+.sync[data-s="ok"]::before { background: var(--ok); }
+.sync[data-s="busy"]::before { background: var(--warn); }
+.sync[data-s="off"]::before { background: var(--bad); }
+.iconbtn { border: 1px solid var(--rule); background: var(--sheet); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.iconbtn:hover { border-color: var(--accent); }
+.banner { padding: 8px 16px; background: var(--warn-soft); color: var(--warn); font-size: 13px; border-bottom: 1px solid var(--rule); }
+
+/* app grid */
+.app { display: grid; grid-template-columns: minmax(270px, 330px) 1fr; height: calc(100% - var(--hdr-h)); }
+.app.nav-hidden { grid-template-columns: 0 1fr; }
+.app.nav-hidden .nav { display: none; }
+.nav { border-right: 1px solid var(--rule); overflow-y: auto; background: var(--paper); }
+.main { overflow-y: auto; min-width: 0; }
+
+/* nav */
+.filters { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 12px 16px 10px; border-bottom: 1px solid var(--rule); display: grid; gap: 8px; }
+.filters input[type=search] { width: 100%; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+.plist { list-style: none; margin: 0; padding: 6px 8px 24px; }
+.pitem { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.pitem:hover { background: var(--sheet); border-color: var(--rule); }
+.pitem[aria-current="true"] { background: var(--sheet); border-color: var(--accent); }
+.pitem .nm { font-weight: 600; font-size: 14px; }
+.pitem .sub { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); flex-wrap: wrap; }
+.meter { height: 4px; border-radius: 2px; background: var(--chip); overflow: hidden; width: 64px; display: inline-flex; }
+.meter i { display: block; height: 100%; background: var(--ok); }
+.meter i.b { background: var(--bad); }
+.st { font: 600 11px/1 var(--f-label); letter-spacing: .05em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; background: var(--chip); color: var(--ink-2); align-self: start; }
+.st[data-s="doing"] { background: var(--warn-soft); color: var(--warn); }
+.st[data-s="done"] { background: var(--ok-soft); color: var(--ok); }
+.dtag { font: 500 11px/1 var(--f-label); padding: 3px 6px; border-radius: 3px; background: var(--chip); color: var(--ink-2); }
+.navhead { padding: 10px 18px 2px; }
+.empty { padding: 16px 18px; color: var(--ink-2); font-size: 13px; }
+
+/* paper */
+.pview { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pview.with-pdf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pcol { padding: 18px clamp(16px, 3vw, 32px) 64px; min-width: 0; display: grid; gap: 18px; align-content: start; }
+.back { display: none; }
+.eyebrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ptitle { margin: 2px 0 4px; font: 600 24px/1.2 var(--f-label); text-wrap: balance; }
+.cite { color: var(--ink-2); font-size: 14px; max-width: 75ch; }
+.cite i { color: var(--ink); font-style: normal; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; }
+.links a { text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.links a:hover { border-bottom-color: var(--accent); }
+.block { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); }
+.block h2 { margin: 0 0 8px; font: 600 13px/1.2 var(--f-label); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.guide ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 78ch; }
+.guide .watch li::marker { color: var(--warn); }
+.guide .two { display: grid; gap: 14px; }
+.statusrow { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--sheet); padding: 6px 12px; cursor: pointer; font-size: 13.5px; border-right: 1px solid var(--rule); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"][data-v="todo"] { background: var(--chip); font-weight: 600; }
+.seg button[aria-pressed="true"][data-v="doing"] { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.seg button[aria-pressed="true"][data-v="done"] { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+textarea.cmt { width: 100%; min-height: 38px; resize: vertical; padding: 7px 9px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 14px; line-height: 1.4; }
+textarea.cmt:focus { background: var(--sheet); }
+.nopdf { font-size: 13.5px; color: var(--ink-2); }
+
+/* groups and observations */
+.group { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
+.ghead { display: grid; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--chip) 55%, var(--sheet)); }
+.ghead .gt { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ghead .gt h3 { margin: 0; font: 600 15px/1.3 var(--f-label); }
+.ghead .gt span { font-size: 12.5px; color: var(--ink-2); }
+.verdict { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.vbox { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; font-size: 13.5px; user-select: none; background: var(--sheet); }
+.vbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--ok); }
+.vbox.bad input { accent-color: var(--bad); }
+.vbox.on { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.vbox.bad.on { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.obs { padding: 12px 16px 14px; border-bottom: 1px solid var(--rule); display: grid; gap: 8px; }
+.obs:last-child { border-bottom: 0; }
+.obs[data-v="correct"] { box-shadow: inset 3px 0 0 var(--ok); }
+.obs[data-v="incorrect"] { box-shadow: inset 3px 0 0 var(--bad); }
+.otop { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.oid { font: 500 12.5px/1 var(--f-num); padding: 3px 6px; border-radius: 4px; background: var(--chip); }
+.oname { font-weight: 600; }
+.otype { font: 600 11px/1 var(--f-label); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, max-content)); gap: 4px 22px; }
+.cnt { display: grid; }
+.cnt .k { font: 500 11.5px/1.3 var(--f-label); letter-spacing: .03em; color: var(--ink-2); }
+.cnt .v { font: 500 17px/1.3 var(--f-num); font-variant-numeric: tabular-nums; }
+.cnt .v small { font-size: 12.5px; color: var(--ink-2); margin-left: 4px; }
+.cnt.na .v { color: var(--ink-2); font-size: 14px; }
+.ctx { font-size: 13px; color: var(--ink-2); }
+.ctx b { color: var(--ink); font-weight: 500; }
+.kv { display: grid; grid-template-columns: 68px 1fr; gap: 3px 10px; font-size: 13.5px; }
+.kv dt { font: 600 11.5px/1.6 var(--f-label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.pg { border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: 4px; font: 500 12px/1 var(--f-num); padding: 3px 6px; margin-left: 6px; cursor: pointer; vertical-align: 1px; }
+.flags { display: flex; flex-wrap: wrap; gap: 5px; }
+.newbox { margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: var(--accent-soft); font-size: 13px; }
+.newbox b { font-weight: 600; } .newbox ul { margin: 4px 0 0; padding-left: 18px; }
+.newbox.drop { background: var(--bad-soft); color: var(--bad); }
+.stale { margin: 6px 0; padding: 6px 10px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; }
+.flag { font: 500 12px/1 var(--f-label); padding: 4px 7px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); }
+details.note { font-size: 13px; color: var(--ink-2); }
+details.note summary { cursor: pointer; font: 600 12px/1.6 var(--f-label); letter-spacing: .04em; text-transform: uppercase; }
+details.note p { margin: 6px 0 0; max-width: 90ch; }
+.orev { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: start; }
+.cover { font-size: 12.5px; color: var(--ink-2); }
+.xref { font-size: 12.5px; color: var(--ink-2); }
+.alsohead { font: 600 13px/1.2 var(--f-label); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin: 4px 0 -8px; }
+
+/* pdf */
+.pdfcol { border-left: 1px solid var(--rule); background: color-mix(in srgb, var(--chip) 60%, var(--paper)); min-width: 0; }
+.pdfwrap { position: sticky; top: 0; height: calc(100vh - var(--hdr-h)); display: grid; grid-template-rows: auto 1fr; }
+.pdfbar { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--sheet); font-size: 13px; }
+.pdfbar input { width: 54px; padding: 3px 6px; border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); text-align: right; }
+.pdfbar .sep { flex: 1; }
+.pdfscroll { overflow: auto; padding: 12px; display: grid; gap: 12px; justify-items: center; align-content: start; }
+.pdfpage { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); position: relative; max-width: none; }
+.pdfpage canvas { display: block; width: 100%; height: 100%; }
+.pdfpage .pn { position: absolute; top: -1px; left: -1px; font: 500 11px/1 var(--f-num); background: rgba(0,0,0,.55); color: #fff; padding: 3px 5px; border-radius: 0 0 4px 0; }
+.pdfmsg { padding: 24px; color: var(--ink-2); font-size: 14px; }
+.pdfinline { display: none; }
+
+/* help */
+.help { max-width: 80ch; }
+.help p { margin: 0 0 8px; }
+
+@media (max-width: 1180px) {
+  .pview.with-pdf { grid-template-columns: minmax(0, 1fr); }
+  .pdfcol { display: none; }
+  .pdfinline { display: block; }
+  .pdfinline .pdfwrap { position: static; height: 78vh; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+}
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .app .main { display: none; }
+  .app.show-paper .nav { display: none; }
+  .app.show-paper .main { display: block; }
+  body.paper-open .back { display: inline-flex; }
+  .hdr .prog .opt { display: none; }
+  .navtoggle { display: none; }
+  .kv { grid-template-columns: 1fr; gap: 0 10px; }
+  .kv dd { margin-bottom: 4px; }
+  .ptitle { font-size: 21px; }
+  .orev { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<header class="hdr">
+  <button class="iconbtn back" id="back" type="button" aria-label="Back to the list of sources">Sources</button>
+  <button class="iconbtn navtoggle" id="navtoggle" type="button" aria-label="Show or hide the list of sources">List</button>
+  <h1>EHT data review</h1>
+  <div class="prog" id="prog"></div>
+  <div class="spacer"></div>
+  <div class="sync" id="sync" data-s="">Connecting</div>
+  <button class="iconbtn" id="helpbtn" type="button">Help</button>
+</header>
+<div class="banner" id="banner" hidden></div>
+<div class="app" id="app">
+  <nav class="nav" aria-label="Sources">
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search sources" aria-label="Search sources">
+      <div class="chips" id="dsChips" role="group" aria-label="Dataset"></div>
+      <div class="chips" id="stChips" role="group" aria-label="Review state"></div>
+    </div>
+    <ul class="plist" id="plist"></ul>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+(function () {
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const P = DATA.papers, O = DATA.obs;
+const PBYID = Object.fromEntries(P.map(p => [p.id, p]));
+const DS = [["all", "All"], ["churcher51", "Churcher 51 rows"], ["newpyr", "Newer pyrethroid-only"], ["dual", "Dual-AI"], ["pbo", "PBO"], ["untreated", "Untreated arms"], ["aged", "Field-aged nets"], ["tp", "New 2 Dec (24 h / 72 h)"], ["changed", "Model value changed"], ["excluded", "Excluded from the model"], ["compiled", "Context"]];
+const DSNAME = Object.fromEntries(DS);
+const ST = [["all", "All"], ["todo", "To do"], ["open", "Unchecked rows"], ["bad", "Incorrect"], ["cmt", "Comments"], ["done", "Reviewed"]];
+const TYPE = { pyrethroid: "Pyrethroid-only", dual: "Dual-AI", pbo: "PBO", untreated: "Untreated net" };
+const SITE = s => (s || "").replace(/_/g, " ").replace(/Cotedivoire/, "Côte d'Ivoire").replace(/Ethopia/, "Ethiopia").replace(/BurkinaFaso/, "Burkina Faso").replace(/^churcher dual (\d+)$/, "Churcher row $1 (site unknown)");
+
+// ---------------------------------------------------------------- review state (artifact database)
+const S = { obs: {}, groups: {}, papers: {} };
+let db = null, pending = 0, loaded = { obs: false, groups: false, papers: false }, failed = false;
+const queues = {}, timers = {};
+function setSync() {
+  const el = document.getElementById("sync");
+  if (failed || (!db && dbChecked)) { el.dataset.s = "off"; el.textContent = "Not saving"; return; }
+  if (!db) { el.dataset.s = ""; el.textContent = "Connecting"; return; }
+  if (pending > 0) { el.dataset.s = "busy"; el.textContent = "Saving"; return; }
+  el.dataset.s = Object.values(loaded).every(Boolean) ? "ok" : "busy";
+  el.textContent = Object.values(loaded).every(Boolean) ? "Saved" : "Loading";
+}
+let dbChecked = false;
+function banner(msg) { const b = document.getElementById("banner"); b.textContent = msg; b.hidden = !msg; }
+function write(coll, id, patch) {
+  const cur = Object.assign({}, S[coll][id] || {}, patch, { updated: new Date().toISOString() });
+  S[coll][id] = cur;
+  if (!db) { setSync(); return; }
+  const key = coll + "/" + id;
+  pending++; setSync();
+  const body = Object.assign({}, cur);
+  queues[key] = (queues[key] || Promise.resolve()).then(() => db.doc(key).set(body)).then(() => {
+    pending--; setSync();
+  }, err => {
+    pending--; failed = true; setSync();
+    banner("Your last change could not be saved (" + (err && err.code || "error") + "). It is still on this page; reload to try again.");
+  });
+}
+function writeSoon(coll, id, patch, ms) {
+  const key = coll + "/" + id;
+  Object.assign(S[coll][id] = S[coll][id] || {}, patch);
+  clearTimeout(timers[key]);
+  timers[key] = setTimeout(() => { delete timers[key]; write(coll, id, patch); }, ms);
+}
+function flush(coll, id, patch) {
+  const key = coll + "/" + id;
+  if (timers[key]) { clearTimeout(timers[key]); delete timers[key]; write(coll, id, patch); }
+}
+async function connect() {
+  try {
+    const use = window.claude && window.claude.use;
+    db = use ? await use.call(window.claude, "db") : null;
+  } catch (e) { db = null; }
+  dbChecked = true;
+  if (!db) {
+    banner("Review marks are not being saved: open this page in claude.ai to save them.");
+    setSync(); return;
+  }
+  const slow = setTimeout(() => { if (!Object.values(loaded).every(Boolean)) banner("Saved marks are taking a while to load; what you see may be incomplete."); }, 10000);
+  ["obs", "groups", "papers"].forEach(coll => {
+    db.collection(coll).onSnapshot(snap => {
+      for (const ch of snap.docChanges()) {
+        const id = ch.doc.id;
+        if (ch.type === "removed") delete S[coll][id];
+        else if (!timers[coll + "/" + id]) S[coll][id] = Object.assign({}, ch.doc.data());
+        refreshDoc(coll, id);
+      }
+      if (!snap.metadata.fromCache) loaded[coll] = true;
+      if (Object.values(loaded).every(Boolean)) { clearTimeout(slow); if (document.getElementById("banner").textContent.startsWith("Saved marks")) banner(""); }
+      setSync(); renderProgress(); renderList();
+    }, err => {
+      failed = true; setSync(); clearTimeout(slow);
+      banner("Saved marks could not be loaded (" + (err && err.code || "error") + ").");
+    });
+  });
+  setSync();
+}
+
+// ---------------------------------------------------------------- derived counts
+function groupOf(obsId) { return O[obsId].group; }
+function obsVerdict(id) { return (S.obs[id] || {}).verdict || null; }
+function grpVerdict(gid) { return (S.groups[gid] || {}).verdict || null; }
+function paperStats(p) {
+  let n = 0, checked = 0, bad = 0, cmt = 0;
+  for (const g of p.groups) {
+    const gv = grpVerdict(g.id);
+    if (gv === "incorrect") bad++;
+    if ((S.groups[g.id] || {}).comment) cmt++;
+    for (const id of g.obs) {
+      n++;
+      const v = obsVerdict(id);
+      if (v || gv) checked++;
+      if (v === "incorrect") bad++;
+      if ((S.obs[id] || {}).comment) cmt++;
+    }
+  }
+  if ((S.papers[p.id] || {}).comment) cmt++;
+  return { n, checked, bad, cmt, status: (S.papers[p.id] || {}).status || "todo" };
+}
+function renderProgress() {
+  let n = 0, checked = 0, bad = 0, done = 0, src = 0;
+  for (const p of P) { const s = paperStats(p); n += s.n; checked += s.checked; bad += s.bad; if (s.status === "done") done++; src++; }
+  const el = document.getElementById("prog");
+  el.replaceChildren();
+  const add = (html, opt) => { const s = document.createElement("span"); if (opt) s.className = "opt"; s.innerHTML = html; el.append(s); };
+  add(`<b class="num">${checked}</b>/<span class="num">${n}</span> rows checked`);
+  add(`<b class="num">${bad}</b> incorrect`, true);
+  add(`<b class="num">${done}</b>/<span class="num">${src}</span> sources reviewed`, true);
+}
+
+// ---------------------------------------------------------------- list
+const F = { ds: "all", st: "all", q: "" };
+let current = null;
+function chipRow(el, items, key) {
+  el.replaceChildren(...items.map(([v, label]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = label; b.setAttribute("aria-pressed", String(F[key] === v));
+    b.addEventListener("click", () => { F[key] = v; chipRow(el, items, key); renderList(); });
+    return b;
+  }));
+}
+function matches(p) {
+  const s = paperStats(p);
+  if (F.ds !== "all" && !p.datasets.includes(F.ds)) return false;
+  if (F.st === "todo" && s.status !== "todo") return false;
+  if (F.st === "done" && s.status !== "done") return false;
+  if (F.st === "open" && !(s.checked < s.n)) return false;
+  if (F.st === "bad" && !s.bad) return false;
+  if (F.st === "cmt" && !s.cmt) return false;
+  if (F.q) {
+    const hay = (p.short + " " + p.authors + " " + p.title + " " + p.journal).toLowerCase();
+    if (!F.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+const SECTIONS = [["paper", "Sources"], ["unpublished", "Unpublished data"], ["compiled", "Compilations (context)"]];
+function renderList() {
+  const ul = document.getElementById("plist");
+  const frag = document.createDocumentFragment();
+  let shown = 0;
+  for (const [kind, title] of SECTIONS) {
+    const ps = P.filter(p => (p.kind || "paper") === kind && matches(p));
+    if (!ps.length) continue;
+    const h = document.createElement("li"); h.className = "navhead lbl"; h.textContent = title + " (" + ps.length + ")"; frag.append(h);
+    for (const p of ps) {
+      shown++;
+      const s = paperStats(p);
+      const li = document.createElement("li");
+      li.className = "pitem"; li.tabIndex = 0; li.setAttribute("role", "button");
+      li.setAttribute("aria-current", String(current === p.id));
+      li.dataset.id = p.id;
+      const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = p.short;
+      const st = document.createElement("span"); st.className = "st"; st.dataset.s = s.status;
+      st.textContent = { todo: "To do", doing: "In progress", done: "Reviewed" }[s.status];
+      const sub = document.createElement("div"); sub.className = "sub";
+      if (s.n) {
+        const m = document.createElement("span"); m.className = "meter";
+        const g = document.createElement("i"); g.style.width = (100 * (s.checked - Math.min(s.bad, s.checked)) / s.n) + "%";
+        const b = document.createElement("i"); b.className = "b"; b.style.width = (100 * Math.min(s.bad, s.checked) / s.n) + "%";
+        m.append(g, b); sub.append(m);
+        const t = document.createElement("span"); t.className = "num"; t.textContent = `${s.checked}/${s.n}`; sub.append(t);
+        if (s.bad) { const x = document.createElement("span"); x.style.color = "var(--bad)"; x.textContent = s.bad + " incorrect"; sub.append(x); }
+      } else {
+        const t = document.createElement("span"); t.textContent = "context only"; sub.append(t);
+      }
+      if (s.cmt) { const c = document.createElement("span"); c.textContent = s.cmt + (s.cmt > 1 ? " comments" : " comment"); sub.append(c); }
+      if (!p.pdf) { const c = document.createElement("span"); c.textContent = "no PDF"; sub.append(c); }
+      li.append(nm, st, sub);
+      li.addEventListener("click", () => openPaper(p.id));
+      li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPaper(p.id); } });
+      frag.append(li);
+    }
+  }
+  if (!shown) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "No sources match these filters."; frag.append(li); }
+  ul.replaceChildren(frag);
+}
+
+// ---------------------------------------------------------------- helpers
+function showPaper(on) { document.getElementById("app").classList.toggle("show-paper", on); document.body.classList.toggle("paper-open", on); }
+function currentPdf() { return current && PBYID[current] ? PBYID[current].pdf : null; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function safeUrl(u) { return /^https:\/\//.test(u || "") ? u : null; }
+function link(label, url) { const a = el("a", null, label); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; }
+function verdictBox(coll, id, value, label) {
+  const lab = el("label", "vbox" + (value === "incorrect" ? " bad" : ""));
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = coll + "-" + id + "-" + value;
+  cb.dataset.coll = coll; cb.dataset.id = id; cb.dataset.v = value;
+  const cur = coll === "obs" ? obsVerdict(id) : grpVerdict(id);
+  cb.checked = cur === value; if (cb.checked) lab.classList.add("on");
+  cb.addEventListener("change", () => {
+    const now = (coll === "obs" ? obsVerdict(id) : grpVerdict(id));
+    const next = cb.checked ? value : (now === value ? null : now);
+    write(coll, id, { verdict: next });
+    refreshDoc(coll, id); renderProgress(); renderList();
+  });
+  lab.append(cb, document.createTextNode(label));
+  return lab;
+}
+function commentBox(coll, id, placeholder) {
+  const ta = document.createElement("textarea");
+  ta.className = "cmt"; ta.rows = 1; ta.placeholder = placeholder; ta.id = coll + "-" + id + "-comment";
+  ta.dataset.coll = coll; ta.dataset.id = id; ta.setAttribute("aria-label", placeholder);
+  ta.value = (S[coll][id] || {}).comment || "";
+  const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 320) + "px"; };
+  ta.addEventListener("input", () => { grow(); writeSoon(coll, id, { comment: ta.value }, 900); });
+  ta.addEventListener("blur", () => { flush(coll, id, { comment: ta.value }); renderList(); renderProgress(); });
+  requestAnimationFrame(grow);
+  return ta;
+}
+function refreshDoc(coll, id) {
+  const sel = `[data-coll="${coll}"][data-id="${CSS.escape(id)}"]`;
+  document.querySelectorAll(sel).forEach(n => {
+    if (n.type === "checkbox") {
+      const cur = coll === "obs" ? obsVerdict(id) : grpVerdict(id);
+      n.checked = cur === n.dataset.v; n.parentElement.classList.toggle("on", n.checked);
+    } else if (n.tagName === "TEXTAREA") {
+      if (document.activeElement !== n && !timers[coll + "/" + id]) n.value = (S[coll][id] || {}).comment || "";
+    } else if (n.classList.contains("seg")) {
+      const st = (S.papers[id] || {}).status || "todo";
+      n.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === st)));
+    }
+  });
+  if (coll === "obs") document.querySelectorAll(`.obs[data-oid="${CSS.escape(id)}"]`).forEach(n => n.dataset.v = obsVerdict(id) || "");
+  if (coll === "obs") document.querySelectorAll(`[data-stale="${CSS.escape(id)}"]`).forEach(updateStale);
+  if (coll === "groups") document.querySelectorAll(`[data-cover="${CSS.escape(id)}"]`).forEach(updateCover);
+}
+function updateStale(n) {
+  const o = O[n.dataset.stale], m = S.obs[n.dataset.stale];
+  const stale = !!(o && o.changed_at && m && m.verdict && (m.updated || "") < o.changed_at);
+  n.textContent = stale ? `Changed after your review: you marked this row ${m.verdict} before ${o.changed_at}. Please re-check the new values; your mark is kept.` : "";
+  n.hidden = !stale;
+}
+function updateCover(n) {
+  const gv = grpVerdict(n.dataset.cover);
+  n.textContent = gv ? `Table marked ${gv} as a whole.` : "";
+  n.hidden = !gv;
+}
+
+// ---------------------------------------------------------------- observation card
+function obsCard(id, paper, foreign) {
+  const o = O[id];
+  const card = el("div", "obs"); card.dataset.oid = id; card.dataset.v = obsVerdict(id) || "";
+  const top = el("div", "otop");
+  top.append(el("span", "oid", id));
+  if (o.kind === "arm") {
+    const kindLabel = o.type === "untreated" ? "Untreated net (control)"
+      : TYPE[o.type] + (o.months ? " · field-aged " + o.months + " months" : "") + " · " + o.pyrethroid;
+    top.append(el("span", "oname", o.product), el("span", "otype", kindLabel));
+  } else {
+    top.append(el("span", "oname", "Bioassay: " + o.insecticide), el("span", "otype", (o.test || "test not named")));
+  }
+  card.append(top);
+  const counts = el("div", "counts");
+  const cnt = (k, v, pc, na) => {
+    const c = el("div", "cnt" + (na ? " na" : "")); c.append(el("span", "k", k));
+    const vv = el("span", "v num", String(v)); if (pc != null) vv.append(el("small", null, pc + "%"));
+    c.append(vv); return c;
+  };
+  if (o.kind === "arm") {
+    counts.append(cnt("n (females collected)", o.n));
+    const absent = (o.type === "untreated" || o.months) ? "not printed" : "not used";
+    counts.append(o.d24 != null ? cnt("Dead at 24 h", o.d24, o.p24) : cnt("Dead at 24 h", absent, null, true));
+    counts.append(o.d72 != null ? cnt("Dead at 72 h", o.d72, o.p72) : cnt("Dead at 72 h", absent, null, true));
+  } else {
+    counts.append(cnt("Tested", o.N), cnt("Dead", o.D, o.pct));
+  }
+  card.append(counts);
+  if (o.dropped) {
+    const b = el("div", "newbox drop"); b.append(el("b", null, "Excluded from the model: "), document.createTextNode(o.dropped));
+    card.append(b);
+  }
+  if (o.changes) {
+    const b = el("div", "newbox"); b.append(el("b", null, "Changed in the model data (earlier value → model value)"));
+    const ul = el("ul");
+    o.changes.forEach(c => {
+      const lab = { d24: "Dead at 24 h", d72: "Dead at 72 h", n: "n", N: "Tested", D: "Dead" }[c.field] || c.field;
+      const li = el("li", null, `${lab}: ${c.old == null ? "none" : c.old} → ${c.new == null ? "none (not used)" : c.new}` + (c.old_model !== c.old ? ` (model data before: ${c.old_model == null ? "none" : c.old_model})` : "") + ". Source: " + c.source);
+      ul.append(li);
+    });
+    b.append(ul); card.append(b);
+    const w = el("div", "stale"); w.dataset.stale = id; updateStale(w); card.append(w);
+  }
+  if (o.pooled) {
+    const b = el("div", "newbox"); b.append(el("b", null, "Pooled in the model: "), document.createTextNode(o.pooled));
+    card.append(b);
+  }
+  if (o.tp) {
+    const t = o.tp, d = el("details", "note");
+    d.append(el("summary", null, "24 h / 72 h re-extraction (2 Dec): 24 h " + t.status_text));
+    const fmt = v => v == null ? "not reported" : String(v);
+    d.append(el("p", null, `n ${t.n}; dead at collection ${fmt(t.d0)}; dead by 24 h ${fmt(t.d24)}; dead by 72 h ${fmt(t.d72)}.`));
+    d.append(el("p", null, "Where checked: " + t.source));
+    if (t.notes) d.append(el("p", null, "Note: " + t.notes));
+    card.append(d);
+  }
+  const ctx = el("div", "ctx");
+  const bits = [];
+  if (o.species) bits.push(o.species);
+  bits.push(SITE(o.site));
+  bits.push(String(o.year) + (o.year_imputed ? " (imputed)" : ""));
+  ctx.append(document.createTextNode(bits.join(" · ") + " · trial "), el("b", null, o.trial));
+  const armLine = (label, aid) => {
+    const c = O[aid]; if (!c) return;
+    ctx.append(document.createElement("br"), document.createTextNode(label), el("b", null, aid),
+      document.createTextNode(`: ${c.product}, n ${c.n}` + (c.d24 != null ? `, ${c.d24} dead at 24 h` : "") + (c.d72 != null ? `, ${c.d72} at 72 h` : "")));
+  };
+  if (o.serves && o.serves.length) {
+    ctx.append(document.createElement("br"), document.createTextNode("Control for "));
+    o.serves.forEach((aid, i) => { if (i) ctx.append(document.createTextNode(", ")); ctx.append(el("b", null, aid), document.createTextNode(" " + (O[aid] ? O[aid].product : ""))); });
+  }
+  if (o.ref_new) armLine("Unused net of the same product: ", o.ref_new);
+  if (o.untreated) armLine("Untreated arm of this hut trial: ", o.untreated);
+  if (o.kind === "arm" && o.comparator) {
+    const c = O[o.comparator];
+    ctx.append(document.createElement("br"), document.createTextNode("Compared with "), el("b", null, o.comparator),
+      document.createTextNode(`: ${c.product}, n ${c.n}` + (c.d24 != null ? `, ${c.d24} dead at 24 h` : "") + (c.d72 != null ? `, ${c.d72} at 72 h` : "")));
+  }
+  card.append(ctx);
+  const kv = el("dl", "kv");
+  const row = (k, v, extra) => { if (!v) return; kv.append(el("dt", null, k)); const dd = el("dd", null, v); if (extra) dd.append(extra); kv.append(dd); };
+  row("Where", o.where, pageButton(o.where, paper));
+  row("How", o.how);
+  row("Hut", o.hut);
+  row("Tested", o.tested_when);
+  row("Holes", o.holes);
+  row("Recorded", o.printed);
+  if (o.churcher_row) row("Churcher", "Row " + o.churcher_row);
+  if (o.also_in) row("Also in", o.also_in.join("; "));
+  card.append(kv);
+  if (o.flags && o.flags.length) { const f = el("div", "flags"); o.flags.forEach(x => f.append(el("span", "flag", x))); card.append(f); }
+  if (o.note) { const d = el("details", "note"); d.append(el("summary", null, "Extraction note"), el("p", null, o.note)); card.append(d); }
+  if (o.img) {
+    const d = el("details", "note"); const im = el("img"); im.src = o.img; im.alt = o.img_label || "Figure crop with the digitised reading marked";
+    im.loading = "lazy"; im.style.cssText = "display:block;max-width:100%;margin-top:6px;border:1px solid var(--rule);background:#fff";
+    d.append(el("summary", null, o.img_label || "Digitised figure (reading marked)"), im); card.append(d);
+  }
+  if (foreign) {
+    const hp = PBYID[o.paper];
+    const x = el("div", "xref"); x.append(document.createTextNode("Main entry: "));
+    const a = el("a", null, hp.short); a.href = "#"; a.addEventListener("click", e => { e.preventDefault(); openPaper(hp.id); });
+    x.append(a, document.createTextNode(". Marks here and there are the same."));
+    card.append(x);
+  }
+  const rev = el("div", "orev");
+  const v = el("div", "verdict"); v.append(verdictBox("obs", id, "correct", "Correct"), verdictBox("obs", id, "incorrect", "Incorrect"));
+  rev.append(v, commentBox("obs", id, "Comment on " + id));
+  card.append(rev);
+  const cover = el("div", "cover"); cover.dataset.cover = o.group; updateCover(cover); card.append(cover);
+  return card;
+}
+function pageButton(where, paper) {
+  if (!paper || !paper.pdf || !where || !paper.tables) return null;
+  const m = where.match(/\bTable (\d+(?:\.\d+)?)\b/) || where.match(/\bFig(?:ure|\.)? (\d+)\b/);
+  if (!m) return null;
+  const key = (m[0].startsWith("T") ? "Table " : "Fig ") + m[1];
+  const pg = paper.tables[key];
+  if (!pg) return null;
+  const b = el("button", "pg", "p. " + pg); b.type = "button"; b.title = "Show " + key + " in the PDF";
+  b.addEventListener("click", () => PDF.goto(pg));
+  return b;
+}
+
+// ---------------------------------------------------------------- paper view
+function openPaper(id, keepScroll) {
+  current = id;
+  const p = PBYID[id];
+  showPaper(true);
+  renderList();
+  const main = document.getElementById("main");
+  const view = el("div", "pview" + (p.pdf ? " with-pdf" : ""));
+  const col = el("div", "pcol");
+  // header block
+  const head = el("div");
+  const eb = el("div", "eyebrow");
+  p.datasets.forEach(d => eb.append(el("span", "dtag", DSNAME[d] || d)));
+  if (p.licence) eb.append(el("span", "dtag", p.licence));
+  head.append(el("h2", "ptitle", p.short));
+  const cite = el("div", "cite");
+  cite.append(document.createTextNode((p.authors ? p.authors.replace(/\.$/, "") + ". " : "")));
+  if (p.title) cite.append(el("i", null, p.title + ". "));
+  cite.append(document.createTextNode([p.journal, p.year].filter(Boolean).join(", ") + "."));
+  const links = el("div", "links");
+  p.links.forEach(l => { const u = safeUrl(l.url); if (u) links.append(link(l.label, u)); });
+  col.append(eb, head, cite, links);
+  // supplements
+  if (p.supps.length) {
+    const sb = el("div", "links");
+    sb.append(el("span", "lbl", "Supplements"));
+    p.supps.forEach(s => {
+      if (s.hosted) { const b = el("button", "pg", s.label); b.type = "button"; b.addEventListener("click", () => PDF.load(s.hosted, true)); sb.append(b); }
+      else { const u = safeUrl(s.url); if (u) sb.append(link(s.label, u)); }
+    });
+    col.append(sb);
+  }
+  // status
+  const sblock = el("div", "block");
+  sblock.append(el("h2", null, "Review of this source"));
+  const srow = el("div", "statusrow");
+  const seg = el("div", "seg"); seg.dataset.coll = "papers"; seg.dataset.id = p.id; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Review status");
+  const curSt = (S.papers[p.id] || {}).status || "todo";
+  [["todo", "To do"], ["doing", "In progress"], ["done", "Reviewed"]].forEach(([v, label]) => {
+    const b = el("button", null, label); b.type = "button"; b.dataset.v = v; b.setAttribute("aria-pressed", String(curSt === v));
+    b.addEventListener("click", () => { write("papers", p.id, { status: v }); refreshDoc("papers", p.id); renderList(); renderProgress(); });
+    seg.append(b);
+  });
+  srow.append(seg);
+  sblock.append(srow);
+  const pc = commentBox("papers", p.id, "Comment on this source");
+  pc.style.marginTop = "10px"; sblock.append(pc);
+  col.append(sblock);
+  // guide
+  const g = el("div", "block guide");
+  g.append(el("h2", null, "Where to look"));
+  const ul = el("ul"); p.where.forEach(t => ul.append(el("li", null, t))); g.append(ul);
+  if (p.gotchas.length) {
+    const h = el("h2", null, "Watch for"); h.style.marginTop = "14px"; g.append(h);
+    const ul2 = el("ul", "watch"); p.gotchas.forEach(t => ul2.append(el("li", null, t))); g.append(ul2);
+  }
+  col.append(g);
+  // pdf (inline on narrow screens)
+  if (p.pdf) {
+    const inl = el("div", "pdfinline");
+    const det = el("details"); det.className = "block"; det.style.padding = "0";
+    const sum = el("summary", null, "Show the PDF"); sum.style.cssText = "padding:12px 16px;cursor:pointer;font-weight:600";
+    const hostDiv = el("div", "pdfhost");
+    det.append(sum, hostDiv);
+    det.addEventListener("toggle", () => { if (det.open && !PDF.mounted(hostDiv)) PDF.mount(hostDiv, p.pdf); });
+    inl.append(det); col.append(inl);
+  } else {
+    const nb = el("div", "block nopdf");
+    nb.append(el("h2", null, "No PDF here"), el("div", null, p.no_pdf || "No open copy to host."));
+    col.append(nb);
+  }
+  // groups
+  p.groups.forEach(gr => col.append(groupCard(gr, p, false)));
+  if (p.also.length) {
+    col.append(el("div", "alsohead", "Shown here too"));
+    p.also.forEach(gr => col.append(groupCard(gr, p, true)));
+  }
+  view.append(col);
+  if (p.pdf) {
+    const pcolEl = el("aside", "pdfcol"); pcolEl.setAttribute("aria-label", "PDF of the paper");
+    view.append(pcolEl);
+    main.replaceChildren(view);
+    if (window.matchMedia("(min-width: 1181px)").matches) PDF.mount(pcolEl, p.pdf);
+    else PDF.reset(p.pdf);
+  } else { main.replaceChildren(view); PDF.reset(null); }
+  if (!keepScroll) main.scrollTop = 0;
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+}
+function groupCard(gr, p, foreign) {
+  const box = el("section", "group");
+  const h = el("div", "ghead");
+  const t = el("div", "gt"); t.append(el("h3", null, gr.title), el("span", null, gr.obs.length + (gr.obs.length > 1 ? " rows" : " row")));
+  h.append(t);
+  if (!foreign) {
+    const r = el("div", "orev");
+    const v = el("div", "verdict"); v.append(verdictBox("groups", gr.id, "correct", "All correct"), verdictBox("groups", gr.id, "incorrect", "Some incorrect"));
+    r.append(v, commentBox("groups", gr.id, "Comment on this table"));
+    h.append(r);
+  }
+  box.append(h);
+  gr.obs.forEach(id => box.append(obsCard(id, p, foreign || O[id].paper !== p.id)));
+  return box;
+}
+
+// ---------------------------------------------------------------- PDF viewer (PDF.js, loaded on first use)
+const PDF = (function () {
+  const BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  let libPromise = null, doc = null, src = null, host = null, scale = 1, pages = [], observer = null, token = 0, wantPage = null;
+  function loadScript(u) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = () => rej(new Error("load " + u)); document.head.append(s); }); }
+  function lib() {
+    if (!libPromise) libPromise = loadScript(BASE + "pdf.min.js").then(() => loadScript(BASE + "pdf.worker.min.js")).then(() => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + "pdf.worker.min.js"; return window.pdfjsLib;
+    });
+    return libPromise;
+  }
+  function ui(container) {
+    container.replaceChildren();
+    const wrap = el("div", "pdfwrap");
+    const bar = el("div", "pdfbar");
+    const prev = el("button", "iconbtn", "Prev"); prev.type = "button";
+    const next = el("button", "iconbtn", "Next"); next.type = "button";
+    const inp = document.createElement("input"); inp.type = "number"; inp.min = 1; inp.id = "pdf-page"; inp.setAttribute("aria-label", "Page");
+    const of = el("span", "num", "");
+    const zo = el("button", "iconbtn", "−"); zo.type = "button"; zo.setAttribute("aria-label", "Zoom out");
+    const zi = el("button", "iconbtn", "+"); zi.type = "button"; zi.setAttribute("aria-label", "Zoom in");
+    const fit = el("button", "iconbtn", "Fit"); fit.type = "button";
+    const name = el("span", "num"); name.style.color = "var(--ink-2)";
+    bar.append(prev, inp, of, next, el("span", "sep"), name, zo, fit, zi);
+    const scroll = el("div", "pdfscroll"); scroll.tabIndex = 0; scroll.setAttribute("aria-label", "PDF pages");
+    wrap.append(bar, scroll); container.append(wrap);
+    host = { container, scroll, inp, of, name };
+    prev.addEventListener("click", () => goto(curPage() - 1));
+    next.addEventListener("click", () => goto(curPage() + 1));
+    inp.addEventListener("change", () => goto(parseInt(inp.value, 10) || 1));
+    zo.addEventListener("click", () => rescale(scale / 1.2));
+    zi.addEventListener("click", () => rescale(scale * 1.2));
+    fit.addEventListener("click", () => rescale(1));
+    scroll.addEventListener("scroll", () => { inp.value = curPage(); }, { passive: true });
+  }
+  function curPage() {
+    if (!host || !pages.length) return 1;
+    const top = host.scroll.scrollTop + 40;
+    let best = 1;
+    for (const p of pages) { if (p.el.offsetTop <= top) best = p.n; else break; }
+    return best;
+  }
+  async function open(url) {
+    const my = ++token;
+    if (doc) { try { doc.destroy(); } catch (e) {} doc = null; }
+    pages = []; if (observer) observer.disconnect();
+    host.scroll.replaceChildren(el("div", "pdfmsg", "Loading the PDF…"));
+    host.name.textContent = url.replace(/^pdf\//, "");
+    try {
+      const lib_ = await lib();
+      const d = await lib_.getDocument({ url, isEvalSupported: false }).promise;
+      if (my !== token) { d.destroy(); return; }
+      doc = d; src = url;
+      host.of.textContent = "/ " + d.numPages;
+      await layout(my);
+      if (wantPage) { const w = wantPage; wantPage = null; goto(w); }
+    } catch (e) {
+      if (my !== token) return;
+      const m = el("div", "pdfmsg", "The PDF could not be shown here (" + (e && e.message || e) + "). Use the links above to open the paper.");
+      host.scroll.replaceChildren(m);
+    }
+  }
+  async function layout(my) {
+    const width = Math.max(260, host.scroll.clientWidth - 24);
+    const frag = document.createDocumentFragment();
+    observer = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) render(en.target._pg); }), { root: host.scroll, rootMargin: "600px 0px" });
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      if (my !== token) return;
+      const vp = page.getViewport({ scale: 1 });
+      const s = (width / vp.width) * scale;
+      const box = el("div", "pdfpage"); box.style.width = Math.floor(vp.width * s) + "px"; box.style.height = Math.floor(vp.height * s) + "px";
+      box.append(el("span", "pn", String(i)));
+      const rec = { n: i, page, el: box, s, done: false };
+      box._pg = rec; pages.push(rec); frag.append(box);
+    }
+    host.scroll.replaceChildren(frag);
+    pages.forEach(p => observer.observe(p.el));
+    host.inp.max = doc.numPages; host.inp.value = 1;
+  }
+  async function render(rec) {
+    if (rec.done) return; rec.done = true;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = rec.page.getViewport({ scale: rec.s * dpr });
+    const c = document.createElement("canvas"); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    c.setAttribute("aria-label", "Page " + rec.n);
+    rec.el.prepend(c);
+    try { await rec.page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; } catch (e) { rec.done = false; }
+  }
+  function rescale(s) {
+    if (!doc) return;
+    const keep = curPage();
+    scale = Math.min(4, Math.max(.5, s));
+    const my = ++token;
+    if (observer) observer.disconnect(); pages = [];
+    layout(my).then(() => goto(keep));
+  }
+  function goto(n) {
+    if (!doc) { wantPage = n; return; }
+    n = Math.min(doc.numPages, Math.max(1, n));
+    const rec = pages[n - 1]; if (!rec) return;
+    host.scroll.scrollTop = rec.el.offsetTop - 12;
+    host.inp.value = n;
+    if (host.container.closest(".pdfinline")) host.container.scrollIntoView({ block: "start" });
+  }
+  function mount(container, url) {
+    if (host && host.container === container && src === url && doc) return;
+    ui(container); scale = 1; open(url);
+  }
+  function mounted(container) { return !!(host && host.container === container); }
+  function reset() { token++; if (doc) { try { doc.destroy(); } catch (e) {} } doc = null; src = null; host = null; pages = []; wantPage = null; }
+  function pane() {
+    if (window.matchMedia("(min-width: 1181px)").matches) return document.querySelector(".pdfcol");
+    const det = document.querySelector(".pdfinline details");
+    if (det) det.open = true;
+    return document.querySelector(".pdfinline .pdfhost");
+  }
+  function load(url) { const c = pane(); if (!c) return; ui(c); scale = 1; open(url); }
+  function gotoPublic(n) {
+    const c = pane();
+    if (c && !mounted(c)) { wantPage = n; mount(c, currentPdf()); return; }
+    goto(n);
+  }
+  return { mount, mounted, reset, goto: gotoPublic, load };
+})();
+
+// ---------------------------------------------------------------- help
+function openHelp() {
+  current = null; renderList();
+  showPaper(true);
+  const main = document.getElementById("main");
+  const col = el("div", "pcol help");
+  col.append(el("h2", "ptitle", "How to use this page"));
+  const b = el("div", "block");
+  [
+    "Each source lists the hut arms and bioassays the hut model takes from it, with the values exactly as the model uses them (model data joint_v4/data_v6, 2 Dec 2026; page rebuilt 4 Dec 2026). Rows the model data exclude are still listed, with a red box 'Excluded from the model' giving the reason (filter 'Excluded from the model'). Where the model data changed a value, the row shows the model value and a blue box with the earlier value, the change and its reason (filter 'Model value changed'). Two sibling-species tests the model pools into one row each keep their own counts here, with a 'Pooled in the model' box giving the pooled row.",
+    "Tick Correct or Incorrect on a row, or on a whole table with All correct / Some incorrect, and add a comment where something needs saying. Set the source to Reviewed when you are done. Marks save as you go and are shared with Claude.",
+    "Hut arm columns: n is the number of female mosquitoes of the named species collected in the hut arm (all compartments); Dead at 24 h and Dead at 72 h are how many of those were dead after 24 h or 72 h holding (immediate plus delayed); the % after each is dead / n. 'Not used' means the model has no count at that time point.",
+    "Bioassay columns: Tested is the number of mosquitoes exposed at the diagnostic dose; Dead is how many died (24 h); % is dead / tested. Where the paper gives no n, the model uses 50 (Nash et al.'s default) or the paper's stated approximate n, and dead = % x n; the row's flags say so.",
+    "Where = the table, figure or text holding the number; the blue page button jumps the PDF there. How = whether the number is printed or derived. Recorded = what our extraction or Nash et al.'s database recorded (database fields or the printed %). Flags mark known issues; Extraction note has the extractor's full notes.",
+    "Rows shown on more than one source (the same hut arm or test reported twice) share one set of marks.",
+    "Untreated arms (ids U…, added 1 Dec 2026) are each trial's untreated-net control, from the same trial, round and species as the treated arms listed under 'Control for'. 'Not printed' means the source gives no count at that time point. Field-aged arms (ids G…, in their own tables) are nets collected after months of household use and tested beside unused nets of the same product; each names its unused reference arm and its trial's untreated arm. The 'Untreated arms' and 'Field-aged nets' filters list the sources that have them. Bioassays flagged 'new 1 Dec: other pyrethroid' come from a re-extraction of every trial's tests of all four pyrethroids (until 1 Dec only the net's pyrethroid was taken); they are in the model unless marked excluded. Bioassays flagged 're-check: source differs' have what the source gives in the Note; where the model data took the source's value, a blue box says so. Bioassays flagged 'digitised 1 Dec' were read from figures (no printed value); open 'Digitised figure' to see the crop with the reading marked.",
+    "Control mortality and Abbott correction: many papers print only Abbott-corrected mortality, 100 × (treated % − control %) / (100 − control %). The model needs raw counts, so where only corrected % are printed, raw dead counts are back-calculated from the control and flagged. A control mortality above about 10% (flagged) inflates corrected values and may signal handling or hut problems.",
+    "Pooled rounds: some papers pool the untreated and new-net arms over several rounds or years (Agbevo 2024, Sanou 2026), while field-aged nets were tested in one round each; the pooled control then serves every round. Check that the control matches the treated arms' rounds and species.",
+    "Field-aged nets are holed from use (mean hole index up to 500-800 after 2-3 years in Agbevo 2024 and Syme 2025, against 138 for new nets with six 4 × 4 cm holes), so their hut mortality mixes insecticide loss with physical damage; some papers print no hole index. Many Martin 2024 arms, new and field-aged, are small (n under 50, some under 20), so check those denominators carefully.",
+    "New 2 Dec (filter 'New 2 Dec (24 h / 72 h)'): a re-extraction of 24 h and 72 h counts from the papers and their datasets. Rows whose model values changed show a blue box (earlier value → model value, with the source); every re-checked row has a '24 h / 72 h re-extraction' note giving the 24 h status (printed, derived from a dataset, read from a figure, or not reported, with where it was checked).",
+    "Churcher 51 rows come from Nash et al. 2021's database; the Context entries explain those compilations. Sources without an open licence are linked, not hosted.",
+  ].forEach(t => b.append(el("p", null, t)));
+  col.append(b);
+  main.replaceChildren(col); main.scrollTop = 0;
+}
+
+// ---------------------------------------------------------------- boot
+chipRow(document.getElementById("dsChips"), DS, "ds");
+chipRow(document.getElementById("stChips"), ST, "st");
+document.getElementById("q").addEventListener("input", e => { F.q = e.target.value.trim(); renderList(); });
+document.getElementById("helpbtn").addEventListener("click", openHelp);
+document.getElementById("back").addEventListener("click", () => showPaper(false));
+window.matchMedia("(min-width: 1181px)").addEventListener("change", () => { if (current) openPaper(current, true); });
+document.getElementById("navtoggle").addEventListener("click", () => document.getElementById("app").classList.toggle("nav-hidden"));
+renderProgress(); renderList();
+const start = (location.hash || "").slice(1);
+if (PBYID[start]) openPaper(start);
+else if (window.matchMedia("(min-width: 821px)").matches) openPaper(P.find(p => p.kind !== "compiled").id);
+setSync();
+connect();
+})();
+</script>

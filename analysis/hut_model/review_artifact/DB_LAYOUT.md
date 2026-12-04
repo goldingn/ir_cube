@@ -1,0 +1,117 @@
+# EHT data review page: database layout
+
+Artifact: https://claude.ai/artifact/7RFjSBmcWa5hz5c41dciXj (private; capability `db` with default rules).
+Page source: `src/page.html` + `src/data.json`, assembled into `eht-review.html` by `build/assemble.py`.
+
+**Data shown (since 4 Dec 2026, republished 11:36 AWST, version `1796355383-5962`):** the hut model's data, `joint_v4/data_v6/`
+(arms.csv incl. untreated and field-aged arms, bioassays.csv, trials.csv). Rows on the page that data_v6 excludes are still
+listed and marked "excluded from the model" with the reason; values data_v6 changed show the model value with the change and
+its reason. See "Model data (4 Dec 2026)" below. All of Nick's earlier marks were cleared at this rebuild (backup
+`db_backup_2026-12-04.json`).
+
+Nick's review marks live in the artifact's shared database, in three collections. Read them with the
+Artifact tool: `action: "read_db"`, `url` as above, `db_op: "list"`, `collection: "obs"` (then `"groups"`,
+`"papers"`); add `query: {limit: 1000}` and page with `query.cursor` if a `next_cursor` comes back.
+A document exists only once Nick has touched that row, table or source; absent means unmarked.
+
+## Collections
+
+| Collection | Document id | Fields |
+|---|---|---|
+| `obs` | observation id (below) | `verdict`: `"correct"`, `"incorrect"` or `null` (unticked); `comment`: string; `updated`: ISO 8601 time (UTC) of the last change |
+| `groups` | group id, `<paper_id>-g<k>` | `verdict`: `"correct"` (shown as "All correct"), `"incorrect"` ("Some incorrect") or `null`; `comment`; `updated` |
+| `papers` | paper id (e.g. `corbel2010`) | `status`: `"todo"`, `"doing"` (In progress) or `"done"` (Reviewed); `comment`; `updated` |
+
+A `comment` field may be missing when only a box was ticked; a `verdict` field may be missing when only a
+comment was written.
+
+## Ids
+
+- Hut arms: `arm_id` from `joint_v3/arms.csv` (P..., D..., A..., B..., Q...).
+- Untreated (control) arms: `arm_id` from `untreated/data_untreated_arms.csv` (U...), added 1 Dec 2026.
+- Field-aged arms: `arm_id` from `untreated/data_aged_arms.csv` (G...), added 1 Dec 2026.
+  U and G ids are kept stable by `untreated/build/ids_untreated.csv` and `ids_aged.csv` (a slot keeps its id on rebuilds).
+- Bioassays: `BA-<trial>-<ins>-<N>-<D>` built from `joint_v3/bioassays.csv`, where `<trial>` is the trial with
+  characters other than letters, digits, `_ - .` replaced by `_`, and `<ins>` is `per`, `del`, `alp` or `lam`
+  (permethrin, deltamethrin, alpha-cypermethrin, lambda-cyhalothrin). Example: `BA-Nash_trial_15-per-100-8`.
+- Groups: `<paper_id>-g<k>`, the k-th table/set on that paper's page (titles in `src/data.json`, `papers[].groups`).
+  Untreated arms are inserted into the existing group that holds the treated arms they serve (right after them), so
+  those group ids are unchanged. Field-aged arms get their own groups, appended after a paper's existing groups
+  ("Field-aged nets (...)", one per species where a paper has two), so they take the next free `g<k>`.
+- Papers: the `id` values in `build/papers_spec.py` / `src/data.json`.
+
+`src/observations.csv` maps every observation id to its paper and group, with the values the model uses
+(`obs_id, kind, paper_id, group_id, trial, product_or_insecticide, n, dead_24h, dead_72h, bioassay_N,
+bioassay_D, comparator, sources, months, serves_or_reference, excluded_from_model`; the last is the exclusion reason, empty for rows in data_v6). `kind` is `arm`, `bioassay`, `untreated arm` or
+`field-aged arm`; `months` is the field age (field-aged arms only); `serves_or_reference` lists the treated arms an
+untreated arm is the control for, or a field-aged arm's unused reference arm of the same product. For field-aged
+arms `comparator` is as in `untreated/data_aged_arms.csv`. 386 observations at first (1 Dec): 207 hut arms, 66 bioassays, 74 untreated arms and 39 field-aged arms; 433 since the 1 Dec bioassay re-extraction (113 bioassays)
+(the last two added 1 Dec 2026).
+
+A group verdict stands for every row in that group that has no verdict of its own. The untreated arms were added to
+existing groups on 1 Dec 2026, when the database held no marks, so no earlier group verdict covers them. Rows shown on two
+pages (the same arm or test reported twice, e.g. `P46` on Ngufor 2017 and the WHOPES 2017 report) have one
+`obs` document; group marks belong to the row's main page only (`group_id` in `observations.csv`).
+
+## 24 h / 72 h time points (added 2 Dec 2026)
+
+`build_data.py` overlays the 2 Dec re-extraction on the rows already on the page; no ids were added or changed.
+Inputs: `time_points/time_points_primary.csv` and `time_points_churcher.csv` (one row per arm, `arm_id` = page id)
+and `joint_v4/data_v6/changes.csv` (the model-data changes Nick decided on 2 Dec; `field` d24/d72, or `row` = dropped).
+Extra fields on an observation in `src/data.json` (constants `TP_DATE`, `TP_FILES`, `CHANGES`, `TP_IMG` in the overlay block):
+
+| Field | Meaning |
+|---|---|
+| `tp` | the re-extraction: `status` (`reported`, `reported (24 h only)`, `derived from dataset`, `figure read`, `not reported`), `n`, `d0` (dead at collection), `d24`, `d72`, `source` (where checked), `notes` |
+| `changes` | list of `{field, old, old_model, new, source}`: `old` is the value the page showed before, `old_model` data_v5's; `d24`/`d72` now hold `new` |
+| `dropped` | reason the row left the model data (dual_w13, dual_w15: A19, D18, A21, D20); the row stays on the page with its marks |
+| `changed_at` | `TP_DATE`; the page shows "Changed after your review" on a row with `changes` whose `obs` mark has `updated` before this date (the mark is kept) |
+| `img`, `img_label` | Camara 2018 rows: `digitised/camara2018_Fig3.jpg` (Fig. 3, the bars read) |
+
+Touched rows get the flag "new 2 Dec" (values changed) or "2 Dec: 24 h not reported" (dropped rows: "excluded from the model" since 4 Dec), and the dataset
+tag `tp` (filter chip "New 2 Dec (24 h / 72 h)"). 182 rows have `tp`, 32 have `changes`, 4 are dropped. Database backup before
+this republish: `db_backup_2026-12-02.json` (15 obs marks, 0 group marks, 2 paper documents; unchanged after it).
+`observations.csv` gives the new d24/d72 values.
+
+## Model data (4 Dec 2026)
+
+Rebuilt 4 Dec 2026 (page republished 11:36 AWST) so the values shown are `joint_v4/data_v6`'s. The 2 Dec time-point overlay
+(above) is unchanged and now includes `changes.csv`'s Sovegnon trial 1 rows (Nick's decision 7: A16, D15, G25, U52 72 h counts
+dropped, 24 h kept). A block after it in `build_data.py` ("model data: joint_v4/data_v6") then:
+
+- takes trial site/year from `data_v6/trials.csv` (Nash trial 13 year 2012 -> 2014; its rows flagged "year corrected");
+- sets every arm's n/d24/d72 to `data_v6/arms.csv`; a value that differs is added to `changes` with its reason from
+  `data_v6/decisions.csv` (A28 d24 NA -> 488, d72 488 -> 501; P42 d72 35 -> 34);
+- sets every bioassay's N/D to `data_v6/bioassays.csv`, matched by `test_id` (= the page id); changes as above (12 rows:
+  Nash trials 8, 9, 15, 21, 26, alou2026 M'be, dual_w32);
+- a test data_v6 pools with its sibling-species test (`test_id` joined by `+`; the three dual_w10 pairs) keeps its own counts
+  and gets `pooled` (the pooled row and reason);
+- a page row not in data_v6 gets `dropped` (reason from `changes.csv` or `decisions.csv`; page box "Excluded from the model").
+
+Dataset tags (filter chips) "changed" ("Model value changed") and "excluded" ("Excluded from the model"); flags "model value
+changed", "excluded from the model", "pooled in the model". `changes` entries carry `field` d24, d72, n, N or D; for the
+4 Dec ones `old` = `old_model` = the value shown before.
+
+Counts: 433 observations (ids unchanged): 320 hut arms (207 treated, 74 untreated, 39 field-aged) and 113 bioassays.
+Excluded 27: 9 arms (A19, A21, D18, D20: dual_w13/w15; P46, U26: Nash trial 34; A5, P49, U28: Nash trial 36) and 18 bioassays
+(bottle tests, Nash trials 34/36, second copies of shared tests on Nash trial 18 and dual_w19, Hughes 2016wild, Oruni May 2023).
+Changed values: 46 rows (34 arms, 12 bioassays). Pooled: 6 rows (3 model rows). In the model: 311 arms; 95 bioassay rows = 92
+model rows. Database backup before this rebuild: `db_backup_2026-12-04.json` (15 obs marks, 0 group marks, 2 paper documents,
+as on 2 Dec); all were then deleted on Nick's instruction, so the database started empty.
+
+## Rebuilding
+
+    python3 ../untreated/build/build_untreated.py   # untreated/data_untreated_arms.csv, data_aged_arms.csv (if the checks changed)
+    python3 build/build_data.py   # src/data.json, src/observations.csv from joint_v3, untreated/, the extraction files and joint_v4/data_v6
+    python3 build/assemble.py     # eht-review.html
+
+Then copy `eht-review.html` (as `index.html`; plus `pdf/` or `digitised/` files only if they changed) into the scratchpad
+and republish the same artifact URL with publish_files (patch mode keeps the other files). `digitised/camara2018_Fig3.jpg`
+is kept locally in `review_artifact/digitised/` (from `time_points/lit/camara2018/epmc/parasite-25-42-fig3.jpg`). Republishing the page keeps the database and the hosted PDFs. Changing an observation id
+orphans its marks, so keep ids stable when the data change.
+
+Guide text for the untreated and field-aged rows is in `build/papers_spec.py` (`EXTRA`, `AGED_TABLE`, at the end).
+
+Other build scripts: `build/epmc_meta.py` (Europe PMC metadata), `build/fetch_pdfs.py` (open-access PDFs from
+the publishers), `build/supp_links.py` (supplement links from the JATS XML), `build/pdf_pages.py` (PDF page of
+each table caption, for the page-jump buttons).

@@ -1,0 +1,321 @@
+arm_id,trial,type,product,pyrethroid,n,d24,d72,age_years,sources
+A1,dual_w1,dual,Interceptor G2,alpha-cypermethrin,305,NA,278,0,dual-AI arm 1
+A10,dual_w4,dual,Interceptor G2 (assumed),alpha-cypermethrin,965,NA,211,0,dual-AI arm 10
+A11,dual_w5,dual,Interceptor G2 (assumed),alpha-cypermethrin,207,NA,102,0,dual-AI arm 11
+A12,dual_w6,dual,Interceptor G2 (assumed),alpha-cypermethrin,592,NA,116,0,dual-AI arm 12
+A13,dual_w7,dual,Interceptor G2 (assumed),alpha-cypermethrin,417,NA,129,0,dual-AI arm 13
+A14,dual_w8,dual,Interceptor G2 (assumed),alpha-cypermethrin,288,NA,182,0,dual-AI arm 14
+A15,dual_w9,dual,Interceptor G2 (assumed),alpha-cypermethrin,184,NA,93,0,dual-AI arm 15
+A16,dual_w10,dual,Interceptor G2,alpha-cypermethrin,251,NA,234,0,dual-AI arm 16
+A17,dual_w11,dual,Interceptor G2 (assumed),alpha-cypermethrin,392,NA,351,0,dual-AI arm 17
+A18,dual_w12,dual,Interceptor G2 (assumed),alpha-cypermethrin,180,NA,84,0,dual-AI arm 18
+A19,dual_w13,dual,Interceptor G2 (assumed),alpha-cypermethrin,8,NA,5,0,dual-AI arm 19
+A2,Nash trial 13,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,697,NA,467,0,dual-AI arm 2
+A20,dual_w14,dual,Interceptor G2 (assumed),alpha-cypermethrin,24,NA,13,0,dual-AI arm 20
+A21,dual_w15,dual,Interceptor G2 (assumed),alpha-cypermethrin,18,NA,7,0,dual-AI arm 21
+A22,dual_w16,dual,Interceptor G2 (assumed),alpha-cypermethrin,35,NA,24,0,dual-AI arm 22
+A23,dual_w17,dual,Interceptor G2 (assumed),alpha-cypermethrin,434,NA,391,0,dual-AI arm 23
+A24,dual_w17,dual,Interceptor G2 (assumed),alpha-cypermethrin,338,NA,115,0,dual-AI arm 24
+A25,dual_w18,dual,Interceptor G2 (assumed),alpha-cypermethrin,131,NA,129,0,dual-AI arm 25
+A26,dual_w19,dual,Interceptor G2,alpha-cypermethrin,103,NA,85,0,dual-AI arm 26
+A27,dual_w20,dual,Interceptor G2,alpha-cypermethrin,2123,NA,1227,0,dual-AI arm 27
+A28,Nash trial 33,dual,Interceptor G2,alpha-cypermethrin,626,NA,488,0,dual-AI arm 28
+A29,dual_w20,dual,Interceptor G2,alpha-cypermethrin,166,NA,112,0,dual-AI arm 29
+A3,Nash trial 15,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,251,NA,185,0,dual-AI arm 3
+A30,dual_w21,dual,Interceptor G2,alpha-cypermethrin,73,NA,43,0,dual-AI arm 30
+A31,dual_w22,dual,Interceptor G2 (BASF),alpha-cypermethrin,690,NA,359,0,dual-AI arm 31
+A32,dual_w22,dual,Interceptor G2 (BASF),alpha-cypermethrin,20,NA,6,0,dual-AI arm 32
+A33,dual_w22,dual,Interceptor G2 (BASF),alpha-cypermethrin,390,NA,272,0,dual-AI arm 33
+A34,dual_w23,dual,Interceptor G2 (BASF),alpha-cypermethrin,12,NA,6,0,dual-AI arm 34
+A35,dual_w24,dual,Interceptor G2,alpha-cypermethrin,650,NA,576,0,dual-AI arm 35
+A36,dual_w25,dual,Interceptor G2,alpha-cypermethrin,1202,NA,191,0,dual-AI arm 36
+A37,dual_w26,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",alpha-cypermethrin,32,NA,17,0,dual-AI arm 37
+A38,dual_w27,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",alpha-cypermethrin,17,NA,8,0,dual-AI arm 38
+A39,dual_w26,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",alpha-cypermethrin,26,NA,15,0,dual-AI arm 39
+A4,Nash trial 26,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,63,NA,38,0,dual-AI arm 4
+A40,dual_w27,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",alpha-cypermethrin,15,NA,9,0,dual-AI arm 40
+A41,dual_w26,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",alpha-cypermethrin,8,NA,4,0,dual-AI arm 41
+A42,dual_w27,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",alpha-cypermethrin,4,NA,3,0,dual-AI arm 42
+A43,dual_w28,dual,Interceptor G2,alpha-cypermethrin,177,NA,125,0,dual-AI arm 43
+A44,dual_w29,dual,Interceptor G2,alpha-cypermethrin,38,NA,24,0,dual-AI arm 44
+A45,dual_w30,dual,Interceptor G2,alpha-cypermethrin,1880,NA,670,0,dual-AI arm 45
+A46,dual_w31,dual,Interceptor G2,alpha-cypermethrin,475,NA,263,0,dual-AI arm 46
+A47,dual_w20,dual,Interceptor G2,alpha-cypermethrin,309,NA,253,0,dual-AI arm 47
+A48,dual_w21,dual,Interceptor G2,alpha-cypermethrin,828,NA,510,0,dual-AI arm 48
+A49,dual_w32,dual,Interceptor G2,alpha-cypermethrin,221,NA,194,0,dual-AI arm 49
+A5,Nash trial 36,dual,Interceptor G2 (assumed),alpha-cypermethrin,106,NA,81,0,dual-AI arm 5
+A50,dual_w33,dual,PermaNet Dual,deltamethrin,421,NA,392,0,dual-AI arm 50
+A51,dual_w33,dual,PermaNet Dual,deltamethrin,381,NA,351,0,dual-AI arm 51
+A6,Nash trial 35,dual,Interceptor G2 LN (BASF),alpha-cypermethrin,103,NA,55,0,dual-AI arm 6
+A7,dual_w2,dual,Interceptor G2 (assumed),alpha-cypermethrin,310,NA,221,0,dual-AI arm 7
+A8,dual_w3,dual,Interceptor G2 (BASF),alpha-cypermethrin,623,NA,520,0,dual-AI arm 8
+A9,dual_w3,dual,PermaNet Dual (Vestergaard),deltamethrin,459,NA,351,0,dual-AI arm 9
+B1,pbo_adeogun2012_NewBussa,pyrethroid,Olyset Net,permethrin,368,144,NA,0,PBO trial: adeogun2012_NewBussa
+B16,pbo_mahande2018_magugu_2015,pyrethroid,"DuraNet, unwashed",alpha-cypermethrin,84,10,NA,0,PBO trial: mahande2018_magugu_2015
+B23,pbo_menze2020_mibellon_2016,pyrethroid,Olyset,permethrin,176,17,NA,0,PBO trial: menze2020_mibellon_2016
+B24,pbo_menze2020_mibellon_2016,pyrethroid,PermaNet 2.0,deltamethrin,237,29,NA,0,PBO trial: menze2020_mibellon_2016
+B25,pbo_nguessan2010_Akron_2008,pyrethroid,PermaNet 2.0,deltamethrin,114,50,NA,0,PBO trial: nguessan2010_Akron_2008
+B43,pbo_whopes2012olysetplus_Muheza_2012,pyrethroid,Olyset Net unwashed,permethrin,13,13,NA,0,PBO trial: whopes2012olysetplus_Muheza_2012
+B44,pbo_yewhalaw2022_asendabo_2020,pyrethroid,PermaNet 2.0 alone (no IRS),deltamethrin,35,11,NA,0,PBO trial: yewhalaw2022_asendabo_2020
+B6,pbo_allossogbe2017_cove,pyrethroid,Olyset Net,permethrin,371,45,NA,0,PBO trial: allossogbe2017_cove
+B7,pbo_allossogbe2017_cove,pyrethroid,PermaNet 2.0,deltamethrin,249,40,NA,0,PBO trial: allossogbe2017_cove
+B8,pbo_alou2026_Mbe,pyrethroid,Olyset Net unwashed,permethrin,1451,109,NA,0,PBO trial: alou2026_Mbe
+D1,dual_w1,pyrethroid,Interceptor,alpha-cypermethrin,255,49,59,0,dual-AI Churcher 26: camara2018_T1
+D10,dual_w5,pyrethroid,Interceptor (assumed),alpha-cypermethrin,254,NA,53,0,dual-AI Churcher 26: row 11
+D11,dual_w6,pyrethroid,Interceptor (assumed),alpha-cypermethrin,283,NA,38,0,dual-AI Churcher 26: row 12
+D12,dual_w7,pyrethroid,Interceptor (assumed),alpha-cypermethrin,802,NA,84,0,dual-AI Churcher 26: row 13
+D13,dual_w8,pyrethroid,Interceptor (assumed),alpha-cypermethrin,228,NA,42,0,dual-AI Churcher 26: row 14
+D14,dual_w9,pyrethroid,Interceptor (assumed),alpha-cypermethrin,213,NA,76,0,dual-AI Churcher 26: row 15
+D15,dual_w10,pyrethroid,Interceptor,alpha-cypermethrin,170,NA,101,0,dual-AI Churcher 26: sovegnon2024_T1
+D16,dual_w11,pyrethroid,Interceptor (assumed),alpha-cypermethrin,306,NA,56,0,dual-AI Churcher 26: row 17
+D17,dual_w12,pyrethroid,Interceptor (assumed),alpha-cypermethrin,139,NA,45,0,dual-AI Churcher 26: row 18
+D18,dual_w13,pyrethroid,Interceptor (assumed),alpha-cypermethrin,10,NA,5,0,dual-AI Churcher 26: row 19
+D19,dual_w14,pyrethroid,Interceptor (assumed),alpha-cypermethrin,17,NA,1,0,dual-AI Churcher 26: row 20
+D20,dual_w15,pyrethroid,Interceptor (assumed),alpha-cypermethrin,17,NA,3,0,dual-AI Churcher 26: row 21
+D21,dual_w16,pyrethroid,Interceptor (assumed),alpha-cypermethrin,40,NA,2,0,dual-AI Churcher 26: row 22
+D22,dual_w17,pyrethroid,Interceptor (assumed),alpha-cypermethrin,394,NA,72,0,dual-AI Churcher 26: row 23
+D23,dual_w18,pyrethroid,Interceptor (assumed),alpha-cypermethrin,111,NA,83,0,dual-AI Churcher 26: row 25
+D24,dual_w19,pyrethroid,PermaNet 2.0,deltamethrin,91,NA,51,0,dual-AI Churcher 26: sovegnon2024_T2 | PBO trial: sovegnon2024_T2
+D25,dual_w20,pyrethroid,Interceptor,alpha-cypermethrin,1991,246,294,0,dual-AI new: agbevo2024_pooled_new | PBO trial: agbevo2024_pooled_new
+D27,dual_w20,pyrethroid,Interceptor,alpha-cypermethrin,118,NA,21,0,dual-AI new: fagbohoun2026_6m
+D28,dual_w21,pyrethroid,Interceptor,alpha-cypermethrin,200,NA,38,0,dual-AI new: fagbohoun2026_24m
+D29,dual_w22,pyrethroid,Interceptor LN (BASF),alpha-cypermethrin,620,129,219,0,dual-AI new: kibondo2022_main
+D30,dual_w22,pyrethroid,Interceptor LN (BASF),alpha-cypermethrin,61,NA,8,0,dual-AI new: kibondo2022_design1_exittrap
+D31,dual_w22,pyrethroid,Interceptor LN (BASF),alpha-cypermethrin,523,NA,274,0,dual-AI new: kibondo2022_design2_exittrap
+D32,dual_w23,pyrethroid,Interceptor LN (BASF),alpha-cypermethrin,12,NA,2,0,dual-AI new: kibondo2022_design2_exittrap
+D33,dual_w24,pyrethroid,Interceptor,alpha-cypermethrin,804,263,304,0,dual-AI new: CSRS IG2
+D34,dual_w25,pyrethroid,Interceptor,alpha-cypermethrin,1218,71,89,0,dual-AI new: NIMR IG2
+D35,dual_w26,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",alpha-cypermethrin,30,1,4,0,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m
+D36,dual_w27,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",alpha-cypermethrin,4,1,2,0,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m
+D37,dual_w26,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",alpha-cypermethrin,30,1,1,0,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m
+D38,dual_w27,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",alpha-cypermethrin,19,1,4,0,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m
+D39,dual_w26,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",alpha-cypermethrin,15,3,3,0,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m
+D40,dual_w27,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",alpha-cypermethrin,15,0,1,0,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m
+D41,dual_w28,pyrethroid,Interceptor,alpha-cypermethrin,211,54,NA,0,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild
+D42,dual_w29,pyrethroid,Interceptor,alpha-cypermethrin,44,11,NA,0,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild
+D43,dual_w30,pyrethroid,Interceptor (G1),alpha-cypermethrin,1098,119,165,0,dual-AI new: Tengrela 2019-2021 pooled
+D44,dual_w31,pyrethroid,Interceptor (G1),alpha-cypermethrin,431,77,115,0,dual-AI new: Tiefora 2019-2021 pooled
+D45,dual_w20,pyrethroid,Interceptor,alpha-cypermethrin,352,NA,79,0,dual-AI new: syme2023b_T1 | PBO trial: syme2023b_T1
+D46,dual_w21,pyrethroid,Interceptor,alpha-cypermethrin,753,NA,74,0,dual-AI new: syme2025_T1 | PBO trial: syme2025_T1
+D47,dual_w32,pyrethroid,Royal Sentry,alpha-cypermethrin,253,NA,46,0,dual-AI new: tchouakui2023_T1 | PBO trial: tchouakui2023_T1
+D48,dual_w33,pyrethroid,PermaNet 2.0,deltamethrin,381,69,72,0,dual-AI new: zahouli2023_T1 | PBO trial: zahouli2023_T1
+D7,dual_w2,pyrethroid,Interceptor (assumed),alpha-cypermethrin,234,NA,81,0,dual-AI Churcher 26: row 7
+D8,dual_w3,pyrethroid,PermaNet 2.0 (Vestergaard),deltamethrin,490,NA,113,0,dual-AI Churcher 26: syme2023a_cove_2020 | PBO trial: syme2023a_cove_2020
+D9,dual_w4,pyrethroid,Interceptor (assumed),alpha-cypermethrin,805,NA,142,0,dual-AI Churcher 26: row 10
+P1,Nash trial 3,pyrethroid,PermaNet 2.0,deltamethrin,426,247,NA,0,Churcher 51: Nash trial 3
+P10,Nash trial 9,pyrethroid,PermaNet 2.0,deltamethrin,10,6,NA,0,Churcher 51: Nash trial 9 | PBO trial: kweka2017_LowerMoshi
+P12,Nash trial 10,pyrethroid,Interceptor,alpha-cypermethrin,134,124,NA,0,Churcher 51: Nash trial 10
+P13,Nash trial 10,pyrethroid,Interceptor,alpha-cypermethrin,68,56,NA,0,Churcher 51: Nash trial 10
+P14,Nash trial 11,pyrethroid,Olyset Net,permethrin,177,111,NA,0,Churcher 51: Nash trial 11
+P16,Nash trial 11,pyrethroid,Olyset Net,permethrin,222,164,NA,0,Churcher 51: Nash trial 11
+P18,Nash trial 12,pyrethroid,Olyset Net,permethrin,196,23,NA,0,Churcher 51: Nash trial 12
+P2,Nash trial 4,pyrethroid,PermaNet 2.0,deltamethrin,243,216,NA,0,Churcher 51: Nash trial 4 | PBO trial: corbel2010_Malanville2008
+P20,Nash trial 13,pyrethroid,Interceptor,alpha-cypermethrin,631,125,138,0,Churcher 51: Nash trial 13 | dual-AI Churcher 26: nguessan2016_cove
+P22,Nash trial 14,pyrethroid,PermaNet 2.0,deltamethrin,108,68,NA,0,Churcher 51: Nash trial 14
+P23,Nash trial 15,pyrethroid,Interceptor,alpha-cypermethrin,175,20,45,0,Churcher 51: Nash trial 15 | dual-AI Churcher 26: ngufor2017_cove_2015
+P25,Nash trial 16,pyrethroid,Olyset Net,permethrin,3804,1228,NA,0,Churcher 51: Nash trial 16
+P26,Nash trial 17,pyrethroid,PermaNet 2.0,deltamethrin,42,25,NA,0,Churcher 51: Nash trial 17
+P27,Nash trial 18,pyrethroid,PermaNet 2.0,deltamethrin,72,32,NA,0,Churcher 51: Nash trial 18
+P28,Nash trial 21,pyrethroid,Olyset Net,permethrin,96,40,NA,0,Churcher 51: Nash trial 21 | PBO trial: pennetier2013_Malanville2011
+P29,Nash trial 22,pyrethroid,DawaPlus 2.0,deltamethrin,1457,424,NA,0,Churcher 51: Nash trial 22
+P3,Nash trial 5,pyrethroid,PermaNet 2.0,deltamethrin,329,146,NA,0,Churcher 51: Nash trial 5 | PBO trial: corbel2010_VK2007
+P31,Nash trial 22,pyrethroid,Olyset Net,permethrin,1458,454,NA,0,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014
+P33,Nash trial 22,pyrethroid,PermaNet 2.0,deltamethrin,1075,384,NA,0,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014
+P35,Nash trial 23,pyrethroid,DawaPlus 2.0,deltamethrin,626,94,NA,0,Churcher 51: Nash trial 23
+P37,Nash trial 23,pyrethroid,Olyset Net,permethrin,922,179,NA,0,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014
+P39,Nash trial 23,pyrethroid,PermaNet 2.0,deltamethrin,859,173,NA,0,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014
+P4,Nash trial 6,pyrethroid,PermaNet 2.0,deltamethrin,105,87,NA,0,Churcher 51: Nash trial 6 | PBO trial: corbel2010_Pitoa2008
+P41,Nash trial 24,pyrethroid,PermaNet 2.0,deltamethrin,574,548,NA,0,Churcher 51: Nash trial 24 | PBO trial: tungu2010_Zeneti2008
+P42,Nash trial 26,pyrethroid,Interceptor,alpha-cypermethrin,94,14,35,0,Churcher 51: Nash trial 26 | dual-AI Churcher 26: tungu2021_T1
+P43,Nash trial 27,pyrethroid,PermaNet,deltamethrin,69,60,NA,0,Churcher 51: Nash trial 27
+P44,Nash trial 33,pyrethroid,Interceptor,alpha-cypermethrin,519,112,NA,0,Churcher 51: Nash trial 33 | dual-AI new: bayili2017_T1
+P46,Nash trial 34,pyrethroid,Interceptor,alpha-cypermethrin,175,19,NA,0,Churcher 51: Nash trial 34
+P48,Nash trial 35,pyrethroid,Interceptor,alpha-cypermethrin,80,10,13,0,Churcher 51: Nash trial 35 | dual-AI Churcher 26: tungu2021_T2
+P49,Nash trial 36,pyrethroid,Interceptor,alpha-cypermethrin,74,45,46,0,Churcher 51: Nash trial 36 | dual-AI Churcher 26: row 5
+P5,Nash trial 7,pyrethroid,Yorkool,deltamethrin,389,224,NA,0,Churcher 51: Nash trial 7 | PBO trial: ketoh2018_Kolokope2013
+P50,Nash trial 37,pyrethroid,Olyset Net,permethrin,937,206,NA,0,Churcher 51: Nash trial 37
+P52,oumbouke2019b_Mbe_2014,pyrethroid,MAGNet LN (VKA Polymers),alpha-cypermethrin,506,147,NA,0,new: oumbouke2019b_Mbe_2014 | PBO trial: oumbouke2019b_Mbe_2014
+P53,bayili2019_VK_2016,pyrethroid,DawaPlus 2.0 LN (TANA Netting),deltamethrin,1548,232,NA,0,new: bayili2019_VK_2016 | PBO trial: bayili2019_VK_2016
+P54,hughes2020_Tengrela_2016wild,pyrethroid,PermaNet 2.0 (Vestergaard Frandsen),deltamethrin,167,14,NA,0,new: hughes2020_Tengrela_2016wild
+P55,hughes2020_Tengrela_2017wild,pyrethroid,PermaNet 2.0 (Vestergaard Frandsen),deltamethrin,140,19,NA,0,new: hughes2020_Tengrela_2017wild
+P56,kweka2019_MAGNet,pyrethroid,MAGNet,alpha-cypermethrin,202,12,NA,0,new: kweka2019_MAGNet
+P57,kweka2019_MAGNet,pyrethroid,DuraNet,alpha-cypermethrin,288,12,NA,0,new: kweka2019_MAGNet | PBO trial: tungu2021veeralin_Veeralin
+P58,kweka2019_MAGNet,pyrethroid,Interceptor,alpha-cypermethrin,171,14,NA,0,new: kweka2019_MAGNet
+P59,syme2021_cove_2018,pyrethroid,DuraNet,alpha-cypermethrin,619,NA,47,0,new: syme2021_cove_2018
+P60,ngufor2022_cove_2017,pyrethroid,Olyset Net,permethrin,1135,209,NA,0,new: ngufor2022_cove_2017 | PBO trial: ngufor2022_cove_2017
+P61,nounagnon2025_cove_2022,pyrethroid,Royal Sentry 2.0,alpha-cypermethrin,936,255,NA,0,new: nounagnon2025_cove_2022 | PBO trial: nounagnon2025_cove_2022
+P62,agbevo2025_Cove,pyrethroid,DuraNet,alpha-cypermethrin,814,162,NA,0,new: agbevo2025_Cove | PBO trial: agbevo2025_Cove
+P63,agbevo2025_Mibellon,pyrethroid,DuraNet,alpha-cypermethrin,286,40,NA,0,new: agbevo2025_Mibellon | PBO trial: agbevo2025_Mibellon
+P64,agbevo2025_Mbe,pyrethroid,DuraNet,alpha-cypermethrin,725,89,NA,0,new: agbevo2025_Mbe | PBO trial: agbevo2025_Mbe
+P8,Nash trial 8,pyrethroid,PermaNet 2.0,deltamethrin,317,110,NA,0,Churcher 51: Nash trial 8 | PBO trial: koudou2011_Yaokoffikro2009
+Q1,pbo_adeogun2012_NewBussa,pbo,PermaNet 3.0,deltamethrin,344,252,NA,0,PBO arm 1
+Q10,pbo_allossogbe2017_cove,pbo,PermaNet 3.0,deltamethrin,224,65,NA,0,PBO arm 10
+Q11,pbo_alou2026_Mbe,pbo,Olyset Plus,permethrin,1090,199,NA,0,PBO arm 11
+Q12,pbo_alou2026_Mbe,pbo,PermaNet 3.0,deltamethrin,1049,217,NA,0,PBO arm 12
+Q13,pbo_alou2026_Mbe,pbo,Tsara Boost,deltamethrin,707,162,NA,0,PBO arm 13
+Q14,pbo_alou2026_Mbe,pbo,Veeralin,alpha-cypermethrin,1211,243,NA,0,PBO arm 14
+Q15,bayili2019_VK_2016,pbo,DawaPlus 3.0 LN (TANA Netting),deltamethrin,1365,296,NA,0,PBO arm 15
+Q16,bayili2019_VK_2016,pbo,DawaPlus 4.0 LN (TANA Netting),deltamethrin,846,365,NA,0,PBO arm 16
+Q17,Nash trial 4,pbo,PermaNet 3.0,deltamethrin,214,207,NA,0,PBO arm 17
+Q18,Nash trial 6,pbo,PermaNet 3.0,deltamethrin,146,137,NA,0,PBO arm 18
+Q19,Nash trial 5,pbo,PermaNet 3.0,deltamethrin,463,362,NA,0,PBO arm 19
+Q2,dual_w20,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,1708,579,627,0,PBO arm 2
+Q20,Nash trial 7,pbo,PermaNet 3.0,deltamethrin,310,257,NA,0,PBO arm 20
+Q21,Nash trial 7,pbo,Olyset Plus,permethrin,304,215,NA,0,PBO arm 21
+Q22,Nash trial 8,pbo,PermaNet 3.0,deltamethrin,303,166,NA,0,PBO arm 22
+Q23,Nash trial 9,pbo,PermaNet 3.0,deltamethrin,16,8,NA,0,PBO arm 23
+Q24,pbo_mahande2018_magugu_2015,pbo,PermaNet 3.0,deltamethrin,241,10,NA,0,PBO arm 24
+Q25,dual_w27,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",permethrin,21,8,10,0,PBO arm 25
+Q26,dual_w26,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",permethrin,23,10,10,0,PBO arm 26
+Q27,dual_w27,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",permethrin,18,6,8,0,PBO arm 27
+Q28,dual_w26,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",permethrin,25,13,19,0,PBO arm 28
+Q29,dual_w27,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",permethrin,14,0,2,0,PBO arm 29
+Q3,agbevo2025_Cove,pbo,Olyset Plus (Sumitomo Chemical),permethrin,1139,182,NA,0,PBO arm 3
+Q30,dual_w26,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",permethrin,11,3,3,0,PBO arm 30
+Q31,pbo_menze2020_mibellon_2016,pbo,Olyset Plus,permethrin,199,50,NA,0,PBO arm 31
+Q32,pbo_menze2020_mibellon_2016,pbo,PermaNet 3.0,deltamethrin,153,46,NA,0,PBO arm 32
+Q33,pbo_nguessan2010_Akron_2008,pbo,PermaNet 3.0,deltamethrin,128,67,NA,0,PBO arm 33
+Q34,ngufor2022_cove_2017,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,489,198,NA,0,PBO arm 34
+Q35,ngufor2022_cove_2017,pbo,Olyset Plus (Sumitomo),permethrin,688,190,NA,0,PBO arm 35
+Q36,nounagnon2025_cove_2022,pbo,Olyset Plus (Sumitomo),permethrin,957,168,NA,0,PBO arm 36
+Q37,nounagnon2025_cove_2022,pbo,"Vector Guard (Disease Control Technologies; now SafeNet Plus, Mainpol)",alpha-cypermethrin,832,303,NA,0,PBO arm 37
+Q38,dual_w28,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,187,58,NA,0,PBO arm 38
+Q39,dual_w28,pbo,Olyset Plus (Sumitomo Chemical),permethrin,166,60,NA,0,PBO arm 39
+Q4,agbevo2025_Cove,pbo,DuraNet Plus (Shobikaa Impex),alpha-cypermethrin,599,187,NA,0,PBO arm 4
+Q40,dual_w29,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,44,27,NA,0,PBO arm 40
+Q41,dual_w29,pbo,Olyset Plus (Sumitomo Chemical),permethrin,40,20,NA,0,PBO arm 41
+Q42,oumbouke2019b_Mbe_2014,pbo,VEERALIN LN (VKA Polymers),alpha-cypermethrin,366,186,NA,0,PBO arm 42
+Q43,Nash trial 21,pbo,Olyset Plus,permethrin,67,54,NA,0,PBO arm 43
+Q44,dual_w19,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,77,NA,57,0,PBO arm 44
+Q45,dual_w3,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,591,NA,331,0,PBO arm 45
+Q46,dual_w20,pbo,DuraNet Plus (Shobikaa Impex),alpha-cypermethrin,644,NA,241,0,PBO arm 46
+Q47,dual_w21,pbo,PermaNet 3.0,deltamethrin,504,NA,163,0,PBO arm 47
+Q48,dual_w32,pbo,PermaNet 3.0,deltamethrin,104,NA,56,0,PBO arm 48
+Q49,Nash trial 23,pbo,Olyset Plus,permethrin,695,196,NA,0,PBO arm 49
+Q5,agbevo2025_Mbe,pbo,Olyset Plus (Sumitomo Chemical),permethrin,908,139,NA,0,PBO arm 5
+Q50,Nash trial 23,pbo,PermaNet 3.0,deltamethrin,795,371,NA,0,PBO arm 50
+Q51,Nash trial 22,pbo,Olyset Plus,permethrin,1278,685,NA,0,PBO arm 51
+Q52,Nash trial 22,pbo,PermaNet 3.0,deltamethrin,657,414,NA,0,PBO arm 52
+Q53,Nash trial 24,pbo,PermaNet 3.0,deltamethrin,425,407,NA,0,PBO arm 53
+Q54,kweka2019_MAGNet,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,256,64,NA,0,PBO arm 54
+Q55,kweka2019_MAGNet,pbo,Veeralin LLIN (VKA Polymers / Vector Control Innovations),alpha-cypermethrin,319,46,NA,0,PBO arm 55
+Q56,pbo_whopes2012olysetplus_Muheza_2012,pbo,Olyset Plus,permethrin,44,43,NA,0,PBO arm 56
+Q57,pbo_yewhalaw2022_asendabo_2020,pbo,PermaNet 3.0,deltamethrin,40,33,NA,0,PBO arm 57
+Q58,dual_w33,pbo,PermaNet 3.0 (Vestergaard),deltamethrin,326,163,164,0,PBO arm 58
+Q6,agbevo2025_Mbe,pbo,DuraNet Plus (Shobikaa Impex),alpha-cypermethrin,785,192,NA,0,PBO arm 6
+Q7,agbevo2025_Mibellon,pbo,Olyset Plus (Sumitomo Chemical),permethrin,306,91,NA,0,PBO arm 7
+Q8,agbevo2025_Mibellon,pbo,DuraNet Plus (Shobikaa Impex),alpha-cypermethrin,283,93,NA,0,PBO arm 8
+Q9,pbo_allossogbe2017_cove,pbo,Olyset Plus,permethrin,317,44,NA,0,PBO arm 9
+G1,dual_w20,pyrethroid,Interceptor,alpha-cypermethrin,774,112,130,1,Agbevo 2024: agbevo2024_12m
+G2,dual_w20,dual,Interceptor G2,alpha-cypermethrin,627,207,228,1,Agbevo 2024: agbevo2024_12m
+G3,dual_w20,pyrethroid,Interceptor,alpha-cypermethrin,797,103,134,2,Agbevo 2024: agbevo2024_24m
+G4,dual_w20,dual,Interceptor G2,alpha-cypermethrin,858,255,269,2,Agbevo 2024: agbevo2024_24m
+G5,dual_w20,pyrethroid,Interceptor,alpha-cypermethrin,599,52,66,3,Agbevo 2024: agbevo2024_36m
+G6,dual_w20,dual,Interceptor G2,alpha-cypermethrin,728,130,147,3,Agbevo 2024: agbevo2024_36m
+G7,dual_w20,dual,Interceptor G2,alpha-cypermethrin,141,NA,78,0.5,Fagbohoun 2026: fagbohoun2026_6m
+G8,dual_w21,dual,Interceptor G2,alpha-cypermethrin,214,NA,83,2,Fagbohoun 2026: fagbohoun2026_24m
+G9,dual_w26,pyrethroid,Interceptor,alpha-cypermethrin,128,16,28,1,Martin 2024: martin2024a_12m
+G10,dual_w27,pyrethroid,Interceptor,alpha-cypermethrin,53,7,10,1,Martin 2024: martin2024a_12m
+G11,dual_w26,dual,Interceptor G2,alpha-cypermethrin,155,53,64,1,Martin 2024: martin2024a_12m
+G12,dual_w27,dual,Interceptor G2,alpha-cypermethrin,38,14,19,1,Martin 2024: martin2024a_12m
+G13,dual_w26,pyrethroid,Interceptor,alpha-cypermethrin,120,11,23,2,Martin 2024: martin2024a_24m
+G14,dual_w27,pyrethroid,Interceptor,alpha-cypermethrin,50,7,11,2,Martin 2024: martin2024a_24m
+G15,dual_w26,dual,Interceptor G2,alpha-cypermethrin,121,22,28,2,Martin 2024: martin2024a_24m
+G16,dual_w27,dual,Interceptor G2,alpha-cypermethrin,59,10,15,2,Martin 2024: martin2024a_24m
+G17,dual_w26,pyrethroid,Interceptor,alpha-cypermethrin,44,5,7,3,Martin 2024: martin2024a_36m
+G18,dual_w27,pyrethroid,Interceptor,alpha-cypermethrin,47,1,6,3,Martin 2024: martin2024a_36m
+G19,dual_w26,dual,Interceptor G2,alpha-cypermethrin,55,5,7,3,Martin 2024: martin2024a_36m
+G20,dual_w27,dual,Interceptor G2,alpha-cypermethrin,40,1,7,3,Martin 2024: martin2024a_36m
+G21,dual_w30,pyrethroid,Interceptor,alpha-cypermethrin,1166,134,224,2,Sanou 2026 (preprint): Tengrela 2019-2021 pooled
+G22,dual_w30,dual,Interceptor G2,alpha-cypermethrin,1845,225,346,2,Sanou 2026 (preprint): Tengrela 2019-2021 pooled
+G23,dual_w31,pyrethroid,Interceptor,alpha-cypermethrin,424,33,88,2,Sanou 2026 (preprint): Tiefora 2019-2021 pooled
+G24,dual_w31,dual,Interceptor G2,alpha-cypermethrin,443,76,146,2,Sanou 2026 (preprint): Tiefora 2019-2021 pooled
+G25,dual_w10,pyrethroid,Interceptor,alpha-cypermethrin,235,NA,164,2,Sovegnon 2024: sovegnon2024_T1
+G26,dual_w19,dual,Interceptor G2,alpha-cypermethrin,108,NA,82,2,Sovegnon 2024: sovegnon2024_T2
+G27,dual_w21,pyrethroid,Interceptor,alpha-cypermethrin,706,NA,75,3,Syme 2025: syme2025_T1
+G28,dual_w21,dual,Interceptor G2,alpha-cypermethrin,850,NA,163,3,Syme 2025: syme2025_T1
+G29,dual_w20,pbo,PermaNet 3.0,deltamethrin,795,149,162,1,Agbevo 2024: agbevo2024_12m
+G30,dual_w20,pbo,PermaNet 3.0,deltamethrin,1127,156,179,2,Agbevo 2024: agbevo2024_24m
+G31,dual_w20,pbo,PermaNet 3.0,deltamethrin,682,84,125,3,Agbevo 2024: agbevo2024_36m
+G32,dual_w26,pbo,Olyset Plus,permethrin,153,33,43,1,Martin 2024: martin2024a_12m
+G33,dual_w27,pbo,Olyset Plus,permethrin,97,15,20,1,Martin 2024: martin2024a_12m
+G34,dual_w26,pbo,Olyset Plus,permethrin,97,19,23,2,Martin 2024: martin2024a_24m
+G35,dual_w27,pbo,Olyset Plus,permethrin,111,11,26,2,Martin 2024: martin2024a_24m
+G36,dual_w26,pbo,Olyset Plus,permethrin,67,7,15,3,Martin 2024: martin2024a_36m
+G37,dual_w27,pbo,Olyset Plus,permethrin,57,2,7,3,Martin 2024: martin2024a_36m
+G38,dual_w19,pbo,PermaNet 3.0,deltamethrin,122,NA,92,2,Sovegnon 2024: sovegnon2024_T2
+G39,dual_w21,pbo,PermaNet 3.0,deltamethrin,823,NA,146,3,Syme 2025: syme2025_T1
+U1,Nash trial 3,untreated,untreated,NA,511,294,NA,0,Asale 2014: Nash trial 3
+U2,Nash trial 4,untreated,untreated,NA,285,12,NA,0,Corbel 2010: Nash trial 4
+U3,Nash trial 5,untreated,untreated,NA,908,44,NA,0,Corbel 2010: Nash trial 5
+U4,Nash trial 6,untreated,untreated,NA,401,52,NA,0,Corbel 2010: Nash trial 6
+U5,Nash trial 7,untreated,untreated,NA,465,9,NA,0,Ketoh 2018: Nash trial 7
+U6,Nash trial 8,untreated,untreated,NA,796,54,NA,0,Koudou 2011: Nash trial 8
+U7,Nash trial 9,untreated,untreated,NA,75,1,NA,0,Kweka 2017: Nash trial 9
+U8,Nash trial 10,untreated,untreated,NA,171,12,NA,0,Malima 2013: Malima 2013
+U9,Nash trial 10,untreated,untreated,NA,81,11,NA,0,Malima 2013: Malima 2013
+U10,Nash trial 11,untreated,untreated,NA,112,4,NA,0,Malima 2008: Malima 2008
+U11,Nash trial 11,untreated,untreated,NA,315,25,NA,0,Malima 2008: Malima 2008
+U12,Nash trial 12,untreated,untreated,NA,195,0,NA,0,Mosha 2008: Nash trial 12
+U13,Nash trial 13,untreated,untreated,NA,673,19,32,0,N'Guessan 2016: Nash trial 13
+U14,Nash trial 14,untreated,untreated,NA,130,20,NA,0,Ngufor 2014 (Tiassale): Nash trial 14
+U15,Nash trial 15,untreated,untreated,NA,310,8,16,0,Ngufor 2017: Nash trial 15
+U16,Nash trial 16,untreated,untreated,NA,2874,159,NA,0,Ngufor 2016 (Sci Transl Med): Nash trial 16
+U17,Nash trial 17,untreated,untreated,NA,81,12,NA,0,Ngufor 2014 (VK5): Nash trial 17
+U18,Nash trial 18,untreated,untreated,NA,255,24,NA,0,Ngufor 2014 (VK5): Nash trial 18
+U19,Nash trial 21,untreated,untreated,NA,69,0,NA,0,Pennetier 2013: Nash trial 21
+U20,Nash trial 22,untreated,untreated,NA,1095,204,NA,0,Toe 2018: Nash trial 22
+U21,Nash trial 23,untreated,untreated,NA,482,39,NA,0,Toe 2018: Nash trial 23
+U22,Nash trial 24,untreated,untreated,NA,723,108,NA,0,Tungu 2010: Nash trial 24
+U23,Nash trial 26,untreated,untreated,NA,139,13,29,0,Tungu 2021 (IG2): Nash trial 26
+U24,Nash trial 27,untreated,untreated,NA,84,8,NA,0,Guillet 2001: Nash trial 27
+U25,Nash trial 33,untreated,untreated,NA,853,82,94,0,Bayili 2017: Nash trial 33
+U26,Nash trial 34,untreated,untreated,NA,310,6,16,0,WHOPES 2017 report: Nash trial 34
+U27,Nash trial 35,untreated,untreated,NA,111,12,14,0,Tungu 2021 (IG2): Nash trial 35
+U28,Nash trial 36,untreated,untreated,NA,105,0,0,0,"Unpublished: Nash trials 36, 37: Nash trial 36 (unpublished)"
+U29,Nash trial 37,untreated,untreated,NA,812,11,NA,0,"Unpublished: Nash trials 36, 37: Nash trial 37 (unpublished)"
+U30,agbevo2025_Cove,untreated,untreated,NA,723,9,NA,0,Agbevo 2025/26 (3 sites): agbevo2025_Cove
+U31,agbevo2025_Mibellon,untreated,untreated,NA,618,27,NA,0,Agbevo 2025/26 (3 sites): agbevo2025_Mibellon
+U32,agbevo2025_Mbe,untreated,untreated,NA,1366,58,NA,0,Agbevo 2025/26 (3 sites): agbevo2025_Mbe
+U33,bayili2019_VK_2016,untreated,untreated,NA,1848,207,NA,0,Bayili 2019: bayili2019_VK_2016
+U34,hughes2020_Tengrela_2016wild,untreated,untreated,NA,203,10,NA,0,Hughes 2020: hughes2020_Tengrela_2016wild
+U35,hughes2020_Tengrela_2017wild,untreated,untreated,NA,189,10,NA,0,Hughes 2020: hughes2020_Tengrela_2017wild
+U36,ngufor2022_cove_2017,untreated,untreated,NA,962,12,NA,0,Ngufor 2022: ngufor2022_cove_2017
+U37,nounagnon2025_cove_2022,untreated,untreated,NA,1055,11,NA,0,Nounagnon 2025: nounagnon2025_cove_2022
+U38,oumbouke2019b_Mbe_2014,untreated,untreated,NA,1054,23,NA,0,Oumbouke 2019 (Veeralin): oumbouke2019b_Mbe_2014
+U39,syme2021_cove_2018,untreated,untreated,NA,420,NA,17,0,Syme 2021: syme2021_cove_2018
+U40,kweka2019_MAGNet,untreated,untreated,NA,182,12,NA,0,Kweka 2019: Kweka 2019 (MAGNet trial)
+U41,kweka2019_MAGNet,untreated,untreated,NA,374,10,NA,0,Tungu 2021 (Veeralin): Tungu 2021 (Veeralin trial)
+U42,pbo_adeogun2012_NewBussa,untreated,untreated,NA,470,20,NA,0,Adeogun 2012: pbo_adeogun2012_NewBussa
+U43,pbo_allossogbe2017_cove,untreated,untreated,NA,243,14,NA,0,Allossogbe 2017: pbo_allossogbe2017_cove
+U45,pbo_mahande2018_magugu_2015,untreated,untreated,NA,385,1,NA,0,Mahande 2018: pbo_mahande2018_magugu_2015
+U46,pbo_menze2020_mibellon_2016,untreated,untreated,NA,390,21,NA,0,Menze 2020: pbo_menze2020_mibellon_2016
+U47,pbo_nguessan2010_Akron_2008,untreated,untreated,NA,185,30,NA,0,N'Guessan 2010: pbo_nguessan2010_Akron_2008
+U48,pbo_whopes2012olysetplus_Muheza_2012,untreated,untreated,NA,68,6,NA,0,WHOPES 2012 report: pbo_whopes2012olysetplus_Muheza_2012
+U50,dual_w1,untreated,untreated,NA,611,74,89,0,Camara 2018: camara2018_T1
+U51,dual_w3,untreated,untreated,NA,541,NA,13,0,Syme 2023 (Sci Rep): syme2023a_cove_2020
+U52,dual_w10,untreated,untreated,NA,325,NA,167,0,Sovegnon 2024: sovegnon2024_T1
+U53,dual_w19,untreated,untreated,NA,92,NA,18,0,Sovegnon 2024: sovegnon2024_T2
+U54,dual_w20,untreated,untreated,NA,3060,28,32,0,Agbevo 2024: agbevo2024_pooled_new
+U55,dual_w20,untreated,untreated,NA,241,NA,4,0,Fagbohoun 2026: fagbohoun2026_6m
+U56,dual_w20,untreated,untreated,NA,835,NA,6,0,Syme 2023 (Malar J): syme2023b_T1
+U57,dual_w21,untreated,untreated,NA,268,NA,2,0,Fagbohoun 2026: fagbohoun2026_24m
+U58,dual_w21,untreated,untreated,NA,882,NA,9,0,Syme 2025: syme2025_T1
+U59,dual_w22,untreated,untreated,NA,612,36,80,0,Kibondo 2022: kibondo2022_main
+U60,dual_w22,untreated,untreated,NA,48,NA,1,0,Kibondo 2022: kibondo2022_design1_exittrap
+U61,dual_w22,untreated,untreated,NA,469,NA,195,0,Kibondo 2022: kibondo2022_design2_exittrap
+U62,dual_w23,untreated,untreated,NA,22,NA,6,0,Kibondo 2022: kibondo2022_design2_exittrap
+U63,dual_w24,untreated,untreated,NA,2538,0,2,0,Lissenden 2025: CSRS IG2
+U64,dual_w25,untreated,untreated,NA,2331,51,63,0,Lissenden 2025: NIMR IG2
+U65,dual_w26,untreated,untreated,NA,203,7,13,0,Martin 2024: martin2024a_12m
+U66,dual_w26,untreated,untreated,NA,95,3,4,0,Martin 2024: martin2024a_24m
+U67,dual_w26,untreated,untreated,NA,100,0,3,0,Martin 2024: martin2024a_36m
+U68,dual_w27,untreated,untreated,NA,67,0,4,0,Martin 2024: martin2024a_12m
+U69,dual_w27,untreated,untreated,NA,101,0,3,0,Martin 2024: martin2024a_24m
+U70,dual_w27,untreated,untreated,NA,60,2,5,0,Martin 2024: martin2024a_36m
+U71,dual_w28,untreated,untreated,NA,343,NA,46,0,Oruni 2026: oruni2026_mayuge_wild
+U72,dual_w29,untreated,untreated,NA,86,NA,20,0,Oruni 2026: oruni2026_mayuge_wild
+U73,dual_w30,untreated,untreated,NA,3004,199,263,0,Sanou 2026 (preprint): Tengrela 2019-2021 pooled
+U74,dual_w31,untreated,untreated,NA,1098,93,114,0,Sanou 2026 (preprint): Tiefora 2019-2021 pooled
+U75,dual_w32,untreated,untreated,NA,213,NA,13,0,Tchouakui 2023: tchouakui2023_T1
+U76,dual_w33,untreated,untreated,NA,519,2,3,0,Zahouli 2023: zahouli2023_T1

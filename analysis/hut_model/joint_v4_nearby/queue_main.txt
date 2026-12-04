@@ -1,0 +1,18 @@
+Rscript fit.R free free free 1000 2000 2026 drop_pbo=1 nearby_km=50 nearby_window=0 loc_slope=1
+Rscript fit.R free free free 1000 2000 2026 drop_pbo=1 nearby_km=25 nearby_window=0 loc_slope=1
+Rscript fit.R free free free 1000 2000 2026 drop_pbo=1 nearby_km=25 nearby_window=1
+Rscript fit.R free free free 1000 2000 2026 drop_pbo=1 nearby_km=50 nearby_window=1
+Rscript stepping_stone.R free reversion-only free treated 20 500 600 3000 drop_pbo=1 nearby_km=50 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 3000 drop_pbo=1 nearby_km=50 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free reversion-only free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=1
+Rscript stepping_stone.R free reversion-only free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free reversion-only free treated 20 500 600 4000 drop_pbo=1 nearby_km=50 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free superiority-only free treated 20 500 600 4000 drop_pbo=1 nearby_km=50 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free free free treated 20 500 600 3000 drop_pbo=1 nearby_km=50 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free free free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=1
+Rscript stepping_stone.R free free free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free churcher free treated 20 500 600 3000 drop_pbo=1 nearby_km=50 nearby_window=0 loc_slope=1
+Rscript stepping_stone.R free churcher free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=1
+Rscript stepping_stone.R free churcher free treated 20 500 600 3000 drop_pbo=1 nearby_km=25 nearby_window=0 loc_slope=1

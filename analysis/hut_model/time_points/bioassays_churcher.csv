@@ -1,0 +1,3 @@
+trial,source_paper,test,insecticide,concentration,species,N,dead,pct,source,notes
+dual_w15,martin2024a,none (WHO tube) reported,,,,NA,NA,NA,Martin 2024a Methods (Experimental hut study site) and va/extract/martin2024a_bioassays.csv,"only CDC bottle tests (alpha-cypermethrin 69%, permethrin 25%, n not printed; chlorfenapyr) reported; the same tests were dropped from dual_w26 in data_v5 (rule 3, bottle test)"
+dual_w13,martin2024a,none (WHO tube) reported,,,,NA,NA,NA,Martin 2024a Methods (Experimental hut study site) and va/extract/martin2024a_bioassays.csv,"only CDC bottle tests (alpha-cypermethrin 69%, permethrin 25%, n not printed; chlorfenapyr) reported; the same tests were dropped from dual_w27 in data_v5 (rule 3, bottle test)"

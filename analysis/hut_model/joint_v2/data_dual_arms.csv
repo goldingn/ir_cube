@@ -1,0 +1,52 @@
+k,j,source,churcher_row,comparison_id,key,trial_id,counts,site_label,n1,d1,pyr_tp,n2,d2,dual_product,pyr_product
+1,1,Churcher 26,1,C015,camara2018,camara2018_T1,Churcher public,Mbe_Cotedivoire,255,59,NA,305,278,Interceptor G2,Interceptor
+2,2,Churcher 26,2,C053,nguessan2016,nguessan2016_cove,Churcher public,Cove_Benin,631,138,NA,697,467,Interceptor G2 LN (BASF),Interceptor LN (BASF)
+3,3,Churcher 26,3,C056,ngufor2017,ngufor2017_cove_2015,Churcher public,Cove_Benin,175,45,NA,251,185,Interceptor G2 LN (BASF),Interceptor LN (BASF)
+4,4,Churcher 26,4,C079,tungu2021,tungu2021_T1,Churcher public,Muheza_Tanzania,94,35,NA,63,38,Interceptor G2 LN (BASF),Interceptor LN (BASF)
+5,5,Churcher 26,5,NA,NA,NA,Churcher public,LowerMoshi_Tanzania,74,46,NA,106,81,NA,NA
+6,6,Churcher 26,6,C081,tungu2021,tungu2021_T2,Churcher public,Muheza_Tanzania,80,13,NA,103,55,Interceptor G2 LN (BASF),Interceptor LN (BASF)
+7,7,Churcher 26,7,NA,NA,NA,Churcher digitised,Churcher dual-AI row 7,234,81,NA,310,221,NA,NA
+8,8,Churcher 26,8,C069,syme2023a,syme2023a_cove_2020,published (replaces digitised),Cove_Benin,490,113,72,623,520,Interceptor G2 (BASF),PermaNet 2.0 (Vestergaard)
+9,8,Churcher 26,9,C071,syme2023a,syme2023a_cove_2020,published (replaces digitised),Cove_Benin,490,113,72,459,351,PermaNet Dual (Vestergaard),PermaNet 2.0 (Vestergaard)
+10,9,Churcher 26,10,NA,NA,NA,Churcher digitised,Churcher dual-AI row 10,805,142,NA,965,211,NA,NA
+11,10,Churcher 26,11,NA,NA,NA,Churcher digitised,Churcher dual-AI row 11,254,53,NA,207,102,NA,NA
+12,11,Churcher 26,12,NA,NA,NA,Churcher digitised,Churcher dual-AI row 12,283,38,NA,592,116,NA,NA
+13,12,Churcher 26,13,NA,NA,NA,Churcher digitised,Churcher dual-AI row 13,802,84,NA,417,129,NA,NA
+14,13,Churcher 26,14,NA,NA,NA,Churcher digitised,Churcher dual-AI row 14,228,42,NA,288,182,NA,NA
+15,14,Churcher 26,15,NA,NA,NA,Churcher digitised,Churcher dual-AI row 15,213,76,NA,184,93,NA,NA
+16,15,Churcher 26,16,C066,sovegnon2024,sovegnon2024_T1,published (replaces digitised),ZaKpota_Benin,170,101,72,251,234,Interceptor G2,Interceptor
+17,16,Churcher 26,17,NA,NA,NA,Churcher digitised,Churcher dual-AI row 17,306,56,NA,392,351,NA,NA
+18,17,Churcher 26,18,NA,NA,NA,Churcher digitised,Churcher dual-AI row 18,139,45,NA,180,84,NA,NA
+19,18,Churcher 26,19,NA,NA,NA,Churcher digitised,Churcher dual-AI row 19,10,5,NA,8,5,NA,NA
+20,19,Churcher 26,20,NA,NA,NA,Churcher digitised,Churcher dual-AI row 20,17,1,NA,24,13,NA,NA
+21,20,Churcher 26,21,NA,NA,NA,Churcher digitised,Churcher dual-AI row 21,17,3,NA,18,7,NA,NA
+22,21,Churcher 26,22,NA,NA,NA,Churcher digitised,Churcher dual-AI row 22,40,2,NA,35,24,NA,NA
+23,22,Churcher 26,23,NA,NA,NA,Churcher digitised,Churcher dual-AI row 23,394,72,NA,434,391,NA,NA
+24,22,Churcher 26,24,NA,NA,NA,Churcher digitised,Churcher dual-AI row 23,394,72,NA,338,115,NA,NA
+25,23,Churcher 26,25,NA,NA,NA,Churcher digitised,Churcher dual-AI row 25,111,83,NA,131,129,NA,NA
+26,24,Churcher 26,26,C068,sovegnon2024,sovegnon2024_T2,published (replaces digitised),ZaKpota_Benin,91,51,72,103,85,Interceptor G2,PermaNet 2.0
+27,25,new,NA,C001,agbevo2024,agbevo2024_pooled_new,published,Cove_Benin,1991,294,72,2123,1227,Interceptor G2,Interceptor
+28,26,new,NA,C013,bayili2017,bayili2017_T1,published,VDK_BurkinaFaso,519,112,24,626,488,Interceptor G2,Interceptor
+29,27,new,NA,C017,fagbohoun2026,fagbohoun2026_6m,published,Cove_Benin,118,21,72,166,112,Interceptor G2,Interceptor
+30,28,new,NA,C019,fagbohoun2026,fagbohoun2026_24m,published,Cove_Benin,200,38,72,73,43,Interceptor G2,Interceptor
+31,29,new,NA,C021,kibondo2022,kibondo2022_main,published,Lupiro_Tanzania,620,219,72,690,359,Interceptor G2 (BASF),Interceptor LN (BASF)
+32,30,new,NA,C023,kibondo2022,kibondo2022_design1_exittrap,published,Lupiro_Tanzania,61,8,72,20,6,Interceptor G2 (BASF),Interceptor LN (BASF)
+33,31,new,NA,C027,kibondo2022,kibondo2022_design2_exittrap,published,Lupiro_Tanzania,523,274,72,390,272,Interceptor G2 (BASF),Interceptor LN (BASF)
+34,32,new,NA,C029,kibondo2022,kibondo2022_design2_exittrap,published,Lupiro_Tanzania,12,2,72,12,6,Interceptor G2 (BASF),Interceptor LN (BASF)
+35,33,new,NA,C035,lissenden2025,CSRS IG2,published,Tiassale_Cotedivoire,804,304,72,650,576,Interceptor G2,Interceptor
+36,34,new,NA,C036,lissenden2025,NIMR IG2,published,Misungwi_Tanzania,1218,89,72,1202,191,Interceptor G2,Interceptor
+37,35,new,NA,C037,martin2024a,martin2024a_12m,published,Welamasonga_Tanzania,30,4,72,32,17,"Interceptor G2 (BASF), new, six 4x4 cm holes","Interceptor (BASF), new, six 4x4 cm holes"
+38,36,new,NA,C038,martin2024a,martin2024a_12m,published,Welamasonga_Tanzania,4,2,72,17,8,"Interceptor G2 (BASF), new, six 4x4 cm holes","Interceptor (BASF), new, six 4x4 cm holes"
+39,37,new,NA,C041,martin2024a,martin2024a_24m,published,Welamasonga_Tanzania,30,1,72,26,15,"Interceptor G2 (BASF), new, six 4x4 cm holes","Interceptor (BASF), new, six 4x4 cm holes"
+40,38,new,NA,C042,martin2024a,martin2024a_24m,published,Welamasonga_Tanzania,19,4,72,15,9,"Interceptor G2 (BASF), new, six 4x4 cm holes","Interceptor (BASF), new, six 4x4 cm holes"
+41,39,new,NA,C045,martin2024a,martin2024a_36m,published,Welamasonga_Tanzania,15,3,72,8,4,"Interceptor G2 (BASF), new, six 4x4 cm holes","Interceptor (BASF), new, six 4x4 cm holes"
+42,40,new,NA,C046,martin2024a,martin2024a_36m,published,Welamasonga_Tanzania,15,1,72,4,3,"Interceptor G2 (BASF), new, six 4x4 cm holes","Interceptor (BASF), new, six 4x4 cm holes"
+43,41,new,NA,C057,oruni2026,oruni2026_mayuge_wild,published,Mayuge_Uganda,211,54,24,177,125,Interceptor G2,Interceptor
+44,42,new,NA,C058,oruni2026,oruni2026_mayuge_wild,published,Mayuge_Uganda,44,11,24,38,24,Interceptor G2,Interceptor
+45,43,new,NA,C060,sanou2026,Tengrela 2019-2021 pooled,published,Tengrela_BurkinaFaso,1098,165,72,1880,670,Interceptor G2,Interceptor (G1)
+46,44,new,NA,C063,sanou2026,Tiefora 2019-2021 pooled,published,Tiefora_BurkinaFaso,431,115,72,475,263,Interceptor G2,Interceptor (G1)
+47,45,new,NA,C073,syme2023b,syme2023b_T1,published,Cove_Benin,352,79,72,309,253,Interceptor G2,Interceptor
+48,46,new,NA,C074,syme2025,syme2025_T1,published,Cove_Benin,753,74,72,828,510,Interceptor G2,Interceptor
+49,47,new,NA,C077,tchouakui2023,tchouakui2023_T1,published,Elende_Cameroon,253,46,72,221,194,Interceptor G2,Royal Sentry
+50,48,new,NA,C083,zahouli2023,zahouli2023_T1,published,Tiassale_Cotedivoire,381,72,72,421,392,PermaNet Dual,PermaNet 2.0
+51,48,new,NA,C084,zahouli2023,zahouli2023_T1,published,Tiassale_Cotedivoire,381,72,72,381,351,PermaNet Dual,PermaNet 2.0

@@ -1,0 +1,31 @@
+year,net_type,nets_m,deltamethrin,alpha_cypermethrin,permethrin,other
+2019,Interceptor LN or G2 (unresolved),2.15,0,100,0,0
+2019,PBO,3.61,45.2,5,49.8,0
+2019,pyrethroid-only,135.14,45.9,41.4,12.7,0
+2020,Interceptor LN or G2 (unresolved),7.03,0,100,0,0
+2020,PBO,8.38,21.5,14.3,64.2,0
+2020,dual-AI PPF,0.57,0,100,0,0
+2020,pyrethroid-only,111.46,48.3,37.6,14.1,0
+2021,Interceptor LN or G2 (unresolved),4.39,0,100,0,0
+2021,PBO,31.27,23.9,35.7,40.5,0
+2021,dual-AI PPF,0.52,0,100,0,0
+2021,pyrethroid-only,79.46,38.9,51,10,0
+2022,Interceptor LN or G2 (unresolved),11.73,0,100,0,0
+2022,PBO,49.51,35.9,36.6,27.5,0
+2022,dual-AI PPF,1.88,0,100,0,0
+2022,pyrethroid-only,72.05,38.5,52.3,9.2,0
+2023,Interceptor LN or G2 (unresolved),25.14,0,100,0,0
+2023,PBO,74.43,32.4,34.8,32.9,0
+2023,dual-AI CFP,2.91,0,100,0,0
+2023,dual-AI PPF,0.01,0,100,0,0
+2023,pyrethroid-only,91.2,39.4,51.3,9.3,0
+2023,unmapped,0.03,0,0,0,100
+2024,Interceptor LN or G2 (unresolved),13.19,0,100,0,0
+2024,PBO,13.49,30.4,69.6,0,0
+2024,dual-AI CFP,5.7,100,0,0,0
+2024,pyrethroid-only,55.45,44.3,51,4.7,0
+2025,Interceptor LN or G2 (unresolved),2.1,0,100,0,0
+2025,PBO,15.1,0,16.9,83.1,0
+2025,pyrethroid-only,18,25.3,74.7,0,0
+2026,PBO,6.98,0,26.8,73.2,0
+2026,pyrethroid-only,8.47,19.5,80.5,0,0

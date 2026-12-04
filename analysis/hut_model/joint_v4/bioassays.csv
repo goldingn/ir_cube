@@ -1,0 +1,67 @@
+trial,insecticide,N,D,source,rho
+Nash trial 3,deltamethrin,80,15,Churcher 51: Nash trial 3,0.149181332635438
+Nash trial 4,deltamethrin,100,85,Churcher 51: Nash trial 4,0.149181332635438
+Nash trial 5,deltamethrin,100,23,Churcher 51: Nash trial 5,0.149181332635438
+Nash trial 6,deltamethrin,100,70,Churcher 51: Nash trial 6,0.149181332635438
+Nash trial 7,permethrin,80,6,Churcher 51: Nash trial 7,0.140060452637559
+Nash trial 7,deltamethrin,74,11,Churcher 51: Nash trial 7,0.149181332635438
+Nash trial 7,lambda-cyhalothrin,85,1,Churcher 51: Nash trial 7,0.122363980117075
+Nash trial 8,permethrin,50,22,Churcher 51: Nash trial 8,0.140060452637559
+Nash trial 8,deltamethrin,50,5,Churcher 51: Nash trial 8,0.149181332635438
+Nash trial 9,permethrin,100,29,Churcher 51: Nash trial 9,0.140060452637559
+Nash trial 9,deltamethrin,100,29,Churcher 51: Nash trial 9,0.149181332635438
+Nash trial 10,alpha-cypermethrin,351,351,Churcher 51: Nash trial 10,0.0933352986139949
+Nash trial 10,alpha-cypermethrin,401,401,Churcher 51: Nash trial 10,0.0933352986139949
+Nash trial 11,permethrin,164,164,Churcher 51: Nash trial 11,0.140060452637559
+Nash trial 11,deltamethrin,166,166,Churcher 51: Nash trial 11,0.149181332635438
+Nash trial 11,permethrin,229,229,Churcher 51: Nash trial 11,0.140060452637559
+Nash trial 11,deltamethrin,104,104,Churcher 51: Nash trial 11,0.149181332635438
+Nash trial 12,permethrin,100,96,Churcher 51: Nash trial 12,0.140060452637559
+Nash trial 12,deltamethrin,100,100,Churcher 51: Nash trial 12,0.149181332635438
+Nash trial 13,permethrin,50,4,Churcher 51: Nash trial 13,0.140060452637559
+Nash trial 13,deltamethrin,50,6,Churcher 51: Nash trial 13,0.149181332635438
+Nash trial 14,deltamethrin,99,43,Churcher 51: Nash trial 14,0.149181332635438
+Nash trial 15,permethrin,100,8,Churcher 51: Nash trial 15,0.140060452637559
+Nash trial 15,deltamethrin,100,10,Churcher 51: Nash trial 15,0.149181332635438
+Nash trial 16,permethrin,100,10,Churcher 51: Nash trial 16,0.140060452637559
+Nash trial 17,deltamethrin,100,2,Churcher 51: Nash trial 17,0.149181332635438
+Nash trial 18,deltamethrin,100,2,Churcher 51: Nash trial 18,0.149181332635438
+Nash trial 21,permethrin,100,22,Churcher 51: Nash trial 21,0.140060452637559
+Nash trial 22,permethrin,153,8,Churcher 51: Nash trial 22,0.140060452637559
+Nash trial 22,deltamethrin,163,4,Churcher 51: Nash trial 22,0.149181332635438
+Nash trial 23,permethrin,101,14,Churcher 51: Nash trial 23,0.140060452637559
+Nash trial 23,deltamethrin,85,29,Churcher 51: Nash trial 23,0.149181332635438
+Nash trial 24,deltamethrin,50,50,Churcher 51: Nash trial 24,0.149181332635438
+Nash trial 26,permethrin,50,29,Churcher 51: Nash trial 26,0.140060452637559
+Nash trial 33,permethrin,114,2,Churcher 51: Nash trial 33,0.140060452637559
+Nash trial 33,deltamethrin,113,0,Churcher 51: Nash trial 33,0.149181332635438
+Nash trial 34,permethrin,50,4,Churcher 51: Nash trial 34,0.140060452637559
+Nash trial 34,deltamethrin,50,5,Churcher 51: Nash trial 34,0.149181332635438
+Nash trial 35,permethrin,50,26,Churcher 51: Nash trial 35,0.140060452637559
+Nash trial 36,permethrin,50,36,Churcher 51: Nash trial 36,0.140060452637559
+Nash trial 37,permethrin,100,8,Churcher 51: Nash trial 37,0.140060452637559
+Nash trial 37,deltamethrin,100,12,Churcher 51: Nash trial 37,0.149181332635438
+oumbouke2019b_Mbe_2014,alpha-cypermethrin,108,73,new: oumbouke2019b_Mbe_2014,0.0933352986139949
+bayili2019_VK_2016,deltamethrin,98,6,new: bayili2019_VK_2016,0.149181332635438
+hughes2020_Tengrela_2016wild,deltamethrin,149,3,new: hughes2020_Tengrela_2016wild,0.149181332635438
+hughes2020_Tengrela_2017wild,deltamethrin,149,3,new: hughes2020_Tengrela_2017wild,0.149181332635438
+kweka2019_MAGNet,permethrin,64,28,new: kweka2019_MAGNet,0.140060452637559
+syme2021_cove_2018,alpha-cypermethrin,102,11,new: syme2021_cove_2018,0.0933352986139949
+ngufor2022_cove_2017,permethrin,104,20,new: ngufor2022_cove_2017,0.140060452637559
+nounagnon2025_cove_2022,alpha-cypermethrin,99,4,new: nounagnon2025_cove_2022,0.0933352986139949
+agbevo2025_Cove,alpha-cypermethrin,100,17,new: agbevo2025_Cove,0.0933352986139949
+agbevo2025_Mibellon,alpha-cypermethrin,100,41,new: agbevo2025_Mibellon,0.0933352986139949
+agbevo2025_Mbe,permethrin,100,15,new: agbevo2025_Mbe,0.140060452637559
+dual_w1,alpha-cypermethrin,104,33,dual-AI: camara2018_T1,0.0933352986139949
+dual_w3,deltamethrin,50,14,dual-AI: syme2023a_cove_2020,0.149181332635438
+dual_w10,alpha-cypermethrin,48,45,dual-AI: sovegnon2024_T1,0.0933352986139949
+dual_w19,deltamethrin,44,25,dual-AI: sovegnon2024_T2,0.149181332635438
+dual_w20,alpha-cypermethrin,97,16,dual-AI: agbevo2024_pooled_new,0.0933352986139949
+dual_w21,alpha-cypermethrin,89,3,dual-AI: fagbohoun2026_24m,0.0933352986139949
+dual_w22,alpha-cypermethrin,50,29,dual-AI: kibondo2022_main,0.0933352986139949
+dual_w26,alpha-cypermethrin,50,35,dual-AI: martin2024a_12m,0.0933352986139949
+dual_w27,permethrin,50,13,dual-AI: martin2024a_12m,0.140060452637559
+pbo_alou2026_Mbe,permethrin,50,3,PBO: alou2026_Mbe,0.140060452637559
+pbo_menze2020_mibellon_2016,permethrin,50,24,PBO: menze2020_mibellon_2016,0.140060452637559
+pbo_menze2020_mibellon_2016,deltamethrin,50,19,PBO: menze2020_mibellon_2016,0.149181332635438
+dual_w32,alpha-cypermethrin,50,17,PBO: tchouakui2023_T1,0.0933352986139949

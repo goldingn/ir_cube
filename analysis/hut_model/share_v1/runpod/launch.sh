@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Package one share_v1 pod job and upload it to the volume (ir-cube-greta, x48lck7qih, EU-RO-1) under
+# s3://x48lck7qih/share_24_72/jobs/<job>/: joint_share.stan, pod_fit.R, pod_ss.R and the named models' Stan data
+# (runpod/data/). job.sh compiles once, then runs each model as its own background unit (4 chains): its fit (unless
+# the name is s0_*, whose fits are nearby_v2 stage 2's nb25w3 / nb25w3_form3), then its stepping stones. Two units
+# per 8-vCPU pod. Pod start command: bash /workspace/share_24_72/pod_run.sh <job>.
+#   runpod/launch.sh <job> <model> ...
+set -euo pipefail
+here=/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1
+job=${1:?job}; shift
+[[ $job =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || { echo "invalid job" >&2; exit 1; }
+dir=$here/jobs/$job
+[ ! -e "$dir" ] || { echo "job exists: $dir" >&2; exit 1; }
+mkdir -p "$dir/data" "$dir/fits" "$dir/ml"
+cp "$here/joint_share.stan" "$here/runpod/pod_fit.R" "$here/runpod/pod_ss.R" "$dir/"
+{
+  echo 'set -u; status=0; mkdir -p fits ml'
+  echo 'Rscript -e "if (!requireNamespace(\"rstan\", quietly = TRUE)) install.packages(\"rstan\", Ncpus = 8); library(rstan); rstan_options(auto_write = TRUE); invisible(stan_model(\"joint_share.stan\"))" > compile.log 2>&1 || exit 1'
+  echo 'echo "compiled $(date -u "+%F %T UTC")"'
+  for n in "$@"; do
+    [[ $n =~ ^[A-Za-z0-9_]+$ ]] || { echo "invalid model $n" >&2; exit 1; }
+    cp "$here/runpod/data/$n.rds" "$dir/data/"
+    if [[ $n == s0_* ]]; then fitcmd=true; else fitcmd="Rscript pod_fit.R $n > run_$n.log 2>&1"; fi
+    echo "( $fitcmd; echo \"fit $n exit \$? \$(date -u '+%F %T UTC')\"; Rscript pod_ss.R $n > ss_$n.log 2>&1; echo \"ss $n exit \$? \$(date -u '+%F %T UTC')\") &"
+  done
+  echo 'wait'
+  echo 'grep -q "exit [1-9]" job.log && status=1'
+  echo 'exit $status'
+} > "$dir/job.sh"
+"$here/runpod/s3.sh" sync --no-progress "$dir" "s3://x48lck7qih/share_24_72/jobs/$job" > /dev/null
+"$here/runpod/s3.sh" cp --no-progress "$here/runpod/pod_run.sh" s3://x48lck7qih/share_24_72/pod_run.sh > /dev/null
+echo "uploaded $job:"; cat "$dir/job.sh"

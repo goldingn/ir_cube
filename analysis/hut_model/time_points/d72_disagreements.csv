@@ -1,0 +1,6 @@
+trial,arm_id,field,arms_csv,this_extraction,d24_status
+dual_w1,U50,d24,74,43,figure read
+dual_w1,U50,d72,89,56,figure read
+dual_w1,D1,d24,49,40,figure read
+dual_w1,D1,d72,59,50,figure read
+dual_w1,A1,d72,278,272,figure read

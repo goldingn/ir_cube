@@ -1,0 +1,26 @@
+# Outputs live outside the repo (HUT_OUT, see paths.R); these guard against stray copies
+fits/
+jobs/
+logs/
+ml/
+ppc/
+results/
+scratch/
+runpod/data/
+share_v1/figures/
+mint_sim/results/
+mint_sim/figures/
+*.rds
+*.log
+draws_*.csv
+# Copyrighted or licensed inputs, kept outside (see README.md)
+pdf/
+xml/
+digitised/*.png
+digitised/*.jpg
+lit/
+procurement/raw/
+joint_v4_nearby/records.csv
+review_artifact/eht-review.html
+review_artifact/db_backup*.json
+__pycache__/

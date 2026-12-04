@@ -1,0 +1,65 @@
+CHECK BRIEF: untreated (control) hut arms and field-aged hut arms for the joint hut-trial model (joint_v3)
+
+D = /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai
+
+Goal. DATA ONLY: verify and complete counts against the source papers. Do not fit or analyse anything, do not change
+any model or any existing data file. Write ONLY your output file in D/untreated/work/ (and downloads, if any, in
+D/untreated/lit/<key>/). Never write in a git repository, nothing on GitHub, do not contact anyone.
+
+Context. joint_v3 (D/joint_v3/arms.csv, trials.csv) holds the treated hut arms of experimental hut trials (EHTs). The
+`trial` column is the model's trial key. The model is being extended with each trial's untreated-net arm (baseline hut
+mortality without insecticide) and with field-aged nets. D/untreated/work/skeleton.csv lists one SLOT per untreated arm
+needed: (joint_v3 trial, hut sub-trial/round, species), the treated arm ids it serves (look them up in
+D/joint_v3/arms.csv for their n and dead, and in D/review_artifact/build/papers_spec.py for where each treated arm is in
+the paper), and candidate counts from compilations or earlier extractions (cand_n, cand_d24, cand_d72, cand_source).
+
+For each of your slots:
+ 1. Find the untreated (control) net arm in the source: the SAME trial / round / rotation / species as the treated arms.
+    If the paper pools rounds and the treated arms are pooled, use the matching pooled control.
+ 2. Record n (mosquitoes entering/collected: the same denominator definition as the treated arms in arms.csv),
+    dead at 24 h and dead at 72 h where printed (dead = immediate + delayed, all compartments), hut design
+    ("West African", "East African", "Ifakara", or "other: ..."), and the exact source location: table / figure /
+    supplement file, and row and column labels (e.g. "Table 3, column 'Untreated net', rows 'Total females caught'
+    and 'Total dead'"). If the count is only in a compilation (paper not open), say which compilation and row.
+ 3. Copy numbers exactly as printed. If you derive a count (e.g. dead = round(% x n / 100), or back-calculated from
+    a corrected %), set counts_exact FALSE and say exactly how in notes. Never guess; leave a value blank (NA) if it
+    is not available. Figure-only values: say so, do not digitise.
+ 4. Compare with the candidate values. agrees: TRUE if n and every candidate dead count match the paper, FALSE if any
+    differs (say which and by how much in notes), NA if the paper cannot be checked (not open). If the paper and a
+    compilation differ, give the paper's value in n/d24/d72 and the compilation's in notes, unless the treated arms
+    of that trial in arms.csv are themselves the compilation's values with a definition the paper does not print
+    (then explain and choose consistently with the treated arms; say which you chose and why).
+ 5. Note anything a reviewer must watch: control mortality > 10% (and why, if the paper says), the control being
+    something other than an untreated net (bedsheet, no net, two nets), Abbott correction (whether printed % are
+    corrected; whether the control count can be recovered), pooled rounds, conflicts between tables/text, very small n.
+
+Sources. Open-access published papers, supplements and open datasets only; never paywalled or unpublished material.
+Do NOT query the Malaria Threats Map, IR Mapper or Vector Atlas websites or APIs. A paper that is only free to read
+at the publisher (no open licence) may be read but not redistributed.
+  - PDFs: D/review_artifact/pdf/<paper_id>.pdf (pdftotext -layout file.pdf - | less; use grep).
+  - Supplements and full texts: find D -path '*<key>*' (folders D/joint_v2/lit/<key>/, D/pbo/lit/<key>/,
+    D/va/lit/..., D/durability/lit/<key>/, D/pbo/lit/txt/<PMCID>.txt, D/va/newer_pyr/txt/). .docx via
+    python (zipfile + regex on word/document.xml, or D/durability/lit/docx2txt.py); .xlsx via R readxl;
+    .dta via R haven (if installed) or python pandas.
+  - Earlier extraction files with notes: D/va/extract/<key>_arms.csv, D/pbo/extract/<key>_arms.csv,
+    D/joint_v2/extract/<key>_arms.csv, D/va/dual_ai_eht_arms.csv.
+  - Compilations: Nash et al. 2021 Database A1 and A2:
+    /home/nick/ir_cube_checks/2026-11-30_epi_impact/churcher_check/data/source/nash2021_mmc2_DatabaseA1.xlsx (sheet
+    Data: Control_type, Control_total, Control_dead; Trial_code as 'Nash trial N') and nash2021_mmc3_DatabaseA2.xlsx
+    (sheet Data, rows with is_treat 0 are untreated arms; sheet References maps Trial Code to paper; Totals_known 0
+    means n was set to 146 as a placeholder). Churcher 2024 appendix 2: churcher2024_appendix2_mmc2.xlsx (same folder).
+    Mosq-Net-Efficacy public files: /home/nick/ir_cube_checks/2026-11-30_epi_impact/nash_replicate/Mosq-Net-Efficacy/data/
+    ('All Hut Studies April 2022 public.csv' has untreated rows with is_treat 0, by Orig_ID).
+  - If you must download, Europe PMC REST is fine:
+    https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/supplementaryFiles (zip; slow, retry once) and
+    .../<PMCID>/fullTextXML. Save under D/untreated/lit/<key>/.
+Light compute only: model fits are running on this machine. No parallel jobs, no heavy R sessions.
+
+Output: D/untreated/work/<your name>_checked.csv, one row per slot of yours, header exactly:
+slot,n,d24,d72,hut_design,counts_source,counts_exact,agrees,flags,notes
+  slot: copied from the skeleton; n/d24/d72: integers or NA; counts_source: exact location as in step 2 (short);
+  counts_exact TRUE/FALSE; flags: short semicolon-separated tags (e.g. "derived count; control mortality > 10%");
+  notes: one or two plain sentences (derivation, conflicts, what the reviewer should check). Quote fields with commas.
+
+Final message (SubagentHandback): brief and plain: which slots disagree with the candidates and how, which counts
+are derived or compiled-only, any problem in a source, and anything you could not find.

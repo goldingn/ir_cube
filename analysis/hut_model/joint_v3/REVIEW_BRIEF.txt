@@ -1,0 +1,33 @@
+REVIEW ARTIFACT BRIEF (for the agent that builds Nick's data-review page)
+
+Goal: a private claude.ai artifact (an HTML page) for Nick to review, paper by paper, every number we extracted
+for the joint hut-trial model (joint_v3). Nick is the only reviewer. He reviews on a laptop and sometimes a phone.
+
+Content, one page/section per source paper (plus one entry for "Churcher et al. 2024 unpublished dual-AI rows"):
+- citation (authors, year, title, journal), DOI link, and links to the full text (PMC / journal / preprint) and to
+  every supplement file; the PDF embedded in the page when it is open access and we can host it as an artifact asset
+  (never paywalled material); otherwise links out to where the PDF or full text is;
+- every observation we took from that paper as it enters the model: hut arms (net product, its pyrethroid, n
+  entering, dead at 24 h and/or 72 h, which trial/site/year, which comparator) and site bioassays (insecticide,
+  dose, n tested, n dead, year, species), each with the exact location in the paper (table/figure/supplement and
+  row) and how the number was derived if not printed directly (e.g. % x n);
+- for each observation, or for a set of observations from one table: two checkboxes, "correct" and "incorrect",
+  and a free-text comment box; plus a paper-level comment box and a "paper reviewed" status;
+- a short guide written by the agent per paper: where the results are in the paper, gotchas (table vs text
+  conflicts, pooled vs per-round counts, 24 h vs 72 h, Abbott correction, duplicated arms reported in several
+  papers, the same arm in Churcher's/Nash's database with different numbers), and any extra context for checking.
+- an index of all papers with review progress (reviewed / flagged counts), filterable by dataset (Churcher
+  pyrethroid-only rows, newer pyrethroid-only rows, dual-AI trials, PBO trials) and by flags.
+Review state (checkboxes, comments, status) must persist across visits and be readable back by Claude (artifact
+database), not localStorage.
+
+Sources of truth (read-only; do not modify any of these):
+- /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v3/arms.csv, bioassays.csv, trials.csv
+  (what the model uses; the `sources` column names each record's origin)
+- joint_v2/data_pyr.csv, joint_v2/extract/*.csv (newer pyrethroid-only rows, with counts_source), joint_v2/NOTES.txt
+- joint_v2/data_dual_trials.csv, data_dual_arms.csv; va/dual_ai_eht_*.csv (dual-AI extraction with sources)
+- pbo/data_pbo_*.csv, pbo/extract/*.csv, pbo/NOTES.txt (PBO extraction with sources)
+- Churcher et al. 2024's 51 pyrethroid-only rows come from Nash et al. 2021's database: map each Nash trial to its
+  source paper(s) (Nash 2021 supplement) so those rows are reviewable too.
+- lit/ and pdf/ folders under joint_v2/, va/ and pbo/ hold downloaded full texts and supplements.
+Open-access sources only for hosting; never scrape the VA, MTM or IR Mapper sites or APIs.

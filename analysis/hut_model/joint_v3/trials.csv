@@ -1,0 +1,80 @@
+trial,site,year,year_imputed
+Nash trial 10,Zeneti_Tanzania,2006,FALSE
+Nash trial 11,Zeneti_Tanzania,2005,FALSE
+Nash trial 12,Mabogini_Tanzania,2005,FALSE
+Nash trial 13,Cove_Benin,2012,FALSE
+Nash trial 14,Tiassale_Cotedivoire,2012,FALSE
+Nash trial 15,Cove_Benin,2015,FALSE
+Nash trial 16,Cove_Benin,2010,FALSE
+Nash trial 17,VDK_BurkinaFaso,2011,FALSE
+Nash trial 18,VDK_BurkinaFaso,2011,FALSE
+Nash trial 21,Malanville_Benin,2011,FALSE
+Nash trial 22,VDK_BurkinaFaso,2014,FALSE
+Nash trial 23,Tengrela_BurkinaFaso,2014,FALSE
+Nash trial 24,Zeneti_Tanzania,2008,FALSE
+Nash trial 26,Muheza_Tanzania,2015,FALSE
+Nash trial 27,Yaokoffikro_Cotedivoire,2000,FALSE
+Nash trial 3,GGDam_Ethopia,2011,FALSE
+Nash trial 33,VDK_BurkinaFaso,2014,FALSE
+Nash trial 34,Cove_Benin,2015,FALSE
+Nash trial 35,Muheza_Tanzania,2015,FALSE
+Nash trial 36,LowerMoshi_Tanzania,2014,FALSE
+Nash trial 37,Cove_Benin,2018,FALSE
+Nash trial 4,Malanville_Benin,2008,FALSE
+Nash trial 5,VDK_BurkinaFaso,2007,FALSE
+Nash trial 6,Pitoa_Cameroon,2008,FALSE
+Nash trial 7,Kolokope_Togo,2013,FALSE
+Nash trial 8,Yaokoffikro_Cotedivoire,2009,FALSE
+Nash trial 9,LowerMoshi_Tanzania,2013,FALSE
+agbevo2025_Cove,Cove_Benin,2018,FALSE
+agbevo2025_Mbe,Mbe_Cotedivoire,2018,FALSE
+agbevo2025_Mibellon,Mibellon_Cameroon,2018,FALSE
+bayili2019_VK_2016,VDK_BurkinaFaso,2016,FALSE
+dual_w1,Mbe_Cotedivoire,2014,FALSE
+dual_w10,ZaKpota_Benin,2021,FALSE
+dual_w11,churcher_dual_17,2017,FALSE
+dual_w12,churcher_dual_18,2017,FALSE
+dual_w13,churcher_dual_19,2017,FALSE
+dual_w14,churcher_dual_20,2017,FALSE
+dual_w15,churcher_dual_21,2017,FALSE
+dual_w16,churcher_dual_22,2017,FALSE
+dual_w17,churcher_dual_23,2017,FALSE
+dual_w18,churcher_dual_25,2017,FALSE
+dual_w19,ZaKpota_Benin,2021,FALSE
+dual_w2,churcher_dual_7,2017,FALSE
+dual_w20,Cove_Benin,2021,FALSE
+dual_w21,Cove_Benin,2022.5,FALSE
+dual_w22,Lupiro_Tanzania,2021,FALSE
+dual_w23,Lupiro_Tanzania,2021,FALSE
+dual_w24,Tiassale_Cotedivoire,2021,FALSE
+dual_w25,Misungwi_Tanzania,2021,FALSE
+dual_w26,Welamasonga_Tanzania,2021,FALSE
+dual_w27,Welamasonga_Tanzania,2021,FALSE
+dual_w28,Mayuge_Uganda,2023,FALSE
+dual_w29,Mayuge_Uganda,2023,FALSE
+dual_w3,Cove_Benin,2020,FALSE
+dual_w30,Tengrela_BurkinaFaso,2019,FALSE
+dual_w31,Tiefora_BurkinaFaso,2019,FALSE
+dual_w32,Elende_Cameroon,2021,FALSE
+dual_w33,Tiassale_Cotedivoire,2020,FALSE
+dual_w4,churcher_dual_10,2017,FALSE
+dual_w5,churcher_dual_11,2017,FALSE
+dual_w6,churcher_dual_12,2017,FALSE
+dual_w7,churcher_dual_13,2017,FALSE
+dual_w8,churcher_dual_14,2017,FALSE
+dual_w9,churcher_dual_15,2017,FALSE
+hughes2020_Tengrela_2016wild,Tengrela_BurkinaFaso,2016,FALSE
+hughes2020_Tengrela_2017wild,Tengrela_BurkinaFaso,2017,FALSE
+kweka2019_MAGNet,Zeneti_Tanzania,2017,TRUE
+ngufor2022_cove_2017,Cove_Benin,2017,FALSE
+nounagnon2025_cove_2022,Cove_Benin,2022,FALSE
+oumbouke2019b_Mbe_2014,Mbe_Cotedivoire,2014,FALSE
+pbo_adeogun2012_NewBussa,NewBussa_Nigeria,2010,TRUE
+pbo_allossogbe2017_cove,Cove_Benin,2015,TRUE
+pbo_alou2026_Mbe,Mbe_Cotedivoire,2020,FALSE
+pbo_mahande2018_magugu_2015,Magugu_Tanzania,2015,FALSE
+pbo_menze2020_mibellon_2016,Mibellon_Cameroon,2016,FALSE
+pbo_nguessan2010_Akron_2008,Akron_Benin,2008,FALSE
+pbo_whopes2012olysetplus_Muheza_2012,Muheza_Tanzania,2012,FALSE
+pbo_yewhalaw2022_asendabo_2020,GGDam_Ethopia,2020,FALSE
+syme2021_cove_2018,Cove_Benin,2018,FALSE
