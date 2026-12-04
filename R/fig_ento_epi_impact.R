@@ -1250,24 +1250,23 @@ better_buy_legend <- function() {
 # their sizes in epi_impact_figure() as drawn there (inches on the device, at
 # ggsave()'s scale of 0.75): A and B 1.63 by 1.7325, each map 4.2487 wide; a
 # column of 0.3 between B and C clears the legend's overhang to the left of
-# map C, and a row below B makes up the maps' height. Map C's panel spans the
-# three rows, so it is taller than its map: the legend's place in it is set
-# so that the legend has the size and place relative to the map that it has
-# in epi_impact_figure()
+# map C. Map C's panel spans A, B and B's axis, so it is a little taller than
+# its map: the legend's place in it is set so that the legend has the size and
+# place relative to the map that it has in epi_impact_figure()
 epi_impact_pinned_figure <- function(model) {
   # A's axis title next to its axis, as in epi_impact_figure(), not aligned
   # with B's below it
   free(coverage_panel(model), type = "label", side = "l") +
     effectiveness_panel(model) +
     better_buy_panel(paste0(model, "_pinned_q10")) +
-    inset_element(better_buy_legend(), left = -0.0874, bottom = 0.1875,
-                  right = 0.2726, top = 0.4176, align_to = "panel",
+    inset_element(better_buy_legend(), left = -0.0874, bottom = 0.1539,
+                  right = 0.2726, top = 0.4082, align_to = "panel",
                   ignore_tag = TRUE) +
     better_buy_panel(paste0(model, "_pinned_q90")) +
     plot_layout(
       design = "A#CD\nB#CD\n##CD",
       widths = unit(c(1.63, 0.3, 4.2487, 4.2487), "in"),
-      heights = unit(c(1.7325, 1.7325, 0.5), "in")
+      heights = unit(c(1.7325, 1.7325, 0), "in")
     ) +
     plot_annotation(
       tag_levels = "A"
@@ -1330,7 +1329,7 @@ for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
     plot = epi_impact_pinned_figure(model),
     bg = "white",
     width = 15.8,
-    height = 7.4,
+    height = 6.92,
     scale = 0.75,
     dpi = 400
   )
