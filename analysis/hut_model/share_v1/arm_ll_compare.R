@@ -3,16 +3,17 @@
 # net type x age x time points reported; the arms with the largest losses listed. Not a marginal likelihood: a
 # within-sample check of which data drive the log ML difference.
 #   Rscript arm_ll_compare.R f2a_log
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 fm <- c(commandArgs(TRUE), "f2a_log")[1]
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
-sd <- readRDS(file.path(SV, "runpod/data/f1_log.rds"))
+sd <- readRDS(file.path(SV_OUT, "runpod/data/f1_log.rds"))
 lbb <- function(x, n, p, rho) { phi <- (1 - rho) / rho; p <- pmin(pmax(p, 1e-12), 1 - 1e-12)
   lchoose(n, x) + lbeta(x + p * phi, n - x + (1 - p) * phi) - lbeta(p * phi, (1 - p) * phi) }
 vec <- function(d) { for (v in names(d)) if (length(dim(d[[v]])) == 1) d[[v]] <- as.vector(d[[v]]); d }
-s0 <- vec(readRDS(file.path(D, "nearby_v2/stage2/fits/nb25w3_form3.rds"))$draws)
-f <- vec(readRDS(file.path(SV, "fits", paste0(fm, ".rds")))$draws)
+s0 <- vec(readRDS(file.path(HUT_OUT, "nearby_v2/stage2/fits/nb25w3_form3.rds"))$draws)
+f <- vec(readRDS(file.path(SV_OUT, "fits", paste0(fm, ".rds")))$draws)
 set.seed(1); i <- sample(length(s0$alpha), 1000); i2 <- sample(length(f$alpha), 1000)
 out <- map_dfr(seq_len(nrow(arms)), function(a) {
   j <- sd$trial_a[a]; s <- sd$site_t[j]; t <- sd$type_a[a]; n <- arms$n[a]; x24 <- sd$x24[a]; x72 <- sd$x72[a]
@@ -39,7 +40,7 @@ out <- map_dfr(seq_len(nrow(arms)), function(a) {
          m24 = if (sd$has24[a]) 1 - x24 / n else NA, m72 = if (sd$has72[a]) 1 - x72 / n else NA,
          ll_s0 = mean(ll0), ll_f = mean(ll1), diff = ll_f - ll_s0)
 })
-write_csv(out %>% mutate(across(where(is.double), ~ round(., 3))), file.path(SV, "results", paste0("arm_ll_", fm, "_vs_s0.csv")))
+write_csv(out %>% mutate(across(where(is.double), ~ round(., 3))), file.path(SV_OUT, "results", paste0("arm_ll_", fm, "_vs_s0.csv")))
 print(out %>% group_by(type, aged, tp) %>% summarise(arms = n(), diff = round(sum(diff), 1), .groups = "drop"), n = 30)
 cat("total", round(sum(out$diff), 1), "\n")
 print(out %>% arrange(diff) %>% head(15) %>% mutate(across(where(is.double), ~ round(., 2))), width = 200)

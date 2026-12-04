@@ -8,7 +8,8 @@
 # sampled, and log r_k = log mean exp((t_{k+1} - t_k) ll), with ll the target arms' full log-likelihood per draw.
 # The estimate is the sum of the log r_k; its SE, by the delta method, from each step's ratio of the variance to the
 # squared mean of the weights over the effective draws (bulk ESS of ll).
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 args <- commandArgs(TRUE)
 pbo <- args[1]; dual <- args[2]; psi0 <- args[3]; target <- args[4]
 K <- as.integer(args[5]); warmup <- as.integer(args[6]); draws <- as.integer(args[7]); seed <- as.integer(args[8])

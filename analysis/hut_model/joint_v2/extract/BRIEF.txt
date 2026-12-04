@@ -1,0 +1,70 @@
+EXTRACTION BRIEF: pyrethroid-only experimental hut trial (EHT) arms and their site bioassays
+
+Goal: from each assigned paper, extract (1) every hut-trial ARM that is a pyrethroid-only LONG-LASTING
+net (factory-treated LLIN, e.g. Interceptor, PermaNet 2.0, Olyset Net, DuraNet, MAGNet, MiraNet,
+DawaPlus 2.0, Royal Sentry, Yorkool, SafeNet) or the untreated control net, with exact counts; and
+(2) every pyrethroid susceptibility BIOASSAY (WHO tube, WHO bottle or CDC bottle) on mosquitoes from
+the trial site. Do not extract PBO, pyriproxyfen, chlorfenapyr or hand-treated (CTN) arms (list them in
+notes only). Do not fit or analyse anything.
+
+Sources: OPEN-ACCESS published papers, their supplements, and open preprints only. Never paywalled or
+unpublished material. Record the source of every number (table / figure / supplement file and row).
+- Full texts already converted: /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/va/newer_pyr/txt/<PMCID>.txt
+  (tables appear as "TABLE ..." blocks with " | " between cells; the XML is in ../xml/<PMCID>.xml).
+  Read the whole Methods and Results.
+- Supplements: curl -s -m 180 "https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/supplementaryFiles" -o <file>.zip
+  (slow; retry once if it returns HTML), or the journal's open-access page. Full-text XML for a PMCID:
+  https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML . Europe PMC search:
+  https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<doi>&format=json&resultType=core
+- Save anything you download under /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v2/lit/<key>/
+- pdftotext for PDFs; .docx via python (zipfile + regex on word/document.xml); .xlsx via R readxl.
+- If counts exist only in a figure, say so in notes (do not digitise).
+
+Rules:
+- Do NOT query the Malaria Threats Map, IR Mapper or Vector Atlas websites or APIs. Do not contact anyone.
+- Write ONLY into /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v2/extract/ (outputs) and
+  .../joint_v2/lit/<key>/ (downloads). Never write in any git repository. Nothing on GitHub.
+- Light compute only (the machine is shared): no model fitting, no heavy R jobs.
+- Copy numbers exactly as printed. If you derive a count (e.g. dead = round(% x n / 100)), set
+  counts_exact to FALSE and say how in notes. Never guess a value; leave it blank (NA) instead.
+- Hut mortality: "dead" = immediate + delayed deaths among all females collected in the hut (room +
+  veranda/exit traps + net). Give BOTH the 24 h and the 72 h count when the paper reports both;
+  otherwise fill only the one reported and say which in notes. Record which mosquitoes are counted.
+- One arm row per trial x species (as reported separately) x net x wash status. Pooled species (e.g.
+  An. gambiae s.l.) as reported. Several sub-trials (seasons, years, rounds) are separate trial_ids.
+- Wild free-flying mosquitoes only: release-recapture or lab-strain releases are NOT extracted.
+- Bioassays: diagnostic dose AND intensity doses, with or without synergist, but say which (dose_multiplier,
+  synergist). n_tested and n_dead as printed; if only % and n are printed derive n_dead (counts_exact FALSE);
+  if n is not printed, leave n_tested NA and give pct_mortality. Give species, generation (F0/F1),
+  collection dates and where the mosquitoes came from. Only mosquitoes from the trial site (or a named
+  site nearby; say how far in notes). Bioassays cited from other papers: record them with the citation in
+  notes and counts_source "cited: <reference>", and say whether the cited paper is open access if you can tell.
+- Dates: YYYY-MM. Coordinates: decimal degrees as printed (coord_source "paper"); blank if not printed.
+
+OUTPUT 1: extract/<key>_arms.csv  (header exactly as below; quote text fields containing commas)
+key,first_author,pub_year,doi,trial_id,country,site,latitude,longitude,coord_source,trial_start,trial_end,hut_design,host,species,net_label,net_product,net_class,insecticides,wash_status,n_washes_or_months,n_total,n_dead_24h,n_dead_72h,mort_24h_pct,mort_72h_pct,counts_source,counts_exact,notes
+  net_class: pyrethroid-only | untreated
+  insecticides: AI and dose as printed, e.g. "alpha-cypermethrin 200 mg/m2"
+  wash_status: unwashed | washed | field-aged ; n_washes_or_months e.g. "0", "20 washes"
+  hut_design: e.g. "West African", "East African", "Ifakara", "other: ..."; host: human | cow
+  counts_source: e.g. "Table 2", "Table 3 (72 h)", "Additional file 1 Table S2 summed by arm"
+
+OUTPUT 2: extract/<key>_bioassays.csv
+key,trial_id,site,latitude,longitude,collect_start,collect_end,species,stage_generation,test,insecticide,concentration,dose_multiplier,synergist,n_tested,n_dead,pct_mortality,mortality_time_h,counts_source,counts_exact,notes
+  test: WHO tube | WHO bottle | CDC bottle; concentration as printed with unit; dose_multiplier 1 for the
+  diagnostic dose; synergist e.g. "PBO 4%" or blank. If none reported, write the header only and say so.
+
+Possible overlap with data already in hand: Churcher et al. 2024's 51 pyrethroid-only trial rows (from
+Nash et al. 2021) include these at the same stations (site, start year, net, hut n_total, hut n_dead at 24 h):
+  Cove_Benin: 2012 Interceptor 631/125; 2015 Interceptor 175/20; 2015 Interceptor 175/19; 2010 Olyset Net 3804/1228; 2018 Olyset Net 937/206
+  VDK_BurkinaFaso: 2007 PermaNet 2.0 329/146; 2011 PermaNet 2.0 42/25 and 72/32; 2014 DawaPlus 2.0 1457/424, Olyset 1458/454, PermaNet 2.0 1075/384; 2014 Interceptor 519/112
+  Tengrela_BurkinaFaso: 2014 DawaPlus 2.0 626/94, Olyset 922/179, PermaNet 2.0 859/173
+  Zeneti_Tanzania: 2006 Interceptor 134/124 (An. gambiae), 68/56 (An. funestus); 2005 Olyset 177/111, 222/164; 2008 PermaNet 2.0 574/548
+  Muheza_Tanzania: 2015 Interceptor 94/14 and 80/10 (An. funestus)
+  Yaokoffikro / Tiassale (Cote d'Ivoire): 2009 PermaNet 2.0 317/110; 2012 PermaNet 2.0 108/68
+For each trial you extract, say in notes whether it appears to be one of these (same arm counts), or not.
+
+FINAL MESSAGE (your report to the caller, via SubagentHandback): per paper, 3-8 lines: trials and dates,
+arms found, time points, whether counts are exact, where they came from, the bioassays found (test,
+insecticide, n, % mortality, species, generation), overlap with the rows above, anything odd (counts that
+do not match percentages, figure-only data), and the full reference of any source you could not obtain.

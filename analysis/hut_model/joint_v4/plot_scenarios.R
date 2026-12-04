@@ -3,7 +3,8 @@
 # background included), for the fits of each scenario: posterior mean and pointwise 95% credible interval. Churcher
 # et al.'s (2024) chain at their medians, with our background, dashed. Argument: data set (drop_pbo1 for the fits
 # without PBO arms; default with). Writes figures/scenarios<_drop_pbo1>.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 suppressMessages(library(patchwork))
 suffix <- if (length(commandArgs(TRUE))) paste0("_", commandArgs(TRUE)[1]) else ""
 ch <- read_csv(file.path(V4, "churcher_scenario.csv"), show_col_types = FALSE)

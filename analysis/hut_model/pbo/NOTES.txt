@@ -1,0 +1,195 @@
+pbo: paired experimental hut trial (EHT) data, PBO nets vs pyrethroid-only nets, with site bioassays (1 Dec 2026)
+DATA ONLY: nothing was fitted or analysed and no model was changed. Format follows joint_v2/data_dual_trials.csv and
+data_dual_arms.csv (same column names first, then added columns). Modelling questions noticed are listed at the end,
+not acted on.
+
+FILES
+  data_pbo_trials.csv   45 rows, one per pyrethroid-only comparator arm (trial j), unwashed nets, eligible huts
+  data_pbo_arms.csv     58 rows, one per PBO arm (k) pointing to its trial j
+  data_pbo_washed.csv   47 washed (20x) or field-aged PBO arms with their same-age comparator (main_j = the trial's j)
+  data_pbo_excluded.csv every PBO arm not in the two sets above with its reason (level "arm"), plus studies screened
+                        and not extracted or with nothing usable (level "study")
+  data_pbo_bioassays.csv every pyrethroid bioassay found for each trial j (271 rows, with and without PBO synergist),
+                        tier, and which one is the primary (primary) and the primary PBO-synergist test (primary_pbo_synergist)
+  data_pbo_churcher_sheet_map.csv  each of the 42 rows of Churcher et al. 2024's PBO sheet and the pair it is here
+  sites_pbo.csv         station labels: joint_v2/sites.csv indices kept (1-37), new stations appended (38-40)
+  extract/              per-source extractions <key>_arms.csv, <key>_bioassays.csv (BRIEF.txt is the brief);
+                        churcher2024pbo_rows.csv (Churcher 2024 appendix 2 PBO sheet as printed, with sheet_row);
+                        arm_patches.csv (dead counts the open source does not print, from Churcher's sheet);
+                        bioassay_patches.csv (bioassays cited from other open papers);
+                        write_extract_toe_nguessan_whopes.py (script that wrote toe2018, nguessan2010, whopes* files)
+  build/                assemble_pbo.R (all outputs above from extract/), stations.csv (station labels, coordinates),
+                        trial_exclusions.csv, study_exclusions.csv, churcher2024_pbo_sheet.R, assemble_pbo.log
+  lit/                  downloads (txt/ and xml/ Europe PMC full texts by PMCID, <key>/ PDFs and supplements,
+                        search/ Europe PMC search results), va/ (Vector Atlas screen scripts and outputs)
+
+UNITS AND CODES (all tables)
+  n1, n2      number of female Anopheles collected in the hut arm (comparator, PBO arm), all compartments
+  d1, d2      number of those dead (immediate + delayed) at the time point pyr_tp / pbo_tp (hours)
+  d1_24h, d1_72h, d2_24h, d2_72h   dead at 24 h and 72 h where printed (NA if not)
+  b_n, b_dead, b_pct   bioassay mosquitoes tested, dead, % mortality; N_b, D_b as joint_v2 (n default 50 when not printed)
+  b_year      year of bioassay collection (or of the trial when not printed); b_km distance (km) from the trial
+  bs_*        the primary PBO-synergist bioassay (PBO pre-exposure or PBO in the bottle, then the pyrethroid)
+  link        joint_v2/data_pyr.csv row i whose arm is this comparator (1-51 Churcher's rows, 52-64 joint_v2's new
+              rows; 0 none). As joint_v2: the trial then takes that row's bioassay (b_ok FALSE, b_note says linked)
+  dual_link   joint_v2/data_dual_trials.csv trial j whose pyrethroid-only arm is this comparator (NA none); when that
+              trial has a bioassay, its b_* values are copied here and b_ok is FALSE (b_note says linked)
+  wi          latent-bioassay index over the trials that are not linked (trials sharing one bioassay share wi), as joint_v2
+  site        index into sites_pbo.csv
+  pbo_panels  all | roof only | other (PermaNet 3.0, DawaPlus 3.0, Vector Guard: PBO on the roof only)
+  churcher_row  row (sheet_row) of Churcher 2024's PBO sheet that is the same pair (data_pbo_churcher_sheet_map.csv)
+  flags       plain-text flags per trial (pyrethroid mismatches, derived counts, overlaps, conflicts)
+
+SOURCES
+  1. Churcher et al. 2024 Lancet Glob Health appendix 2 (mmc2.xlsx, already downloaded in
+     churcher_check/data/source/): sheet "data PBO impact analysis", 42 paired rows (21 unwashed, 21 washed). Zenodo
+     8344312 (MINT) holds simulation output only, no hut data. Churcher et al. 2016 eLife's PBO hut data (M3) are on
+     Dryad doi:10.5061/dryad.13qj2 but could not be downloaded (API needs a token; web download 403); all its
+     studies are covered here. Sherrard-Smith 2022 Lancet Planet Health's "Supplementary data 1" (19 PBO points)
+     is not online as a file. Nash 2021 Database A2 (open) holds the same pairs as Churcher's sheet (used for Adeogun 2012).
+  2. Vector Atlas file va.new.COMBINED_20261103.csv (read only): it has no hut columns; titles/notes screened
+     (lit/va/va_hut_papers.csv, va_net_titles.csv; 545 papers): PBO hut papers found there were Ogutu 2024,
+     Sovegnon 2024 (and cone-test papers). Its bioassay rows are used as tier-5 site bioassays (within 30 km and
+     1 year of a trial); none was picked as a primary.
+  3. Europe PMC searches (lit/search/q1-q3: "experimental hut" x PBO / product names; 330 + 132 records screened),
+     plus the hut-trial lists of Gleave et al. 2021 (Cochrane, PMC8142305) and Koppula et al. 2025 (PMC11902051),
+     and open WHO (WHOPES) working-group reports 2009, 2012, 2016, 2017. Per-source extraction by 8 subagents
+     following extract/BRIEF.txt (the joint_v2 brief, with PBO arms extracted this time).
+  Not used (not open): N'Guessan 2010 Trans R Soc Trop Med Hyg (paywalled; n from Gleave 2021 Table 7 and % from the
+  open abstract used instead); Toe 2018 Med Vet Entomol Table S2 (the paper itself is open at edoc.unibas.ch, but its
+  per-arm counts are only in Table S2 at Wiley, which returned 403; dead counts taken from Churcher's sheet);
+  Adeogun 2012 Nigerian J Clin Biomed Res (no open copy; counts from Nash A2); Machange 2024 supplementary tables
+  (Frontiers, blocked; trial excluded anyway, Ifakara huts); Shono 2017 Acta Horticulturae (not open); Kabula 2012
+  (bioassay cited by Mahande 2018; not open).
+
+INCLUSION RULES (as joint_v2)
+  Factory-treated nets; unwashed PBO arm and unwashed comparator for the main set (washed/aged pairs in
+  data_pbo_washed.csv); human-baited; West or East African huts as the paper names or describes them (excluded:
+  Ifakara huts, cow-baited huts, other designs); wild free-flying mosquitoes (release-recapture not extracted);
+  Africa only; counts (n and dead) in both arms from an open source. Pooled-over-stations rows excluded as joint_v2
+  excluded Martin 2026's pooled rows.
+  Pairing: each PBO arm with the pyrethroid-only arm of the same trial, species and wash status / field age; among
+  several, not a positive-control arm (Martin 2024a), then the same product family (PermaNet 3.0 with PermaNet 2.0,
+  Olyset Plus with Olyset Net, DuraNet Plus with DuraNet, DawaPlus 3.0/4.0 with DawaPlus 2.0), then the same
+  pyrethroid. A trial with two PBO arms and one comparator is one trial with two arms (as joint_v2); a trial with two
+  comparators (Toe 2018, Allossogbe 2017, Menze 2020) gives one trial j per comparator.
+  Time point: 72 h in both arms if both print it, else 24 h in both (va/assemble.R's rule). 32 trials are at 24 h,
+  13 at 72 h; both counts are kept where printed. No trial has mixed time points.
+  Bioassay (as va/assemble.R): pyrethroid, diagnostic dose, no synergist, with % printed; tiers 1 same paper and
+  trial, 2 same paper same station, 3 another open source cited for the paper (extract/bioassay_patches.csv),
+  4 another extracted paper (this set, joint_v2/extract, va/extract) at the same station within 1 year, 5 Vector
+  Atlas within 30 km and 1 year; then the same species group, finer species, the comparator's pyrethroid, WHO tube,
+  nearest year, largest n. b_ok as joint_v2 (species group must match the hut arm's; n 50 when not printed).
+  The PBO-synergist bioassay is picked the same way among PBO + pyrethroid tests, same insecticide as the primary first.
+
+COUNTS
+  Main set: 45 trials (comparator arms), 58 PBO arms, from 30 sources at 21 stations; 36 trials An. gambiae
+  complex, 9 An. funestus. PBO products: PermaNet 3.0 26 arms, Olyset Plus 21, DuraNet Plus 4, Veeralin 3,
+  DawaPlus 3.0 1, DawaPlus 4.0 1, Tsara Boost 1, Vector Guard 1.
+  Washed/field-aged: 47 PBO arms (data_pbo_washed.csv).
+  Excluded: 87 PBO arms in 28 trials (54 unwashed arms in 27 trials), reasons in data_pbo_excluded.csv:
+    Ifakara huts (Alou 2026 Lupiro, Machange 2024, Moore 2016, Odufuwa 2024 Yorkool G3), cow-baited (Matowo 2026
+    YAHE 4.0, DuraNet Plus), other hut designs (Kipsum 2026 Kenyan-style huts, MiraNet Combi; Mouhamadou 2024
+    Tsara Boost: West African type modified with no veranda trap), no pyrethroid-only arm in the trial (Lissenden
+    2025 Vector Guard trials, Syme 2022, Syme 2023b trial 2, Syme 2026, Ogutu 2024), no counts (Martin 2026 per site;
+    Tungu 2017 DawaPlus at Muheza: % only, n unknown), outside Africa (WHOPES India and Thailand trials), duplicates
+    of a counted source (WHOPES reports of Pennetier 2013, Bayili 2019, Oumbouke 2019b, Moore 2016).
+  Studies with nothing usable (level "study"): Asale 2014 (no PBO arm), Akoton 2018, Menze 2022, Mugenzi 2019,
+  Weedall 2019 (released mosquitoes), Fagbohoun 2026, Martin 2024b, Martin 2021 (no PBO hut arm), Clegban 2021,
+  Yewhalaw 2012 and others listed there.
+
+BIOASSAYS AND THE NET'S PYRETHROID
+  35 of 45 trials have a site bioassay: 20 by link (the comparator arm is a joint_v2 data_pyr row), 11 by dual_link
+  (the comparator arm is a joint_v2 dual-AI trial's, which has a bioassay), 4 of their own (b_ok: Alou 2026 M'be,
+  Menze 2020 x2 (cited Menze 2018), Tchouakui 2023 (cited Djoko Tagne 2025; new for joint_v2 dual-AI trial j 47)).
+  No bioassay: Adeogun 2012, Allossogbe 2017 (2 trials), Mahande 2018, N'Guessan 2010, Oruni 2026 (2), Tungu 2012
+  (WHOPES Muheza), Yewhalaw 2022, Zahouli 2023.
+  Of the 35, the bioassay used (the linked row's for linked trials) is the comparator's pyrethroid in 30, every PBO
+  net's pyrethroid in 21, both in 18. The 17 others (flags column, b_matches_pyr, b_matches_pbo_net,
+  link_matches_*): Agbevo 2024 (PermaNet 3.0 vs Interceptor, alpha-cypermethrin bioassay), Agbevo 2025 x3 (Olyset Plus
+  vs DuraNet; M'be's bioassay is permethrin, not the comparator's alpha-cypermethrin), Alou 2026 (PermaNet 3.0, Tsara
+  Boost, Veeralin vs Olyset Net; permethrin bioassay), Ketoh 2018 (Olyset Plus vs Yorkool; deltamethrin), Martin 2024a
+  x6 (Olyset Plus vs Interceptor; An. funestus permethrin, An. gambiae alpha-cypermethrin), Ngufor 2022 (PermaNet 3.0
+  vs Olyset Net; permethrin), Nounagnon 2025 (Olyset Plus vs Royal Sentry 2.0; alpha-cypermethrin), Syme 2025 and
+  Tchouakui 2023 (PermaNet 3.0 vs Interceptor / Royal Sentry; alpha-cypermethrin), Tungu 2021 (DuraNet comparator,
+  linked row's bioassay is permethrin, An. funestus). In every one of these a bioassay with the PBO net's pyrethroid
+  exists among the trial's candidates (any_bio_pbo_pyrethroid TRUE; all listed in data_pbo_bioassays.csv).
+  PBO net and comparator carry different pyrethroids in 25 of 58 arms (pyrethroid_differs): e.g. PermaNet 3.0 vs
+  Olyset Net (Adeogun 2012, Alou 2026, Ngufor 2022), Olyset Plus vs Yorkool (Ketoh 2018), PermaNet 3.0 vs DuraNet
+  (Mahande 2018, Tungu 2021), Olyset Plus vs DuraNet (Agbevo 2025), Olyset Plus / PermaNet 3.0 vs Interceptor
+  (Martin 2024a, Oruni 2026, Agbevo 2024, Syme 2025), PermaNet 3.0 vs Royal Sentry (Tchouakui 2023), Olyset Plus vs
+  Royal Sentry 2.0 (Nounagnon 2025), Tsara Boost and Veeralin vs Olyset Net (Alou 2026).
+  PBO-synergist bioassays: 19 trials have one picked (bs_*); 70 of the 271 candidate rows are PBO-synergist tests.
+
+OVERLAP WITH DATA ALREADY IN HAND (comparators: 35 of 45 already in joint_v2, 10 new)
+  Churcher's 51 (link 1-51): Corbel 2010 Malanville/Pitoa/VK (rows 2, 4, 3), Ketoh 2018 (6; rows 5-7), Koudou 2011
+  (9; 8-9), Kweka 2017 (11; 10-11), Pennetier 2013 (28), Toe 2018 VK (31; 31-32 Olyset, 34; 33-34 PermaNet 2.0),
+  Toe 2018 Tengrela (37; 37-38, 40; 39-40), Tungu 2010 (41). All same n and 24 h dead.
+  joint_v2 new pyrethroid-only rows (link 52-64): Oumbouke 2019b (52), Bayili 2019 (53), Tungu 2021 DuraNet (57 =
+  Kweka 2019's DuraNet arm, printed identically in both papers against different controls), Ngufor 2022 (60),
+  Nounagnon 2025 (61), Agbevo 2025 Cove/Mibellon/M'be (62, 63, 64).
+  joint_v2 dual-AI trials (dual_link): Syme 2023a (j 8), Sovegnon 2024 trial 2 (24), Agbevo 2024 pooled new
+  Interceptor (25), Martin 2024a x6 (35-40), Oruni 2026 x2 (41, 42), Syme 2023b (45), Syme 2025 (46), Tchouakui 2023
+  (47), Zahouli 2023 (48).
+  New comparators: Adeogun 2012, Allossogbe 2017 x2, Alou 2026, Mahande 2018, Menze 2020 x2, N'Guessan 2010,
+  Tungu 2012 (WHOPES Muheza), Yewhalaw 2022.
+  Churcher 2024 PBO sheet (data_pbo_churcher_sheet_map.csv): 35 of 42 rows are pairs here (31 exact counts, 4
+  Bayili rows by proportions); not matched: rows 1-2 (Allossogbe: different derivation, below), row 20 (N'Guessan 2010
+  washed PermaNet 2.0: sheet 103/50, Gleave and Nash A2 give n 174, the open abstract 29%), rows 33-36 (Tungu 2017
+  DawaPlus, Muheza: excluded, no n).
+  Same hut arm in more than one source: Bayili 2019 = Churcher sheet rows 29-32 (n = 146 placeholder) = WHOPES 2017
+  Vallee du Kou; Oumbouke 2019b = Churcher rows 37-38 ("N'Guessan 2016" WHOPES report) = WHOPES 2016 M'be; Pennetier
+  2013 = Churcher rows 21-22 = WHOPES 2012 Malanville; Moore 2016 = WHOPES 2016 Ifakara; Tungu 2021 DuraNet = Kweka
+  2019 DuraNet; Toe 2018 = Churcher rows 23-26 = Churcher's 51 rows 31-40; Djoko Tagne 2025 = the Tchouakui 2023
+  trial; Agbevo 2024's 2023 bioassays = Syme 2025 Table S4 (and Syme 2026's deltamethrin 5x/10x counts are identical
+  to Syme 2025's); Kipsum 2026's bioassay table = Ogutu 2024's (same values, different stated dates); Syme 2025's
+  field-aged PermaNet 3.0 = the same net cohort as Agbevo 2024's 36-month nets (different hut counts).
+
+SOURCE PROBLEMS (details in each extract file's notes; "derived" = counts_exact FALSE)
+  Derived dead counts in the main set: Corbel 2010 (dead = % x n, n from Additional file 3; Malanville PermaNet 2.0
+  20x 70.7% not reproducible), Oumbouke 2019b (from % and the overall-killing effect), Menze 2020 (n x %; text
+  says 5 Olyset dead), Oruni 2026 (n x %), N'Guessan 2010 (n from Gleave Table 7, % from the abstract), Yewhalaw 2022
+  (n per hut from Fig. 4 labels, delayed deaths inferred; n 35 and 40), Allossogbe 2017 (only Abbott-corrected %
+  printed; raw dead back-calculated assuming a control of 14/243, the only control that reproduces all five printed
+  %; Churcher's sheet instead uses corrected % x n, so it understates mortality).
+  Counts from Churcher's sheet (not checkable in an open source): Toe 2018 PBO arms' dead (685, 414, 196, 371);
+  Tengrela n differ by 1 from Gleave Table 7 (922/923, 859/858, 795/794) and Churcher 2016 prints PermaNet 2.0
+  858/165 against 859/173; Tungu 2012 Muheza (13/13 Olyset Net, 44/43 Olyset Plus; % agree with WHOPES Table 5,
+  whose text swaps them; hut design taken as East African from Churcher's sheet, the report does not state it).
+  Adeogun 2012 counts are Nash A2's only.
+  Table/text conflicts: Ngufor 2022 (Olyset Net 20x Table 3 284 dead vs Table 5 and printed % -> 184 used; Olyset
+  Plus 20x 297 vs 298; PermaNet 3.0 corrected % do not match counts); Syme 2023a (S1 pools PermaNet 3.0 dead 599 vs
+  Table 3 sum 603); Tchouakui 2023 (PermaNet 3.0 compartments 106 vs total 104; text 58.8% vs 53.8%; trial dates
+  2021-22 vs 2020-21; non-IG2 arms possibly held 24 h only); Zahouli 2023 and Alou 2026 print model-based % that do
+  not equal dead/n (raw counts used); Martin 2024a (S1 dataset vs S2/S3 tables differ slightly; dataset used);
+  Mahande 2018 (arm totals sum to 1136 vs 1020 mosquitoes in the text; veranda catches doubled); Tungu 2010
+  (veranda catches doubled; not stated whether dead were); Kweka 2017 (printed PermaNet 2.0 % use immediate deaths
+  only); Koudou 2011 (dates in text vs figure captions; nets intact, not holed; Discussion attributes the permethrin
+  bioassay to deltamethrin); Agbevo 2025 (bioassays % only, n "about 100"; text vs Fig. 2); Pennetier 2013
+  (Discussion swaps the two nets' %).
+  Bioassay n not printed (n = 50 default where b_ok): Alou 2026, Menze 2020, Tchouakui 2023.
+  The batch-4 extraction recoded Syme 2023b's alpha-cypermethrin bottle tests from "CDC bottle" (joint_v2) to "WHO
+  bottle"; the copied dual-AI trial bioassay keeps joint_v2's label.
+  Agbevo 2024: the new PermaNet 3.0 and new Interceptor arms are pooled over the four rounds (2021-2023), as in joint_v2.
+
+MODELLING QUESTIONS NOTICED (not acted on)
+  1. Time point: the main set uses 72 h where both arms print it (13 trials) and 24 h otherwise, as the dual-AI
+     data; PBO acts within 24 h and Churcher's 51 and PBO sheet are 24 h. Both counts are kept (d1_24h etc.) where printed.
+  2. Pyrethroid mismatch: 25 of 58 arms compare a PBO net with a comparator of another pyrethroid, and the bioassay
+     matches neither, one or both. Which pyrethroid's bioassay should inform the PBO arm, and whether mismatched
+     pairs are used, is a model choice.
+  3. Overlap: 35 of 45 comparator arms are already in joint_v2 (data_pyr rows or dual-AI comparators). Using link /
+     dual_link avoids counting them twice, but the dual-AI comparators are 72 h counts and the Churcher rows 24 h.
+  4. PermaNet 3.0, DawaPlus 3.0 and Vector Guard have PBO on the roof only (pbo_panels); whether to treat them like
+     all-panel PBO nets.
+  5. Trials without a same-trial pyrethroid-only arm (Lissenden 2025 Vector Guard trials at Tiassale and Elende,
+     Syme 2022, Syme 2023b trial 2, Syme 2026, Ogutu 2024) could be paired with another trial's comparator at the same
+     station and season; excluded here.
+  6. Excluded by hut design but otherwise eligible: Mouhamadou 2024 (West African huts without veranda traps; control
+     mortality 26%) and Kipsum 2026 (Kenyan-style huts; MiraNet Combi has PBO + pyriproxyfen, net_class other-PBO).
+  7. Very small arms (n < 20: Kweka 2017, Tungu 2012 Muheza comparator 13, Martin 2024a (comparators 4-30, PBO arms 11-25)) and derived counts.
+  8. Koudou 2011 used intact (unholed) nets.
+  9. Washed/field-aged pairs: the comparator is not always the same age (Sovegnon 2024's field-aged PermaNet 3.0 and
+     Tungu 2021's washed PBO nets are paired with the unwashed comparator; pair_flag says so).
+  10. Bioassays: Agbevo 2024's own bioassays are in a figure only; its PBO-synergist pick comes from Nounagnon 2025
+     (2022). Tchouakui 2023's bioassay (Djoko Tagne 2025) is the first for joint_v2 dual-AI trial j 47.

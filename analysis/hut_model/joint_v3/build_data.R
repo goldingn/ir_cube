@@ -13,8 +13,9 @@
 # - Churcher's unpublished dual-AI rows: Interceptor G2 against Interceptor (both alpha-cypermethrin),
 #   year 2017, each its own site (assumptions, flagged);
 # - the one bioassay with no insecticide (Nash trial 27) is dropped; its arm stays.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
+D <- HUT
 out <- file.path(D, "joint_v3")
 pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")
 insecticide_of <- function(x) case_when(
@@ -28,7 +29,7 @@ net_pyrethroid <- function(x) case_when(
   str_detect(x, regex("permanet|dawaplus|yorkool|panda|tsara", TRUE)) ~ "deltamethrin",
   str_detect(x, regex("interceptor|duranet|magnet|royal sentry|veeralin|vector guard", TRUE)) ~ "alpha-cypermethrin",
   TRUE ~ NA_character_)
-rho <- read_csv("/home/nick/Dropbox/github/ir_cube/outputs/bioassay_rho_hierarchical.csv", show_col_types = FALSE) %>%
+rho <- read_csv("outputs/bioassay_rho_hierarchical.csv", show_col_types = FALSE) %>%
   transmute(insecticide = tolower(insecticide_type), rho)
 
 arms <- list(); bioassays <- list(); trials <- list()

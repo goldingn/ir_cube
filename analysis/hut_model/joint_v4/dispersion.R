@@ -8,7 +8,8 @@
 # model; below 1: less). Intervals: 95% of the same statistic over B replicate datasets drawn from the model
 # (whole datasets, so within-trial correlation is kept). Argument: fit name in fits/ or label=path (default the
 # free model).
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/predict.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/predict.R"))
 set.seed(2026)
 name <- c(commandArgs(TRUE), "pbo_free_dual_free_psi0_free")[1]
 B <- 1000

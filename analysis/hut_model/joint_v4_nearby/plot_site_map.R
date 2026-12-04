@@ -1,10 +1,11 @@
 # Map of the located hut-trial sites (sites.csv) on Africa, and zoomed to West Africa, Cameroon and East Africa.
 # Point size: trials at the site in joint_v4/data_v6; orange: the site has a dual-AI arm. Writes
 # figures/hut_sites_map.png.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(sf); library(ggrepel); library(patchwork)})
-NB <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4_nearby"
-D6 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/data_v6"
-borders <- readRDS("/home/nick/Dropbox/github/ir_cube/data/clean/country_borders.RDS")
+NB <- file.path(HUT, "joint_v4_nearby")
+D6 <- file.path(HUT, "joint_v4/data_v6")
+borders <- readRDS("data/clean/country_borders.RDS")
 trials <- read_csv(file.path(D6, "trials.csv"), show_col_types = FALSE)
 arms <- read_csv(file.path(D6, "arms.csv"), show_col_types = FALSE)
 dual_trials <- arms %>% filter(type == "dual") %>% distinct(trial)

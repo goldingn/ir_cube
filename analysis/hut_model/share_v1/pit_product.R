@@ -1,10 +1,11 @@
 # New-trial PIT residuals z = qnorm(PIT) by net product, one panel per net type (all quantities pooled; colour by
 # quantity). Usage: Rscript pit_product.R <fit>
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
 fit <- commandArgs(TRUE)[1]
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1"
-key <- read_csv(file.path(D, "products/product_key.csv"), show_col_types = FALSE)
-r <- read_csv(file.path(D, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+D <- file.path(HUT, "share_v1")
+key <- read_csv(file.path(HUT_OUT, "products/product_key.csv"), show_col_types = FALSE)
+r <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(level == "New trial", type != "Untreated") %>%
   left_join(key %>% select(arm = arm_id, product), by = "arm") %>%
   mutate(z = qnorm(pmin(pmax(pit, 0.001), 0.999)),
@@ -21,5 +22,5 @@ p <- ggplot(r, aes(z, product)) +
   labs(x = "PIT residual, new trial", y = NULL) +
   theme_classic(base_size = 9) + theme(strip.background = element_blank(), strip.text.y = element_text(angle = 0, face = "bold"),
                                        legend.position = "bottom")
-ggsave(file.path(D, "figures", paste0("pit_product_", fit, ".png")), p, width = 6.5, height = 6, dpi = 200)
+ggsave(file.path(SV_OUT, "figures", paste0("pit_product_", fit, ".png")), p, width = 6.5, height = 6, dpi = 200)
 print(r %>% group_by(type, product) %>% summarise(n = n(), mean_z = round(mean(z), 2), .groups = "drop") %>% arrange(type, -n), n = 30)

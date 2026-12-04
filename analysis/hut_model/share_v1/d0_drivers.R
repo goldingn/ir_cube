@@ -4,13 +4,14 @@
 # and with delta0_U; and the posterior-mean log-likelihood of the 72 | 24 h count under delta0_T minus under delta0_U
 # (other parameters at their draws). Untreated arms with both time points listed the same way. Writes
 # results/d0_drivers.csv.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
 trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
 fit <- c(commandArgs(TRUE), "s2u_log")[1]
-sd <- readRDS(file.path(SV, "runpod/data", paste0(fit, ".rds")))
-d <- map(readRDS(file.path(SV, "fits", paste0(fit, ".rds")))$draws, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
+sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
+d <- map(readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
 for (v in c("phi_E", "ell_D", "a_probit", "b_probit", "delta0_T")) d[[v]] <- as.vector(d[[v]])
 if (is.null(d$delta0_T)) d$delta0_T <- d$delta0   # (fits without the split: both columns the same)
 set.seed(1); i <- sample(length(d$alpha), 1000)
@@ -40,7 +41,7 @@ out <- map_dfr(which(sd$has24 == 1 & sd$has72 == 1), function(a) {
          late_bg_U = mean(n24 * (1 - exp(-d$delta0[i] * bg))),
          dll_T_minus_U = mean(lbb(x72, n24, surv(d$delta0_T[i]), d$rho_h[i]) - lbb(x72, n24, surv(d$delta0[i]), d$rho_h[i])))
 })
-write_csv(out %>% mutate(across(where(is.double), ~ round(., 2))), file.path(SV, "results", paste0("d0_drivers_", fit, ".csv")))
+write_csv(out %>% mutate(across(where(is.double), ~ round(., 2))), file.path(SV_OUT, "results", paste0("d0_drivers_", fit, ".csv")))
 cat("delta0_U", sprintf("%.2f (%.2f-%.2f)", median(d$delta0), quantile(d$delta0, 0.025), quantile(d$delta0, 0.975)),
     "delta0_T", sprintf("%.2f (%.2f-%.2f)", median(d$delta0_T), quantile(d$delta0_T, 0.025), quantile(d$delta0_T, 0.975)),
     "P(T > U)", mean(d$delta0_T > d$delta0), "\n")

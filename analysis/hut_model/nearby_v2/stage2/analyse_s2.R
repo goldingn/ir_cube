@@ -7,9 +7,10 @@
 #  (d) within-trial randomised PITs (joint_v5/predict.R's predict_arms with k, background and exposure at their fitted
 #      values; dual-AI arm effects new), at the last printed time point and at 24 h, by net type and time-point group
 # Writes results/*.csv and figures/pit_*.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5/predict.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v5/predict.R"))
 stopifnot(basename(DATA) == "data_v6")
-S2 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/stage2"
+S2 <- file.path(HUT, "nearby_v2/stage2")
 fit_files <- c(baseline = file.path(V5, "fits", "v5_ell_dual0_phi_region_d6.rds"),
                fit1 = file.path(S2, "fits", "nb0.rds"), fit2 = file.path(S2, "fits", "nb25w3.rds"),
                fit1e = file.path(S2, "fits", "nb0e.rds"), fit2e = file.path(S2, "fits", "nb25w3e.rds"))
@@ -27,7 +28,7 @@ fits <- map(fit_files, function(f) {
 qsum <- function(x) c(mean = mean(x), med = median(x), lo = unname(quantile(x, 0.025)), hi = unname(quantile(x, 0.975)))
 
 # (a) k of (population, net pyrethroid) pairs of treated arms
-nb_counts <- read_csv(file.path(OUT_NB <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2", "results",
+nb_counts <- read_csv(file.path(OUT_NB <- file.path(HUT, "nearby_v2"), "results",
                                 "nearby_counts.csv"), show_col_types = FALSE) %>% select(site, n_nearby = `25 km, ±3 y`)
 pops <- trials %>% group_by(population) %>% summarise(site = first(site), year = mean(year), .groups = "drop")
 lat_tbl <- tibble(l = seq_len(sdat$L), population = pops$population[sdat$pop_l], pyrethroid = pyrethroids[sdat$pyr_l]) %>%

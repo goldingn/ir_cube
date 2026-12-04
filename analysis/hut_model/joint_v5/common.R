@@ -1,7 +1,8 @@
 # joint_v5: the per-chemical hazard model (2 Dec 2026; doc/supp_hut_trial_model.md on branch epi-impact). Data as
 # joint_v4 (data_v5/, built by joint_v4/common.R's stan_data), with the joint_v4 scenario fields left unused.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
-V5 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5"
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
+V5 <- file.path(HUT, "joint_v5")
 # options as key=value: ell_dual (0, the main model: dual-AI pyrethroid level fixed at 1; 1: estimated), drop_pbo
 # (1: PBO arms left out), pyr_form (how the pyrethroid hazard depends on k: 0 linear, 1 mixture of susceptible and
 # resistant mosquitoes, 2 equal resistance, k entering as -log(1 - k), 3 log hazard linear in probit(k);

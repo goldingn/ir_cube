@@ -1,8 +1,9 @@
 # High-k pyrethroid-only arms under each fit: posterior k, observed hut mortality, the fitted curve at typical exposure
 # and the trial's fitted log exposure effect (site + trial), which is what lets the within-trial PIT look fine.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v5/common.R"))
 DATA <- data_dir(6)
-S2 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/stage2"
+S2 <- file.path(HUT, "nearby_v2/stage2")
 sdat <- stan_data_v5(modifyList(default_opts_v5, list(phi_region = 1, data = 6)))
 arms <- read_csv(file.path(DATA, "arms.csv"), show_col_types = FALSE) %>% mutate(l = sdat$lat_a, t = sdat$trial_a)
 ff <- c(baseline = file.path(V5, "fits", "v5_ell_dual0_phi_region_d6.rds"), fit1 = file.path(S2, "fits", "nb0.rds"),

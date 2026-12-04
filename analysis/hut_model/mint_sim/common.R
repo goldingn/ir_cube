@@ -7,9 +7,10 @@
 # Every setting is listed here with its source. Base R throughout (the
 # simulation code); the emulator, curves and figure scripts use the tidyverse.
 
-mint_sim_dir <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim"
-checks_dir <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact"
-epi_worktree <- "/home/nick/Dropbox/github/ir_cube_epi_impact"
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+mint_sim_dir <- MINT_OUT   # results, figures, logs (code: file.path(HUT, "mint_sim"))
+checks_dir <- HUT_CHECKS
+epi_worktree <- normalizePath(file.path(HUT, "../.."))   # the repository root
 
 year <- 365
 

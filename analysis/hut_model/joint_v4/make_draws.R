@@ -4,7 +4,8 @@
 # from hut mortality to the simulator's net parameters was fitted to), against the population's bioassay
 # mortality k = 0, 0.01, ..., 1. Writes draws_<label>.csv (draw, k, m_pyr, m_dual), 1000 draws evenly thinned.
 # Arguments: label=fit (a name in fits/ or a path); for the churcher scenario, add churcher.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 args <- commandArgs(TRUE)
 arg <- args[1]
 x <- str_remove(arg, "^[^=]*=")

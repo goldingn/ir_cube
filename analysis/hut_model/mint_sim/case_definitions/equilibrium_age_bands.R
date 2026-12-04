@@ -7,7 +7,8 @@
 # as R/net_effectiveness.R's none_cases_smoothed). Read-only; writes
 # equilibrium_age_bands.csv here.
 # Usage: Rscript equilibrium_age_bands.R
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "mint_sim/common.R"))
 out_dir <- file.path(mint_sim_dir, "case_definitions")
 
 # equilibrium by age at one EIR (per adult per year, as set_equilibrium),
@@ -60,7 +61,7 @@ eq <- do.call(rbind, lapply(levels, at))
 eq$prevalence <- levels
 
 # MINT's no-net meanCases, mean over the 6 resistance levels, by seasonality
-mint_dir <- "/home/nick/Dropbox/github/ir_cube/data/raw/mint_zenodo_8344312"
+mint_dir <- "data/raw/mint_zenodo_8344312"
 index <- subset(readRDS(file.path(mint_dir, "index.rds")),
                 itnUsage == "0%" & sprayInput == "0%")
 files <- paste0("table/", index$index, ".rds")

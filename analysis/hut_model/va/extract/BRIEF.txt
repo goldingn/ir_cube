@@ -1,0 +1,55 @@
+EXTRACTION BRIEF (experimental hut trials, EHTs, of pyrethroid-pyrrole vs pyrethroid-only nets)
+
+Goal: from each assigned paper, extract (1) every hut-trial ARM that is a pyrethroid-only net, a
+pyrethroid-pyrrole (chlorfenapyr) net, or the untreated control net, with exact counts; and (2) every
+pyrethroid (and chlorfenapyr) susceptibility BIOASSAY (WHO tube or CDC bottle) reported for the trial
+site. Do not extract PBO or pyriproxyfen arms. Do not fit or analyse anything.
+
+Inputs: full texts are already converted to text in
+  /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/va/lit/txt/<PMCID>.txt
+(tables appear as "TABLE ..." blocks with " | " between cells). Read the whole Methods and Results.
+If a needed table or dataset is only in a supplement, fetch the supplement zip with
+  curl -s -m 180 "https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/supplementaryFiles" -o <file>.zip
+(slow; retry once if it returns HTML) or from the journal's open-access page, and save it under
+  /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/va/lit/supp/<key>/
+Use pdftotext for PDFs; for .docx use python (zipfile + regex on word/document.xml) or R officer if installed;
+for .xlsx use R readxl. If counts exist only in a figure, say so in notes (do not digitise).
+
+Rules:
+- Do NOT query the Malaria Threats Map, IR Mapper or Vector Atlas websites or APIs. Do not read
+  ~/Dropbox/github/ir_cube/data/raw/va*.csv (the caller handles Vector Atlas). Do not contact anyone.
+- Write ONLY into /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/va/extract/ (outputs) and
+  .../va/lit/supp/<key>/ (downloaded supplements). Never write in any git repository.
+- Light compute only (the machine is shared): no heavy R jobs.
+- Copy numbers exactly as printed. If you derive a count (e.g. dead = round(% x n / 100)), set
+  counts_exact to FALSE and say how in notes. Never guess a value; leave it blank (NA) instead.
+- Mortality: "dead" = immediate + delayed deaths among all females collected in the hut (room +
+  veranda/exit traps + net), at 24 h and/or 72 h holding as reported. If the paper gives only one
+  time point, fill only that one. Record which mosquitoes are counted (e.g. "An. gambiae s.l. females").
+- One arm row per trial x species (as reported separately) x net x wash status/field age. If the paper
+  reports pooled species (e.g. An. gambiae s.l.), use that. If a trial has several sub-trials
+  (seasons, years, field-aged rounds), each is its own trial_id.
+- Dates: YYYY-MM. Coordinates: decimal degrees, as printed in the paper (coord_source = "paper");
+  blank if not printed.
+
+OUTPUT 1: extract/<key>_arms.csv  (header exactly as below; quote text fields containing commas)
+key,first_author,pub_year,doi,trial_id,country,site,latitude,longitude,coord_source,trial_start,trial_end,hut_design,host,species,net_label,net_product,net_class,insecticides,wash_status,n_washes_or_months,n_total,n_dead_24h,n_dead_72h,mort_24h_pct,mort_72h_pct,counts_source,counts_exact,notes
+  net_class: one of pyrethroid-only | pyrethroid-pyrrole | untreated
+  insecticides: AI and dose as printed, e.g. "alpha-cypermethrin 100 mg/m2 + chlorfenapyr 200 mg/m2"
+  wash_status: unwashed | washed | field-aged
+  n_washes_or_months: e.g. "0", "20 washes", "12 months household use"
+  hut_design: e.g. "West African", "East African", "Ifakara", "other: ..."; host: human | cow
+  counts_source: e.g. "Table 2", "Table 3 (72 h)", "Supplementary dataset S1 summed by arm"
+
+OUTPUT 2: extract/<key>_bioassays.csv
+key,trial_id,site,latitude,longitude,collect_start,collect_end,species,stage_generation,test,insecticide,concentration,dose_multiplier,synergist,n_tested,n_dead,pct_mortality,mortality_time_h,counts_source,counts_exact,notes
+  test: WHO tube | CDC bottle; concentration as printed with unit (e.g. "0.05%", "12.5 ug/bottle")
+  dose_multiplier: 1 for the diagnostic dose, 5, 10 for intensity; synergist e.g. "PBO 4%" or blank
+  stage_generation: e.g. "F0 adults reared from field larvae", "F1"
+  Only bioassays on mosquitoes from the trial site (or a named site nearby; say which in notes).
+  Include pyrethroids (any) and chlorfenapyr. If none reported, write the header only and say so.
+
+FINAL MESSAGE (your report to the caller, via SubagentHandback): per paper, 3-8 lines: trials and
+dates, arms found, whether counts are exact, where they came from, the bioassays found, anything
+odd (e.g. counts that do not match percentages, pyrethroid-only arm missing, figure-only data), and
+the full reference of any supplement you could not obtain.

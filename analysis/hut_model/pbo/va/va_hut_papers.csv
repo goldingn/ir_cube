@@ -1,0 +1,63 @@
+source_id,doi,author,article_title,journal_title,publication_year,n_rows,n_bioassay,title_hut,title_pbo,notes_hut,notes_pbo,countries,sites
+1327,10.1111/j.1365-2915.1987.tb00341.x,Majori,Efficacy of permethrin impregnated curtains for malaria vector control,med vet entomol,1987,58,0,FALSE,FALSE,TRUE,FALSE,burkina faso,kuiti; pabre
+1351,10.1111/j.1365-2915.1987.tb00321.x,Lines,Experimental hut trials of permethrin impregnated mosquito nets and eave curtains against malaria vectors in tanzania,med vet entomol,1987,2,0,TRUE,FALSE,FALSE,FALSE,tanzania,muheza
+1210,NA,Sharp,Assessment of the residual efficacy of lambdacyhalothrin 2 a comparison with ddt for the intradomiciliary control of anopheles arabiensis in south africa,j am mosq control assoc,1993,8,0,FALSE,FALSE,TRUE,FALSE,south africa,mamfene
+1236,NA,Costantini,Chromosomal and bionomic heterogeneities suggest incipient speciation in anopheles funestus from burkina faso,parassitologia,1999,4,0,FALSE,FALSE,TRUE,FALSE,burkina faso,loumbila; noungou
+2500,NA,Darriet,Evaluation in test huts of the protective effects of untreated mosquito nets against anopheles gambiae ss bites,sante,2000,1,0,TRUE,FALSE,FALSE,FALSE,cote divoire,m'be field station
+1191,NA,Himeidan Yel,Anopheles arabiensis abundance and insecticide resistance in an irrigated area of eastern sudan,east mediterr health j,2004,74,0,FALSE,FALSE,TRUE,FALSE,sudan,dibaira camp; dibaira camp and heielmasakine; heielmasakine
+1600,NA,Maxwell,Tests of olyset nets by bioassay and in experimental huts,j vect borne dis,2006,1,0,TRUE,FALSE,FALSE,FALSE,tanzania,muheza
+2947,10.1073/pnas.0702715104,Annan,Population genetic structure of plasmodium falciparum in the two main african vectors anopheles gambiale and anopheles funestus,proc nat acad sci,2007,21,0,FALSE,FALSE,TRUE,FALSE,cameroon; kenya,rota; simbock; tibati
+5735,NA,himeidan,pattern of malaria transmission along the rahad river basin eastern sudan,parasit vectors,2011,12,0,FALSE,FALSE,TRUE,FALSE,sudan,koka; um salala
+1001834,10.1186/s12936-015-0742-z,Tungu,Evaluation of icon maxx a longlasting treatment kit for mosquito nets experimental hut trials against anopheline mosquitoes in tanzania,malar j,2015,3,0,TRUE,FALSE,FALSE,FALSE,tanzania,kilimanjaro christian medical college; zeneti
+1001454,10.1186/s12936-021-03936-3,Hien,Evidence supporting deployment of next generation insecticide treated nets in burkina faso bioassays with either chlorfenapyr or piperonyl butoxide increase mortality of pyrethroidresistant anopheles gambiae,malar j,2021,3,0,FALSE,TRUE,FALSE,FALSE,burkina faso,kaya
+1001835,10.1186/s12936-021-03716-z,Tungu,Efficacy of interceptor g2 a long lasting insecticide mixture net treated with chlorfenapyr and alpha cypermethrin against anopheles funestus experimental hut trials in north eastern tanzania,malar j,2021,7,7,TRUE,FALSE,FALSE,FALSE,tanzania,zeneti
+1003121,10.1186/s13071-023-06032-4,kathet,"efficacy of 3d screens for sustainable
+mosquito control a semi field experimental hut
+evaluation in northeastern tanzania",NA,2023,8,0,TRUE,FALSE,FALSE,FALSE,tanzania,zeneti
+1003121,10.1186/s13071-023-06032-4,kathet,"efficacy of 3d screens for sustainable
+mosquito control a semi?field experimental hut
+evaluation in northeastern tanzania",NA,2023,1,0,TRUE,FALSE,FALSE,FALSE,tanzania,zeneti
+1003243,10.1186/s12936-023-04674-4,swai,"efficacy of the spatial repellent
+product mosquito shield against wild
+pyrethroid resistant anopheles arabiensis
+in south eastern tanzania",NA,2023,11,7,FALSE,FALSE,TRUE,FALSE,tanzania,lupiro
+1003499,10.1038/s41598-023-38583-y,chabi,"efficacy of partial spraying
+of sumishield fludora fusion
+and actellic against wild
+populations of anopheles gambiae
+sl in experimental huts in tiassale
+cote d ivoire",NA,2023,1,0,TRUE,FALSE,FALSE,FALSE,cote divoire,tiassale
+1003069,10.1186/s13071-024-06260-2,djegbe,anopheles aquatic development kinetic and?adults longevity through?different seasons in?laboratory and?semi field conditions in?burkina faso,NA,2024,4,0,TRUE,FALSE,FALSE,FALSE,burkina faso,bama; soumousso
+1003272,10.1186/s12936-024-05157-w,ogutu,"efficacy of permanet dual compared
+to Interceptor g2 and permanet 3 0
+in experimental huts in siaya county western
+kenya",NA,2024,32,30,TRUE,TRUE,FALSE,FALSE,kenya,dala suna
+1003324,10.1186/s12936-024-05055-1,mahenge,semi field evaluation of?aquatic predators for?the?control of?anopheles funestus in?rural south eastern tanzania,NA,2024,1,0,TRUE,FALSE,FALSE,FALSE,tanzania,kining’ina village
+1003358,10.1186/s12936-024-05212-6,correa,"the bioefficacy of a novel vectron t500 indoor residual spray 
+formulation in an experimental huts trial against anopheles gambiae s 
+l populations",NA,2024,23,23,TRUE,FALSE,FALSE,FALSE,sao tome and principe,agua grande; ribeira afonso; st ant?nio
+1003360,10.1186/s13071-024-06372-9,sovegnon,"efficacy of interceptor g2 royal guard 
+and permanet 30 against pyrethroidresistant 
+anopheles gambiae sl from zakpota southern 
+benin an experimental hut trial",NA,2024,10,10,TRUE,TRUE,FALSE,FALSE,benin,za?kpota
+1003475,10.1186/s12936-024-05199-0,agbevo,"the experimental hut efficacy
+of nextgeneration insecticidetreated nets
+against pyrethroidresistant malaria vectors
+after 12 24 and 36 months of household use
+in benin",NA,2024,1,0,TRUE,FALSE,FALSE,FALSE,benin,cove
+1003626,10.12688/wellcomeopenres.19759.3,mouhamadou,trapping and killing performance of a permanet 20 hybrid mosquito trapping bednet an experimental hut evaluation,NA,2024,1,0,TRUE,FALSE,FALSE,FALSE,cote divoire,sakassou
+1003677,10.1007/s42690-024-01400-8,muhammed,"larvicidal efficacy and residual toxicity of plant extracts against
+anopheles gambiae sl diptera culicidae under semi field conditions
+in benatsemay district southern ethiopia",NA,2024,1,0,TRUE,FALSE,FALSE,FALSE,ethiopia,keyafer
+1003732,10.1186/s41182-024-00599-z,zoungbedji,"bio efficacy of olyset
+plus permanet 3 0 and interceptor g2 on pyrethroid resistant
+populations of anopheles gambiae sl prior
+to the june 2023 net distribution campaign
+in benin west africa",NA,2024,30,20,FALSE,TRUE,FALSE,FALSE,benin,akpro misserete; allada; bohicon; djougou; lokossa
+1003814,10.1016/j.parepi.2024.e00373,nkahe,durability of pbo nets olyset plus 12 months after their distribution in bertoua cameroon,NA,2024,1,0,FALSE,TRUE,FALSE,FALSE,cameroon,bertoua
+1003893,10.1371/journal.pgph.0002586,martin,bioefficacy of field aged novel class of longlasting insecticidal netsagainst pyrethroidresistant malaria vectors in tanzania a series of experimental hut trials,NA,2024,4,0,TRUE,FALSE,FALSE,FALSE,tanzania,welamasonga
+1003301,10.1186/s12936-025-05242-8,onen,semi field experiments reveal contrasted predation and?movement patterns of?aquatic macroinvertebrate predators of?anopheles gambiae larvae,NA,2025,1,0,TRUE,FALSE,FALSE,FALSE,tanzania,tulizamoyo and lupiro
+1003465,10.1186/s13071-025-06743-w,syme,"does washing insecticidetreated nets
+20 times for experimental hut evaluations
+provide a suitable proxy for their endoflife
+performance under household conditions",NA,2025,1,0,TRUE,FALSE,FALSE,FALSE,benin,cove

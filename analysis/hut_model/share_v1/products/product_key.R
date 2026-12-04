@@ -4,8 +4,9 @@
 # (assumed)" are Interceptor; "Olyset" is Olyset Net; "Veeralin"/"VEERALIN" one product. Brand versions stay separate
 # (PermaNet vs PermaNet 2.0, Royal Sentry vs Royal Sentry 2.0, DawaPlus 2.0 / 3.0 / 4.0): different formulations.
 # Writes products/product_key.csv (arm_id, type, product_raw, product). Every treated arm must map.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
+D <- HUT
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
 key <- arms %>% filter(type != "untreated") %>%
   transmute(arm_id, type, product_raw = product,

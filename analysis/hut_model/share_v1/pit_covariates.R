@@ -8,19 +8,20 @@
 # min-p threshold for a familywise error rate of 0.05 over all the figure's tests. Black points and bars: mean z with
 # mean +- 1.96 sd / sqrt(n).
 #   Rscript pit_covariates.R <fit>      writes figures/pit_covariates_<fit>.png, results/pit_tests_<fit>.csv
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(patchwork)})
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "resid_tests.R"))
 fit <- commandArgs(TRUE)[1]
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
 trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
-hut_tab <- read_csv(file.path(SV, "results/hut_design_trials.csv"), show_col_types = FALSE)
+hut_tab <- read_csv(file.path(SV_OUT, "results/hut_design_trials.csv"), show_col_types = FALSE)
 key <- read_csv(file.path(SV, "products/product_key.csv"), show_col_types = FALSE)
-k_fit <- readRDS(file.path(SV, "fits", paste0(fit, ".rds")))$draws$k
-sd <- readRDS(file.path(SV, "runpod/data", paste0(fit, ".rds")))
+k_fit <- readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws$k
+sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
 groups <- c("Untreated", "Pyrethroid-only", "PBO, West and Central", "PBO, East", "Dual-AI")
 quantities <- c("72 h deaths", "24 h deaths given 72 h", "24 h deaths (24 h-only arms)")
-x <- read_csv(file.path(SV, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+x <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(level == "New trial") %>%
   left_join(arms %>% mutate(a = row_number()) %>% select(arm = arm_id, a, trial, pyrethroid, age_years), by = "arm") %>%
   left_join(trials %>% select(trial, site, year), by = "trial") %>%
@@ -46,7 +47,7 @@ tests <- bind_rows(
             summarise(idx = list(r), .groups = "drop") %>% mutate(aspect = v))) %>%
   test_groups(x$pit)
 thr <- attr(tests, "threshold")
-write_csv(tests %>% select(aspect, type, g, n, p, fail), file.path(SV, "results", paste0("pit_tests_", fit, ".csv")))
+write_csv(tests %>% select(aspect, type, g, n, p, fail), file.path(SV_OUT, "results", paste0("pit_tests_", fit, ".csv")))
 pan <- filter(tests, aspect == "Arm group")
 strip_lab <- setNames(sprintf("%s\nn = %d, p = %s", pan$type, pan$n, fmt_p(pan$p)), as.character(pan$type))
 
@@ -98,7 +99,7 @@ g <- (cat_panel("quantity") | cat_panel("pyrethroid")) /
                                           "Red: p < %s, the min-p threshold for familywise error 0.05. Red circles: outside the central 95%%."),
                                     nrow(x), nrow(tests), fmt_p(thr))) &
   theme(legend.position = "bottom")
-ggsave(file.path(SV, "figures", paste0("pit_covariates_", fit, ".png")), g, width = 20, height = 22, dpi = 170, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0("pit_covariates_", fit, ".png")), g, width = 20, height = 22, dpi = 170, bg = "white")
 cat("min-p threshold", signif(thr, 3), "over", nrow(tests), "tests\n")
 options(width = 160)
 print(tests %>% filter(fail != "Passes") %>% select(aspect, type, g, n, p, fail) %>% mutate(p = signif(p, 2)) %>% arrange(p), n = 100)

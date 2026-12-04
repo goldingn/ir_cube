@@ -1,0 +1,36 @@
+NOPMC Asidi 2004 Med Vet Entomol 10.1111/j.0269-283x.2004.00485.x carbamate vs pyrethroid nets
+PMC1156935 Asidi 2005 chlorpyrifos-methyl vs lambdacyhalothrin nets
+PMC1291394 Yates 2005 KO-Tab 1-2-3
+NOPMC N'Guessan 2006 TRSTMH 10.1016/j.trstmh.2006.04.005 synthetic repellents on nets
+NOPMC Diabate 2006 TMIH 10.1111/j.1365-3156.2006.01605.x plastic sheeting
+NOPMC Maxwell 2006 Tests of Olyset nets by bioassay and in experimental huts (J Vector Borne Dis? find DOI)
+PMC1402300 Dabire 2006 personal protection of LLINs Burkina
+NOPMC N'Guessan 2007 Acta Trop 10.1016/j.actatropica.2007.03.003 chlorfenapyr
+PMC1851015 Pennetier 2007 repellents + non-pyrethroid insecticides
+NOPMC Oxborough 2008 Ann Trop Med Parasitol 10.1179/136485908x337553 spatial positioning of insecticide on nets
+PMC2630727 Pennetier 2008 EID mixture for controlling resistant vectors
+PMC2775911 Pennetier 2009 repellents + organophosphates on nets
+PMC2776024 Djenontin 2009 carbamate plastic sheeting + pyrethroid nets
+PMC2911168 Djenontin 2010 carbamate plastic sheeting + LLIN
+PMC3229591 Ngufor 2011 chlorfenapyr IRS + LLIN
+PMC3376816 Asidi 2012 loss of household protection Benin
+PMC3306310 Kitau 2012 species shifts LLINs An. arabiensis
+PMC3781108 Etang 2013 new tools Cameroon LLINs
+PMC3868566 Stewart 2013 ATSB + nets
+PMC4016513 Ochomo 2013 LLINs declining integrity Kenya
+PMC3912058 N'Guessan 2014 chlorfenapyr + alpha-cypermethrin mixture nets Cove
+PMC4180361 Ngufor 2014 ITN wall hangings Tanzania
+PMC3004939 Mosqueira 2010 insecticide paint part 2
+NOPMC Mosqueira 2015 Acta Trop 10.1016/j.actatropica.2015.04.010 OP paint + LLINs
+NOPMC Oxborough 2015 Med Vet Entomol 10.1111/mve.12123 modified veranda-trap hut
+PMC4487969 Tungu 2015 ICON Maxx EHT
+PMC4551388 Randriamaherijaona 2015 holes in LLINs Madagascar
+PMC4573922 Oxborough 2015 indoxacarb nets
+PMC4613873 Djenontin 2015 Olyset Duo
+PMC4682945 Agossa 2015 impact of resistance on pyrethroid tools Benin
+PMC4793500 Massue 2016 three hut designs Tanzania
+PMC4831182 Tungu 2016 Interceptor phase III
+PMC5200967 Tungu 2016 deltamethrin polypropylene LN phase III
+PMC5010291 Ngufor 2016 chlorfenapyr IRS (check for ITN arm)
+PMC538265 Etang 2004 permethrin EC nets oxidase resistance (check wild vs lab strain, hut)
+NOPMC Corbel 2003 J Med Entomol 10.1603/0022-2585-40.6.985 carbamate-treated nets selection

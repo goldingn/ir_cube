@@ -5,7 +5,8 @@
 # (delta method) with the spread between seeds. Log Bayes factors against the free model of the same option (the
 # conditioning data differ between options, so marginal likelihoods compare only within an option), and of
 # reversion-only against superiority-only. Writes ml/evidence_nearby.csv and figures/evidence_nearby.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4_nearby/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4_nearby/common.R"))
 suppressMessages(library(patchwork))
 read_runs <- function(dir) map_dfr(Sys.glob(file.path(dir, "ml", "ss_*.csv")), ~ read_csv(.x, show_col_types = FALSE))
 opt_of <- function(run) {

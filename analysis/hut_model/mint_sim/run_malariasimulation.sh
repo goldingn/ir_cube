@@ -2,8 +2,7 @@
 # The full malariasimulation design, detached, then post-processing, then the
 # validation runs at MINT's own net parameters and their comparison with MINT.
 # Launch with:
-#   cd /home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim
-#   setsid nohup ./run_malariasimulation.sh > logs/malariasimulation.log 2>&1 &
+#   setsid nohup analysis/hut_model/mint_sim/run_malariasimulation.sh > <output folder>/mint_sim/logs/malariasimulation.log 2>&1 &
 # Resume after a crash or kill: the same command. Finished branches are
 # skipped (results/malariasimulation/runs/<run>.rds), and burn-ins whose
 # state file exists are not rerun.
@@ -11,7 +10,9 @@
 # 9 branches); burn-ins queued by Sobol index, then stratum, so the burn-ins
 # finished at any time are a space-filling design in every stratum.
 set -u
-cd /home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim
+CODE=$(cd "$(dirname "$0")" && pwd)   # this folder (code); the run works in the output folder
+export HUT_DIR=$(dirname "$CODE")
+cd "${HUT_OUT:-$HOME/ir_cube_checks/2026-11-30_epi_impact}/mint_sim"
 WORKERS=${WORKERS:-8}
 LOGS=logs/malariasimulation
 mkdir -p "$LOGS" results/malariasimulation
@@ -31,7 +32,7 @@ run_queue() {
   for pass in 1 2; do
     stamp "queue $2, pass $pass, $WORKERS workers"
     xargs -P "$WORKERS" -I{} sh -c \
-      "Rscript run_malsim_group.R '$1' '{}' >> '$LOGS/{}.log' 2>&1 || echo 'FAILED {}' >> '$LOGS/failures.txt'" \
+      "Rscript '$CODE/run_malsim_group.R' '$1' '{}' >> '$LOGS/{}.log' 2>&1 || echo 'FAILED {}' >> '$LOGS/failures.txt'" \
       < "$2"
   done
 }
@@ -39,10 +40,10 @@ run_queue() {
 stamp "start; pid $$"
 run_queue results/design.csv results/malariasimulation/queue_design.txt
 stamp "design done: $(ls results/malariasimulation/runs | grep -c '^s') runs"
-./postprocess_malariasimulation.sh final
+"$CODE/postprocess_malariasimulation.sh" final
 stamp "post-processing done"
 run_queue results/validation_design.csv results/malariasimulation/queue_validation.txt
 stamp "validation runs done: $(ls results/malariasimulation/runs | grep -c '^v') runs"
-Rscript validate_mint.R malariasimulation > logs/validate_mint_malariasimulation.log 2>&1
-./postprocess_malariasimulation.sh summary
+Rscript "$CODE/validate_mint.R" malariasimulation > logs/validate_mint_malariasimulation.log 2>&1
+"$CODE/postprocess_malariasimulation.sh" summary
 stamp "all done"

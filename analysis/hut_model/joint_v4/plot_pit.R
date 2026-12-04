@@ -1,8 +1,9 @@
 # PIT histograms of the hut arms (ppc/pit.csv): one panel per net type (field-aged arms of all types together),
 # one row per fit, stacked by the trial's pooled bioassay mortality; dashed line: the uniform expectation.
 # PIT is of mortality, so values near 1 mean the arm killed more mosquitoes than predicted.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-V4 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4"
+V4 <- file.path(HUT, "joint_v4")
 panels <- c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI", "Field-aged")
 pit <- read_csv(file.path(V4, "ppc/pit.csv"), show_col_types = FALSE) %>%
   mutate(panel = factor(if_else(aged, "Field-aged", c(untreated = "Untreated", pyrethroid = "Pyrethroid-only",

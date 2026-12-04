@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wait (cap 3 h) for a share_24_72 pod job (JOB): print STARTED once job.started appears, exit on DONE or FAILED.
-S3=/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1/runpod/s3.sh
+S3=$(dirname "$0")/s3.sh
 P=s3://x48lck7qih/share_24_72/jobs/${JOB:?}/
 started=${1:-0}; end=$(( $(date +%s) + 10800 ))
 while [ $(date +%s) -lt $end ]; do

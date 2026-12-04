@@ -1,7 +1,8 @@
 # One joint_v4 fit. Arguments: PBO scenario, dual-AI scenario (reversion-only | superiority-only | free | churcher),
 # psi0 (free | zero), warmup, draws per chain, seed, then any options as key=value (common.R: theta_scale_dual,
 # concave, drop_pbo). Saves the main parameters' draws, a convergence summary and the timing under fits/
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 args <- commandArgs(TRUE)
 pbo <- args[1]; dual <- args[2]; psi0 <- args[3]
 warmup <- as.integer(args[4]); draws <- as.integer(args[5]); seed <- as.integer(args[6])

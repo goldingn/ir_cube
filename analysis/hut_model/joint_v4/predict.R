@@ -5,7 +5,8 @@
 # likelihood (fixed rho; M candidates per posterior draw); background and exposure site effects are drawn once per
 # population (its trials share a site), trial effects once per trial, and dual-AI arm effects once per arm. One joint
 # draw per posterior draw, so a row of the result is one joint draw of every arm's counts.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 n_draws <- 2000; M <- 400
 lbb <- function(x, n, p, rho) {
   phi <- (1 - rho) / rho

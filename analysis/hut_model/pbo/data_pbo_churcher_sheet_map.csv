@@ -1,0 +1,43 @@
+sheet_row,author,site_label,pbo_product,pyr_product,n1,d1,n2,d2,washed,set,id,our_n1,our_d1,our_n2,our_d2,churcher_match
+1,Allossogbe et al,Cove_Benin,PermaNet 3.0,PermaNet 2.0,249,27,224,55,0,NA,NA,NA,NA,NA,NA,NA
+2,Allossogbe et al,Cove_Benin,Olyset Plus,Olyset Net,371,25,317,27,0,NA,NA,NA,NA,NA,NA,NA
+3,Corbel et al,Malanville_Benin,PermaNet 3.0,PermaNet 2.0,243,216,214,207,0,main,P017,243,216,214,207,exact counts
+4,Corbel et al,Malanville_Benin,PermaNet 3.0,PermaNet 2.0,195,138,210,147,1,washed/aged,corbel2010 corbel2010_Malanville2008 PermaNet 3.0 20 washes,195,138,210,147,exact counts
+5,Corbel et al,VDK_BurkinaFaso,PermaNet 3.0,PermaNet 2.0,329,146,463,362,0,main,P019,329,146,463,362,exact counts
+6,Corbel et al,VDK_BurkinaFaso,PermaNet 3.0,PermaNet 2.0,788,238,724,357,1,washed/aged,corbel2010 corbel2010_VK2007 PermaNet 3.0 20 washes,788,238,724,357,exact counts
+7,Corbel et al,Pitoa_Cameroon,PermaNet 3.0,PermaNet 2.0,105,87,146,137,0,main,P018,105,87,146,137,exact counts
+8,Corbel et al,Pitoa_Cameroon,PermaNet 3.0,PermaNet 2.0,310,175,163,127,1,washed/aged,corbel2010 corbel2010_Pitoa2008 PermaNet 3.0 20 washes,310,175,163,127,exact counts
+9,Ketoh et al,Kolokope_Togo,PermaNet 3.0,Yorkool,389,224,310,257,0,main,P020,389,224,310,257,exact counts
+10,Ketoh et al,Kolokope_Togo,Olyset Plus,Yorkool,389,224,304,215,0,main,P021,389,224,304,215,exact counts
+11,Ketoh et al,Kolokope_Togo,PermaNet 3.0,Yorkool,419,182,348,226,1,washed/aged,ketoh2018 ketoh2018_Kolokope2013 PermaNet 3.0 20 washes,419,182,348,226,exact counts
+12,Ketoh et al,Kolokope_Togo,Olyset Plus,Yorkool,419,182,356,206,1,washed/aged,ketoh2018 ketoh2018_Kolokope2013 Olyset Plus 20 washes,419,182,356,206,exact counts
+13,Koudou et al,Yaokoffikro_Cotedivoire,PermaNet 3.0,PermaNet 2.0,317,110,303,166,0,main,P022,317,110,303,166,exact counts
+14,Koudou et al,Yaokoffikro_Cotedivoire,PermaNet 3.0,PermaNet 2.0,281,107,313,100,1,washed/aged,koudou2011 koudou2011_Yaokoffikro2009 PermaNet 3.0 20 washes,281,107,313,100,exact counts
+15,Kweka et al,LowerMoshi_Tanzania,PermaNet 3.0,PermaNet 2.0,10,6,16,8,0,main,P023,10,6,16,8,exact counts
+16,Kweka et al,LowerMoshi_Tanzania,PermaNet 3.0,PermaNet 2.0,16,6,15,5,1,washed/aged,kweka2017 kweka2017_LowerMoshi PermaNet 3.0 20 washes,16,6,15,5,exact counts
+17,Mahande et al,Magugu_Tanzania,PermaNet 3.0,DuraNet,84,10,241,10,0,main,P024,84,10,241,10,exact counts
+18,Mahande et al,Magugu_Tanzania,PermaNet 3.0,DuraNet,257,11,169,10,1,washed/aged,mahande2018 mahande2018_magugu_2015 PermaNet 3.0 20 washes,257,11,169,10,exact counts
+19,N'Guessan et al,Akron_Benin,PermaNet 3.0,PermaNet 2.0,114,50,128,67,0,main,P033,114,50,128,67,exact counts
+20,N'Guessan et al,Akron_Benin,PermaNet 3.0,PermaNet 2.0,103,50,155,48,1,NA,NA,NA,NA,NA,NA,NA
+21,Pennetier et al,Malanville_Benin,Olyset Plus,Olyset Net,96,40,67,54,0,main,P043,96,40,67,54,exact counts
+22,Pennetier et al,Malanville_Benin,Olyset Plus,Olyset Net,124,45,101,68,1,washed/aged,pennetier2013 pennetier2013_Malanville2011 Olyset Plus 20 washes,124,45,101,68,exact counts
+23,Toe et al,VDK_BurkinaFaso,Olyset Plus,Olyset Net,1458,454,1278,685,0,main,P051,1458,454,1278,685,exact counts
+24,Toe et al,VDK_BurkinaFaso,PermaNet 3.0,PermaNet 2.0,1075,384,657,414,0,main,P052,1075,384,657,414,exact counts
+25,Toe et al,Tengrela_BurkinaFaso,Olyset Plus,Olyset Net,922,179,695,196,0,main,P049,922,179,695,196,exact counts
+26,Toe et al,Tengrela_BurkinaFaso,PermaNet 3.0,PermaNet 2.0,859,173,795,371,0,main,P050,859,173,795,371,exact counts
+27,Tungu et al,Zeneti_Tanzania,PermaNet 3.0,PermaNet 2.0,574,548,425,407,0,main,P053,574,548,425,407,exact counts
+28,Tungu et al,Zeneti_Tanzania,PermaNet 3.0,PermaNet 2.0,586,510,558,531,1,washed/aged,tungu2010 tungu2010_Zeneti2008 PermaNet 3.0 20 washes,586,510,558,531,exact counts
+29,Bayili K et al,VDK_BurkinaFaso,DawaPlus 3.0,DawaPlus 2.0,146,22,146,32,0,main,P015,1548,232,1365,296,proportions agree (sheet n = 146 placeholder)
+30,Bayili K et al,VDK_BurkinaFaso,Dawaplus 4.0,DawaPlus 2.0,146,22,146,63,0,main,P016,1548,232,846,365,proportions agree (sheet n = 146 placeholder)
+31,Bayili K et al,VDK_BurkinaFaso,DawaPlus 3.0,DawaPlus 2.0,146,24,146,26,1,washed/aged,bayili2019 bayili2019_VK_2016 DawaPlus 3.0 LN (TANA Netting) 20 washes,2155,359,1981,347,proportions agree (sheet n = 146 placeholder)
+32,Bayili K et al,VDK_BurkinaFaso,Dawaplus 4.0,DawaPlus 2.0,146,24,146,22,1,washed/aged,bayili2019 bayili2019_VK_2016 DawaPlus 4.0 LN (TANA Netting) 20 washes,2155,359,1646,253,proportions agree (sheet n = 146 placeholder)
+33,Tungu P et al,Muheza_Tanzania,DawaPlus 3.0,DawaPlus 2.0,146,26,146,39,0,NA,NA,NA,NA,NA,NA,NA
+34,Tungu P et al,Muheza_Tanzania,DawaPlus 4.0,DawaPlus 2.0,146,26,146,36,0,NA,NA,NA,NA,NA,NA,NA
+35,Tungu P et al,Muheza_Tanzania,DawaPlus 3.0,DawaPlus 2.0,146,19,146,28,1,NA,NA,NA,NA,NA,NA,NA
+36,Tungu P et al,Muheza_Tanzania,DawaPlus 4.0,DawaPlus 2.0,146,19,146,34,1,NA,NA,NA,NA,NA,NA,NA
+37,N'Guessan R et al,Mbe_Cotedivoire,Veeralin,MAGNet,506,147,366,186,0,main,P042,506,147,366,186,exact counts
+38,N'Guessan R et al,Mbe_Cotedivoire,Veeralin,MAGNet,519,90,377,144,1,washed/aged,oumbouke2019b oumbouke2019b_Mbe_2014 VEERALIN LN (VKA Polymers) 20 washes,519,90,377,144,exact counts
+39,Tungu PK et al,Muheza_Tanzania,Olyset Plus,Olyset Net,13,13,44,43,0,main,P056,13,13,44,43,exact counts
+40,Tungu PK et al,Muheza_Tanzania,Olyset Plus,Olyset Net,43,32,52,47,1,washed/aged,whopes2012olysetplus whopes2012olysetplus_Muheza_2012 Olyset Plus 20 washes,43,32,52,47,exact counts
+41,Adeogun et al,NewBussa_Nigeria,PermaNet 3.0,Olyset Net,368,144,344,252,0,main,P001,368,144,344,252,exact counts
+42,Adeogun et al,NewBussa_Nigeria,PermaNet 3.0,Olyset Net,376,104,356,246,1,washed/aged,adeogun2012 adeogun2012_NewBussa PermaNet 3.0 washed (number not given),376,104,356,246,exact counts

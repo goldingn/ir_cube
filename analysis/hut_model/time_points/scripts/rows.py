@@ -1,5 +1,6 @@
 # Hand-entered rows for time_points_primary.csv (phase 1). Values checked against the sources named in `source`.
 # fields: trial, arm_id, paper, paper_arm, species, type, product, age_years, washes, n, d_imm, d24, d72, d24_status, source, notes
+import os
 NR = None
 R = []
 def add(trial, arm_id, paper, paper_arm, species, type_, product, age, washes, n, dimm, d24, d72, st, source, notes=""):
@@ -171,7 +172,7 @@ s = ("Martin 2024 PLOS Glob Public Health: S1 Data (pgph.0002586.s002.dta) summe
      "10,11,13,15 = 36 m), nettype and netage; dead columns cumulative (gadead0/24/72, fudead0/24/72)")
 nt = "std_interceptor = new Interceptor positive control (not in arms.csv); Royal Guard arms not extracted"
 import csv
-ms = list(csv.DictReader(open('/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/time_points/work/martin_sums.csv')))
+ms = list(csv.DictReader(open(os.path.join(os.environ.get("HUT_DIR", "analysis/hut_model"), 'time_points/work/martin_sums.csv'))))
 ids = {("gambiae","12m","untreated",0):"U65",("gambiae","24m","untreated",0):"U66",("gambiae","36m","untreated",0):"U67",
        ("funestus","12m","untreated",0):"U68",("funestus","24m","untreated",0):"U69",("funestus","36m","untreated",0):"U70",
        ("gambiae","12m","interceptor",0):"D35",("gambiae","24m","interceptor",0):"D37",("gambiae","36m","interceptor",0):"D39",

@@ -1,0 +1,92 @@
+EXTRACTION BRIEF: PBO-net vs pyrethroid-only experimental hut trial (EHT) arms and their site bioassays
+(adapted from ../../joint_v2/extract/BRIEF.txt; same rules and methods, but PBO arms are extracted this time)
+
+Goal: from each assigned paper, extract (1) every hut-trial ARM that is either
+  (a) a factory-treated pyrethroid-PBO net (PermaNet 3.0, Olyset Plus, Veeralin, Tsara Boost, DuraNet Plus,
+      PBO-NET, DawaPlus 3.0/4.0, Vector Guard, Yorkool G3, YAHE 4.0, any other net with PBO), or
+  (b) a factory-treated pyrethroid-only long-lasting net (PermaNet 2.0, Olyset Net, Interceptor, DuraNet, MAGNet,
+      DawaPlus 2.0, Yorkool, Royal Sentry, ...) in the SAME trial,
+with exact counts, all wash statuses / field ages (washed and aged arms too, flagged by wash_status); and
+(2) every pyrethroid susceptibility BIOASSAY (WHO tube, WHO bottle or CDC bottle) on mosquitoes from the
+trial site, with and without PBO pre-exposure (synergist bioassays are wanted: record them with synergist "PBO 4%" etc.).
+Do not extract untreated, chlorfenapyr, pyriproxyfen or hand-treated (CTN) arms (name them in notes only). Nets with
+PBO plus another non-pyrethroid AI (e.g. MiraNet Combi = alpha-cypermethrin + pyriproxyfen + PBO): extract with
+net_class "other-PBO" and say what is in it. Do not fit or analyse anything.
+
+Sources: OPEN-ACCESS published papers, their supplements, open author manuscripts in institutional repositories
+(e.g. LSHTM Research Online, LSTM archive), open WHO reports, and open preprints only. Never paywalled or
+unpublished material. Record the source of every number (table / figure / supplement file and row).
+- Full texts already converted: /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/pbo/lit/txt/<PMCID>.txt
+  (tables appear as "TABLE ..." blocks with " | " between cells; the XML is in ../xml/<PMCID>.xml).
+  Read the whole Methods and Results.
+- Earlier extractions of the SAME papers' pyrethroid-only arms and bioassays (do not edit them; copy what is right):
+  /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v2/extract/<key>_{arms,bioassays}.csv and
+  /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/va/extract/<key>_{arms,bioassays}.csv.
+  If one exists for your paper: keep its key and trial_id values, copy its pyrethroid-only arm rows and bioassay
+  rows into your files (re-checking each number against the paper), and add the PBO arms and anything missed.
+- Supplements: curl -s -m 180 "https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/supplementaryFiles" -o <file>.zip
+  (slow; retry once if it returns HTML), or the journal's open-access page. Full-text XML for a PMCID:
+  https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML . Europe PMC search:
+  https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:<doi>&format=json&resultType=core
+  Converter for JATS XML: python3 /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/pbo/lit/search/jats2txt.py <xml>
+- Save anything you download under /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/pbo/lit/<key>/
+- pdftotext for PDFs; .docx via python (zipfile + regex on word/document.xml); .xlsx via R readxl (Rscript, one at a time).
+- If counts exist only in a figure, say so in notes (do not digitise).
+
+Rules:
+- Do NOT query the Malaria Threats Map, IR Mapper or Vector Atlas websites or APIs. Do not contact anyone.
+- Write ONLY into /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/pbo/extract/ (outputs) and
+  .../pbo/lit/<key>/ (downloads). Never write in any git repository or in joint_v2/ or va/. Nothing on GitHub.
+- Light compute only (the machine is shared with a long simulation): no model fitting, no heavy or parallel R jobs.
+- Copy numbers exactly as printed. If you derive a count (e.g. dead = round(% x n / 100)), set counts_exact to
+  FALSE and say how in notes. Never guess a value; leave it blank (NA) instead. If a table and the text (or two
+  tables) disagree, record the table value and describe the disagreement in notes ("SOURCE CONFLICT: ...").
+- Hut mortality: "dead" = immediate + delayed deaths among all females collected in the hut (room + veranda/exit
+  traps + net). Give BOTH the 24 h and the 72 h count when the paper reports both; otherwise fill only the one
+  reported and say which in notes. If the holding time is not stated, put the count in the 24 h column and say
+  "HOLDING TIME NOT STATED" in notes. Record which mosquitoes are counted (n entering/collected).
+- One arm row per trial x species (as reported separately) x net x wash status. Pooled species (e.g. An. gambiae
+  s.l.) as reported. Several sub-trials (seasons, years, rounds, sites) are separate trial_ids.
+- Wild free-flying mosquitoes only: release-recapture or lab-strain releases are NOT extracted (say so in notes).
+- Hut design: "West African", "East African", "Ifakara", "other: ..." as the paper describes or names it; host
+  human | cow; sleepers: say in notes whether volunteers slept under the nets, and anything unusual.
+  Extract Ifakara-hut and cow-baited trials too (they will be excluded later), but record the design exactly.
+- Bioassays: diagnostic dose AND intensity doses, with or without synergist, but say which (dose_multiplier,
+  synergist). n_tested and n_dead as printed; if only % and n are printed derive n_dead (counts_exact FALSE);
+  if n is not printed, leave n_tested NA and give pct_mortality. Give species, generation (F0/F1), collection
+  dates and where the mosquitoes came from. Only mosquitoes from the trial site (or a named site nearby; say
+  how far in notes). Bioassays cited from other papers: record them with the citation in notes and counts_source
+  "cited: <reference>", and say whether the cited paper is open access if you can tell.
+- Dates: YYYY-MM. Coordinates: decimal degrees as printed (coord_source "paper"); blank if not printed.
+- Note in the arm notes if the same arm (same counts) is printed in another paper you know of.
+
+OUTPUT 1: extract/<key>_arms.csv  (header exactly as below; quote text fields containing commas)
+key,first_author,pub_year,doi,trial_id,country,site,latitude,longitude,coord_source,trial_start,trial_end,hut_design,host,species,net_label,net_product,net_class,pyrethroid,insecticides,pbo_panels,wash_status,n_washes_or_months,n_total,n_dead_24h,n_dead_72h,mort_24h_pct,mort_72h_pct,counts_source,counts_exact,notes
+  net_class: pyrethroid-only | pyrethroid-PBO | other-PBO
+  pyrethroid: the net's pyrethroid, lower case (deltamethrin, permethrin, alpha-cypermethrin, ...)
+  insecticides: AI and dose as printed, e.g. "deltamethrin 4 g/kg + PBO 25 g/kg (roof)"
+  pbo_panels: all | roof only | "other: ..." (blank for pyrethroid-only). PermaNet 3.0 = roof only (deltamethrin
+    + PBO roof, deltamethrin sides); DawaPlus 3.0 = roof only; Olyset Plus, Veeralin, DuraNet Plus, Tsara Boost,
+    DawaPlus 4.0 = all panels; check what the paper says.
+  wash_status: unwashed | washed | field-aged ; n_washes_or_months e.g. "0", "20 washes", "24 months"
+  counts_source: e.g. "Table 2", "Table 3 (72 h)", "Additional file 1 Table S2 summed by arm"
+
+OUTPUT 2: extract/<key>_bioassays.csv
+key,trial_id,site,latitude,longitude,collect_start,collect_end,species,stage_generation,test,insecticide,concentration,dose_multiplier,synergist,n_tested,n_dead,pct_mortality,mortality_time_h,counts_source,counts_exact,notes
+  test: WHO tube | WHO bottle | CDC bottle; concentration as printed with unit; dose_multiplier 1 for the
+  diagnostic dose; synergist e.g. "PBO 4%" or blank. If none reported, write the header only and say so.
+
+Possible overlap with data already in hand (site, start year, net, hut n_total/n_dead at 24 h) - Churcher et al.
+2024's pyrethroid-only rows (from Nash et al. 2021):
+  GGDam (Ethiopia) 2011 PermaNet 2.0 426/247; Malanville 2008 PermaNet 2.0 243/216; Malanville 2011 Olyset 96/40;
+  VK (Burkina) 2007 PermaNet 2.0 329/146; Pitoa (Cameroon) 2008 PermaNet 2.0 105/87; Kolokope (Togo) 2013 Yorkool 389/224;
+  Yaokoffikro 2009 PermaNet 2.0 317/110; Lower Moshi 2013 PermaNet 2.0 10/6; Zeneti 2008 PermaNet 2.0 574/548;
+  Tiassale 2012 PermaNet 2.0 108/68; VK 2014 Olyset 1458/454, PermaNet 2.0 1075/384, DawaPlus 2.0 1457/424;
+  Tengrela 2014 Olyset 922/179, PermaNet 2.0 859/173, DawaPlus 2.0 626/94; Cove 2018 Olyset 937/206; Cove 2010 Olyset 3804/1228.
+For each trial, say in notes whether its pyrethroid-only arm appears to be one of these (same arm counts), or not.
+
+FINAL MESSAGE (your report to the caller, via SubagentHandback): per paper, 3-8 lines: trials and dates, arms
+found (pyrethroid-only and PBO, wash status), time points, whether counts are exact, where they came from, the
+bioassays found (test, insecticide, synergist, n, % mortality, species, generation), overlap with the rows above,
+anything odd (counts that do not match percentages, table/text conflicts, figure-only data), and the full reference
+of any source you could not obtain. Also list any OTHER PBO-vs-pyrethroid EHT you came across that is not in your list.

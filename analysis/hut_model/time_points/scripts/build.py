@@ -1,7 +1,8 @@
+import os
 import csv, sys, statistics as S
-sys.path.insert(0, '/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/time_points/scripts')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rows import R
-base = '/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/'
+base = os.environ.get("HUT_DIR", "analysis/hut_model") + "/"
 arms = {a['arm_id']: a for a in csv.DictReader(open(base + 'joint_v4/data_v5/arms.csv'))}
 out = base + 'time_points/'
 # checks against arms.csv

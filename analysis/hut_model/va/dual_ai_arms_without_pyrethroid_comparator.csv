@@ -1,0 +1,6 @@
+key,trial_id,species,net_product,wash_status,n_washes_or_months,n_total,n_dead_72h,pair_flag
+mbewe2022,mbewe2022_T1,An. arabiensis,"Interceptor G2 (BASF), new, from CRT stock (nets 114B-117B)",unwashed,0,86,43,no pyrethroid-only arm in this trial
+ogutu2024,ogutu2024_siaya,"An. funestus females (morphological ID), all collected in hut: wall, roof, floor, net, under-bed and window exit traps",PermaNet Dual,unwashed+washed (pooled),0 and 20 washes pooled (7 nets each),4481,3029,no pyrethroid-only arm in this trial
+ogutu2024,ogutu2024_siaya,"An. funestus females (morphological ID), all collected in hut: wall, roof, floor, net, under-bed and window exit traps",Interceptor G2,unwashed+washed (pooled),0 and 20 washes pooled (7 nets each),4036,2629,no pyrethroid-only arm in this trial
+syme2023b,syme2023b_T2,"An. gambiae s.l. females (wild, all hut compartments: room, veranda, under net)",Interceptor G2,unwashed,0,195,143,no pyrethroid-only arm in this trial
+syme2023b,syme2023b_T2,"An. gambiae s.l. females (wild, all hut compartments: room, veranda, under net)",PermaNet Dual,unwashed,0,164,111,no pyrethroid-only arm in this trial

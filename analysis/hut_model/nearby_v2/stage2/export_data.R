@@ -4,10 +4,11 @@
 # r_s = 0, the mean of the regions), Ethiopia a_s = b_s = 0, Churcher sites b_s = 0, and the nearby IR cube bioassays
 # at 25 km +-3 y (nearby_v2/common.R: nearby_for). Writes runpod/data/<fit>.rds for
 #   nb0 (no nearby), nb25w3 (nearby), and the same with e (use_e = 1): nb0e, nb25w3e.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5/common.R")
-S2 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/stage2"
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v5/common.R"))
+S2 <- file.path(HUT_OUT, "nearby_v2/stage2")   # writes runpod/data (Stan data)
 nbv2 <- new.env()
-sys.source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/common.R", envir = nbv2)
+sys.source(file.path(HUT, "nearby_v2/common.R"), envir = nbv2)
 opts <- modifyList(default_opts_v5, list(ell_dual = 0, phi_region = 1, data = 6))
 d <- stan_data_v5(opts)
 trials <- read_csv(file.path(DATA, "trials.csv"), show_col_types = FALSE)

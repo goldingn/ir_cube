@@ -10,7 +10,8 @@
 #   all          all of these (in-sample)
 # Writes ppc/pit_decomp.csv and ppc/pit_decomp.png; prints mean PIT and KS p by panel and component, and the fitted
 # effects of the trials holding field-aged arms. Argument: fit name in fits/ (default the free model).
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/predict.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/predict.R"))
 name <- c(commandArgs(TRUE), "pbo_free_dual_free_psi0_free")[1]
 d <- read_fit(name)
 settings <- c("none", "resistance", "background", "exposure", "exposure+arm", "trial", "all")

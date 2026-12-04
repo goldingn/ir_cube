@@ -3,8 +3,8 @@
 # files. The paper checks (work/*_checked.csv) verify and complete these; build_untreated.py assembles the output.
 # Read-only on everything outside untreated/. Run: python3 untreated/build/skeleton.py
 import csv, os, subprocess, json
-D = "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
-CK = "/home/nick/ir_cube_checks/2026-11-30_epi_impact"
+D = os.environ.get("HUT_DIR", "analysis/hut_model")
+CK = os.path.expanduser(os.environ.get("HUT_OUT", "~/ir_cube_checks/2026-11-30_epi_impact"))
 MQ = f"{CK}/nash_replicate/Mosq-Net-Efficacy/data"
 OUT = f"{D}/untreated/work/skeleton.csv"
 

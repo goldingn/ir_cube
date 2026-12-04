@@ -4,7 +4,8 @@
 # Hut counts are beta-binomial (rho_h) of the arm's size: 24 h survivors where printed, then 72 h survivors of those.
 # The PIT is of mortality at the arm's last printed timepoint. Writes ppc/pit.csv (k_bio: the population's pooled
 # bioassay mortality). Arguments: fits, each a name in fits/ or label=path to an .rds.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/predict.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/predict.R"))
 fits <- commandArgs(TRUE)
 set.seed(2026)
 k_bio <- bio %>% group_by(population) %>% summarise(k_bio = sum(D) / sum(N), .groups = "drop")

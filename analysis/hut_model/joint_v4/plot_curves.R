@@ -5,7 +5,8 @@
 # to its other pyrethroids (open); arms from populations with no bioassay are not shown. Grey lines: the 95% credible
 # interval of untreated-net mortality for a typical trial (dotted 24 h, dashed 72 h). Late deaths: the pulse H kills
 # 1 - exp(-H) by 72 h, the share H / (H + kappa) of these by 24 h. Argument: fit name in fits/, or label=path.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 arg <- commandArgs(TRUE)[1]
 name <- str_remove(arg, "=.*$")
 d <- readRDS(if (str_detect(arg, "=")) str_remove(arg, "^[^=]*=") else file.path(V4, "fits", paste0(arg, ".rds")))$draws

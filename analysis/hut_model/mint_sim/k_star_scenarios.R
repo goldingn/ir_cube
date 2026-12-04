@@ -3,8 +3,9 @@
 # reversion-only and superiority-only scenarios, their evidence-weighted mixture and Churcher et al.'s chain. k* = 1
 # means none (dual-AI nets the better buy at every k). Writes figures/k_star_<simulator>_scenarios.png.
 # Usage: Rscript k_star_scenarios.R <simulator>
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
+source(file.path(HUT, "mint_sim/common.R"))
 simulator <- commandArgs(trailingOnly = TRUE)[1]
 sets <- c(hazard = "Both (free)", hazard_reversion = "No advantage when susceptible",
           hazard_superiority = "Advantage irrespective of resistance", hazard_bma = "Evidence-weighted mixture",

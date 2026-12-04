@@ -1,6 +1,7 @@
 # Saves the Stan data of every fit to runpod/data/<range id>__<fold>.rds (fold = "full" or the held-out site), and
 # runpod/tasks.csv (fit name, data size) for launch.sh. Runs on the box.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "nearby_v2/common.R"))
 sites <- sites_tbl(); own <- own_bioassays(sites)
 rho_tbl <- own %>% distinct(insecticide, rho)
 pops_own <- own %>% distinct(population, site, year) %>% arrange(population)

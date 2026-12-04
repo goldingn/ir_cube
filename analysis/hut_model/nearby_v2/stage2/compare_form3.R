@@ -2,9 +2,10 @@
 # exp(a + b Phi^-1(k)) 2^(-A / T_pyr); PBO hazard phi eta1 (1 - k) as in the linear form; eta0 unused). Hut mortality of
 # new nets at k = 0.5, 0.9, 0.99 at typical exposure and background; a, b; the high-k pyrethroid-only arms' fitted
 # trial exposure (site + trial, log scale) and the curve at their k. Writes results/form3_*.csv.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v5/common.R"))
 DATA <- data_dir(6)
-S2 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/stage2"
+S2 <- file.path(HUT, "nearby_v2/stage2")
 sdat <- stan_data_v5(modifyList(default_opts_v5, list(phi_region = 1, data = 6)))
 arms <- read_csv(file.path(DATA, "arms.csv"), show_col_types = FALSE) %>% mutate(l = sdat$lat_a, t = sdat$trial_a)
 fits <- map(c(fit2 = "nb25w3", fit2_form3 = "nb25w3_form3"), function(n) {

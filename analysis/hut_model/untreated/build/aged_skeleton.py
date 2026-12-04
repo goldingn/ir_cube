@@ -3,8 +3,9 @@
 # (va/extract, pbo/extract), the joint_v3 trial of their unused reference arms and the reference arm ids.
 # The paper check (work/aged_checked.csv) verifies these; build_untreated.py assembles data_aged_arms.csv.
 # Run: python3 untreated/build/aged_skeleton.py
+import os
 import csv
-D = "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
+D = os.environ.get("HUT_DIR", "analysis/hut_model")
 
 def rd(p):
     with open(p, newline="", encoding="utf-8") as f:

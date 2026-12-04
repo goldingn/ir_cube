@@ -3,9 +3,10 @@
 # emulator's held-out error, the break-even k* table, the Fig. 5 test
 # render's class shares, the validation against MINT.
 # Usage: Rscript summary.R <simulator> [mode]
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
-source(file.path(mint_sim_dir, "load_runs.R"))
+source(file.path(HUT, "mint_sim/common.R"))
+source(file.path(HUT, "mint_sim", "load_runs.R"))
 args <- commandArgs(trailingOnly = TRUE)
 simulator <- args[1]
 mode <- if (length(args) > 1) args[2] else ""

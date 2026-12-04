@@ -5,15 +5,16 @@
 # ell_D H_pyr + eta_chl. Posterior mean and pointwise 95% interval. Dashed: Churcher et al.'s (2024) chain at their
 # medians, as joint_v4/plot_scenarios.R. Dotted: ratio 1.
 #   Rscript plot_ratio.R out_name fit1 [fit2 ...]   writes figures/<out_name>.png
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 args <- commandArgs(TRUE); out <- args[1]; fits <- args[-1]
 source(file.path(SV, "pyr_hazard.R"))   # pyr_h(d, k): pyrethroid hazard draws at k for any k form
 ch <- read_csv(file.path(D, "joint_v4/churcher_scenario.csv"), show_col_types = FALSE)
 lab <- c(f3a_log = "Log hazard", f3a_pow = "Power", f3a_spl = "Spline")
 vec <- function(d) { for (v in names(d)) if (length(dim(d[[v]])) == 1) d[[v]] <- as.vector(d[[v]]); d }
 cur <- map_dfr(fits, function(f) {
-  d <- vec(readRDS(file.path(SV, "fits", paste0(f, ".rds")))$draws)
+  d <- vec(readRDS(file.path(SV_OUT, "fits", paste0(f, ".rds")))$draws)
   ell_D <- if (length(d$ell_D)) d$ell_D else 1
   kg <- if (is.null(d$a_probit)) seq(0.005, 1, by = 0.005) else seq(0.005, 0.99, by = 0.005)
   map_dfr(kg, function(k) {
@@ -35,6 +36,6 @@ g <- ggplot(cur, aes(k)) +
   ylab("Dual-AI / pyrethroid-only killing, 72 h") +
   theme_classic(base_size = 10) + theme(strip.background = element_blank(), strip.text = element_text(face = "bold"),
                                         panel.spacing = unit(1.5, "lines"))
-ggsave(file.path(SV, "figures", paste0(out, ".png")), g, width = 2.2 + 2.8 * length(fits), height = 3.4, dpi = 250, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0(out, ".png")), g, width = 2.2 + 2.8 * length(fits), height = 3.4, dpi = 250, bg = "white")
 print(cur %>% filter(k %in% c(0.1, 0.5, 0.9, 0.99, 1)) %>% mutate(across(c(mean, lo, hi), ~ round(.x, 2))), n = 40)
 print(churcher %>% filter(k %in% c(0.1, 0.5, 0.9, 0.99, 1)) %>% select(k, r) %>% mutate(r = round(r, 2)))

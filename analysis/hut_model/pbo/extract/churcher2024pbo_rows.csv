@@ -1,0 +1,43 @@
+sheet_row,author,published,trial_code_dbB,site_label,orig_id,pbo_product,pyr_product,species,n1,d1,n2,d2,hut,washed,churcher51_rows,churcher51_site,churcher51_net,churcher51_bioassays
+1,Allossogbe et al,2017,3,Cove_Benin,7,PermaNet 3.0,PermaNet 2.0,An. gambiae s.l.,249,27,224,55,West,0,NA,NA,NA,NA
+2,Allossogbe et al,2017,3,Cove_Benin,7,Olyset Plus,Olyset Net,An. gambiae s.l.,371,25,317,27,West,0,NA,NA,NA,NA
+3,Corbel et al,2010,9,Malanville_Benin,14,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,243,216,214,207,West,0,2,Malanville_Benin,PermaNet 2.0,WHO deltamethrin 0.05
+4,Corbel et al,2010,9,Malanville_Benin,14,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,195,138,210,147,West,1,NA,NA,NA,NA
+5,Corbel et al,2010,10,VDK_BurkinaFaso,15,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,329,146,463,362,West,0,3,VDK_BurkinaFaso,PermaNet 2.0,WHO deltamethrin 0.05
+6,Corbel et al,2010,10,VDK_BurkinaFaso,15,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,788,238,724,357,West,1,NA,NA,NA,NA
+7,Corbel et al,2010,11,Pitoa_Cameroon,16,PermaNet 3.0,PermaNet 2.0,An. gambiae s.l.,105,87,146,137,West,0,4,Pitoa_Cameroon,PermaNet 2.0,WHO deltamethrin 0.05
+8,Corbel et al,2010,11,Pitoa_Cameroon,16,PermaNet 3.0,PermaNet 2.0,An. gambiae s.l.,310,175,163,127,West,1,NA,NA,NA,NA
+9,Ketoh et al,2018,14,Kolokope_Togo,20,PermaNet 3.0,Yorkool,An. gambiae s.l.,389,224,310,257,West,0,5;6;7,Kolokope_Togo,Yorkool,WHO permethrin 0.75; WHO deltamethrin 0.05; WHO lambdacyhalothrin 0.05
+10,Ketoh et al,2018,14,Kolokope_Togo,20,Olyset Plus,Yorkool,An. gambiae s.l.,389,224,304,215,West,0,5;6;7,Kolokope_Togo,Yorkool,WHO permethrin 0.75; WHO deltamethrin 0.05; WHO lambdacyhalothrin 0.05
+11,Ketoh et al,2018,14,Kolokope_Togo,20,PermaNet 3.0,Yorkool,An. gambiae s.l.,419,182,348,226,West,1,NA,NA,NA,NA
+12,Ketoh et al,2018,14,Kolokope_Togo,20,Olyset Plus,Yorkool,An. gambiae s.l.,419,182,356,206,West,1,NA,NA,NA,NA
+13,Koudou et al,2011,16,Yaokoffikro_Cotedivoire,23,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,317,110,303,166,West,0,8;9,Yaokoffikro_Cotedivoire,PermaNet 2.0,WHO permethrin 0.75; WHO deltamethrin 0.05
+14,Koudou et al,2011,16,Yaokoffikro_Cotedivoire,23,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,281,107,313,100,West,1,NA,NA,NA,NA
+15,Kweka et al,2017,17,Mabogini_Tanzania,24,PermaNet 3.0,PermaNet 2.0,An. gambiae s.l.,10,6,16,8,East,0,10;11,LowerMoshi_Tanzania,PermaNet 2.0,WHO permethrin 0.75; WHO deltamethrin 0.05
+16,Kweka et al,2017,17,Mabogini_Tanzania,24,PermaNet 3.0,PermaNet 2.0,An. gambiae s.l.,16,6,15,5,East,1,NA,NA,NA,NA
+17,Mahande et al,2018,18,Magugu_Tanzania,25,PermaNet 3.0,DuraNet,An. gambiae s.l.,84,10,241,10,East,0,NA,NA,NA,NA
+18,Mahande et al,2018,18,Magugu_Tanzania,25,PermaNet 3.0,DuraNet,An. gambiae s.l.,257,11,169,10,East,1,NA,NA,NA,NA
+19,N'Guessan et al,2010,23,Akron_Benin,35,PermaNet 3.0,PermaNet 2.0,An. coluzzii,114,50,128,67,West,0,NA,NA,NA,NA
+20,N'Guessan et al,2010,23,Akron_Benin,35,PermaNet 3.0,PermaNet 2.0,An. coluzzii,103,50,155,48,West,1,NA,NA,NA,NA
+21,Pennetier et al,2013,36,Malanville_Benin,59,Olyset Plus,Olyset Net,An. gambiae s.l.,96,40,67,54,West,0,28,Malanville_Benin,Olyset Net,WHO permethrin 0.75
+22,Pennetier et al,2013,36,Malanville_Benin,59,Olyset Plus,Olyset Net,An. gambiae s.l.,124,45,101,68,West,1,NA,NA,NA,NA
+23,Toe et al,2018,37,VDK_BurkinaFaso,64,Olyset Plus,Olyset Net,An. gambiae s.l.,1458,454,1278,685,West,0,31;32,VDK_BurkinaFaso,Olyset Net,WHO permethrin 0.75; WHO deltamethrin 0.05
+24,Toe et al,2018,37,VDK_BurkinaFaso,64,PermaNet 3.0,PermaNet 2.0,An. gambiae s.l.,1075,384,657,414,West,0,33;34,VDK_BurkinaFaso,PermaNet 2.0,WHO permethrin 0.75; WHO deltamethrin 0.05
+25,Toe et al,2018,38,Tengrela_BurkinaFaso,65,Olyset Plus,Olyset Net,An. gambiae s.l.,922,179,695,196,West,0,37;38,Tengrela_BurkinaFaso,Olyset Net,WHO permethrin 0.75; WHO deltamethrin 0.05
+26,Toe et al,2018,38,Tengrela_BurkinaFaso,65,PermaNet 3.0,PermaNet 2.0,An. gambiae s.l.,859,173,795,371,West,0,39;40,Tengrela_BurkinaFaso,PermaNet 2.0,WHO permethrin 0.75; WHO deltamethrin 0.05
+27,Tungu et al,2010,39,An. gambiae s.s.,66,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,574,548,425,407,East,0,41,Zeneti_Tanzania,PermaNet 2.0,WHO deltamethrin 0.05
+28,Tungu et al,2010,39,An. gambiae s.s.,66,PermaNet 3.0,PermaNet 2.0,An. gambiae s.s.,586,510,558,531,East,1,NA,NA,NA,NA
+29,Bayili K et al,2017,42,VDK_BurkinaFaso,73,DawaPlus 3.0,DawaPlus 2.0,An. coluzzii,146,22,146,32,West,0,NA,NA,NA,NA
+30,Bayili K et al,2017,42,VDK_BurkinaFaso,73,Dawaplus 4.0,DawaPlus 2.0,An. coluzzii,146,22,146,63,West,0,NA,NA,NA,NA
+31,Bayili K et al,2017,42,VDK_BurkinaFaso,73,DawaPlus 3.0,DawaPlus 2.0,An. coluzzii,146,24,146,26,West,1,NA,NA,NA,NA
+32,Bayili K et al,2017,42,VDK_BurkinaFaso,73,Dawaplus 4.0,DawaPlus 2.0,An. coluzzii,146,24,146,22,West,1,NA,NA,NA,NA
+33,Tungu P et al,2017,41,Muheza_Tanzania,74,DawaPlus 3.0,DawaPlus 2.0,An. funestus,146,26,146,39,West,0,NA,NA,NA,NA
+34,Tungu P et al,2017,41,Muheza_Tanzania,74,DawaPlus 4.0,DawaPlus 2.0,An. funestus,146,26,146,36,West,0,NA,NA,NA,NA
+35,Tungu P et al,2017,41,Muheza_Tanzania,74,DawaPlus 3.0,DawaPlus 2.0,An. funestus,146,19,146,28,West,1,NA,NA,NA,NA
+36,Tungu P et al,2017,41,Muheza_Tanzania,74,DawaPlus 4.0,DawaPlus 2.0,An. funestus,146,19,146,34,West,1,NA,NA,NA,NA
+37,N'Guessan R et al,2016,44,Mbe_Cotedivoire,75,Veeralin,MAGNet,An. gambiae s.l.,506,147,366,186,West,0,NA,NA,NA,NA
+38,N'Guessan R et al,2016,44,Mbe_Cotedivoire,75,Veeralin,MAGNet,An. gambiae s.l.,519,90,377,144,West,1,NA,NA,NA,NA
+39,Tungu PK et al,2012,55,Muheza_Tanzania,94,Olyset Plus,Olyset Net,An. gambiae s.s.,13,13,44,43,East,0,NA,NA,NA,NA
+40,Tungu PK et al,2012,55,Muheza_Tanzania,94,Olyset Plus,Olyset Net,An. gambiae s.s.,43,32,52,47,East,1,NA,NA,NA,NA
+41,Adeogun et al,2012,61,Nigeria_NewBussa,116,PermaNet 3.0,Olyset Net,An. gambiae s.s.,368,144,344,252,West,0,NA,NA,NA,NA
+42,Adeogun et al,2012,61,Nigeria_NewBussa,116,PermaNet 3.0,Olyset Net,An. gambiae s.s.,376,104,356,246,West,1,NA,NA,NA,NA

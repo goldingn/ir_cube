@@ -8,11 +8,12 @@
 #   F fits (joint_cond.stan): d24 | d72 ~ BB(d72, f); H = L72 - background.
 #   Rscript pit_dose.R s0t_log:s f3a_log:f [f3a_pow:f ...]
 # Writes results/pit_dose.csv, results/pit_dose_slope.csv, results/exposure_dose.csv.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 args <- commandArgs(TRUE)
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
-sd <- readRDS(file.path(SV, "runpod/data/f1_log.rds"))
+sd <- readRDS(file.path(SV_OUT, "runpod/data/f1_log.rds"))
 vec <- function(d) { for (v in names(d)) if (length(dim(d[[v]])) == 1) d[[v]] <- as.vector(d[[v]]); d }
 lbb <- function(x, n, p, rho) { phi <- (1 - rho) / rho; p <- pmin(pmax(p, 1e-12), 1 - 1e-12)
   lchoose(n, x) + lbeta(x + p * phi, n - x + (1 - p) * phi) - lbeta(p * phi, (1 - p) * phi) }
@@ -21,7 +22,7 @@ both <- which(sd$has24 == 1 & sd$has72 == 1)
 set.seed(7)
 res <- map_dfr(args, function(a) {
   m <- sub(":.*", "", a); kind <- sub(".*:", "", a)
-  d <- vec(readRDS(file.path(SV, "fits", paste0(m, ".rds")))$draws)
+  d <- vec(readRDS(file.path(SV_OUT, "fits", paste0(m, ".rds")))$draws)
   i <- sample(length(d$alpha), 300)
   map_dfr(both, function(r) {
     n <- arms$n[r]; x24 <- sd$x24[r]; x72 <- sd$x72[r]; d24 <- n - x24; d72 <- n - x72; j <- sd$trial_a[r]
@@ -56,21 +57,21 @@ tab <- bind_rows(
   res %>% group_by(model, group = paste0(type, ", ", age)) %>% summarise(s = ps(pit), .groups = "drop"),
   res %>% filter(!is.na(tert)) %>% group_by(model, group = paste0("within-trial H tertile: ", tert)) %>% summarise(s = ps(pit), .groups = "drop")) %>%
   pivot_wider(names_from = model, values_from = s)
-write_csv(tab, file.path(SV, "results", "pit_dose.csv")); print(tab, n = 30, width = 200)
+write_csv(tab, file.path(SV_OUT, "results", "pit_dose.csv")); print(tab, n = 30, width = 200)
 slope <- res %>% filter(!is.na(tert)) %>% group_by(model) %>%
   summarise(arms = n(), trials = n_distinct(trial),
             slope = coef(summary(lm(pit ~ cH)))[2, 1], se = coef(summary(lm(pit ~ cH)))[2, 2],
             spearman = cor(pit, cH, method = "spearman"), .groups = "drop") %>% mutate(across(where(is.double), ~ round(., 3)))
-write_csv(slope, file.path(SV, "results", "pit_dose_slope.csv")); print(slope)
+write_csv(slope, file.path(SV_OUT, "results", "pit_dose_slope.csv")); print(slope)
 # exposure by time points reported (trials with treated arms)
 tp <- ifelse(sd$has24 == 1 & sd$has72 == 1, "both", ifelse(sd$has24 == 1, "24 h only", "72 h only"))
 tr <- tibble(j = sd$trial_a, tp, treated = sd$type_a > 0) %>% filter(treated) %>% group_by(j) %>%
   summarise(rep = if (n_distinct(tp) == 1) first(tp) else "mixed", .groups = "drop")
-fits0 <- c(s0_log = file.path(D, "nearby_v2/stage2/fits/nb25w3_form3.rds"),
-           setNames(file.path(SV, "fits", paste0(sub(":.*", "", args), ".rds")), sub(":.*", "", args)))
+fits0 <- c(s0_log = file.path(HUT_OUT, "nearby_v2/stage2/fits/nb25w3_form3.rds"),
+           setNames(file.path(SV_OUT, "fits", paste0(sub(":.*", "", args), ".rds")), sub(":.*", "", args)))
 expo <- imap_dfr(fits0, function(f, m) {
   d <- vec(readRDS(f)$draws)
   LE <- as.vector(d$sigma_x) * d$z_rx[, sd$site_t] + as.vector(d$sigma_epsx) * d$z_epsx
   tr %>% mutate(logE = colMeans(LE)[j]) %>% group_by(rep) %>% summarise(trials = n(), mean_logE = round(mean(logE), 2), .groups = "drop") %>% mutate(model = m)
 }) %>% pivot_wider(names_from = model, values_from = mean_logE)
-write_csv(expo, file.path(SV, "results", "exposure_dose.csv")); print(expo)
+write_csv(expo, file.path(SV_OUT, "results", "exposure_dose.csv")); print(expo)

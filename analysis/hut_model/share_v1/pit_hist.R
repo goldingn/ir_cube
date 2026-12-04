@@ -11,13 +11,14 @@
 # instead of rho_f; with marg24 = 1 the 24 h deaths of 24 h-only arms are drawn through the unobserved 72 h deaths. The raw
 # 24 h deaths of arms with both counts (pit24) are always drawn through their 72 h deaths (the model's generative form).
 #   Rscript pit_hist.R f3a_spl      writes figures/pit_<fit>.png, results/pit_<fit>.csv and results/pit24_<fit>.csv
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse)})
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 fit <- commandArgs(TRUE)[1]
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
-sd <- readRDS(file.path(SV, "runpod/data", paste0(fit, ".rds")))
+sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
 stopifnot(all(sd$n_a == arms$n))
-d <- map(readRDS(file.path(SV, "fits", paste0(fit, ".rds")))$draws, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
+d <- map(readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
 for (v in c("sigma_f")) if (!is.null(dim(d[[v]]))) d[[v]] <- as.vector(d[[v]])
 set.seed(2026); i <- sample(nrow(d$L72), 2000); n_i <- length(i)
 tlab <- c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")
@@ -51,7 +52,7 @@ out <- map_dfr(seq_len(nrow(arms)), function(a) {
     tibble(level = level, quantity = names(r), pit = unlist(r))
   }) %>% mutate(arm = arms$arm_id[a], type = tlab[t + 1], age = if_else(arms$age_years[a] > 0, "Aged", "New"))
 })
-write_csv(out, file.path(SV, "results", paste0("pit_", fit, ".csv")))
+write_csv(out, file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")))
 # raw 24 h deaths of arms reporting both time points (new trial; drawn through their 72 h deaths), in a separate
 # pass with its own seed so the PITs above are unchanged: results/pit24_<fit>.csv
 set.seed(2027)
@@ -68,7 +69,7 @@ out24 <- map_dfr(which(tp == "both"), function(a) {
   tibble(level = "New trial", quantity = "24 h deaths (24 + 72 h arms)", pit = pit(r24(arms$n[a], m72_new, plogis(lf_new)), arms$d24[a]),
          arm = arms$arm_id[a], type = tlab[t + 1], age = if_else(arms$age_years[a] > 0, "Aged", "New"))
 })
-write_csv(out24, file.path(SV, "results", paste0("pit24_", fit, ".csv")))
+write_csv(out24, file.path(SV_OUT, "results", paste0("pit24_", fit, ".csv")))
 out <- out %>% mutate(type = factor(type, tlab), quantity = factor(quantity, c("72 h deaths", "24 h deaths given 72 h", "24 h deaths (24 h-only arms)")))
 print(out %>% group_by(level, quantity, type) %>% summarise(n = n(), mean = round(mean(pit), 2), tails_5pct = round(mean(pit < 0.05 | pit > 0.95), 2), .groups = "drop"), n = 60)
 for (lv in unique(out$level)) {
@@ -82,6 +83,6 @@ for (lv in unique(out$level)) {
     scale_x_continuous(breaks = c(0, 0.5, 1)) + labs(x = "PIT", y = "Arms", title = lv) +
     theme_classic(base_size = 9) + theme(strip.background = element_blank(), strip.text = element_text(face = "bold"),
                                          legend.position = "top")
-  ggsave(file.path(SV, "figures", paste0("pit_", fit, "_", if (lv == "New trial") "new" else "fitted", ".png")), g,
+  ggsave(file.path(SV_OUT, "figures", paste0("pit_", fit, "_", if (lv == "New trial") "new" else "fitted", ".png")), g,
          width = 7.5, height = 5.4, dpi = 220, bg = "white")
 }

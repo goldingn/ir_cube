@@ -8,8 +8,9 @@
 # has own bioassays, else posterior-mean k; d24/n), joined by a line ending at the ellipse centre.
 # F E + dashed line from the ellipse centre to the typical-trial mortality averaged over the population's k draws. Grey points; open: no own bioassay.
 #   Rscript uncert_mock.R [level]      writes figures/uncert_mock_f3a_spl.png (level as given; default 0.3)
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(patchwork)})
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "pyr_hazard.R"))
 LEVEL <- as.numeric(c(commandArgs(TRUE), 0.3)[1]); out <- if (length(commandArgs(TRUE)) > 1) commandArgs(TRUE)[2] else "uncert_mock_f3a_spl"
 DATA <- file.path(D, "joint_v4/data_v6")
@@ -19,8 +20,8 @@ bio <- read_csv(file.path(DATA, "bioassays.csv"), show_col_types = FALSE) %>%
   mutate(population = trials$population[match(trial, trials$trial)])
 k_same <- bio %>% group_by(population, insecticide) %>% summarise(k_raw = sum(D) / sum(N), .groups = "drop")
 k_any <- bio %>% group_by(population) %>% summarise(k_any = sum(D) / sum(N), .groups = "drop")
-sd <- readRDS(file.path(SV, "runpod/data/f3a_spl.rds"))
-d <- readRDS(file.path(SV, "fits/f3a_spl.rds"))$draws
+sd <- readRDS(file.path(SV_OUT, "runpod/data/f3a_spl.rds"))
+d <- readRDS(file.path(SV_OUT, "fits/f3a_spl.rds"))$draws
 d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
 pts <- arms %>% mutate(a = row_number(), lat = sd$lat_a) %>%
   filter(type == "pyrethroid", age_years == 0, !is.na(d24)) %>%
@@ -97,5 +98,5 @@ leg <- ggplot() + xlim(0, 1) + ylim(0, 1) + theme_void() +
   annotate("text", x = 0.25, y = c(0.85, 0.65, 0.45, 0.25), hjust = 0, size = 3,
            label = c("Sample mean", "Population estimate", "Sample deviation", "Population deviation"))
 g <- (pA | pB | pC | plot_spacer()) / (pD | pE | pF | leg) + plot_layout(widths = c(1, 1, 1, 0.6), axis_titles = "collect")
-ggsave(file.path(SV, "figures", paste0(out, ".png")), g, width = 12, height = 7.4, dpi = 250, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0(out, ".png")), g, width = 12, height = 7.4, dpi = 250, bg = "white")
 cat("arms", nrow(pts), "; with own bioassays", sum(pts$has_bio), "; level", LEVEL, "\n")

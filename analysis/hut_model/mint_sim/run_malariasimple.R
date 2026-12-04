@@ -3,8 +3,9 @@
 # <burn_in>.rds (skipped if present, so a rerun resumes), then all are
 # combined into results/malariasimple/runs.csv (or validation_runs.csv).
 # Usage: Rscript run_malariasimple.R [workers] [design | validation]
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
-source(file.path(mint_sim_dir, "sim_malariasimple.R"))
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "mint_sim/common.R"))
+source(file.path(HUT, "mint_sim", "sim_malariasimple.R"))
 args <- commandArgs(trailingOnly = TRUE)
 workers <- if (length(args) > 0) as.integer(args[1]) else 8
 which_design <- if (length(args) > 1) args[2] else "design"

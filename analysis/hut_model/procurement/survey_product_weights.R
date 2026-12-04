@@ -10,11 +10,12 @@
 #      (dropped if the family has none);
 #   5. weights: each product's share of its net type's nets. Pyriproxyfen dual-AI nets (Royal Guard) are reported but
 #      not part of the chlorfenapyr dual-AI type of the hut model.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-OUT <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/procurement"
-HUT <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1/products/product_index.csv"
+OUT <- file.path(HUT, "procurement")
+IDX <- file.path(HUT, "share_v1/products/product_index.csv")
 
-nets <- read_csv("~/Dropbox/github/ir_cube/data/raw/nets_by_ingredients_20240625.csv", show_col_types = FALSE) %>%
+nets <- read_csv("data/raw/nets_by_ingredients_20240625.csv", show_col_types = FALSE) %>%
   filter(between(year, 2017, 2022), net_type %in% c("ITN", "LLIN", "contradiction")) %>%
   group_by(brand = brand_reclass, ai = active_ingredient) %>% summarise(n = sum(count), .groups = "drop")
 
@@ -64,7 +65,7 @@ untyped <- x %>% filter(!is.na(family), is.na(type)) %>% group_by(family) %>% su
 w <- typed %>% left_join(untyped, by = "family") %>% group_by(family) %>%
   mutate(n = n_typed + coalesce(n_untyped, 0) * n_typed / sum(n_typed)) %>% ungroup() %>%
   group_by(type) %>% mutate(weight = n / sum(n)) %>% ungroup() %>%
-  mutate(in_huts = product %in% read_csv(HUT, show_col_types = FALSE)$product) %>%
+  mutate(in_huts = product %in% read_csv(IDX, show_col_types = FALSE)$product) %>%
   arrange(type, -weight) %>% select(type, product, family, in_huts, n_typed, n, weight)
 
 write_csv(x %>% arrange(-n), file.path(OUT, "survey_brand_map.csv"))

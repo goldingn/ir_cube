@@ -11,9 +11,10 @@
 # Writes results/<simulator>/validation_mint.csv, a summary, and
 # figures/validation_mint_<simulator>.png.
 # Usage: Rscript validate_mint.R <simulator>
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
-source(file.path(mint_sim_dir, "load_runs.R"))
+source(file.path(HUT, "mint_sim/common.R"))
+source(file.path(HUT, "mint_sim", "load_runs.R"))
 simulator <- commandArgs(trailingOnly = TRUE)[1]
 design_file <- file.path(mint_sim_dir, "results", "validation_design.csv")
 

@@ -32,17 +32,18 @@
 #   right-hand axis. Dotted: the non-deltamethrin net's posterior mean (top) and top of its hazard stack (bottom), for
 #   PBO non-deltamethrin at West and Central African sites (phi). delta from the fit (delta_k), else the value in the
 #   environment variable DELTA (default 0: no deltamethrin effect, dotted on solid).
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v5/common.R"))
 suppressMessages(library(patchwork))
 # fits without PBO arms (the k-form tests: linear, and the log-hazard sensitivity form) are drawn without the PBO
 # columns. Log-hazard form: the pyrethroid hazard exp(a + b Phi^-1(k)) 2^(-t / T_pyr), infinite at k = 1, so its
 # curves stop at k = 95%
-SV <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1"
+SV <- file.path(HUT, "share_v1")
 source(file.path(SV, "pyr_hazard.R"))   # spline_basis()
-fits <- c(f3a_log = "f3a_log", f3a_pow = "f3a_pow", f3a_spl = "f3a_spl", f3a_splT = "f3a_splT", f3a_splP = "f3a_splP", f3a_splPD = "f3a_splPD", f3a_splPY = "f3a_splPY", f3a_splPM = "f3a_splPM")
+fits <- c(f3a_log = "f3a_log", f3a_pow = "f3a_pow", f3a_spl = "f3a_spl", f3a_splT = "f3a_splT", f3a_splP = "f3a_splP", f3a_splPD = "f3a_splPD", f3a_splPY = "f3a_splPY", f3a_splPM = "f3a_splPM", f3a_splPYD = "f3a_splPYD")
 # environment HUT=1: the fit_* figures only, points shaped by hut design (results/hut_design_trials.csv; filled: own
 # bioassay, open: none), written as fit_hut_<fit>.png
-HUT <- Sys.getenv("HUT") == "1"
+HUT_FIG <- Sys.getenv("HUT") == "1"   # (HUT is the code root, paths.R)
 # PITFLAG=1: only the pyrethroid-only fit panels (fit_<fit>_pitflag.png), with red circles round the arms whose new-trial
 # PIT (results/pit_<fit>.csv, pit_hist.R) is below 0.1 or above 0.9: 72 h deaths on the 72 h and age rows, 24 h deaths
 # of 24 h-only arms on the 24 h row
@@ -56,15 +57,15 @@ PITFLAG <- Sys.getenv("PITFLAG") == "1"
 RESID <- Sys.getenv("RESID") == "1"
 source(file.path(SV, "resid_tests.R"))
 hut_lv <- c("West African", "East African", "Ifakara", "Not known")
-hut_tab <- read_csv(file.path(SV, "results/hut_design_trials.csv"), show_col_types = FALSE)
+hut_tab <- read_csv(file.path(SV_OUT, "results/hut_design_trials.csv"), show_col_types = FALSE)
 hut_of <- function(tr) factor(coalesce(hut_tab$hut_design[match(tr, hut_tab$trial)], "Not known"), hut_lv)
 hut_shapes <- c(`West African.TRUE` = 16, `West African.FALSE` = 1, `East African.TRUE` = 17, `East African.FALSE` = 2,
                 `Ifakara.TRUE` = 15, `Ifakara.FALSE` = 0, `Not known.TRUE` = 4, `Not known.FALSE` = 4)
 # argument: fits to draw (default all)
 if (length(commandArgs(TRUE))) fits <- fits[commandArgs(TRUE)]
 use_data_of_fit("x_d6")   # data_v6, as the share_v1 fits
-sd <- readRDS(file.path(SV, "runpod/data/f3a_log.rds"))   # arm order and latent indices (identical in f3a_pow)
-stopifnot(identical(sd$lat_a, readRDS(file.path(SV, "runpod/data/f3a_pow.rds"))$lat_a))
+sd <- readRDS(file.path(SV_OUT, "runpod/data/f3a_log.rds"))   # arm order and latent indices (identical in f3a_pow)
+stopifnot(identical(sd$lat_a, readRDS(file.path(SV_OUT, "runpod/data/f3a_pow.rds"))$lat_a))
 nets <- c(pyrethroid = "Pyrethroid-only", pbo_west = "PBO, West and Central", pbo_east = "PBO, East",
           dual = "Dual-AI")
 net_cols <- setNames(c("#56B1F7", "#8279BE", "#8279BE", "#AE017E"), nets)
@@ -160,10 +161,10 @@ fit_row <- function(s, points, x_scale, h = 72, join = FALSE, tests = NULL) {
                                   linewidth = 0.25)) +
     geom_linerange(data = mutate(points, ylo = qbeta(0.025, dd + 0.5, n - dd + 0.5), yhi = qbeta(0.975, dd + 0.5, n - dd + 0.5)),
                    aes(ymin = ylo, ymax = yhi), colour = grey(0.8), linewidth = 0.25) +
-    (if (HUT) geom_point(data = mutate(points, hs = paste(hut, if (k_points) has_bio else TRUE, sep = ".")),
+    (if (HUT_FIG) geom_point(data = mutate(points, hs = paste(hut, if (k_points) has_bio else TRUE, sep = ".")),
                          aes(y = m, size = n, shape = hs), colour = grey(0.35), stroke = 0.5) else
       geom_point(data = points, aes(y = m, size = n, shape = has_bio), colour = grey(0.6), fill = "white", stroke = 0.4)) +
-    (if (HUT) scale_shape_manual(values = hut_shapes, limits = names(hut_shapes), breaks = paste0(hut_lv, ".TRUE"), labels = hut_lv, name = NULL,
+    (if (HUT_FIG) scale_shape_manual(values = hut_shapes, limits = names(hut_shapes), breaks = paste0(hut_lv, ".TRUE"), labels = hut_lv, name = NULL,
                                  drop = FALSE) else
       scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none")) +
     (if ("flag" %in% names(points)) geom_point(data = filter(points, flag), aes(y = m), shape = 21, size = 4.2,
@@ -219,22 +220,22 @@ popdev_legend <- function() {
 }
 ell_draws <- function(d, i) if (length(d$ell_D) == 0) rep(1, length(i)) else as.vector(d$ell_D)[i]
 save_fig <- function(plot, name, height = 5.2, columns = 4) {
-  ggsave(file.path(SV, "figures", name), plot + plot_annotation(tag_levels = "A"),
+  ggsave(file.path(SV_OUT, "figures", name), plot + plot_annotation(tag_levels = "A"),
          width = 1.5 + 1.9 * columns, height = height, dpi = 300, bg = "white")
 }
 
 for (fit in names(fits)) {
-  pyr_form <- c(f3a_log = 3L, f3a_pow = 4L, f3a_spl = 5L, f3a_splT = 5L, f3a_splP = 5L, f3a_splPD = 5L, f3a_splPY = 5L, f3a_splPM = 5L)[[fit]]
+  pyr_form <- c(f3a_log = 3L, f3a_pow = 4L, f3a_spl = 5L, f3a_splT = 5L, f3a_splP = 5L, f3a_splPD = 5L, f3a_splPY = 5L, f3a_splPM = 5L, f3a_splPYD = 5L)[[fit]]
   drop_pbo <- FALSE
   new_all <- new_arm_table(drop_pbo)
   k_grid <- if (pyr_form == 3) seq(0, 0.99, by = 0.01) else seq(0, 1, by = 0.01)
   # the plotted nets: without PBO when the fit had no PBO arms
   keep <- function(x) if (drop_pbo) x %>% filter(!str_detect(net, "PBO")) %>% mutate(net = droplevels(net)) else x
-  d <- readRDS(file.path(SV, "fits", paste0(fits[[fit]], ".rds")))$draws
+  d <- readRDS(file.path(SV_OUT, "fits", paste0(fits[[fit]], ".rds")))$draws
   i <- round(seq(1, length(d$alpha), length.out = 1000))
   d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)   # rstan 1-d arrays to vectors
   # j_f3a_splT saved no delta_k: recovered exactly from its fitted hazards (recover_delta.R)
-  dfile <- file.path(SV, "fits", paste0(fits[[fit]], "_delta.rds"))
+  dfile <- file.path(SV_OUT, "fits", paste0(fits[[fit]], "_delta.rds"))
   if (is.null(d$delta_k) && file.exists(dfile)) d$delta_k <- readRDS(dfile)
   k_draws <- d$k[i, ]
   # unused-net pyrethroid hazard lam_k(draw, k) and PBO hazard per unit phi pbo_k(draw, k, lam) of the k form
@@ -261,7 +262,7 @@ for (fit in names(fits)) {
   h_k <- hazards(p, k_grid, 0); h_age <- hazards(p, k_age, t_grid); h_t <- hazards(p, k_behaviour, t_grid)
 
   if (PITFLAG) {
-    pit <- read_csv(file.path(SV, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+    pit <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
       filter(level == "New trial", type == "Pyrethroid-only", pit < 0.1 | pit > 0.9)
     f72 <- pit$arm[pit$quantity == "72 h deaths"]; f24 <- pit$arm[pit$quantity == "24 h deaths (24 h-only arms)"]
     print(pit %>% left_join(arms %>% select(arm = arm_id, trial, product, n, d24, d72, age_years), by = "arm") %>%
@@ -277,7 +278,7 @@ for (fit in names(fits)) {
     next
   }
   if (RESID) {
-    pit <- read_csv(file.path(SV, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+    pit <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
       filter(level == "New trial") %>% mutate(r = row_number())
     pick <- function(pts, q) pts %>% left_join(pit %>% filter(quantity %in% q) %>% select(arm_id = arm, pit, r), by = "arm_id") %>%
       mutate(flag = coalesce(pit < 0.025 | pit > 0.975, FALSE))
@@ -291,7 +292,7 @@ for (fit in names(fits)) {
                         summarise(idx = list(r), .groups = "drop") %>% complete(net, fill = list(idx = list(integer(0)))) %>%
                         mutate(row = row)) %>% filter(lengths(idx) > 0) %>% test_groups(pit$pit)
     thr <- attr(tests, "threshold")
-    write_csv(tests %>% select(row, net, n, p, fail), file.path(SV, "results", paste0("fit_resid_tests_", fit, ".csv")))
+    write_csv(tests %>% select(row, net, n, p, fail), file.path(SV_OUT, "results", paste0("fit_resid_tests_", fit, ".csv")))
     print(tests %>% select(row, net, n, p, fail) %>% mutate(p = signif(p, 2)))
     cat("min-p threshold", signif(thr, 3), "; 24 h row arms without a PIT (24 h and 72 h reported, 0 deaths by 72 h):", sum(is.na(p24$r)), "\n")
     tr <- function(rw) filter(tests, row == rw)
@@ -300,10 +301,10 @@ for (fit in names(fits)) {
       fit_row(mortality(h_age, t, "hut"), pag, x_age, join = TRUE, tests = tr("Age")) +
       plot_annotation(tag_levels = "A", caption = sprintf(paste("Red circles: new-trial PIT outside the central 95%%.\nPanel tint: KS test of the panel's",
                                                                 "PITs, orange p < 0.05, red p < %s (min-p threshold, familywise error 0.05 over 12 panels)."), fmt_p(thr)))
-    ggsave(file.path(SV, "figures", paste0("fit_resid_", fit, ".png")), g, width = 1.5 + 1.9 * 4, height = 8.2, dpi = 300, bg = "white")
+    ggsave(file.path(SV_OUT, "figures", paste0("fit_resid_", fit, ".png")), g, width = 1.5 + 1.9 * 4, height = 8.2, dpi = 300, bg = "white")
     next
   }
-  if (HUT) {
+  if (HUT_FIG) {
     save_fig(((fit_row(keep(mortality(h_k, k, "hut24")), keep(new_points(k_draws, 24) %>% mutate(hut = hut_of(trial))), x_pct, h = 24) +
                 theme(axis.title.x = element_blank())) /
                (fit_row(keep(mortality(h_k, k, "hut")), keep(new_points(k_draws, 72) %>% mutate(hut = hut_of(trial))), x_pct) + no_strips + guides(shape = "none")) /
@@ -323,7 +324,7 @@ for (fit in names(fits)) {
              paste0("fit_", fit, sfx, ".png"), height = 7.6, columns = 4 - 2 * drop_pbo)
     pd <- ((popdev_row(keep(mortality(hk, k, "hut24")), 24, dm) + theme(axis.title.x = element_blank())) /
              (popdev_row(keep(mortality(hk, k, "hut")), 72, dm) + no_strips) | popdev_legend()) + plot_layout(widths = c(4, 0.7))
-    ggsave(file.path(SV, "figures", paste0("popdev_", fit, sfx, ".png")), pd, width = 1.5 + 1.9 * 4 + 1.4, height = 5.4, dpi = 300, bg = "white")
+    ggsave(file.path(SV_OUT, "figures", paste0("popdev_", fit, sfx, ".png")), pd, width = 1.5 + 1.9 * 4 + 1.4, height = 5.4, dpi = 300, bg = "white")
   }
   cols3 <- c(`Pyrethroid-only` = "#56B1F7", `Pyrethroid-PBO` = "#8279BE", `Dual-AI` = "#AE017E")
   three <- function(h, x) {

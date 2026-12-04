@@ -6,19 +6,20 @@
 # CROSS=1: one panel, pyrethroid x region (East Africa: Tanzania, Uganda, Kenya, Ethiopia sites; West and Central Africa:
 # the rest), same layout and tests (pit_by24_cross_<fit>.png).
 #   Rscript pit_by24.R <fit>      writes figures/pit_by24_<fit>.png
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(patchwork)})
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "resid_tests.R"))
 fit <- commandArgs(TRUE)[1]
 CROSS <- Sys.getenv("CROSS") == "1"
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
 trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
-hut_tab <- read_csv(file.path(SV, "results/hut_design_trials.csv"), show_col_types = FALSE)
+hut_tab <- read_csv(file.path(SV_OUT, "results/hut_design_trials.csv"), show_col_types = FALSE)
 key <- read_csv(file.path(SV, "products/product_key.csv"), show_col_types = FALSE)
-sd <- readRDS(file.path(SV, "runpod/data", paste0(fit, ".rds")))
-kf <- colMeans(readRDS(file.path(SV, "fits", paste0(fit, ".rds")))$draws$k)
+sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
+kf <- colMeans(readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws$k)
 grp <- c("24 h + 72 h reported", "24 h only")
-x <- read_csv(file.path(SV, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+x <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(level == "New trial", type == "Pyrethroid-only") %>%
   left_join(arms %>% mutate(a = row_number()) %>% select(arm = arm_id, a, trial, pyrethroid, age_years), by = "arm") %>%
   left_join(trials %>% select(trial, site, year), by = "trial") %>%
@@ -67,7 +68,7 @@ num_panel <- function(v, lab) {
 if (CROSS) {
   g <- cat_panel("cross") + plot_annotation(title = "Pyrethroid-only", caption = sprintf(paste("Above each group: residuals, KS p.",
          "Tint: orange p < 0.05, red p < %s (min-p, familywise 0.05 over %d tests). Bar: mean over both groups."), fmt_p(thr), nrow(tests)))
-  ggsave(file.path(SV, "figures", paste0("pit_by24_cross_", fit, ".png")), g, width = 9, height = 5, dpi = 220, bg = "white")
+  ggsave(file.path(SV_OUT, "figures", paste0("pit_by24_cross_", fit, ".png")), g, width = 9, height = 5, dpi = 220, bg = "white")
   print(tests %>% select(g, rep, n, p, fail) %>% mutate(p = signif(p, 2))); cat("threshold", signif(thr, 3), "\n")
   quit(save = "no")
 }
@@ -78,5 +79,5 @@ g <- (cat_panel("pyrethroid") | num_panel("year", "Trial year") | num_panel("k",
   plot_annotation(title = "Pyrethroid-only", caption = sprintf(paste("Above each group: residuals, KS p. Tint: orange p < 0.05, red p < %s",
                                                                        "(min-p, familywise 0.05 over %d tests). Red circles: outside the central 95%%."), fmt_p(thr), nrow(tests))) &
   theme(legend.position = "bottom")
-ggsave(file.path(SV, "figures", paste0("pit_by24_", fit, ".png")), g, width = 12, height = 11, dpi = 220, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0("pit_by24_", fit, ".png")), g, width = 12, height = 11, dpi = 220, bg = "white")
 print(tests %>% select(aspect, g, rep, n, p, fail) %>% mutate(p = signif(p, 2)), n = 40); cat("threshold", signif(thr, 3), "\n")

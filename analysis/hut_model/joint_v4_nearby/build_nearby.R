@@ -12,10 +12,11 @@
 #      rows (in test_id) count too. (a) and (b) are removed; (c) is decided by hand (own_match_decisions.csv).
 #      All candidates and decisions: nearby/own_matches.csv
 #   3. write nearby/records.csv (one row per bioassay), nearby/distances.csv (bioassay x site, km <= 200)
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-NB <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4_nearby"
-V4 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4"
-IRC <- "/home/nick/Dropbox/github/ir_cube"
+NB <- file.path(HUT, "joint_v4_nearby")
+V4 <- file.path(HUT, "joint_v4")
+IRC <- "."   # the repository root (run from it)
 dir.create(file.path(NB, "nearby"), showWarnings = FALSE)
 pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")
 # IR cube modelled bioassays (its functions use paths relative to the repository)

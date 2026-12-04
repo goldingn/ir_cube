@@ -15,8 +15,9 @@
 #   trial 1 Interceptor 72 h, N'Guessan 2016 year); 14 untreated arms unchanged; 15 trials with neither arms nor
 #   bioassays removed. Anything else: rule "agent decision".
 # test_id is the review page's bioassay id (review_artifact/DB_LAYOUT.md), '+' joining tests pooled into one row.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
+D <- HUT
 v4 <- file.path(D, "joint_v4")
 out <- file.path(v4, "data_v5")
 dir.create(out, showWarnings = FALSE)
@@ -191,7 +192,7 @@ log_change("bioassays", nw$test_id, "added", NA, nd(nw$insecticide, nw$N, nw$D),
            paste0(nw$paper_id, "; flags: ", nw$flags, " (", nw$from, ")"))
 
 # rule 12: rho per insecticide
-rho <- read_csv("/home/nick/Dropbox/github/ir_cube/outputs/bioassay_rho_hierarchical.csv", show_col_types = FALSE) %>%
+rho <- read_csv("outputs/bioassay_rho_hierarchical.csv", show_col_types = FALSE) %>%
   transmute(insecticide = tolower(insecticide_type), rho)
 bioassays <- bio %>% left_join(rho, by = "insecticide") %>%
   transmute(trial, insecticide, N = as.integer(N), D = as.integer(D),

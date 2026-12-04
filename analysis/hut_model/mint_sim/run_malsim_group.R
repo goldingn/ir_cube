@@ -10,8 +10,9 @@
 # Finished branches are skipped, and the burn-in is not rerun while its state
 # file exists, so a killed job resumes where it stopped.
 # Usage: Rscript run_malsim_group.R <design.csv> <burn_in>
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
-source(file.path(mint_sim_dir, "sim_malariasimulation.R"))
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "mint_sim/common.R"))
+source(file.path(HUT, "mint_sim", "sim_malariasimulation.R"))
 args <- commandArgs(trailingOnly = TRUE)
 design <- read.csv(args[1])
 group <- design[design$burn_in == args[2], ]

@@ -10,9 +10,10 @@
 # own net type because PRs appear to have recorded Interceptor G2 under this
 # name (G2 shows up only once); the pyrethroid is alpha-cypermethrin either way.
 
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 library(tidyverse)
 
-here <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/procurement"
+here <- file.path(HUT, "procurement")
 
 raw <- read_csv(file.path(here, "raw", "pqr_transaction_summary_2026-12-03.csv"),
                 col_types = cols(.default = col_character()),

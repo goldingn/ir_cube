@@ -7,7 +7,8 @@
 # the reflected draws), with bandwidths x0.5 and x2 as a sensitivity check; Monte Carlo SE by bootstrap resamples of
 # the fit's minimum effective sample size. Compared with the stepping-stone log BFs in ml/evidence.csv (theta_D prior
 # scale 1.5). Writes ml/savage_dickey.csv and figures/savage_dickey.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 density_at_zero <- function(x, adjust = 1) {
   reflected <- c(x, -x)
   bw <- adjust * bw.nrd0(reflected)

@@ -7,7 +7,7 @@
 #   7  Sovegnon 2024 trial 1 (dual_w10): 72 h counts dropped, 24 h kept (holding die-off; Nick 2 Dec evening)
 import csv, os, shutil
 
-D = "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
+D = os.environ.get("HUT_DIR", "analysis/hut_model")
 V5, V6, TP = f"{D}/joint_v4/data_v5", f"{D}/joint_v4/data_v6", f"{D}/time_points"
 DATE = "2026-12-02"
 

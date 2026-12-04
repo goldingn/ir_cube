@@ -6,23 +6,24 @@
 # A trial is assigned only when its sources give one design. Unassigned trials keep hut_design NA; station gives the
 # design of the other trials at the same site (for information only, never used as the assignment).
 # Writes results/hut_design_trials.csv.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
 simplify <- function(x) case_when(str_detect(x, "^West African") ~ "West African", str_detect(x, "^East African") ~ "East African",
                                   str_detect(x, "Ifakara") ~ "Ifakara", str_detect(x, "^not stated") | is.na(x) ~ NA_character_,
                                   TRUE ~ "other")
-nash <- read_csv("/home/nick/ir_cube_checks/2026-11-30_epi_impact/churcher_check/data/nash2021_databaseA1_bioassay_eht.csv",
+nash <- read_csv(file.path(HUT_CHECKS, "churcher_check/data/nash2021_databaseA1_bioassay_eht.csv"),
                  show_col_types = FALSE) %>%
   distinct(Trial_code, Hut) %>% mutate(trial = paste("Nash trial", Trial_code),
                                        design = recode(Hut, East = "East African", West = "West African"))
-va <- read_csv(file.path(D, "va/dual_ai_eht_arms.csv"), show_col_types = FALSE) %>%
+va <- read_csv(file.path(HUT_OUT, "va/dual_ai_eht_arms.csv"), show_col_types = FALSE) %>%
   distinct(key, site, hut_design) %>% mutate(design = simplify(hut_design), src = "va/dual_ai_eht_arms.csv")
 keyed <- bind_rows(
   va %>% select(key, design, hut_design, src),
-  read_csv(file.path(D, "pbo/data_pbo_trials.csv"), col_types = cols(.default = "c")) %>% distinct(key, hut_design) %>%
+  read_csv(file.path(HUT_OUT, "pbo/data_pbo_trials.csv"), col_types = cols(.default = "c")) %>% distinct(key, hut_design) %>%
     mutate(design = simplify(hut_design), src = "pbo/data_pbo_trials.csv"),
-  read_csv(file.path(D, "citn/data_citn_trials.csv"), col_types = cols(.default = "c")) %>% distinct(key, hut_design) %>%
+  read_csv(file.path(HUT_OUT, "citn/data_citn_trials.csv"), col_types = cols(.default = "c")) %>% distinct(key, hut_design) %>%
     mutate(design = simplify(hut_design), src = "citn/data_citn_trials.csv"))
 papers <- read_csv(file.path(D, "time_points/time_points_primary.csv"), show_col_types = FALSE) %>%
   filter(str_detect(trial, "^dual_w")) %>% distinct(trial, key = paper)
@@ -49,6 +50,6 @@ one <- function(tr) {
 out <- trials %>% select(trial, site) %>% mutate(r = map(trial, one)) %>% unnest(r)
 station <- out %>% filter(!is.na(design)) %>% group_by(site) %>% summarise(station = paste(sort(unique(design)), collapse = "/"))
 out <- out %>% left_join(station, by = "site") %>% rename(hut_design = design)
-write_csv(out, file.path(SV, "results", "hut_design_trials.csv"))
+write_csv(out, file.path(SV_OUT, "results", "hut_design_trials.csv"))
 print(count(out, hut_design))
 print(out %>% filter(is.na(hut_design)), n = 40, width = 200)

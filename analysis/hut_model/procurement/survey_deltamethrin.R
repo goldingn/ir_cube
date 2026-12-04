@@ -4,7 +4,7 @@
 # interval treating nets as independent (no design effect, no spatial weighting). Smoother: quasibinomial GAM of the survey
 # counts on year (mgcv, k = 5), 95% interval scaled by the between-survey overdispersion.     Rscript survey_deltamethrin.R
 suppressMessages({library(tidyverse); library(mgcv)})
-d <- read_csv("/home/nick/Dropbox/github/ir_cube/data/raw/nets_by_ingredients_20240625.csv", show_col_types = FALSE) %>%
+d <- read_csv("data/raw/nets_by_ingredients_20240625.csv", show_col_types = FALSE) %>%
   filter(active_ingredient %in% c("Deltamethrin", "Permethrin", "Alpha-cypermethrin")) %>%
   group_by(surveyname, country, year) %>%
   summarise(delta = sum(count[active_ingredient == "Deltamethrin"]), n = sum(count), .groups = "drop") %>%

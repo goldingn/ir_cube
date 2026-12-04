@@ -5,7 +5,7 @@
 #   -> untreated/data_aged_arms.csv        one row per field-aged arm (ids G..., stable via build/ids_aged.csv)
 # Read-only outside untreated/. Run: python3 untreated/build/build_untreated.py
 import csv, os, sys
-D = "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
+D = os.environ.get("HUT_DIR", "analysis/hut_model")
 U = f"{D}/untreated"
 sys.path.insert(0, f"{D}/review_artifact/build")
 from papers_spec import PAPERS

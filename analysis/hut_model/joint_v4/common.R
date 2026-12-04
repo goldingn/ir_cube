@@ -1,6 +1,7 @@
 # joint_v4: Stan data from the assembled tables (data_v5/), scenario flags and fit options
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(rstan)})
-V4 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4"
+V4 <- file.path(HUT, "joint_v4")
 # model data: build_data_v5.R (all pyrethroid bioassays, shared tests as populations), built on build_data.R's tables
 DATA <- file.path(V4, "data_v5")
 pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")

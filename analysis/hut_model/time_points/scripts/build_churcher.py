@@ -1,7 +1,8 @@
 # Phase 2: Churcher 2024 compilation trials (sites churcher_*). Writes time_points_churcher.csv, bioassays_churcher.csv
 # and the combined (phase 1 + 2) rise summary.
+import os
 import csv, statistics as S
-base = '/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/'
+base = os.environ.get("HUT_DIR", "analysis/hut_model") + "/"
 T = base + 'time_points/'
 arms = list(csv.DictReader(open(base + 'joint_v4/data_v5/arms.csv')))
 trials = {t['trial']: t for t in csv.DictReader(open(base + 'joint_v4/data_v5/trials.csv'))}

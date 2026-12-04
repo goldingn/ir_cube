@@ -3,8 +3,9 @@
 # 24 h / 72 h split options. Writes runpod/data/<model>.rds, model = s<form>_<lin|log>:
 #   s0 H / (H + kappa); s1 one share; s2 share by net type; s3 s2 + aged shift; s4a s2 + delta0 by trial;
 #   s4b s3 + delta0 by trial; s2u s2 + separate treated-arm delta0_T; s2p s2 with delta0 ~ N+(0, 2). All with temper_untr = 1 (the stepping stones set every temper_* themselves).
-S2 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/stage2/runpod/data"
-OUT <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1/runpod/data"
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+S2 <- file.path(HUT_OUT, "nearby_v2/stage2/runpod/data")
+OUT <- file.path(HUT_OUT, "share_v1/runpod/data")
 # (share_form, d0_trial, d0_split, d0_prior). Added after the first round (coordinator): s2u = s2 with a separate
 # delta0_T for the treated arms' background; s2p = s2 with delta0 ~ N+(0, 2)
 forms <- list(s0 = c(0, 0, 0, 0), s1 = c(1, 0, 0, 0), s2 = c(2, 0, 0, 0), s3 = c(3, 0, 0, 0), s4a = c(2, 1, 0, 0),

@@ -12,7 +12,8 @@
 # half-life in years; passed as 365 gamman_med days, as MINT v2 probably did
 # (unlike the main design, which converts the half-life to a mean lifetime),
 # to reproduce MINT. Writes results/validation_design.csv.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "mint_sim/common.R"))
 
 scan <- read.csv(file.path(mint_sim_dir, "results",
                            "eir_range_scan_malariasimple.csv"))

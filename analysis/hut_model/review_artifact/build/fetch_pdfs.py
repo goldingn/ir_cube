@@ -4,7 +4,7 @@ import json, os, shutil, subprocess, time, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "pdf")
-CK = "/home/nick/ir_cube_checks/2026-11-30_epi_impact"
+CK = os.path.expanduser(os.environ.get("HUT_OUT", "~/ir_cube_checks/2026-11-30_epi_impact"))
 meta = json.load(open(os.path.join(HERE, "epmc_meta.json")))
 
 SPRINGER = ["asale2014", "corbel2010", "koudou2011", "kweka2017", "malima2013", "malima2008", "ngufor2014a",

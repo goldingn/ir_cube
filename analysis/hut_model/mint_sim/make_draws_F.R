@@ -10,8 +10,9 @@
 # (joint.stan's generated quantities m1_grid, m2_grid; checked against them
 # below). Writes results/draws_logistic_F.csv (draw, k, m_pyr, m_dual), the
 # format curves.R reads, so another draw set (a model average) can replace it.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
+source(file.path(HUT, "mint_sim/common.R"))
 fit <- readRDS(joint_fit_file)
 s <- rstan::extract(fit, pars = c("a", "b", "theta_0", "lambda", "m1_grid",
                                   "m2_grid"))

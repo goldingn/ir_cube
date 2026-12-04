@@ -4,8 +4,9 @@
 # figures/curves_<simulator>_draw_sets.png and
 # results/<simulator>/k_star_draw_sets.csv.
 # Usage: Rscript compare_draw_sets.R <simulator>
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
+source(file.path(HUT, "mint_sim/common.R"))
 simulator <- commandArgs(trailingOnly = TRUE)[1]
 dir <- results_dir(simulator)
 sets <- c(hazard = "", hazard_no_pbo = "_hazard_no_pbo",

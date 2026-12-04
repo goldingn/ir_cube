@@ -3,14 +3,15 @@
 # Sites named churcher_dual_* are unlocated (country "Unlocated", region "Unlocated"; the model treats them as not East).
 # DROP: comma-separated variables to leave out. Cross-validation folds by trial (all residuals of a trial in one fold).
 #   Rscript pit_tree.R <fit>
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(rpart)})
-SV <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1"; fit <- commandArgs(TRUE)[1]
+SV <- file.path(HUT, "share_v1"); fit <- commandArgs(TRUE)[1]
 key <- read_csv(file.path(SV, "products/product_key.csv"), show_col_types = FALSE)
 arms <- read_csv(file.path(SV, "../joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
 tr <- read_csv(file.path(SV, "../joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
-hut <- read_csv(file.path(SV, "results/hut_design_trials.csv"), show_col_types = FALSE)
-sd <- readRDS(file.path(SV, "runpod/data", paste0(fit, ".rds"))); kf <- colMeans(readRDS(file.path(SV, "fits", paste0(fit, ".rds")))$draws$k)
-x <- read_csv(file.path(SV, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+hut <- read_csv(file.path(SV_OUT, "results/hut_design_trials.csv"), show_col_types = FALSE)
+sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds"))); kf <- colMeans(readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws$k)
+x <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(level == "New trial", type == "Pyrethroid-only") %>%
   left_join(arms %>% mutate(a = row_number()) %>% select(arm = arm_id, a, trial, pyrethroid, age_years, n, sources), by = "arm") %>%
   left_join(tr %>% select(trial, site, year, year_imputed), by = "trial") %>%

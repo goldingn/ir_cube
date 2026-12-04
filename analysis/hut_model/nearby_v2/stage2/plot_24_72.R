@@ -5,8 +5,9 @@
 # mortality at the typical exposure and background (trial and site effects zero), posterior mean and 95% interval;
 # arms at the posterior mean of their population's bioassay mortality for the net's pyrethroid, lines its 95% interval,
 # open points populations without bioassays. Writes figures/pyr_24_72_<fit>.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5/common.R")
-S2 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/stage2"
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v5/common.R"))
+S2 <- file.path(HUT, "nearby_v2/stage2")
 args <- c(commandArgs(TRUE), "nb25w3", "pyrethroid")
 name <- args[1]; net <- args[2]                           # net type: pyrethroid or dual
 DATA <- data_dir(6)                                       # stage 2 fits are all on data_v6

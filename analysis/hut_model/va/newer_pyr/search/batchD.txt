@@ -1,0 +1,22 @@
+NOPMC Allossogbe 2017 Int J Mosq Res 4(5) "Comparative efficacy of five types of LLINs (PermaNet 3.0...)" (Nash A2 trial 3) URL ...com/pdf/2017/vol4issue5/PartA/4-3-15-460.pdf (dipterajournal.com or mosquitojournal.com)
+NOPMC Badolo 2012 J Vector Borne Dis "Experimental hut evaluation of Fendona 6SC-treated bednets and Interceptor LLNs" (A2 5) mrcindia.org/journal/issues/494234.pdf
+NOPMC Bayili 2015 IRD document "Evaluation de l'efficacite d'une moustiquaire bitraitee (Olyset Duo)" (A2 6) - journal article or grey literature?
+PMC2920241 Chandre 2010 pyrethroid plastic sheeting + LLIN (A2 8)
+NOPMC Graham 2005 Med Vet Entomol 10.1111/j.0269-283X.2005.00543.x multi-country wash resistance PermaNet (A2 13) - which countries?
+PMC4613874 Koffi 2015 Olyset Duo M'be (A2 15)
+NOPMC N'Guessan 2010 TRSTMH 104(12):758 PermaNet 3.0 (A2 23)
+PMC2831012 N'Guessan 2010 IRS or LLIN DDT-resistant (A2 24)
+NOPMC N'Guessan 2009 TMIH 10.1111/j.1365-3156.2009.02245.x chlorfenapyr (A2 25)
+PMC2725864 N'Guessan 2007 reduced efficacy ITN and IRS (A2 26)
+NOPMC N'Guessan 2001 Med Vet Entomol 10.1046/j.1365-2915.2001.00284.x Olyset after 3 years (A2 27)
+PMC3974762 Ngufor 2014 Olyset Duo PLoS One (A2 31)
+PMC3369213 Winkler 2012 ICON Maxx Cote d'Ivoire (A2 40)
+NOPMC Adeogun 2012 PermaNet 3.0 Nigeria (A2 61) - find reference
+PMC1584243 Chouaibou 2006 bifenthrin nets Cameroon (A2 62)
+PMC471558 Corbel 2004 dosage-dependent permethrin nets (A2 63)
+NOPMC Fane 2012 Acta Trop pyrethroid nets cotton vs rice Mali (A2 64-65) - two trials
+NOPMC Fanello 1999 kdr non-pyrethroid insecticides (A2 66)
+NOPMC Hougard 2003 Bull Entomol Res 10.1079/ber2003261 mixtures/mosaics (A2 68-69)
+PMC3973002 Kitau 2014 insecticide treated blanket (A2 70)
+NOPMC Kolaczinski 2000 Bull Entomol Res 10.1017/s0007485300000237 (A2 71)
+NOPMC Malima 2009 Med Vet Entomol 10.1111/j.1365-2915.2009.00837.x OP carbamate pyrethroid nets (A2 72)

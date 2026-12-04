@@ -1,0 +1,28 @@
+PMC5316163 Malima 2017 ITWL Tanzania
+PMC5606011 Oumbouke 2017 Ifakara vs West African huts
+PMC5734732 Ngufor 2017 clothianidin IRS (check for any ITN arm)
+PMC6113884 Akoton 2018 PBO nets Kpome Benin
+PMC5891933 Masalu 2018 transfluthrin sisal + LLIN
+PMC6082037 Camara 2018 IG2 M'be (in Nash A2)
+PMC6090760 Djenontin 2018 LifeNet Benin (in Nash A2)
+PMC6219078 Mahande 2018 DuraNet Tanzania (in Nash A2)
+PMC6417719 Tchakounte 2019 PermaNet 2.0 longevity funestus Cameroon
+PMC6459542 Oumbouke 2019 MiraNet MagNet M'be
+PMC6771101 Kweka 2019 MAGNet Muheza
+PMC6789023 Mugenzi 2019 CYP6P9b (check release vs wild)
+PMC6858630 Oumbouke 2019 Veeralin M'be
+PMC6927612 Bayili 2019 DawaPlus Burkina
+PMC6947962 Furnival-Adams 2020 ATSB + LLIN
+PMC6954553 Hughes 2020 delayed mortality Burkina
+PMC7073577 Menze 2020 PBO and pyrethroid-only nets funestus Cameroon
+PMC7359555 Ngufor 2020 chlorfenapyr IRS (check for any ITN arm)
+PMC7376134 Ngufor 2020 Royal Guard Cove
+PMC7692756 Mouhamadou 2020 trapping bednet
+PMC7809299 Gebremariam 2021 DuraNet Ethiopia
+PMC7842967 Syme 2021 IRS + standard LLIN Benin
+PMC7852377 Bamou 2021 Yaounde resistance (check if hut trial)
+PMC7944899 Martin 2021 PBO nets after 2 years household use Tanzania
+PMC8247218 Clegban 2021 Yahe Panda M'be
+PMC8375204 Tungu 2021 ICON Maxx household use phase III
+PMC8480073 Tungu 2021 ICON Maxx polymers
+PMC8906063 Tungu 2021 Veeralin funestus Muheza

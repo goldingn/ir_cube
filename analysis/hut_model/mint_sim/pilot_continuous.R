@@ -3,8 +3,9 @@
 # random state: they should give the same cases, if branches share the
 # burn-in's state and random numbers.
 # Usage: Rscript pilot_continuous.R <burn_in in pilot_design.csv>
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
-source(file.path(mint_sim_dir, "sim_malariasimulation.R"))
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "mint_sim/common.R"))
+source(file.path(HUT, "mint_sim", "sim_malariasimulation.R"))
 b <- commandArgs(trailingOnly = TRUE)[1]
 design <- read.csv(file.path(mint_sim_dir, "results", "pilot_design.csv"))
 g <- design[design$burn_in == b, ][1, ]

@@ -15,8 +15,9 @@
 # with its pyrethroid-only arms of the same pyrethroid (else all), pooled; row 1 at the dual-AI arm's k, vertical 95%
 # Monte Carlo interval of the ratio (independent Jeffreys Beta draws of both proportions, 10^4), row 2 with Jeffreys intervals on both axes from the pooled counts.
 #   Rscript plot_kform_panels.R      writes figures/kform_panels_mock.png
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(patchwork)})
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "pyr_hazard.R"))   # spline_basis()
 DATA <- file.path(D, "joint_v4/data_v6")
 ch <- read_csv(file.path(D, "joint_v4/churcher_scenario.csv"), show_col_types = FALSE)
@@ -25,13 +26,13 @@ labels <- c(spline = "Spline\nw = xx%", power = "Power\nw = xx%", linear = "Line
 dual_col <- "#AE017E"; pyr_col <- "#56B1F7"
 a_top <- 0.7
 top_col <- function(cl) { t <- 0.75 + 0.25 * col2rgb(cl)[, 1] / 255; rgb(t(pmin(pmax((t - (1 - a_top)) / a_top, 0), 1))) }
-sd <- readRDS(file.path(SV, "runpod/data/f3a_spl.rds"))   # arm order and latents (identical in f3a_pow, s4a_lin)
+sd <- readRDS(file.path(SV_OUT, "runpod/data/f3a_spl.rds"))   # arm order and latents (identical in f3a_pow, s4a_lin)
 k_grid <- seq(0.005, 1, by = 0.005); u_grid <- seq(0.005, 1, by = 0.005)
 
 # model curves and each fit's k draws
 fit_k <- list(); s_bg <- c()
 curves <- map_dfr(names(cols), function(m) {
-  d <- readRDS(file.path(SV, "fits", paste0(cols[[m]], ".rds")))$draws
+  d <- readRDS(file.path(SV_OUT, "fits", paste0(cols[[m]], ".rds")))$draws
   d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
   fit_k[[m]] <<- d$k
   i <- round(seq(1, length(d$alpha), length.out = 2000))
@@ -125,6 +126,6 @@ fig <- panel_row("ratio", "Relative killing effect\n(dual-AI / pyrethroid-only)"
   plot_layout(guides = "collect") +
   plot_annotation(caption = "Dashed: Churcher et al.'s chain at their medians (its posterior weight goes in the caption).") &
   theme(legend.position = "bottom")
-ggsave(file.path(SV, "figures", "kform_panels_mock.png"), fig, width = 8.6, height = 11.5, dpi = 220, bg = "white")
+ggsave(file.path(SV_OUT, "figures", "kform_panels_mock.png"), fig, width = 8.6, height = 11.5, dpi = 220, bg = "white")
 cat("background survival by column:", paste(names(s_bg), round(unlist(s_bg), 3)), "\n")
 cat("ratio points above 6:", sum(points$row == "ratio" & points$model == "spline" & points$y > 6, na.rm = TRUE), "\n")

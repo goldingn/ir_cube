@@ -17,12 +17,13 @@
 # Writes results/<simulator>/emulator.rds, emulator_validation.csv and
 # figures/emulator_validation[_<simulator>].png.
 # Usage: Rscript emulator.R <simulator>
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({
   library(tidyverse)
   library(mgcv)
 })
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
-source(file.path(mint_sim_dir, "load_runs.R"))
+source(file.path(HUT, "mint_sim/common.R"))
+source(file.path(HUT, "mint_sim", "load_runs.R"))
 simulator <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(simulator %in% c("malariasimple", "malariasimulation"))
 

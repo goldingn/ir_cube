@@ -1,12 +1,13 @@
 # share_v1: new-trial PIT residuals z = Phi^-1(PIT) (pit_hist.R) against trial year, pyrethroid-only, PBO (by region) and dual-AI arms (72 h
 # deaths, or 24 h deaths of 24 h-only arms), points coloured by: deltamethrin or not; PermaNet or not; Nash et al.
 # database or not. Lines: loess of each group (span 1).    Rscript pit_year.R f3a_spl   writes figures/pit_year_<fit>.png
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 fit <- commandArgs(TRUE)[1]
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
 trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
-x <- read_csv(file.path(SV, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+x <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(level == "New trial", type %in% c("Pyrethroid-only", "PBO", "Dual-AI"), quantity != "24 h deaths given 72 h") %>%
   left_join(arms %>% select(arm = arm_id, trial, product, pyrethroid), by = "arm") %>%
   left_join(trials %>% select(trial, site, year), by = "trial") %>%
@@ -29,4 +30,4 @@ g <- ggplot(long, aes(year, z, colour = group)) +
   coord_cartesian(ylim = c(-3.3, 3.3)) + labs(x = "Trial year", y = "PIT residual (z)") +
   theme_classic(base_size = 9) + theme(strip.background = element_blank(), strip.text = element_text(face = "bold"),
                                        legend.position = "top")
-ggsave(file.path(SV, "figures", paste0("pit_year_", fit, ".png")), g, width = 9, height = 9, dpi = 220, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0("pit_year_", fit, ".png")), g, width = 9, height = 9, dpi = 220, bg = "white")

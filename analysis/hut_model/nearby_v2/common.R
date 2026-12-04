@@ -1,7 +1,8 @@
 # nearby_v2 (stage 1, #75): shared data preparation for the bioassay-only model (nearby_v2.stan).
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-BASE <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
-OUT <- file.path(BASE, "nearby_v2")
+BASE <- HUT
+OUT <- file.path(HUT_OUT, "nearby_v2")   # outputs
 DATA <- file.path(BASE, "joint_v4", "data_v6")
 NB <- file.path(BASE, "joint_v4_nearby")
 pyrethroids <- c("deltamethrin", "permethrin", "alpha-cypermethrin", "lambda-cyhalothrin")  # first = reference (m = 0)
@@ -46,7 +47,7 @@ all_populations <- function(sites) {
 nearby_for <- function(km, window, sites) {
   if (km == 0) return(NULL)
   dist <- read_csv(file.path(NB, "nearby", "distances.csv"), show_col_types = FALSE)
-  rec <- read_csv(file.path(NB, "nearby", "records.csv"), show_col_types = FALSE)
+  rec <- read_csv(file.path(HUT_OUT, "joint_v4_nearby", "nearby", "records.csv"), show_col_types = FALSE)
   pops <- all_populations(sites)
   att <- dist %>% filter(km <= !!km, site %in% sites$site) %>% group_by(rid) %>%
     filter(km == min(km)) %>% summarise(sites = list(sort(unique(site))), km = first(km), .groups = "drop")

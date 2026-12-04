@@ -5,9 +5,10 @@
 # as the net's own killing (m_P = 0 at k = 0, so no background); our background is added on top in the scenario.
 # Least squares on the mortality scale over bioassay mortality k = 0.5%, 1%, ..., 100%. Writes
 # churcher_scenario.csv (psi0, psi1, gamma, a_C, b_C) and figures/churcher_scenario.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 suppressMessages(library(patchwork))
-repo <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/nash_replicate/Mosq-Net-Efficacy/stan model outputs"
+repo <- file.path(HUT_CHECKS, "nash_replicate/Mosq-Net-Efficacy/stan model outputs")
 ll <- rstan::extract(readRDS(file.path(repo, "log_logistic_fit.RDS")), pars = c("a", "b"))
 g2 <- rstan::extract(readRDS(file.path(repo, "ento_g2_beta_binomial_benefit_inv_link_LancetGH2024.RDS")),
                      pars = c("alpha_1", "alpha_2"))

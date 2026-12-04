@@ -7,8 +7,8 @@ import csv, json, os, re, glob, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-D = "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
-CK = "/home/nick/ir_cube_checks/2026-11-30_epi_impact"
+D = os.environ.get("HUT_DIR", "analysis/hut_model")
+CK = os.path.expanduser(os.environ.get("HUT_OUT", "~/ir_cube_checks/2026-11-30_epi_impact"))
 sys.path.insert(0, HERE)
 from papers_spec import PAPERS
 import papers_spec

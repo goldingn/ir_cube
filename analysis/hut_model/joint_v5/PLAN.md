@@ -323,3 +323,7 @@ kept) apply to the data_v7 refits.
 - Running on the box (tmux fit_f3a_splPM, fit_f3a_splPD; jobs/box_*): f3a_splPM = f3a_splP + marg24 (exact marginal over
   the unobserved d72, grid h = 0.05, error < 0.001 log-lik per arm; gradient 8.7x slower); f3a_splPD = f3a_splP + dm
   (Dirichlet-multinomial: share overdispersion 1 / (1 + phi_h m72), rho_f unused).
+- 4 Dec ~11:45 AWST: f3a_splPD (Dirichlet-multinomial) done: misfit unchanged (9 adjusted facet failures vs 7). Nick: DM is
+  more internally consistent and simpler; keep it in the running. f3a_splPM (exact marginal) killed: too slow (8.7x
+  gradient). Started f3a_splPYD = f3a_splPY (pyrethroid fixed effect, alpha-cypermethrin reference) + dm, to separate the
+  structural misfit from the error model.

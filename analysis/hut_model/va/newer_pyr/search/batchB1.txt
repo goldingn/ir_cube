@@ -1,0 +1,18 @@
+PMC8753866 Ngufor 2022 Olyset Plus vs PermaNet 3.0 Cove
+PMC8996609 Kibondo 2022 IG2 testing modality Tanzania
+PMC9025909 Tchouakui 2022 6.5kb SV fitness (check if hut trial, release vs wild)
+PMC9046380 Syme 2022 PBO nets + IRS pirimiphos Benin
+PMC9188019 Azizi 2022 SafeNet GLP Tanzania
+PMC9228255 Menze 2022 CYP6P9a/b Olyset Net huts Cameroon (check release vs wild)
+PMC9233849 Ngongang-Yipmo 2022 community bednets Cameroon (check if hut trial)
+PMC9338535 Menze 2022 Malawi resistance (check if hut trial)
+PMC9392245 Yewhalaw 2022 Ethiopia pyrethroid-only and PBO nets + IRS
+PMC9479251 Mbewe 2022 IG2 side/roof panels Moshi
+PMC9597992 Mugenzi 2022 Atatam Ghana (check if hut trial)
+PMC10382523 Syme 2023 PermaNet Dual Cove
+PMC10362717 Syme 2023 IG2 + PBO nets Cove
+PMC10463949 Tchouakui 2023 IG2 Cameroon
+PMC11144240 Hamid-Adiamoh 2024 ivermectin nettings (check)
+PMC10768102 Agumba 2024 metofluthrin spatial repellent Siaya (check for ITN arm)
+PMC10647037 Kathet 2023 3D screens semi-field huts (check)
+PMC10995533 Mouhamadou 2023 PermaNet 2.0 hybrid trapping bednet

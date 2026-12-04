@@ -50,12 +50,13 @@
 #          [hazard | hazard_no_pbo | hazard_reversion | hazard_superiority |
 #           hazard_churcher | hazard_bma | bma_both_forms | bma_logistic | F]
 #          [prevalence column]
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({
   library(tidyverse)
   library(mgcv)
 })
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
-source(file.path(mint_sim_dir, "load_runs.R"))
+source(file.path(HUT, "mint_sim/common.R"))
+source(file.path(HUT, "mint_sim", "load_runs.R"))
 args <- commandArgs(trailingOnly = TRUE)
 simulator <- args[1]
 draw_set <- if (length(args) > 1) args[2] else "hazard"

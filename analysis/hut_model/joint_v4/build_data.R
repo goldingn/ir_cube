@@ -1,7 +1,8 @@
 # joint_v4 data: joint_v3's trials, bioassays and unused treated arms (age 0), plus the untreated arms of each
 # trial and the field-aged treated arms (dual_ai/untreated/). Each hut arm once, with its 24 h and/or 72 h dead.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
+D <- HUT
 out <- file.path(D, "joint_v4")
 v3 <- read_csv(file.path(D, "joint_v3/arms.csv"), show_col_types = FALSE)
 untreated <- read_csv(file.path(D, "untreated/data_untreated_arms.csv"), show_col_types = FALSE)

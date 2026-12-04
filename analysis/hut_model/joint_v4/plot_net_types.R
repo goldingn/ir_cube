@@ -9,7 +9,8 @@
 # - Model behaviour (resistance_<fit>.png against k for new nets; age_<fit>.png against t at k = 50%): no data and no
 #   background. Top rows: proportion killed by the net, 1 - exp(-hazard), posterior mean and 95% interval. Bottom rows:
 #   posterior means of the killing hazards, stacked, with the proportion killed on the right-hand axis.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 suppressMessages(library(patchwork))
 fits <- c(free = "pbo_free_dual_free_psi0_free", advantage_only = "pbo_free_dual_superiority-only_psi0_free",
           reversion_only = "pbo_free_dual_reversion-only_psi0_free")

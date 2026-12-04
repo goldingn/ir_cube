@@ -14,7 +14,8 @@
 # Burn-ins are ordered by their Sobol index (burn_in_index): the first n of
 # each stratum are a space-filling design on their own, so a partly finished
 # run is still usable.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "mint_sim/common.R"))
 
 log_eir_ranges <- list(seasonal = log(c(0.4, 250)),
                        perennial = log(c(0.3, 130)))

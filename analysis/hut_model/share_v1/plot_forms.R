@@ -3,15 +3,16 @@
 # same axes, arms at their population's posterior mean k under the log-hazard fit (lines: 95% interval), Zeneti and
 # Mabogini arms marked. Hut mortality of new nets at k = 0.5, 0.9, 0.99, 1 for both forms.
 # Writes figures/forms_24_72_f2a.png, results/forms_hut_mortality_at_k.csv.
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
 m <- c(commandArgs(TRUE), "f2a")[1]   # share model: f2a or f3a (fits <m>_log and <m>_pow)
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"; SV <- file.path(D, "share_v1")
+D <- HUT; SV <- file.path(D, "share_v1")
 arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
 trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
-sd <- readRDS(file.path(SV, paste0("runpod/data/", m, "_log.rds")))
+sd <- readRDS(file.path(SV_OUT, paste0("runpod/data/", m, "_log.rds")))
 vec <- function(d) { for (v in names(d)) if (length(dim(d[[v]])) == 1) d[[v]] <- as.vector(d[[v]]); d }
-fits <- list(`Log hazard` = vec(readRDS(file.path(SV, paste0("fits/", m, "_log.rds")))$draws),
-             `Power` = vec(readRDS(file.path(SV, paste0("fits/", m, "_pow.rds")))$draws))
+fits <- list(`Log hazard` = vec(readRDS(file.path(SV_OUT, paste0("fits/", m, "_log.rds")))$draws),
+             `Power` = vec(readRDS(file.path(SV_OUT, paste0("fits/", m, "_pow.rds")))$draws))
 pyr_h <- function(d, k) if (!is.null(d$gamma_k)) d$eta0 + d$eta1 * k^d$gamma_k else exp(d$a_probit + d$b_probit * qnorm(k))
 pbo_k <- function(d, k) if (!is.null(d$gamma_k)) 1 - k^d$gamma_k else 1 - k
 net_lab <- c(pyrethroid = "Pyrethroid-only", dual = "Dual-AI")
@@ -44,7 +45,7 @@ g <- ggplot(cur, aes(k)) +
   scale_y_continuous(labels = scales::percent, limits = c(0, 1), expand = c(0, 0), name = "Hut mortality") +
   theme_classic(base_size = 9) + theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 9),
                                        panel.spacing = unit(1.5, "lines"), legend.position = "bottom")
-ggsave(file.path(SV, "figures", paste0("forms_24_72_", m, ".png")), g, width = 6.4, height = 6, dpi = 250, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0("forms_24_72_", m, ".png")), g, width = 6.4, height = 6, dpi = 250, bg = "white")
 fmt <- function(x) sprintf("%.2f (%.2f–%.2f)", mean(x), quantile(x, 0.025), quantile(x, 0.975))
 tab <- imap_dfr(fits, function(d, form) map_dfr(c(0.5, 0.9, 0.99, 1), function(k) {
   pyr <- pyr_h(d, k); bg <- exp(d$alpha)
@@ -56,5 +57,5 @@ tab <- imap_dfr(fits, function(d, form) map_dfr(c(0.5, 0.9, 0.99, 1), function(k
   bind_rows(imap_dfr(m24, ~ tibble(net = .y, time = "24 h", s = fmt(.x))), imap_dfr(m72, ~ tibble(net = .y, time = "72 h", s = fmt(.x)))) %>%
     mutate(k = k, form = form)
 })) %>% pivot_wider(names_from = form, values_from = s) %>% arrange(time, factor(net, unique(net)), k)
-write_csv(tab, file.path(SV, "results", paste0("forms_hut_mortality_at_k_", m, ".csv"))); print(tab, n = 50, width = 200)
+write_csv(tab, file.path(SV_OUT, "results", paste0("forms_hut_mortality_at_k_", m, ".csv"))); print(tab, n = 50, width = 200)
 if (!is.null(fits$Power$gamma_k)) cat("gamma_k", fmt(fits$Power$gamma_k), "| eta0", fmt(fits$Power$eta0), "| eta1", fmt(fits$Power$eta1), "\n")

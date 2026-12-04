@@ -1,0 +1,41 @@
+site_label,site,in_joint_v2,has_bioassay_joint_v2,in_pbo
+Cove_Benin,1,TRUE,TRUE,TRUE
+GGDam_Ethopia,2,TRUE,TRUE,TRUE
+Kolokope_Togo,3,TRUE,TRUE,TRUE
+LowerMoshi_Tanzania,4,TRUE,TRUE,TRUE
+Mabogini_Tanzania,5,TRUE,TRUE,FALSE
+Malanville_Benin,6,TRUE,TRUE,TRUE
+Muheza_Tanzania,7,TRUE,TRUE,TRUE
+Pitoa_Cameroon,8,TRUE,TRUE,TRUE
+Tengrela_BurkinaFaso,9,TRUE,TRUE,TRUE
+Tiassale_Cotedivoire,10,TRUE,TRUE,TRUE
+VDK_BurkinaFaso,11,TRUE,TRUE,TRUE
+Yaokoffikro_Cotedivoire,12,TRUE,TRUE,TRUE
+Zeneti_Tanzania,13,TRUE,TRUE,TRUE
+Mbe_Cotedivoire,14,TRUE,TRUE,TRUE
+Mibellon_Cameroon,15,TRUE,TRUE,TRUE
+ZaKpota_Benin,16,TRUE,TRUE,TRUE
+Lupiro_Tanzania,17,TRUE,TRUE,FALSE
+Welamasonga_Tanzania,18,TRUE,TRUE,TRUE
+Churcher dual-AI row 7,19,TRUE,FALSE,FALSE
+Churcher dual-AI row 10,20,TRUE,FALSE,FALSE
+Churcher dual-AI row 11,21,TRUE,FALSE,FALSE
+Churcher dual-AI row 12,22,TRUE,FALSE,FALSE
+Churcher dual-AI row 13,23,TRUE,FALSE,FALSE
+Churcher dual-AI row 14,24,TRUE,FALSE,FALSE
+Churcher dual-AI row 15,25,TRUE,FALSE,FALSE
+Churcher dual-AI row 17,26,TRUE,FALSE,FALSE
+Churcher dual-AI row 18,27,TRUE,FALSE,FALSE
+Churcher dual-AI row 19,28,TRUE,FALSE,FALSE
+Churcher dual-AI row 20,29,TRUE,FALSE,FALSE
+Churcher dual-AI row 21,30,TRUE,FALSE,FALSE
+Churcher dual-AI row 22,31,TRUE,FALSE,FALSE
+Churcher dual-AI row 23,32,TRUE,FALSE,FALSE
+Churcher dual-AI row 25,33,TRUE,FALSE,FALSE
+Misungwi_Tanzania,34,TRUE,FALSE,FALSE
+Mayuge_Uganda,35,TRUE,FALSE,TRUE
+Tiefora_BurkinaFaso,36,TRUE,FALSE,FALSE
+Elende_Cameroon,37,TRUE,FALSE,TRUE
+NewBussa_Nigeria,38,FALSE,FALSE,TRUE
+Magugu_Tanzania,39,FALSE,FALSE,TRUE
+Akron_Benin,40,FALSE,FALSE,TRUE

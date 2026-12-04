@@ -7,10 +7,13 @@
 # per 8-vCPU pod. Pod start command: bash /workspace/share_24_72/pod_run.sh <job>.
 #   runpod/launch.sh <job> <model> ...
 set -euo pipefail
-here=/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1
+# code from this repository (run from the repository root, or set HUT_DIR); Stan data and jobs in the output folder
+# (HUT_OUT, default ~/ir_cube_checks/2026-11-30_epi_impact; see ../../paths.R)
+here=$(cd "${HUT_DIR:-analysis/hut_model}/share_v1" && pwd)
+out=${HUT_OUT:-$HOME/ir_cube_checks/2026-11-30_epi_impact}/dual_ai/share_v1
 job=${1:?job}; shift
 [[ $job =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || { echo "invalid job" >&2; exit 1; }
-dir=$here/jobs/$job
+dir=$out/jobs/$job
 [ ! -e "$dir" ] || { echo "job exists: $dir" >&2; exit 1; }
 mkdir -p "$dir/data" "$dir/fits" "$dir/ml"
 cp "$here/joint_cond.stan" "$here/runpod/pod_fit_cond.R" "$here/runpod/pod_ss_cond.R" "$dir/"
@@ -20,7 +23,7 @@ cp "$here/joint_cond.stan" "$here/runpod/pod_fit_cond.R" "$here/runpod/pod_ss_co
   echo 'echo "compiled $(date -u "+%F %T UTC")"'
   for n in "$@"; do
     [[ $n =~ ^[A-Za-z0-9_]+$ ]] || { echo "invalid model $n" >&2; exit 1; }
-    cp "$here/runpod/data/$n.rds" "$dir/data/"
+    cp "$out/runpod/data/$n.rds" "$dir/data/"
     fitcmd="Rscript pod_fit_cond.R $n > run_$n.log 2>&1"
     if [ "${ML:-0}" = 1 ]; then ss="; Rscript pod_ss_cond.R $n > ss_$n.log 2>&1; echo \"ss $n exit \$? \$(date -u '+%F %T UTC')\""; else ss=""; fi
     echo "( $fitcmd; echo \"fit $n exit \$? \$(date -u '+%F %T UTC')\"$ss) &"

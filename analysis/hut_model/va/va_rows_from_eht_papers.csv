@@ -1,0 +1,65 @@
+key,va_row,source_id,doi,country,site,latitude_1,longitude_1,year_start,month_start,year_end,month_end,species,adult_data,larval_data,pheno_data,geno_data,sampling_occurrence_1,generation,test_protocol,insecticide_tested,concentration_percent,intensity_multiplier,synergist_tested,mosquitoes_tested_n,mosquitoes_dead_n,percent_mortality
+bayili2017,5231,1001284,10.1186/s12936-017-1846-4,burkina faso,vallee du kou 7,11.445,-4.374,2014,8,2014,9,gambiae complex,FALSE,TRUE,FALSE,FALSE,larvae,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tungu2021,5325,1001835,10.1186/s12936-021-03716-z,tanzania,zeneti,-5.216667,38.65,2015,11,2015,12,gambiae_s form,TRUE,FALSE,TRUE,FALSE,win exit,f1,who bioassay 2013,permethrin,0.75,NA,NA,NA,NA,46.7
+tungu2021,5326,1001835,10.1186/s12936-021-03716-z,tanzania,zeneti,-5.216667,38.65,2015,11,2015,12,funestus,TRUE,FALSE,TRUE,FALSE,win exit,f1,who bioassay 2013,permethrin,0.75,NA,NA,NA,NA,56.7
+tungu2021,5327,1001835,10.1186/s12936-021-03716-z,tanzania,zeneti,-5.216667,38.65,2015,11,2015,12,gambiae_s form,TRUE,FALSE,TRUE,FALSE,win exit,f1,who bioassay 2013,alphacypermethrin,0.05,NA,NA,NA,NA,52.7
+tungu2021,5328,1001835,10.1186/s12936-021-03716-z,tanzania,zeneti,-5.216667,38.65,2016,5,2016,7,gambiae_s form,TRUE,FALSE,TRUE,FALSE,win exit,f1,who bioassay 2013,permethrin,0.75,NA,NA,NA,NA,43
+tungu2021,5329,1001835,10.1186/s12936-021-03716-z,tanzania,zeneti,-5.216667,38.65,2016,5,2016,7,funestus,TRUE,FALSE,TRUE,FALSE,win exit,f1,who bioassay 2013,permethrin,0.75,NA,NA,NA,NA,52.6
+tungu2021,5330,1001835,10.1186/s12936-021-03716-z,tanzania,zeneti,-5.216667,38.65,2016,5,2016,7,gambiae_s form,TRUE,FALSE,TRUE,FALSE,win exit,f1,who bioassay 2013,deltamethrin,0.05,NA,NA,NA,NA,73.8
+tungu2021,5331,1001835,10.1186/s12936-021-03716-z,tanzania,zeneti,-5.216667,38.65,2016,5,2016,7,gambiae_s form,TRUE,FALSE,TRUE,FALSE,win exit,f1,who bioassay 2013,lambdacyhalothrin,0.05,NA,NA,NA,NA,50.6
+tchouakui2023,5723,1003092,10.1186/s40249-023-01132-w,cameroon,elende,3.699,11.557,2021,12,2022,1,funestus complex,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tchouakui2023,5724,1003092,10.1186/s40249-023-01132-w,cameroon,elende,3.699,11.557,2021,12,2022,1,nili complex,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tchouakui2023,5725,1003092,10.1186/s40249-023-01132-w,cameroon,elende,3.699,11.557,2021,12,2022,1,gambiae complex,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tchouakui2023,5726,1003092,10.1186/s40249-023-01132-w,cameroon,elende,3.699,11.557,2021,12,2022,1,ziemanni,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tchouakui2023,5727,1003092,10.1186/s40249-023-01132-w,cameroon,mangoum,5.485,10.589,2021,5,2021,10,gambiae complex,FALSE,TRUE,FALSE,FALSE,larvae,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tchouakui2023,5728,1003092,10.1186/s40249-023-01132-w,cameroon,nkolondom,3.955,11.493,2021,5,2021,10,gambiae complex,FALSE,TRUE,FALSE,FALSE,larvae,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tchouakui2023,5729,1003092,10.1186/s40249-023-01132-w,cameroon,elende,3.699,11.557,2021,5,2021,10,gambiae complex,FALSE,TRUE,FALSE,FALSE,larvae,NA,NA,NA,NA,NA,NA,NA,NA,NA
+tchouakui2023,5730,1003092,10.1186/s40249-023-01132-w,cameroon,gounougou,9.116,13.916,2021,5,2021,10,gambiae complex,FALSE,TRUE,FALSE,FALSE,larvae,NA,NA,NA,NA,NA,NA,NA,NA,NA
+ogutu2024,6607,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,FALSE,FALSE,larvae,NA,NA,NA,NA,NA,NA,NA,NA,NA
+ogutu2024,6608,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+ogutu2024,6609,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,alphacypermethrin,0.05,1,NA,100,NA,82
+ogutu2024,6610,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,alphacypermethrin,0.25,5,NA,100,NA,88
+ogutu2024,6611,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,alphacypermethrin,0.5,10,NA,100,NA,93
+ogutu2024,6612,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,alphacypermethrin,0.05,1,pbo,100,NA,95
+ogutu2024,6613,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,deltamethrin,0.05,1,NA,100,NA,45
+ogutu2024,6614,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,deltamethrin,0.25,5,NA,100,NA,84
+ogutu2024,6615,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,deltamethrin,0.5,10,NA,100,NA,100
+ogutu2024,6616,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,deltamethrin,0.05,1,pbo,100,NA,100
+ogutu2024,6617,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,permethrin,0.75,1,NA,100,NA,82
+ogutu2024,6618,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,permethrin,3.75,5,NA,100,NA,98
+ogutu2024,6619,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,permethrin,7.5,10,NA,100,NA,100
+ogutu2024,6620,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,permethrin,0.75,1,pbo,100,NA,99
+ogutu2024,6621,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,pirimiphos_methyl,0.25,1,NA,100,NA,100
+ogutu2024,6622,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,clothianidin,NA,1,NA,100,NA,100
+ogutu2024,6623,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,gambiae complex,FALSE,TRUE,TRUE,FALSE,larvae,f1,who bioassay 2016,chlorfenapyr,NA,1,NA,100,NA,100
+ogutu2024,6624,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,alphacypermethrin,0.05,1,NA,100,NA,45
+ogutu2024,6625,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,alphacypermethrin,0.25,5,NA,100,NA,60
+ogutu2024,6626,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,alphacypermethrin,0.5,10,NA,100,NA,94
+ogutu2024,6627,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,alphacypermethrin,0.05,1,pbo,100,NA,97
+ogutu2024,6628,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,deltamethrin,0.05,1,NA,100,NA,77
+ogutu2024,6629,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,deltamethrin,0.25,5,NA,100,NA,72
+ogutu2024,6630,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,deltamethrin,0.5,10,NA,100,NA,92
+ogutu2024,6631,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,deltamethrin,0.05,1,pbo,100,NA,97
+ogutu2024,6632,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,permethrin,0.75,1,NA,100,NA,64
+ogutu2024,6633,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,permethrin,3.75,5,NA,100,NA,94
+ogutu2024,6634,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,permethrin,7.5,10,NA,100,NA,86
+ogutu2024,6635,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,permethrin,0.75,1,pbo,100,NA,95
+ogutu2024,6636,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,pirimiphos_methyl,0.25,1,NA,100,NA,100
+ogutu2024,6637,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,clothianidin,NA,NA,NA,100,NA,100
+ogutu2024,6638,1003272,10.1186/s12936-024-05157-w,kenya,dala suna,0.035694,34.18472,2022,8,2022,10,funestus complex,TRUE,FALSE,TRUE,FALSE,hri,f1,who bioassay 2016,chlorfenapyr,NA,NA,NA,100,NA,100
+sovegnon2024,7610,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,coluzzii_gambiae_m form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,alphacypermethrin,0.05,NA,NA,122,NA,90.9
+sovegnon2024,7611,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,gambiae_s form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,alphacypermethrin,0.05,NA,NA,48,NA,93.8
+sovegnon2024,7612,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,coluzzii_gambiae_m form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,deltamethrin,0.05,NA,NA,116,NA,62.9
+sovegnon2024,7613,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,gambiae_s form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,deltamethrin,0.05,NA,NA,44,NA,56.8
+sovegnon2024,7614,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,coluzzii_gambiae_m form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,permethrin,0.75,NA,NA,114,NA,17.5
+sovegnon2024,7615,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,gambiae_s form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,permethrin,0.75,NA,NA,46,NA,28.3
+sovegnon2024,7616,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,coluzzii_gambiae_m form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,deltamethrin,0.05,NA,pbo,120,NA,100
+sovegnon2024,7617,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,gambiae_s form,FALSE,TRUE,TRUE,FALSE,larvae,f0,who bioassay 2016,deltamethrin,0.05,NA,pbo,40,NA,100
+sovegnon2024,7618,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,coluzzii_gambiae_m form,FALSE,TRUE,TRUE,FALSE,larvae,f0,cdc bottle bioassay,chlorfenapyr,NA,NA,NA,48,NA,100
+sovegnon2024,7619,1003360,10.1186/s13071-024-06372-9,benin,za?kpota,7.1829,2.2876,2021,7,2021,9,gambiae_s form,FALSE,TRUE,TRUE,FALSE,larvae,f0,cdc bottle bioassay,chlorfenapyr,NA,NA,NA,52,NA,98.07
+syme2025,8020,1003465,10.1186/s13071-025-06743-w,benin,cove,7.134,2.447,2023,5,2023,7,gambiae complex,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+agbevo2024,8052,1003475,10.1186/s12936-024-05199-0,benin,cove,7.233,2.3,2020,3,2023,3,gambiae complex,TRUE,FALSE,FALSE,FALSE,hbn_in,NA,NA,NA,NA,NA,NA,NA,NA,NA
+martin2024a,10432,1003893,10.1371/journal.pgph.0002586,tanzania,welamasonga,-2.5779,33.1195,2020,NA,2022,NA,gambiae complex,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+martin2024a,10433,1003893,10.1371/journal.pgph.0002586,tanzania,welamasonga,-2.5779,33.1195,2020,NA,2022,NA,funestus complex,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+martin2024a,10434,1003893,10.1371/journal.pgph.0002586,tanzania,welamasonga,-2.5779,33.1195,2020,NA,2022,NA,gambiae_s form,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA
+martin2024a,10435,1003893,10.1371/journal.pgph.0002586,tanzania,welamasonga,-2.5779,33.1195,2020,NA,2022,NA,arabiensis,TRUE,FALSE,FALSE,FALSE,hri,NA,NA,NA,NA,NA,NA,NA,NA,NA

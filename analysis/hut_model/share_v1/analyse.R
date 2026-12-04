@@ -9,17 +9,18 @@
 #                                 effects new), summaries printed
 #   results/hut_mortality_at_k.csv new nets at k = 0.5, 0.9, 0.99, typical exposure and background
 #   Rscript analyse.R <best model>   (the k table compares it with S0 of the same k form)
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(patchwork)})
-D <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai"
-SV <- file.path(D, "share_v1"); S2 <- file.path(D, "nearby_v2/stage2")
+D <- HUT
+SV <- file.path(D, "share_v1"); S2 <- file.path(HUT_OUT, "nearby_v2/stage2")
 DATA <- file.path(D, "joint_v4/data_v6")
 best <- c(commandArgs(TRUE), "s3_log")[1]
 arms <- read_csv(file.path(DATA, "arms.csv"), show_col_types = FALSE)
-sd0 <- readRDS(file.path(SV, "runpod/data/s0_lin.rds"))
+sd0 <- readRDS(file.path(SV_OUT, "runpod/data/s0_lin.rds"))
 stopifnot(all(sd0$n_a == arms$n), nrow(arms) == sd0$A)
 models <- c(outer(c("s0", "s1", "s2", "s3", "s4a", "s4b", "s2u", "s2p"), c("lin", "log"), paste, sep = "_"))
 fit_file <- function(m) if (m == "s0_lin") file.path(S2, "fits/nb25w3.rds") else if (m == "s0_log")
-  file.path(S2, "fits/nb25w3_form3.rds") else file.path(SV, "fits", paste0(m, ".rds"))
+  file.path(S2, "fits/nb25w3_form3.rds") else file.path(SV_OUT, "fits", paste0(m, ".rds"))
 models <- models[file.exists(map_chr(models, fit_file))]
 label <- function(m) paste0(c(s0 = "S0 H/(H+κ)", s1 = "S1 one share", s2 = "S2 share by type", s3 = "S3 type + aged",
                               s4a = "S4a S2 + δ0 by trial", s4b = "S4b S3 + δ0 by trial",
@@ -48,17 +49,17 @@ share <- function(d, t, aged, H) {
 
 # (1) evidence and diagnostics
 ml <- map_dfr(models, function(m) {
-  f <- file.path(SV, "ml", paste0(m, ".csv"))
+  f <- file.path(SV_OUT, "ml", paste0(m, ".csv"))
   if (file.exists(f)) read_csv(f, show_col_types = FALSE) else NULL
 })
 if (nrow(ml) > 0) {
   ml <- ml %>% mutate(form = sub("_.*", "", model), k_form = sub(".*_", "", model)) %>%
     group_by(k_form) %>% mutate(delta_vs_s0 = log_ml - log_ml[form == "s0"][1]) %>% ungroup()
-  write_csv(ml %>% mutate(across(where(is.double), ~ round(., 2))), file.path(SV, "results", "evidence.csv"))
+  write_csv(ml %>% mutate(across(where(is.double), ~ round(., 2))), file.path(SV_OUT, "results", "evidence.csv"))
   print(ml %>% select(model, log_ml, se, delta_vs_s0, min_ess, divergent, max_rhat_ll, minutes), width = 200)
 }
 diag <- imap_dfr(fits, ~ as_tibble(.x$diag) %>% mutate(model = .y))
-write_csv(diag, file.path(SV, "results", "diagnostics.csv")); print(diag)
+write_csv(diag, file.path(SV_OUT, "results", "diagnostics.csv")); print(diag)
 pars <- imap_dfr(fits, function(d, m) {
   v <- list(kappa = d$kappa, gamma_aged = d$gamma_aged, sigma_d0 = d$sigma_d0, delta0 = d$delta0, delta0_T = d$delta0_T,
             `1/(1+delta0)` = 1 / (1 + d$delta0), eta0 = d$eta0, eta1 = d$eta1, a = d$a_probit, b = d$b_probit,
@@ -68,7 +69,7 @@ pars <- imap_dfr(fits, function(d, m) {
   v <- v[!map_lgl(v, is.null)]
   tibble(model = m, par = names(v), s = map_chr(v, fmt))
 }) %>% pivot_wider(names_from = model, values_from = s)
-write_csv(pars, file.path(SV, "results", "parameters.csv")); print(pars, n = 40, width = 250)
+write_csv(pars, file.path(SV_OUT, "results", "parameters.csv")); print(pars, n = 40, width = 250)
 
 # (2a) 2 x 2 figures
 new_arms <- arms %>% mutate(lat = sd0$lat_a, has_bio = lat %in% sd0$lat_b) %>% filter(type %in% c("pyrethroid", "dual"), age_years == 0)
@@ -103,13 +104,13 @@ plot_2x2 <- function(m) {
     ggtitle(label(m)) + theme_classic(base_size = 9) +
     theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 9),
           panel.spacing = unit(1.5, "lines"), plot.title = element_text(size = 9))
-  ggsave(file.path(SV, "figures", paste0("net_24_72_", m, ".png")), g, width = 6.4, height = 5.6, dpi = 250, bg = "white")
+  ggsave(file.path(SV_OUT, "figures", paste0("net_24_72_", m, ".png")), g, width = 6.4, height = 5.6, dpi = 250, bg = "white")
 }
 walk(models, plot_2x2)
 
 # (2b) share dead by 24 h: data (Abbott-corrected against the trial's untreated arms, late_deaths/share_24_72.R;
 # arms with corrected 72 h mortality >= 10%) vs each model; untreated arms: d24 / d72 vs the model's 1 / (1 + delta0)
-sh <- read_csv(file.path(D, "late_deaths/share_24_72.csv"), show_col_types = FALSE) %>% filter(c72 >= 0.1) %>%
+sh <- read_csv(file.path(HUT_OUT, "late_deaths/share_24_72.csv"), show_col_types = FALSE) %>% filter(c72 >= 0.1) %>%
   mutate(type = factor(type, c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")))
 un <- arms %>% filter(type == "untreated", !is.na(d24), !is.na(d72), d72 > 0) %>%
   transmute(type = factor("Untreated", levels(sh$type)), age = "New", c72 = d72 / n, f = d24 / d72, n)
@@ -141,7 +142,7 @@ gs <- ggplot(shd, aes(c72, f)) + geom_hline(yintercept = 1, colour = grey(0.85))
   ylab("Share of 72 h deaths dead by 24 h") + theme_classic(base_size = 9) +
   theme(strip.background = element_blank(), strip.text = element_text(face = "bold"), legend.position = "bottom",
         legend.box = "vertical") + guides(colour = guide_legend(nrow = 2))
-ggsave(file.path(SV, "figures", "share_24h.png"), gs, width = 9, height = 5.4, dpi = 250, bg = "white")
+ggsave(file.path(SV_OUT, "figures", "share_24h.png"), gs, width = 9, height = 5.4, dpi = 250, bg = "white")
 # pooled observed vs fitted shares per type x age (observed pooled over arms, weights c72 n)
 obs_pool <- shd %>% group_by(type, age) %>% summarise(arms = n(), observed = sum(f * c72 * n) / sum(c72 * n), .groups = "drop")
 # fitted: each model's share at each arm's own corrected 72 h mortality (H = -log(1 - c72)), pooled with the same weights
@@ -153,7 +154,7 @@ fit_pool <- map_dfr(mods_fig, function(m) {
     mutate(model = label(m))
 }) %>% pivot_wider(names_from = model, values_from = s)
 pool_tbl <- left_join(obs_pool, fit_pool, by = c("type", "age"))
-write_csv(pool_tbl, file.path(SV, "results", "share_by_type_age.csv")); print(pool_tbl, width = 300)
+write_csv(pool_tbl, file.path(SV_OUT, "results", "share_by_type_age.csv")); print(pool_tbl, width = 300)
 
 # (3) within-trial PITs
 rbb <- function(n, p, rho) { phi <- (1 - rho) / rho; p <- pmin(pmax(p, 1e-12), 1 - 1e-12); rbinom(length(p), n, rbeta(length(p), p * phi, (1 - p) * phi)) }
@@ -191,7 +192,7 @@ pit_all <- imap_dfr(fits, function(d, m) {
            pit_last = pit(xl, x_last[a]), pit_24 = p24)
   })
 })
-write_csv(pit_all, file.path(SV, "results", "pit_within_trial.csv"))
+write_csv(pit_all, file.path(SV_OUT, "results", "pit_within_trial.csv"))
 ps <- function(x) sprintf("%.2f (%.2f)", mean(x), mean(x < 0.025 | x > 0.975))
 pit_tbl <- bind_rows(
   pit_all %>% filter(type != "untreated") %>% group_by(model, group = paste("Last printed:", type)) %>% summarise(n = n(), s = ps(pit_last), .groups = "drop"),
@@ -201,7 +202,7 @@ pit_tbl <- bind_rows(
   pit_all %>% filter(type == "untreated", timepoints == "Both") %>% group_by(model, group = "Untreated both: 72 h | 24 h") %>% summarise(n = n(), s = ps(pit_last), .groups = "drop"),
   pit_all %>% filter(type == "untreated", timepoints == "Both") %>% group_by(model, group = "Untreated both: 24 h") %>% summarise(n = n(), s = ps(pit_24), .groups = "drop")) %>%
   pivot_wider(names_from = model, values_from = s)
-write_csv(pit_tbl, file.path(SV, "results", "pit_summary.csv")); print(pit_tbl, n = 40, width = 300)
+write_csv(pit_tbl, file.path(SV_OUT, "results", "pit_summary.csv")); print(pit_tbl, n = 40, width = 300)
 
 # (4) hut mortality of new nets at fixed k: best vs S0 of the same k form
 cmp <- unique(c(best, paste0("s0_", sub(".*_", "", best))))
@@ -220,4 +221,4 @@ cur <- map_dfr(cmp, function(m) {
       mutate(k = k, model = m)
   })
 }) %>% pivot_wider(names_from = model, values_from = s) %>% arrange(time, factor(net, unique(net)), k)
-write_csv(cur, file.path(SV, "results", "hut_mortality_at_k.csv")); print(cur, n = 40, width = 250)
+write_csv(cur, file.path(SV_OUT, "results", "hut_mortality_at_k.csv")); print(cur, n = 40, width = 250)

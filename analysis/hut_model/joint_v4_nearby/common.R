@@ -3,9 +3,10 @@
 #   nearby_km      radius around each hut site (0: no nearby bioassays, the joint_v4 model)
 #   nearby_window  1: only bioassays within +-1 year of an attached population's year; 0: all years
 #   loc_slope      1: each nearby location also has its own time slope around the populations' trend
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(rstan)})
-V4 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4"   # read only
-NB <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4_nearby"
+V4 <- file.path(HUT, "joint_v4")   # read only
+NB <- file.path(HUT, "joint_v4_nearby")
 DATA <- file.path(V4, "data_v5")
 pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")
 scenario_flags <- function(s) switch(s, "reversion-only" = c(theta = 0, lambda = 1),
@@ -39,7 +40,7 @@ populations <- function() {
 nearby_records <- function(opts) {
   pops <- populations()
   dist <- read_csv(file.path(NB, "nearby", "distances.csv"), show_col_types = FALSE)   # record x site, <= 200 km
-  rec <- read_csv(file.path(NB, "nearby", "records.csv"), show_col_types = FALSE)
+  rec <- read_csv(file.path(HUT_OUT, "joint_v4_nearby", "nearby", "records.csv"), show_col_types = FALSE)
   cand <- dist %>% filter(km <= opts$nearby_km) %>%
     inner_join(rec %>% select(rid, year), by = "rid") %>%
     inner_join(pops %>% rename(pop_year = year), by = "site", relationship = "many-to-many") %>%

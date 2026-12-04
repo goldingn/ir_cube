@@ -1,0 +1,26 @@
+site_label,pattern,latitude,longitude,coord_source
+Cove_Benin,Cov[eéè],7.2333,2.3,printed 7°14'N 2°18'E in N'Guessan 2016 and Syme 2023 (joint_v2 trial_fixes)
+Akron_Benin,Akron,6.5,2.7833,printed 6°30'N 2°47'E in Pennetier 2013 (churcher_check/data/trial_site_details.csv)
+Malanville_Benin,Malanville,11.87,3.38,"printed '11°87N; 03°38E' [sic] in Corbel 2010 and Pennetier 2013, read as decimal degrees"
+ZaKpota_Benin,Za.?Kpota,NA,NA,from the paper if printed
+Tengrela_BurkinaFaso,Tengrela,NA,NA,from the paper if printed
+VDK_BurkinaFaso,Vall.e du Kou|Valley du Kou|\bVK[0-9]?\b,11.4,-4.4167,"printed 11°24'N 4°25'W (VK5, Ngufor 2014 PLoS One) / 4°24'W (VK7, Bayili 2017)"
+Pitoa_Cameroon,Pitoa,9.35,13.5167,printed 9°21'N 13°31'E in Corbel 2010
+Mibellon_Cameroon,Mibellon,6.7667,NA,"latitude printed 6°46'N in Menze 2018; longitude printed '11°70'E' [sic], left blank"
+Elende_Cameroon,Elende,NA,NA,from the paper if printed
+Kolokope_Togo,Kolokop,7.8,1.3,printed 07°47'59'N 01°18'00E in Ketoh 2018
+Yaokoffikro_Cotedivoire,Yaokoffikro,NA,NA,not printed in Koudou 2011
+Tiassale_Cotedivoire,Tiassal,5.9,-4.8333,printed 5°54'N 4°50'W in Ngufor 2014 Malar J and Zahouli 2023 (joint_v2 trial_fixes)
+Mbe_Cotedivoire,M.?B[eé]\b,NA,NA,from the paper if printed
+Sakassou_Cotedivoire,Sakassou,NA,NA,from the paper if printed
+Zeneti_Tanzania,Zenet,-5.2167,38.65,"printed 5°13'S 38°39'E in Malima 2008/2013, Tungu 2010"
+Muheza_Tanzania,Muheza,-5.2167,38.65,"Zeneti station (Muheza district), as Zeneti_Tanzania"
+LowerMoshi_Tanzania,Mabogini|Lower Moshi|Pasua,-3.3667,37.3167,printed 3°22'S 37°19'E for the Lower Moshi KCMUCo station (Oxborough 2013)
+Magugu_Tanzania,Magugu,NA,NA,from the paper if printed
+Welamasonga_Tanzania,Welamasonga|\bMagu\b,NA,NA,joint_v2 label for Martin 2024a (Magu district); from the paper if printed
+Misungwi_Tanzania,Misungwi|Mwagagala,-3.0731,32.9888,Martin 2026 prints Mwagagala -3.0731 32.9888 (joint_v2 label for Lissenden 2025 NIMR)
+Lupiro_Tanzania,Lupir[oa],-8.3841,36.6729,printed -8.38412 36.67289 in Machange 2024 (joint_v2 label)
+Mayuge_Uganda,Mayuge|Kigandalo,NA,NA,from the paper if printed
+GGDam_Ethopia,Gilgel|Gibe|Asendabo,7.8,37.25,"region 7°42'50''-7°53'50''N, 37°11'22''-37°20'36''E printed in Asale 2014 (midpoint); label spelled as Churcher's"
+NewBussa_Nigeria,New.?Bussa,NA,NA,not printed
+Siaya_Kenya,Siaya|Dala Suna,NA,NA,from the paper if printed

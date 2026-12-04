@@ -8,7 +8,8 @@
 # trial correlation the model implies. Per panel p = share of replicates with a KS distance at least the data's.
 # Familywise (Westfall-Young single-step min-p): adjusted p of a panel = share of replicates whose smallest panel p
 # is at most that panel's p. Arguments: fits, each a name in fits/ or label=path.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/predict.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/predict.R"))
 fits <- commandArgs(TRUE)
 set.seed(2026)
 B <- 2000

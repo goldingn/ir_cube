@@ -1,0 +1,13 @@
+key,trial_id,reason
+whopes2012olysetplus,whopes2012olysetplus_Malanville_2011,"duplicate: the same trial as pennetier2013 (Malanville 2011), which gives counts; the WHOPES report gives % only (they agree with Pennetier's counts: Olyset 42% = 40/96, Olyset Plus 81% = 54/67)"
+whopes2012olysetplus,whopes2012olysetplus_Odisha_2011,"outside Africa (India; published as Gunasekaran 2016)"
+whopes2017dawaplus,whopes2017dawaplus_VK,"duplicate: the same trial as bayili2019 (Vallee du Kou 2016), which gives counts; the WHOPES report gives % only (they agree)"
+whopes2017dawaplus,whopes2017dawaplus_Malkangiri,"outside Africa (India); local-house huts"
+whopes2017dawaplus,whopes2017dawaplus_Muheza,"no counts in any open source: WHOPES 20th report gives % only; Churcher 2024 PBO sheet rows 33-36 print n = 146 in every arm (a placeholder: dead = round(% x 146)) and name the comparator DawaPlus 2.0 where the report says Panda Net 2.0 (deltamethrin); Gleave 2021 says the data were not shared"
+whopes2015veeralin,whopes2015veeralin_Mbe_WHOPES,"duplicate: the same trial as oumbouke2019b (M'be 2014), which gives n; WHOPES % agree"
+whopes2015veeralin,whopes2015veeralin_Mbe_washseries,"no pyrethroid-only arm (Veeralin wash series only) and % only"
+whopes2015veeralin,whopes2015veeralin_MaeSot,"outside Africa (Thailand)"
+whopes2015veeralin,whopes2015veeralin_Ifakara,"duplicate of moore2016_Lupiro (same Ifakara-hut trial; moore2016 adds n from Gleave 2021); Ifakara huts"
+martin2026,Magu,"no counts (% only, Table 3)"
+martin2026,Mwagagala,"no counts (% only, Table 3)"
+martin2026,Magu + Mwagagala pooled,"pooled over two hut stations (Magu and Mwagagala) with dead counts derived from %; excluded as joint_v2 excluded the same pooled MAGNet rows (va/assemble.R excluded_trials)"

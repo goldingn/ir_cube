@@ -12,7 +12,8 @@
 # with its pyrethroid-only arms of the same pyrethroid (else all), pooled. Column weights: stepping-stone posterior
 # probabilities of the first three scenarios with equal prior odds (ml/evidence.csv, without PBO arms, theta_D prior
 # scale 1.5; Churcher's chain is the third scenario, about 0.01%). Writes figures/scenario_panels.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 suppressMessages(library(patchwork))
 ch <- read_csv(file.path(V4, "churcher_scenario.csv"), show_col_types = FALSE)
 models <- c(churcher = "Churcher et al.", `reversion-only` = "Reversion only", `superiority-only` = "Advantage only",

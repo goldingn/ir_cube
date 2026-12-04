@@ -5,11 +5,12 @@
 # their saved log-logistic fit, dual-AI mortality logit^-1(alpha_1 + alpha_2 m_pyr) from their published dual-AI fit
 # (as MINT chains them); dashed line the pointwise median over draws, the two fits' draws paired at random.
 # Argument: fit name in fits/, or label=path.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 arg <- commandArgs(TRUE)[1]
 name <- str_remove(arg, "=.*$")
 d <- readRDS(if (str_detect(arg, "=")) str_remove(arg, "^[^=]*=") else file.path(V4, "fits", paste0(arg, ".rds")))$draws
-repo <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/nash_replicate/Mosq-Net-Efficacy/stan model outputs"
+repo <- file.path(HUT_CHECKS, "nash_replicate/Mosq-Net-Efficacy/stan model outputs")
 k_grid <- seq(0.005, 1, by = 0.005)
 # 72 h mortality of an unused net at a typical trial, pulse model
 m72 <- function(ins) 1 - exp(-(1 + d$delta0) * exp(d$alpha) - ins)

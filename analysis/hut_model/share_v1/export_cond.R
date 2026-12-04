@@ -1,9 +1,10 @@
 # share_v1 conditional-share models (#75): Stan data for joint_cond.stan, log-hazard k form, from stage 2's
 # nb25w3_form3 data. Writes runpod/data/<model>.rds: f1_log (one aged shift), f2_log (aged shift by type),
 # f3_log (f2 + trial effect on logit share).
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1/pyr_hazard.R")
-S2 <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/stage2/runpod/data"
-OUT <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1/runpod/data"
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "share_v1/pyr_hazard.R"))
+S2 <- file.path(HUT_OUT, "nearby_v2/stage2/runpod/data")
+OUT <- file.path(HUT_OUT, "share_v1/runpod/data")
 d <- readRDS(file.path(S2, "nb25w3_form3.rds"))
 stopifnot(d$pyr_form == 3, d$NN > 0, d$use_e == 0)
 both <- d$has24 == 1 & d$has72 == 1

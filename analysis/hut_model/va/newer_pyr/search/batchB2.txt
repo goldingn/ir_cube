@@ -1,0 +1,25 @@
+PMC9893697 Zahouli 2023 PermaNet Dual Tiassale
+PMC11708915 Djoko Tagne 2025 CYP9K1 (check if hut trial, release vs wild)
+PMC11531690 Ogutu 2024 PermaNet Dual Siaya
+PMC11238393 Sovegnon 2024 IG2 Royal Guard PN3 Za-Kpota
+PMC11481274 Odufuwa 2024 Yorkool G3 Tanzania
+PMC11656845 Agbevo 2024 field-aged 12/24/36 months Cove
+PMC12010526 Syme 2025 washed vs field-aged Cove
+PMC10900640 Sih 2024 Cameroon (check design)
+PMC11059851 Zoungbedji 2024 bio-efficacy (check if hut trial)
+PMC11459981 Ngufor 2024 durability IG2 Royal Guard (check if hut trial)
+PMC11451999 Martin 2024a field-aged series Moshi
+PMC11470491 Martin 2024b field-aged
+PMC12502171 Nounagnon 2025 Vector Guard
+PMC11792574 Lissenden 2025 multi-site meta-analysis EHT
+PMC12063245 Akoton 2025 non-insecticidal traps + ITNs
+PMC12219673 Mbewe 2025 partial adhesive behaviour (check)
+PMC12639978 Portwood 2025 improved East African huts (check)
+NOPMC Kweka 2023 MiraNet Northern Tanzania, Parasitol Res, doi 10.1007/s00436-023-07827-1 (fetch full text if accessible)
+TEXT ../lit/txt/PMC13041117.txt Tungu: LLIN efficacy before/after selection of resistance NE Tanzania (preprint 2024 rs-4806124 / 2025 rs-7826877; journal 2026) - judge on preprint date
+TEXT ../lit/txt/PMC13240886.txt Fagbohoun: durability next-gen ITNs Mozambique (medRxiv preprint 2025 10.1101/2025.09.24.25336605; journal 2026) - is it an EHT?
+TEXT ../lit/txt/oruni2026.txt or ../lit/txt/PMC12858971.txt Oruni: chlorfenapyr nets Uganda (Research Square preprint 2025 rs-7246642; journal 2026)
+TEXT ../lit/txt/assenga2025.txt Assenga 2025 PRONet Duo vs IG2, Frontiers in Malaria 10.3389/fmala.2025.1540884
+NOPMC Matowo 2025 YAHE 4.0 non-inferiority preprint, doi 10.20944/preprints202509.2449.v1
+NOPMC Agbevo 2025 DuraNet Plus multi-country non-inferiority preprint, doi 10.21203/rs.3.rs-6848690/v1
+TEXT ../lit/txt/PMC13450459.txt Design matters: structural variation in experimental huts (2026 journal; was there a 2025 preprint?)

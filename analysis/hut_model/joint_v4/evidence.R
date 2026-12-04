@@ -6,7 +6,8 @@
 # spread between seeds. Log Bayes factors are against the free model; posterior probabilities over the three
 # mechanistic scenarios with equal prior odds (Churcher's scenario is a test, not averaged: its values were fitted to
 # largely the same trials), for each prior scale of theta_D. Writes ml/evidence.csv and figures/evidence.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4/common.R"))
 suppressMessages(library(patchwork))
 runs <- map_dfr(Sys.glob(file.path(V4, "ml", "ss_*.csv")), ~ read_csv(.x, show_col_types = FALSE)) %>%
   filter(!is.na(run), target == "treated")

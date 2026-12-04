@@ -4,7 +4,8 @@
 # median and 95% interval. Points: the trial's own bioassays, pooled over pyrethroids (raw mortality). Rows grouped
 # into East and West/Central African sites. Writes figures/site_mortality.png and ml/site_mortality.csv.
 # Arguments: the option settings to show, as nearby_km:nearby_window:loc_slope (e.g. 100:1:0 200:0:1).
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v4_nearby/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v4_nearby/common.R"))
 args <- commandArgs(TRUE)
 settings <- map(args, ~ { v <- as.numeric(str_split(.x, ":")[[1]])
   modifyList(default_opts, list(drop_pbo = 1, nearby_km = v[1], nearby_window = v[2], loc_slope = v[3])) })

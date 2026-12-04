@@ -5,18 +5,19 @@
 # RAW24=1: for arms reporting both, raw 24 h deaths (results/pit24_<fit>.csv) instead of 24 h deaths given 72 h.
 # BYK=1: one row per tercile of k (posterior mean, terciles over the plotted arms); tests per row and column.
 #   Rscript pit_pairs.R <fit>      writes figures/pit_pairs_<fit>.png (BYK=1: pit_pairs_k_<fit>.png)
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-SV <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/share_v1"
+SV <- file.path(HUT, "share_v1")
 source(file.path(SV, "resid_tests.R"))
 fit <- commandArgs(TRUE)[1]
 BYK <- Sys.getenv("BYK") == "1"
 RAW24 <- Sys.getenv("RAW24") == "1"
-sd <- readRDS(file.path(SV, "runpod/data", paste0(fit, ".rds")))
-kf <- colMeans(readRDS(file.path(SV, "fits", paste0(fit, ".rds")))$draws$k)
+sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
+kf <- colMeans(readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws$k)
 arm_ids <- read_csv(file.path(SV, "../joint_v4/data_v6/arms.csv"), show_col_types = FALSE)$arm_id
-x <- read_csv(file.path(SV, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+x <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(!(RAW24 & quantity == "24 h deaths given 72 h")) %>%
-  bind_rows(if (RAW24) read_csv(file.path(SV, "results", paste0("pit24_", fit, ".csv")), show_col_types = FALSE)) %>%
+  bind_rows(if (RAW24) read_csv(file.path(SV_OUT, "results", paste0("pit24_", fit, ".csv")), show_col_types = FALSE)) %>%
   filter(level == "New trial", type == "Pyrethroid-only") %>%
   group_by(arm) %>% mutate(both = n() == 2) %>% ungroup() %>%
   mutate(g = case_when(quantity == "24 h deaths (24 h-only arms)" ~ "24 h only",
@@ -53,6 +54,6 @@ p <- ggplot(x, aes(xp, z)) +
                                               caption = sprintf("Red tint: p < %s (min-p, familywise 0.05 over %d tests)", fmt_p(thr), nrow(tests))) +
   theme_classic(base_size = 9) + theme(plot.title = element_text(face = "bold"), strip.background = element_blank(),
                                        strip.text = element_text(face = "bold", hjust = 0))
-ggsave(file.path(SV, "figures", paste0(if (BYK) "pit_pairs_k_" else "pit_pairs_", if (RAW24) "raw24_" else "", fit, ".png")), p, width = 6.5,
+ggsave(file.path(SV_OUT, "figures", paste0(if (BYK) "pit_pairs_k_" else "pit_pairs_", if (RAW24) "raw24_" else "", fit, ".png")), p, width = 6.5,
        height = if (BYK) 10 else 4.2, dpi = 250, bg = "white")
 print(tests %>% select(kt, g, n, p, fail), n = 20); cat("threshold", signif(thr, 3), "\n")

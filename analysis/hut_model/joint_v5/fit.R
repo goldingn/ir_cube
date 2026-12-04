@@ -1,6 +1,7 @@
 # One joint_v5 fit. Arguments: warmup, draws per chain, seed, then options as key=value (common.R: ell_dual,
 # drop_pbo, pyr_form, phi_region). Saves the main parameters' draws, a convergence summary and the timing under fits/
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/joint_v5/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "joint_v5/common.R"))
 args <- commandArgs(TRUE)
 warmup <- as.integer(args[1]); draws <- as.integer(args[2]); seed <- as.integer(args[3])
 opts <- parse_opts_v5(args[-(1:3)])

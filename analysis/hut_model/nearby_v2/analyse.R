@@ -2,7 +2,8 @@
 #   leave-one-site-out predictions of the held-out own bioassays (new c_p ~ N(0, sigma_c^2), beta-binomial noise),
 #   elpd and 90% coverage per range, k per (population, pyrethroid) from the all-data fits, hyperparameters,
 #   nearby counts per site, sampler diagnostics, and the k-interval figure. Writes results/*.csv, figures/*.png.
-source("/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/nearby_v2/common.R")
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "nearby_v2/common.R"))
 sites <- sites_tbl()
 own <- own_bioassays(sites)
 pops_own <- own %>% distinct(population, site, year) %>% arrange(population)
