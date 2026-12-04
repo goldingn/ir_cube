@@ -18,11 +18,16 @@
 # (R/prep_net_use_pyrethroid.R) and averaged across Africa over the population
 # at risk of each year (the year's population times PfPR in
 # 2000), as stacked areas: dual-AI nets, PBO nets, then pyrethroid-only nets
-# (LLINs, and conventional ITNs counting as 0.25 of an LLIN). PBO and dual-AI
-# nets are assumed to be fully effective (effectiveness 1), losing none of it
-# to resistance. The dotted lines are the counterfactual without resistance,
-# all nets in use fully effective; the gap between the top line and the stack
-# is the coverage lost to resistance
+# (LLINs, and conventional ITNs counting as 0.25 of an LLIN). Under MINT's
+# curves, PBO and dual-AI nets are assumed to be fully effective
+# (effectiveness 1), losing none of it to resistance; under the second
+# simulation design's curves (sim_malariasimulation_v2) they take their own
+# simulated effectiveness against resistance, PBO nets by region (East:
+# Eastern and Southern Africa and Sudan; West and Central: elsewhere;
+# pbo_region_shares()). The dotted lines are the counterfactual without
+# resistance, every net at its effectiveness against susceptible mosquitoes
+# (1 for pyrethroid-only nets); the gap between the top line and the stack is
+# the coverage lost to resistance
 
 # B) Declining effectiveness of nets: timeseries with ribbon of uncertainty
 # giving the effectiveness, relative to a fully susceptible population, that a
@@ -37,7 +42,13 @@
 # campaigns in Mali (Scates et al. 2020), each net type's effectiveness from
 # the MINT simulations: pyrethroid-only nets where the posterior probability
 # that they do, averaged over the cell's settings, is at least 0.9, or at
-# least 0.75, and likewise for dual-AI nets, uncertain between
+# least 0.75, and likewise for dual-AI nets, uncertain between. Under the
+# second simulation design (sim_malariasimulation_v2) the main figure has two
+# such maps, C and D, with the hut model's uncertainty pinned at its 10th and
+# 90th percentiles of the break-even difference (favouring dual-AI and
+# pyrethroid-only nets), so that their probabilities come from the posterior
+# of susceptibility only; the map averaged over the hut model's posterior too
+# is a supplementary figure
 
 # B is projected to 2030 from the two-stage model's forecasts
 # (compute_epi_impact() also holds net use at its 2025 values after 2025,
@@ -475,22 +486,28 @@ curve_points <- list(
 # advantage irrespective of resistance (hazard_superiority,
 # sim_malariasimulation_superiority); and the conditional-share hut model with
 # the spline k form (share_spl, sim_malariasimulation_spl; provisional, data_v6)
+#
+# The second design (sim_malariasimulation_v2; mint_sim/design_v2.R,
+# emulator_v2.R, curves_v2.R): nets retained along the MITN loss curve, each
+# net type with its own insecticidal decay, from the hut-trial model fit
+# f3a_splPDENL_v7; its curves also give the dual-AI (dual) and PBO nets'
+# effectiveness (pbo_east, pbo_west) relative to pyrethroid-only nets at
+# k = 1, which panel A uses. The spline hut model's curves under the first
+# design (share_spl, sim_malariasimulation_spl) are kept for comparison
 sim_dir <- "/home/nick/ir_cube_checks/2026-11-30_epi_impact/mint_sim/results"
 sim_runs <- tribble(
-  ~simulator, ~draw_set, ~suffix,
-  "malariasimple", "hazard", "",
-  "malariasimulation", "hazard", "",
-  "malariasimulation", "hazard_reversion", "_reversion",
-  "malariasimulation", "hazard_superiority", "_superiority",
-  "malariasimulation", "share_spl", "_spl"
+  ~folder, ~draw_set, ~file, ~model, ~pinned,
+  "malariasimulation", "share_spl", "curves_share_spl.rds",
+  "sim_malariasimulation_spl", FALSE,
+  "malariasimulation_v2", "f3a_splPDENL_v7", "curves_f3a_splPDENL_v7.rds",
+  "sim_malariasimulation_v2", TRUE
 )
+# the quantiles of the hut-model posterior at which the main figure's maps pin
+# the break-even difference, named by the net type each favours
+pinned_quantiles <- c(dual_ai = 0.1, pyrethroid = 0.9)
 sim_models <- character()
 for (run in seq_len(nrow(sim_runs))) {
-  simulator <- sim_runs$simulator[run]
-  draw_set <- sim_runs$draw_set[run]
-  file <- file.path(sim_dir, simulator,
-                    paste0("curves", if (draw_set == "hazard") "" else
-                      paste0("_", draw_set), ".rds"))
+  file <- file.path(sim_dir, sim_runs$folder[run], sim_runs$file[run])
   if (!file.exists(file)) {
     next
   }
@@ -501,20 +518,42 @@ for (run in seq_len(nrow(sim_runs))) {
       threshold = break_even * e_d
     )
   stopifnot(!anyNA(stratum_curves$prevalence))
-  stopifnot(readRDS(file)$draw_set == draw_set)
-  model <- paste0("sim_", simulator, sim_runs$suffix[run])
+  stopifnot(readRDS(file)$draw_set == sim_runs$draw_set[run])
+  model <- sim_runs$model[run]
   sim_models <- c(sim_models, model)
   # the posterior-MEAN curves, consistent with A and B's posterior means: a
   # median of the model average lands on full reversion's point mass (e_d
   # exactly 1, about 40% of draws), which flattens B's break-even line
+  net_columns <- intersect(c("e_d", "e_pbo_east", "e_pbo_west"),
+                           names(stratum_curves))
   curve_points[[model]] <- stratum_curves %>%
     group_by(prevalence, setting = stratum, susceptibility = k) %>%
     summarise(effectiveness = mean(e), threshold = mean(threshold),
-              .groups = "drop")
+              across(all_of(net_columns), mean), .groups = "drop") %>%
+    rename(any_of(c(dual = "e_d", pbo_east = "e_pbo_east",
+                    pbo_west = "e_pbo_west")))
   curve_points[[paste0(model, "_draws")]] <- stratum_curves %>%
     transmute(prevalence, setting = paste(stratum, draw),
               susceptibility = k, effectiveness = e, threshold)
+  # for the main figure's two maps (second design only): each setting's
+  # break-even difference d(k) = e(k) - e*(D) e_d(k) at a quantile over the
+  # hut-model draws, pointwise in k, so that the maps' probabilities come from
+  # the posterior of susceptibility only. The 10th percentile of d favours
+  # dual-AI nets (_pinned_dual_ai), the 90th pyrethroid-only nets
+  # (_pinned_pyrethroid). Stored as effectiveness d and threshold 0, for panel
+  # C's probability only (map_only_models)
+  if (sim_runs$pinned[run]) {
+    for (favoured in names(pinned_quantiles)) {
+      curve_points[[paste0(model, "_pinned_", favoured)]] <- stratum_curves %>%
+        group_by(prevalence, setting = stratum, susceptibility = k) %>%
+        summarise(effectiveness = quantile(e - threshold,
+                                           pinned_quantiles[[favoured]]),
+                  .groups = "drop") %>%
+        mutate(threshold = 0)
+    }
+  }
 }
+map_only_models <- str_subset(names(curve_points), "_pinned_")
 
 # a model's curves (its column `column`) at k, for each prevalence band: k x
 # the band's settings
@@ -538,6 +577,95 @@ curve_draws <- function(basis, model, column = "effectiveness") {
   }), years_plot)
 }
 
+# PBO nets' effectiveness depends on region (East: phi_E; West and Central:
+# phi), but the sums of hat functions (compute_epi_draws()) are by band of
+# PfPR only. So each band's PBO curve in each year is the mixture of the
+# regions' curves, weighted by the band's PBO net use in each region (net use
+# times the year's population at risk): exact where the band's PBO users in
+# the two regions share a distribution of k. Regions from the UN M49 scheme
+# (country_region_lookup(), R/functions.R): East = Eastern Africa, Southern
+# Africa and Sudan; West and Central = the rest (Western and Middle Africa;
+# the rest of Northern Africa has almost no population at risk). Returns
+# bands x years of the East's share of PBO use (0.5 where a band has none),
+# and the cells' regions (for the check of the mixture in 2025)
+compute_pbo_region_shares <- function(years_plot, net_type_files, cells,
+                                      band, n_bands) {
+  terraOptions(todisk = TRUE)
+  ir <- rast(ir_map_files("llin_effective", years_plot))
+  pr2000 <- rast("data/clean/pfpr_2000.tif")
+  pop_all <- c(rast("data/clean/pop_cube.tif"),
+               rast("data/clean/pop_cube_future.tif"))
+  names(pop_all) <- str_remove(names(pop_all), "^pop_")
+  pbo <- rast(net_type_files[["pbo"]])
+  names(pbo) <- str_remove(names(pbo), "^nets_")
+  pbo <- post_pad_cube(pbo, max(years_plot))[[as.character(years_plot)]]
+  at_cells <- function(x) {
+    values <- as.matrix(terra::extract(x, cells))
+    values[is.na(values)] <- 0
+    values
+  }
+  people <- at_cells(pop_all[[as.character(years_plot)]]) *
+    at_cells(pr2000)[, 1] * (at_cells(!is.na(ir)) > 0)
+  use <- people * at_cells(pbo)
+  country <- as.character(terra::extract(
+    rast("data/clean/country_raster.tif"), cells)$country_name)
+  regions <- country_region_lookup()
+  region <- regions$region[match(country, regions$country_name)]
+  east <- region %in% c("Eastern Africa", "Southern Africa") |
+    country %in% "Sudan"
+  total <- rowsum(use, factor(band, seq_len(n_bands)))
+  east_use <- rowsum(use * east, factor(band, seq_len(n_bands)))
+  share <- east_use / total
+  share[total == 0] <- 0.5
+  dimnames(share) <- list(NULL, years_plot)
+  list(east_share = share, east = east, use_2025 = use[, "2025"])
+}
+pbo_regions <- cached_figure_data(
+  "temporary/fig_ento_epi_impact_pbo_regions.rds", compute_pbo_region_shares,
+  args = list(years_plot = years_plot, net_type_files = net_type_files,
+              cells = draws$cells$cell, band = draws$cells$band,
+              n_bands = length(prevalence_breaks) + 1),
+  sources = c("R/packages.R", "R/functions.R", "R/model_covariates.R"),
+  inputs = c(ir_map_files("llin_effective", years_plot), net_type_files,
+             "data/clean/pfpr_2000.tif", "data/clean/pop_cube.tif",
+             "data/clean/pop_cube_future.tif",
+             "data/clean/country_raster.tif",
+             "data/raw/UNSD — Methodology.csv")
+)
+
+# each draw's sum over cells of the PBO nets' curve, the regions' curves of
+# each band mixed by the band's shares of PBO use in each year (or, with
+# east_share all 1 or all 0, the East's or the West's curve everywhere):
+# draws x years
+pbo_curve_draws <- function(basis, model,
+                            east_share = pbo_regions$east_share) {
+  east <- sapply(band_curves(model, draws$knots, "pbo_east"), rowMeans)
+  west <- sapply(band_curves(model, draws$knots, "pbo_west"), rowMeans)
+  `colnames<-`(sapply(seq_along(years_plot), function(j) {
+    e_knots <- sweep(east, 2, east_share[, j], "*") +
+      sweep(west, 2, 1 - east_share[, j], "*")
+    matrix(basis[, , , j], dim(basis)[1]) %*% as.vector(e_knots)
+  }), years_plot)
+}
+
+# the coverage of a net type without resistance, every net at its curve's
+# value at k = 1 (its band's settings averaged): the band's use (the sum of
+# its hat functions, the same in every draw) times that value. pbo mixes the
+# regions as pbo_curve_draws(): a vector over years
+no_resistance_coverage <- function(basis, model, column) {
+  use <- apply(basis[1, , , , drop = FALSE], c(3, 4), sum)   # bands x years
+  at_1 <- function(column) {
+    sapply(band_curves(model, 1, column), mean)
+  }
+  if (column == "pbo") {
+    e_1 <- at_1("pbo_east") * pbo_regions$east_share +
+      at_1("pbo_west") * (1 - pbo_regions$east_share)
+  } else {
+    e_1 <- at_1(column)
+  }
+  colSums(use * e_1)
+}
+
 # the credible intervals of the ribbons
 interval <- 0.95
 
@@ -557,14 +685,45 @@ posterior_summary <- function(x) {
 #      in 2000, and the break-even there (its posterior mean)
 stopifnot(isTRUE(all.equal(draws$use_weight, epi$coverage$pyrethroid_use,
                            check.attributes = FALSE, tolerance = 1e-6)))
-panel_data <- lapply(setNames(nm = names(curve_points)), function(model) {
+# Under curves with the PBO and dual-AI nets' own effectiveness (columns
+# pbo_east, pbo_west and dual), their effective coverage is drawn as the
+# pyrethroid-only nets'; otherwise it is their use (effectiveness 1). Columns
+# of a: pbo_use and dual_ai_use, their use; pbo and dual_ai, their effective
+# coverage; pbo_no_ir and dual_ai_no_ir, it without resistance
+stopifnot(isTRUE(all.equal(draws$use_weight_pbo, epi$coverage$pbo,
+                           check.attributes = FALSE, tolerance = 1e-6)),
+          isTRUE(all.equal(draws$use_weight_dual_ai, epi$coverage$dual_ai,
+                           check.attributes = FALSE, tolerance = 1e-6)))
+panel_data <- lapply(setNames(nm = setdiff(names(curve_points),
+                                           map_only_models)), function(model) {
   coverage_pyrethroid <- curve_draws(draws$basis_use, model)
-  coverage_total <- sweep(coverage_pyrethroid, 2,
-                          epi$coverage$pbo + epi$coverage$dual_ai, "+")
+  own_curves <- all(c("pbo_east", "pbo_west", "dual") %in%
+                      names(curve_points[[model]]))
+  n_draws <- nrow(coverage_pyrethroid)
+  as_draws <- function(x) matrix(x, n_draws, length(x), byrow = TRUE)
+  if (own_curves) {
+    coverage_pbo <- pbo_curve_draws(draws$basis_use_pbo, model)
+    coverage_dual <- curve_draws(draws$basis_use_dual_ai, model, "dual")
+    pbo_no_ir <- no_resistance_coverage(draws$basis_use_pbo, model, "pbo")
+    dual_no_ir <- no_resistance_coverage(draws$basis_use_dual_ai, model,
+                                         "dual")
+  } else {
+    coverage_pbo <- as_draws(epi$coverage$pbo)
+    coverage_dual <- as_draws(epi$coverage$dual_ai)
+    pbo_no_ir <- epi$coverage$pbo
+    dual_no_ir <- epi$coverage$dual_ai
+  }
+  coverage_total <- coverage_pyrethroid + coverage_pbo + coverage_dual
   list(
     a = epi$coverage %>%
+      rename(pbo_use = pbo, dual_ai_use = dual_ai) %>%
       mutate(
         pyrethroid = colMeans(coverage_pyrethroid),
+        pbo = colMeans(coverage_pbo),
+        dual_ai = colMeans(coverage_dual),
+        pbo_no_ir = pbo_no_ir,
+        dual_ai_no_ir = dual_no_ir,
+        no_ir = pyrethroid_use + pbo_no_ir + dual_ai_no_ir,
         mean = pyrethroid + pbo + dual_ai
       ) %>%
       bind_cols(select(posterior_summary(coverage_total), lower, upper)),
@@ -648,6 +807,8 @@ for (model in names(panel_data)) {
         ", dual-AI ", sprintf("%.1f", 100 * dual_ai),
         "\n  total ", with_interval(mean, lower, upper),
         "\n  no resistance ", sprintf("%.1f", 100 * no_ir),
+        " (PBO ", sprintf("%.1f", 100 * pbo_no_ir),
+        ", dual-AI ", sprintf("%.1f", 100 * dual_ai_no_ir), ")",
         "\n  lost to resistance (percentage points) ",
         with_interval(lost, no_ir - upper, no_ir - lower),
         "\n  lost to resistance (% of no resistance) ",
@@ -734,7 +895,7 @@ class_shares %>%
 # its hat functions at k = 0, 0.2, ..., 1 (exact for the curves, all linear
 # between those points)
 cell_basis <- as.matrix(select(draws$cells, starts_with("basis_")))
-gain <- vapply(names(curve_points), function(model) {
+gain <- vapply(setdiff(names(curve_points), map_only_models), function(model) {
   better <- better_buy_class(model) == 1 & in_limits
   cell_mean <- function(column) {
     points <- sapply(band_curves(model, seq(0, 1, by = 0.2), column),
@@ -748,6 +909,34 @@ gain <- vapply(names(curve_points), function(model) {
 cat("\nGain in effective coverage from pyrethroid-only nets, where they are",
     "the better buy (% of that from dual-AI nets):\n")
 cat(sprintf("%s: %.1f", names(gain), 100 * gain), sep = "\n")
+
+# check of panel A's mixture of the PBO regions' curves, in 2025: the mean
+# effectiveness of PBO nets in use (weighted by PBO use times population at
+# risk), with each cell's own region's curve (exact) against the band
+# mixture, and with the East's or the West's curve everywhere (bounds); all
+# from the cells' posterior-mean hat functions at k = 0, 0.2, ..., 1
+pbo_models <- names(curve_points)[vapply(curve_points, function(points) {
+  all(c("pbo_east", "pbo_west") %in% names(points))
+}, logical(1))]
+for (model in pbo_models) {
+  band <- draws$cells$band
+  cell_curve <- function(column) {
+    points <- sapply(band_curves(model, seq(0, 1, by = 0.2), column),
+                     rowMeans)
+    rowSums(cell_basis * t(points)[band, ])
+  }
+  east <- cell_curve("pbo_east")
+  west <- cell_curve("pbo_west")
+  share <- pbo_regions$east_share[band, "2025"]
+  w <- pbo_regions$use_2025 / sum(pbo_regions$use_2025)
+  cat(sprintf(paste0("\nPBO nets in use in 2025, mean effectiveness under %s",
+                     " (%%): own region %.1f; band mixture %.1f; all East",
+                     " %.1f; all West %.1f; East share of PBO use %.1f%%\n"),
+              model, 100 * sum(w * if_else(pbo_regions$east, east, west)),
+              100 * sum(w * (share * east + (1 - share) * west)),
+              100 * sum(w * east), 100 * sum(w * west),
+              100 * sum(w * pbo_regions$east)))
+}
 
 # panel B: Declining effectiveness of nets, under an effectiveness model
 effectiveness_panel <- function(model) {
@@ -889,6 +1078,12 @@ coverage_panel <- function(model) {
       bottom = top - coverage
     ) %>%
     ungroup()
+  panel_a_no_ir <- panel_a_data %>%
+    transmute(year, dual_ai = dual_ai_no_ir,
+              pbo = dual_ai_no_ir + pbo_no_ir,
+              dual_ai_use, pbo_use) %>%
+    pivot_longer(c(dual_ai, pbo), names_to = "type", values_to = "top") %>%
+    filter(if_else(type == "pbo", pbo_use, dual_ai_use) > 0)
 
   panel_a <- ggplot(
     mapping = aes(
@@ -919,10 +1114,10 @@ coverage_panel <- function(model) {
       )
     ) +
     # the counterfactual without resistance, dotted: the tops of the dual-AI
-    # and PBO bands (where those nets are in use), which resistance leaves
-    # unchanged, and the total for all nets
+    # and PBO bands without resistance (where those nets are in use; under
+    # MINT's curves the bands' own tops), and the total for all nets
     geom_line(
-      data = filter(panel_a_stack, type != "pyrethroid", top > 0),
+      data = panel_a_no_ir,
       aes(
         y = top,
         group = type,
@@ -1044,6 +1239,66 @@ better_buy_legend <- function() {
     theme(plot.background = element_rect(fill = "white", colour = NA))
 }
 
+# the same legend in one row, under the main figure's two maps: each class's
+# tile, its probability below and the net type above the tiles at either end
+better_buy_legend_row <- function() {
+  rows <- tibble(
+    class = factor(names(band_cols), levels = names(band_cols)),
+    x = seq_along(band_cols),
+    probability = c("≥90%", "≥75%", "<75%", "≥75%",
+                    "≥90%")
+  )
+  labels <- tibble(x = c(1.5, 3, 4.5), y = 1.75, hjust = 0.5,
+                   label = c("Pyrethroid-only", "Uncertain", "Dual-AI"))
+  ggplot(rows, aes(x = x)) +
+    geom_tile(aes(y = 1, fill = class), width = 1, height = 0.6) +
+    geom_text(aes(y = 0.35, label = probability), size = 0.62 * 11 / .pt,
+              colour = grey(0.4)) +
+    geom_text(data = labels, aes(y = y, label = label),
+              size = 0.7 * 11 / .pt) +
+    annotate("text", x = 0, y = 1, label = "Most\ncost-effective",
+             hjust = 1, size = 0.8 * 11 / .pt, lineheight = 0.9) +
+    scale_fill_manual(values = band_cols, guide = "none") +
+    scale_x_continuous(limits = c(-1.6, 6.6), expand = c(0, 0)) +
+    scale_y_continuous(limits = c(0.1, 2), expand = c(0, 0)) +
+    coord_cartesian(clip = "off") +
+    theme_void()
+}
+
+# the main figure under the second design: A and B as epi_impact_figure(),
+# and below them the two maps with the hut model pinned (C favouring dual-AI
+# nets, D pyrethroid-only nets), each the full 3.5 width of its column (free()
+# of A and B's axes), the legend in a row beneath
+epi_impact_pinned_figure <- function(model) {
+  # each map's label in the Atlantic, off Angola (longitude, latitude)
+  map_label <- function(label) {
+    annotate("text", x = -17.5, y = -12, label = label, hjust = 0, vjust = 1,
+             size = 0.7 * 11 / .pt, lineheight = 0.9)
+  }
+  coverage_panel(model) +
+    effectiveness_panel(model) +
+    free(better_buy_panel(paste0(model, "_pinned_dual_ai")) +
+           map_label("Favouring\ndual-AI")) +
+    free(better_buy_panel(paste0(model, "_pinned_pyrethroid")) +
+           map_label("Favouring\npyrethroid-only")) +
+    better_buy_legend_row() +
+    plot_layout(
+      design = "AB\nCD\nEE",
+      heights = c(2.7, 3.6, 0.55)
+    ) +
+    plot_annotation(
+      tag_levels = list(c("A", "B", "C", "D", ""))
+    )
+}
+
+# the supplementary figure under the second design: the map averaged over the
+# hut model's posterior too (its draws), with the legend in the Atlantic
+epi_impact_averaged_figure <- function(model) {
+  better_buy_panel(paste0(model, "_draws")) +
+    inset_element(better_buy_legend(), left = 0, bottom = 0.14,
+                  right = 0.36, top = 0.405, align_to = "panel")
+}
+
 # the figure under an effectiveness model: A and B side by side above, each
 # 3.5 by 2.7, and C below, 7 by 7, its legend in the Atlantic; C under
 # model_c (for the simulation models, their draws)
@@ -1079,6 +1334,27 @@ for (model in names(figure_files)) {
     bg = "white",
     width = 7,
     height = 9.7,
+    scale = 0.75,
+    dpi = 400
+  )
+}
+# the second design's main figure (pinned maps) and supplementary map
+for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
+  ggsave(
+    filename = paste0("figures/epi_impact_", model, "_pinned.png"),
+    plot = epi_impact_pinned_figure(model),
+    bg = "white",
+    width = 7,
+    height = 7.3,
+    scale = 0.75,
+    dpi = 400
+  )
+  ggsave(
+    filename = paste0("figures/epi_impact_", model, "_averaged_map.png"),
+    plot = epi_impact_averaged_figure(model),
+    bg = "white",
+    width = 7,
+    height = 7,
     scale = 0.75,
     dpi = 400
   )
