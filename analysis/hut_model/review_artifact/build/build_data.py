@@ -79,11 +79,11 @@ NASH_HUT = {
     9: ("Table 1: total caught; total dead (K) = immediate + delayed", "Printed directly; the printed % uses immediate deaths only."),
     10: ("Table 1 (caught) and Table 3 (dead), column 'Interceptor 0 W'", "Printed directly."),
     11: ("Table 2 (An. gambiae) / Table 3 (An. funestus), 'New Olyset': caught and % mortality", "Dead derived: % x n (62.7% x 177; 73.9% x 222)."),
-    12: ("Paper not open: Nash Database A1 trial 12 only", "Not checkable here."),
+    12: ("Mosha 2008 Table 2, p. 372: 196 caught, crude mortality 11.8%", "Dead derived: 11.8% x 196 = 23 (the same in Nash's database)."),
     13: ("Table 2 (n 631); 72 h dead from S1 Table dataset (138)", "24 h dead (125) is Nash's; not located in the paper."),
     14: ("Table 3, column 'LLIN': 'Total females caught' 108, 'Total dead' 68", "Printed directly."),
     15: ("Table 1 (n 175); Table 3 'N dead' after 24 h (20) and 72 h (45)", "Printed directly."),
-    16: ("Paper not open: Nash Database A1 trial 16 only", "Not checkable here."),
+    16: ("Ngufor 2016 Table 3, p. 6: total caught; no. of dead after 24 hours", "Printed directly."),
     17: ("Table 4 (first combined trial), column 'LLIN': 42 caught, 25 dead", "Printed directly."),
     18: ("Table 5 (second combined trial), column 'LLIN': 72 caught, 32 dead", "Printed directly."),
     21: ("Table 4: 'Total collected', 'Total dead'", "Printed directly."),
@@ -91,7 +91,7 @@ NASH_HUT = {
     23: ("Table S2 (Wiley Supporting Information; not obtained); n also in Gleave 2021 Table 7", "Nash's counts; dead not checked against the paper."),
     24: ("Table 1: 'Total females caught', 'Total females dead'", "Printed directly."),
     26: ("Table 1 (n 94); Table 2 dead 24 h 14, 72 h 34", "24 h printed directly. 72 h: the model uses 35 (Churcher's public file); Table 2 prints 34."),
-    27: ("Paper not open: Nash Database A1 trial 27 only", "Not checkable here."),
+    27: ("Guillet 2001 Table 1, p. 108, column PermaNet: 69 total, 60 dead (85.5%)", "Printed directly."),
     33: ("Table 1 (n 519); mortality only in Fig. 2", "Dead 112 is Nash's (not printed in the paper)."),
     34: ("WHOPES report Table 2.2 (Cove study 2, Interceptor unwashed 11% at 24 h); n from Ngufor 2017", "Dead derived by Nash: 11% x 175 = 19."),
     35: ("Table 1 (n 80); Table 2 dead 24 h 10, 72 h 13", "Printed directly."),
@@ -108,11 +108,11 @@ NASH_BIO = {
     9: ("Results text, % only", "n not printed; Nash entered n = 100."),
     10: ("Results, susceptibility paragraph (N = 351 / 401, 100%)", "Printed directly."),
     11: ("Table 1 (n tested, 24 h mortality 100%)", "Printed directly."),
-    12: ("Paper not open: Nash Database A1 only", "Not checkable here."),
+    12: ("Mosha 2008 Results, Trial 1, p. 370: 96.0% (N=100) permethrin, 100% (N=100) deltamethrin", "Printed directly."),
     13: ("Results, 'WHO susceptibility tests' (8% permethrin, 12% deltamethrin)", "n not printed: Nash imputed n = 50."),
     14: ("Table 1 (99 tested, 43%)", "Dead derived: 43% x 99."),
     15: ("Additional file 1 Table S1 (permethrin 8/106, deltamethrin 10/103)", "Nash entered n = 100 (the paper has 106 and 103)."),
-    16: ("Paper not open: Nash Database A1 only", "Not checkable here."),
+    16: ("Ngufor 2016 Results p. 3 (10% after 1 h); Methods p. 10 (four replicates of 25)", "N from the Methods (4 x 25); % printed."),
     17: ("Table 1 (VK5: 100 tested, 2%)", "Printed directly; the same test is used for trials 17 and 18."),
     18: ("Table 1 (VK5: 100 tested, 2%)", "Printed directly; the same test is used for trials 17 and 18."),
     21: ("Study-area text (22% permethrin, 2010)", "n not printed; Nash entered n = 100."),
@@ -208,7 +208,6 @@ for a in arms:
             o["printed"] = f"Nash Database A1: N_total {nr[0]['N_total']}, N_dead {nr[0]['N_dead']} ({nr[0]['Perc_dead']}%), {nr[0]['Hut']} hut, {nr[0]['Nights_collected']} nights"
             o["nash"] = t
         if t in (4, 5, 6, 11, 34): o["flags"].append("derived count")
-        if t in (12, 16, 27): o["flags"].append("paper not open")
         if t in (36, 37): o["flags"].append("unpublished")
         if t in (13, 33): o["flags"].append("count not in paper")
         if t == 26: o["flags"].append("72 h differs from table")
@@ -293,7 +292,7 @@ for a in arms:
         exact = j["pyr_counts_exact"]
         o["how"] = "Printed directly." if exact == "TRUE" else "Derived (see note)."
         if j["counts"].startswith("Churcher PBO sheet"): o["how"] = "Counts from Churcher 2024's PBO sheet (paper prints n or % only)."
-        if j["counts"].startswith("Nash A2"): o["how"] = "Counts from Nash 2021 Database A2 (paper not open)."
+        if j["counts"].startswith("Nash A2"): o["how"] = "Counts from Nash 2021 Database A2; checked against the paper in the full-text check (4 Dec, see below)."
         if e:
             bits = []
             if na(e.get("mort_24h_pct")): bits.append(f"{e['mort_24h_pct']}% at 24 h")
@@ -310,7 +309,7 @@ for a in arms:
         exact = x["pbo_counts_exact"]
         o["how"] = "Printed directly." if exact == "TRUE" else "Derived (see note)."
         if "COUNTS FROM: Churcher" in x["pbo_counts_source"]: o["how"] = "Counts from Churcher 2024's PBO sheet (paper prints n or % only)."
-        if x["key"] == "adeogun2012": o["how"] = "Counts from Nash 2021 Database A2 (paper not open)."
+        if x["key"] == "adeogun2012": o["how"] = "Counts from Nash 2021 Database A2; checked against the paper in the full-text check (4 Dec, see below)."
         bits = []
         if e:
             if na(e.get("mort_24h_pct")): bits.append(f"{e['mort_24h_pct']}% at 24 h")
@@ -353,7 +352,6 @@ for b in bios:
                             f"N_known {r['Bioassay_N_known']}, mortality {r['Bioassay_mort']}%")
             o["species"] = r["Species"]; o["test"] = "WHO tube" if r["Bioassay_type"] == "WHO" else (r["Bioassay_type"] or None)
             if r["Bioassay_N_known"] == "0": o["flags"].append("n imputed (50)")
-        if t in (12, 16): o["flags"].append("paper not open")
         if t in (36, 37): o["flags"].append("unpublished")
         if t == 33: o["flags"].append("source not located")
         if t in (17, 18): o["flags"].append("same test in two trials")
@@ -972,6 +970,80 @@ for p in out_papers:  # the paper lists' dataset tags, again (the new tag)
     if p["kind"] == "compiled": continue
     p["datasets"] = sorted({d for g in p["groups"] for i in g["obs"] for d in obs[i]["datasets"]})
 print("cited-source rows:", sum("cited" in o for o in obs.values()))
+
+# --------------------------------------------------------------------------- papers hosted since 4 Dec (PDFs from Nick)
+# Ten papers that were not open are now hosted and were checked in full (bioassay_audit/fulltext_check_2026-12-04.csv).
+# Their rows' "not open / not checkable / compilation only" text is replaced by what the paper prints, and each row gets
+# `ftcheck` (field, status, what the paper prints, location); trial-level results go to the paper's 'where'. Text only:
+# row values and changed_at are untouched, so no mark is flagged as changed.
+HOSTED_4DEC = ["mosha2008", "ngufor2016stm", "guillet2001", "camara2018", "djokotagne2025", "adeogun2012", "allossogbe2017",
+               "nguessan2010", "whopes2012", "tungu2021veeralin"]
+def ovr(i, where=None, how=None, subs=(), note=None, drop=(), add=()):
+    o = obs[i]
+    if where: o["where"] = where
+    if how: o["how"] = how
+    for old, new in subs:
+        assert old in o["note"], (i, old[:40])
+        o["note"] = o["note"].replace(old, new)
+    if note is not None: o["note"] = note
+    for f in drop:
+        assert f in o["flags"], (i, f)
+        o["flags"].remove(f)
+    o["flags"] += list(add)
+FT4 = "Full-text check (4 Dec, PDF from Nick)"
+ovr("U12", where="Mosha 2008 Table 2, p. 372, untreated sheet: 195 caught, 0.0% (also Nash 2021 Database A1 trial 12)", how="Printed directly.",
+    subs=[("Paywalled (Ann Trop Med Parasitol; not in Europe PMC); the abstract confirms a second trial with Olyset Net (11.8% mortality) but not its control.",
+           f"{FT4}: Table 2 prints this control, 195 caught, 0.0%.")], drop=["compilation only (paper paywalled)"])
+ovr("U16", where="Ngufor 2016 Table 3, p. 6: 2874 caught, 159 dead after 24 hours (also Nash 2021 Database A1 trial 16)", how="Printed directly.",
+    subs=[("Not in Europe PMC; one attempt at the publisher PDF (science.org) returned 403. The very large n (42 nights per Nash) may pool several "
+           "rounds, as may the treated arm (3804); check against the paper's hut table if access is available.",
+           f"{FT4}: Table 3 prints 2874 caught and 159 dead after 24 hours (the treated arm 3804 and 1228 likewise).")],
+    drop=["compilation only (paper not open)"])
+ovr("B1", where="Adeogun 2012 Table 2, p. 37 ('Total females', 'Total females dead'); also Nash 2021 Database A2 trial code 61 (is_washed 0) "
+    "and Churcher 2024 PBO sheet row 41", how="Printed directly.",
+    subs=[("Added by the assembling agent from open compilations: the original paper (Adeogun AO, Olojede JB, Oduola AO, Awolola TS 2012, "
+           "Nigerian J Clin Biomed Res 6:37-50) could not be obtained in any open copy.",
+           f"Added from open compilations; {FT4}: Table 2 (p. 37) prints the same counts."),
+          ("host, dates, holding time (24 h column per Nash's N_24h_mort) and holes not checkable", "the paper prints no trial dates or holding time")],
+    drop=["compiled counts only"])
+ovr("Q1", where="Adeogun 2012 Table 2, p. 37; also Nash 2021 Database A2 trial code 61 (is_washed 0) and Churcher 2024 PBO sheet row 41",
+    how="Printed directly.", drop=["compiled counts only"])
+ovr("U42", where="Adeogun 2012 Table 2, p. 37: 470 caught, 20 dead (also Nash 2021 Database A2 trial code 61)", how="Printed directly.",
+    subs=[("Paper not open (Nigerian J Clin Biomed Res 2012); 470/20 (4.3%, Nash's 24 h column) cannot be checked against the source.",
+           f"{FT4}: Table 2 (p. 37) prints 470 caught, 20 dead (4.3%); the paper states no holding time.")], drop=["compilation only"])
+for i, arm, n, d in (("B25", "PermaNet 2.0, 0 washes", 114, 50), ("Q33", "PermaNet 3.0, 0 washes", 128, 67)):
+    ovr(i, where=f"N'Guessan 2010 Table 1, p. 761, {arm}: {n} collected, {d} dead (n also in Gleave 2021 Table 7)", how="Printed directly.",
+        subs=[("PAYWALLED PAPER NOT READ (no open copy: LSHTM Research Online eprint 2507 has no full text; not in Europe PMC). Sources: open "
+               "PubMed/Europe PMC abstract (PMID 20956008; mortality %)", "First extracted from the abstract (PMID 20956008; mortality %)"),
+              ("HOLDING TIME NOT STATED in these sources (Nash 2021 Database A2 lists the deaths as 24 h).",
+               f"{FT4}: Table 1 prints {n} collected and {d} dead; live mosquitoes were held 24 h (section 2.5, p. 760).")],
+        drop=[f for f in ["derived count"] if f in obs[i]["flags"]])
+ovr("U47", where="N'Guessan 2010 Table 1, p. 761, untreated: 185 collected, 16% mortality (Nash 2021 Database A2 trial code 23: 30 dead)",
+    how="Dead derived: 16% x 185 = 30 (as Nash).",
+    note=f"{FT4}: Table 1 prints 185 collected and 16% mortality (30 dead derived, as Nash); live mosquitoes were held 24 h (section 2.5, p. 760).",
+    drop=["compilation only"])
+ovr("U50", drop=["compiled-only dead counts"], add=["dead read from Fig. 3"])
+ovr("Q1", subs=[("pbo_panels: PermaNet 3.0 product design (roof), not checkable in the source.",
+                 "PermaNet 3.0 design (PBO in the roof) confirmed in the paper (Abstract: 'a deltamethrin with PBO incorporated polyethelene roof').")])
+ovr("U24", subs=[("Paywalled at the publisher; the open IRD repository copy already on disk was read.",
+                  "Paywalled at the publisher; read in the open IRD repository copy (hosted here since 4 Dec).")])
+ft_where = {}
+for r in rd(f"{D}/bioassay_audit/fulltext_check_2026-12-04.csv"):
+    if r["paper_id"] not in HOSTED_4DEC: continue
+    item = dict(field=r["field"], status=r["status"], paper=r["paper"], location=r["location"], quote=r["quote"])
+    ids = []
+    for k in re.split(r"[;+]", r["item"]):
+        k = k.strip()
+        ids += [i for i in obs if i.startswith(k[:-1])] if k.endswith("*") else ([k] if k in obs else [])
+    for i in ids:
+        obs[i].setdefault("ftcheck", []).append(item)
+    if not ids:
+        ft_where.setdefault(r["paper_id"], []).append(f"Full-text check (4 Dec): {r['item']}, {r['field']}: {r['status']}: {r['paper']} ({r['location']}).")
+for p in out_papers:
+    p["where"] = p["where"] + ft_where.get(p["id"], [])
+stale = [(i, f) for i, o in obs.items() if o["kind"] in ("arm", "bioassay") and any(p in HOSTED_4DEC for p, _ in primary.get(i, []))
+         for f in o["flags"] if re.search(r"not open|paywall|not checkable|compilation only|compiled counts only", f)]
+print("hosted 4 Dec: rows with a full-text check result:", sum("ftcheck" in o for o in obs.values()), "; stale flags left:", stale)
 
 # every observation listed in exactly one primary group
 missing = [i for i in obs if i not in primary]

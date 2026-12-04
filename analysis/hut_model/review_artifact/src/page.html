@@ -535,6 +535,12 @@ function obsCard(id, paper, foreign) {
     const b = el("div", "newbox"); b.append(el("b", null, "Pooled in the model: "), document.createTextNode(o.pooled));
     card.append(b);
   }
+  if (o.ftcheck) {
+    const d = el("details", "note");
+    d.append(el("summary", null, "Full-text check (4 Dec, PDF): " + [...new Set(o.ftcheck.map(c => c.status))].join(", ")));
+    o.ftcheck.forEach(c => d.append(el("p", null, `${c.field}: ${c.status}. Paper: ${c.paper} (${c.location})` + (c.quote ? `; '${c.quote}'` : "") + ".")));
+    card.append(d);
+  }
   if (o.tp) {
     const t = o.tp, d = el("details", "note");
     d.append(el("summary", null, "24 h / 72 h re-extraction (2 Dec): 24 h " + t.status_text));
