@@ -23,7 +23,8 @@ same variables (`HUT_DIR`, `HUT_OUT`).
    - compilation: `joint_v3/build_data.R` -> `joint_v4/build_data.R` -> `joint_v4/build_data_v5.R` (`data_v5/`, agreed
      rules in `decisions.csv`) -> `joint_v4/build_data_v6.py` (`data_v6/`: arms, trials, bioassays, `changes.csv`);
    - bioassay audit: `bioassay_audit/build_audit.py` (`audit.csv`; `data_v7/` = data_v6 without the bioassays on
-     conditioned samples; `data_v7/nearby_exclusions.csv`: IR cube records never used as nearby bioassays, from the
+     conditioned samples, with the number tested imputed where the source prints none (`impute_n.R`: the IR cube's
+     `infer_sample_size()` in `R/functions.R`); `data_v7/nearby_exclusions.csv`: IR cube records never used as nearby bioassays, from the
      sweep in `nearby_sweep/`, see `nearby_duplicates_README.txt`);
    - nearby bioassays: `joint_v4_nearby/build_nearby.R` (IR cube bioassay records within 200 km of each hut site);
    - products: `share_v1/products/product_key.R` (each treated arm's product); survey weights of products within net

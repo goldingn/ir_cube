@@ -1,7 +1,10 @@
 """Bioassay audit (3 Dec 2026): is each bioassay's tested sample conditioned on another test/exposure?
-Writes audit.csv and data_v7/ (copy of joint_v4/data_v6 with remove_conditioned rows dropped).
-Run: python3 -I build_audit.py  (from this folder)."""
-import csv, os, re, shutil, collections
+Writes audit.csv and data_v7/ (copy of joint_v4/data_v6 with remove_conditioned rows dropped), then (4 Dec 2026, Nick)
+imputes the number tested of every data_v7 bioassay whose source prints no N (impute_n.R: the IR cube's
+infer_sample_size()), recorded in data_v7/changes.csv. data_v7/README.txt and data_v7/nearby_exclusions.csv are written
+by hand and kept.
+Run: python3 -I build_audit.py  (from this folder; needs Rscript and the repository's R/functions.R)."""
+import csv, io, os, re, shutil, collections, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 DA = os.path.dirname(HERE)
 V6 = os.path.join(DA, 'joint_v4', 'data_v6')
@@ -129,9 +132,10 @@ for r in b6:
 with open(os.path.join(HERE, 'audit.csv'), 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=list(audit[0])); w.writeheader(); w.writerows(audit)
 
-# data_v7: identical copy, bioassays.csv minus remove_conditioned rows
-if os.path.exists(V7): shutil.rmtree(V7)
-shutil.copytree(V6, V7)
+# data_v7: identical copy, bioassays.csv minus remove_conditioned rows (README.txt, nearby_exclusions.csv kept)
+os.makedirs(V7, exist_ok=True)
+for fn in os.listdir(V6):
+    shutil.copyfile(os.path.join(V6, fn), os.path.join(V7, fn))
 drop = {a['test_id'] for a in audit if a['verdict'] == 'remove_conditioned'}
 with open(os.path.join(V6, 'bioassays.csv'), newline='') as f:
     lines = f.read().splitlines(keepends=True)
@@ -145,3 +149,42 @@ with_v7 = {r['trial'] for r in csv.DictReader(open(os.path.join(V7, 'bioassays.c
 print('dropped', sorted(drop))
 print('populations losing all own bioassays:', sorted(with_v6 - with_v7))
 print(collections.Counter(a['verdict'] for a in audit))
+
+# N imputation (4 Dec 2026, Nick): a test whose source prints the % but not the number tested (extraction flag
+# N_not_printed, a stated range included) gets N = infer_sample_size(%) (R/functions.R, as the IR cube data preparation)
+# and D = round(N x % / 100), flag N_imputed; its obsolete N tags (derived_D, N_default_50, v5_N_range_lower_bound: the
+# N = 50 default and data_v5 rule 4, both removed) give way to N_not_printed. Each change is a row of changes.csv
+# (arm_id = the test_id, field 'N/D'). Only the lines of the changed rows are rewritten.
+FUN = os.path.join(DA, '..', '..', 'R', 'functions.R')
+IMP = os.path.join(HERE, 'n_imputed.csv')
+subprocess.run(['Rscript', os.path.join(HERE, 'impute_n.R'), FUN, os.path.join(V7, 'bioassays.csv'),
+                os.path.join(DA, 'bioassays_all', 'data_bioassays_all.csv'), IMP], check=True)
+imp = {r['test_id']: r for r in csv.DictReader(open(IMP))}
+with open(os.path.join(V7, 'bioassays.csv'), newline='') as f:
+    lines = f.read().splitlines(keepends=True)
+hdr = next(csv.reader([lines[0]]))
+OBSOLETE = {'derived_D', 'N_default_50', 'v5_N_range_lower_bound'}
+out, chg = [lines[0]], []
+for l in lines[1:]:
+    r = dict(zip(hdr, next(csv.reader([l]))))
+    m = imp.get(r['test_id'])
+    if m is None:
+        out.append(l); continue
+    assert (r['N'], r['D']) == (m['N_old'], m['D_old']), r['test_id']
+    tags = [t for t in r['flags'].split(';') if t and t not in OBSOLETE]
+    r['flags'] = ';'.join((['N_not_printed'] if 'N_not_printed' not in tags else []) + tags + ['N_imputed'])
+    r['N'], r['D'] = m['N_new'], m['D_new']
+    buf = io.StringIO(); csv.writer(buf, lineterminator='\n').writerow([r[k] for k in hdr])
+    out.append(buf.getvalue())
+    chg.append(dict(arm_id=r['test_id'], field='N/D', old=f"{m['N_old']}/{m['D_old']}", new=f"{m['N_new']}/{m['D_new']}",
+                    source=f"Nick 4 Dec: N not printed ({m['pct_printed']}% printed, {m['from']}); N = infer_sample_size("
+                           f"{m['pct_printed']}) (R/functions.R, as the IR cube data preparation), D = round(N x % / 100); "
+                           f"data_v6 had the N = 50 default or data_v5 rule 4 (both removed)"))
+assert len(chg) == len(imp), (len(chg), len(imp))
+open(os.path.join(V7, 'bioassays.csv'), 'w', newline='').write(''.join(out))
+with open(os.path.join(V7, 'changes.csv'), 'a', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=['arm_id', 'field', 'old', 'new', 'source'], lineterminator='\n'); w.writerows(chg)
+os.remove(IMP)
+print('N imputed:', len(chg))
+for c in chg:
+    print('  ', c['arm_id'], c['old'], '->', c['new'])

@@ -5,7 +5,7 @@
 #   outputs/bioassay_rho_hierarchical.csv               rho per insecticide (as joint_v3/build_data.R)
 # Rules (agreed with the reviewer, 1 Dec 2026; numbered as in decisions.csv, one row per change or rule application):
 #   1 every row of both bioassay files; 2 the re-checked N and D, the current values where the source prints none;
-#   3 no bottle tests; 4 N stated as a range = lower bound x replicates, D = round(% x N), half up; 5 a test enters
+#   3 no bottle tests; 4 (removed 4 Dec 2026, see below); 5 a test enters
 #   once, and the trials it serves form one population, its tests attached to the first trial alphabetically; except
 #   (5a) Hughes 2020's 2018 test serves only the 2017 trial, (5b) Syme 2023b/2025 and Agbevo 2024 tests serve dual_w20
 #   or dual_w21 by period, no shared population; 6 An. coluzzii and An. gambiae s.s. pooled; 7 Nash trial 34 is Nash
@@ -14,6 +14,11 @@
 #   lambda-cyhalothrin (Nash trial 3); 12 rho per insecticide; 13 known errors (Bayili 2017 dual-AI arm, Tungu 2021
 #   trial 1 Interceptor 72 h, N'Guessan 2016 year); 14 untreated arms unchanged; 15 trials with neither arms nor
 #   bioassays removed. Anything else: rule "agent decision".
+# 4 Dec 2026 (Nick): rule 4 (N from a stated range = lower bound x replicates) and the extraction's N = 50 default are
+# gone. A test whose source prints a % but not the number tested (extraction flag N_not_printed, a stated range included)
+# keeps N, D = NA here; the number tested is imputed in the model data, in bioassay_audit/data_v7
+# (bioassay_audit/impute_n.R: the IR cube's infer_sample_size(), D = round(N x % / 100), flag N_imputed). data_v5/ and
+# data_v6/ on disk were built before this change (with rule 4 and the N = 50 default) and are kept as they were fitted.
 # test_id is the review page's bioassay id (review_artifact/DB_LAYOUT.md), '+' joining tests pooled into one row.
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
@@ -44,10 +49,18 @@ stopifnot(!anyDuplicated(bio0$cur_id))
 all <- read_csv(file.path(D, "bioassays_all/data_bioassays_all.csv"), show_col_types = FALSE) %>%
   mutate(k = row_number(), from = paste("bioassays_all row", k), flags = coalesce(flags, ""))
 ex <- str_match(all$notes, "EXISTING: ([a-z-]+) N (\\d+), D (\\d+)")
+# a new test with N not printed keeps the id it was given on 1 Dec (when N was entered as 50), from this script's earlier
+# output, so the review page's marks and data_v6/data_v7's test_ids stay attached (ids are stable across value changes)
+id_kept <- read_csv(file.path(out, "bioassays.csv"), show_col_types = FALSE) %>%
+  separate_rows(source, test_id, sep = " \\+ |\\+") %>%
+  transmute(from = str_extract(source, "bioassays_all row \\d+"), kept_id = test_id) %>% filter(!is.na(from))
 all <- all %>%
+  left_join(id_kept, by = "from") %>%
   mutate(cur_id = if_else(existing, review_id(trial, coalesce(ex[, 2], insecticide), coalesce(as.numeric(ex[, 3]), N),
                                               coalesce(as.numeric(ex[, 4]), D)), NA_character_),
-         test_id = coalesce(cur_id, review_id(trial, insecticide, N, D)))
+         test_id = coalesce(cur_id, if_else(is.na(N), kept_id, review_id(trial, insecticide, N, D)))) %>%
+  select(-kept_id)
+stopifnot(!is.na(all$test_id))
 stopifnot(sum(all$existing) == nrow(bio0), setequal(na.omit(all$cur_id), bio0$cur_id), !anyDuplicated(all$test_id))
 dig <- read_csv(file.path(D, "bioassays_all/digitised/digitised.csv"), show_col_types = FALSE) %>%
   mutate(k = row_number(), from = paste("digitised row", k), flags = coalesce(flags, ""), existing = FALSE,
@@ -75,8 +88,11 @@ bio <- drop_tests(bio, bio$paper_id == "oruni2024" & str_starts(bio$period, "May
 bio <- drop_tests(bio, bio$trial == "hughes2020_Tengrela_2016wild", "5a",
                   "Hughes 2020's one test (larvae collected 2018) serves only hughes2020_Tengrela_2017wild, the trial nearest the year tested")
 
-# rule 2: the re-checked values; the current values where the source prints none (flag not_in_source)
-bio <- bio %>% mutate(kept_current = is.na(N) | is.na(D))
+# rule 2: the re-checked values; the current values where the source prints none (flag not_in_source). A test with a printed
+# % but no printed N (N_not_printed) keeps N, D = NA (imputed in data_v7)
+not_printed <- str_detect(bio$flags, "N_not_printed")
+bio <- bio %>% mutate(kept_current = (is.na(N) | is.na(D)) & !not_printed)
+stopifnot(is.na(bio$N[not_printed]), is.na(bio$D[not_printed]))
 stopifnot(all(bio$existing[bio$kept_current]), str_detect(bio$flags[bio$kept_current], "not_in_source"),
           bio$insecticide[bio$existing] == bio$cur_ins[bio$existing])
 kc <- bio %>% filter(kept_current)
@@ -84,26 +100,14 @@ log_change("bioassays", kc$test_id, "current value kept: the source prints none"
            nd(kc$cur_ins, kc$cur_N, kc$cur_D), "2", paste0(kc$cur_source, "; ", kc$from, ": ", kc$counts_source))
 bio <- bio %>% mutate(N = if_else(kept_current, cur_N, N), D = if_else(kept_current, cur_D, D),
                       flags = if_else(kept_current, paste0(flags, ";v5_current_value_kept"), flags))
-ch <- bio %>% filter(existing, !kept_current, N != cur_N | D != cur_D)
+ch <- bio %>% filter(existing, !kept_current, !is.na(N), N != cur_N | D != cur_D)
 log_change("bioassays", ch$test_id, "N, D from the re-checked source", nd(ch$cur_ins, ch$cur_N, ch$cur_D),
            nd(ch$insecticide, ch$N, ch$D), "2", paste0(str_remove(ch$notes, "^EXISTING: [^.]*\\. "), " (", ch$from, ")"))
+np <- bio %>% filter(existing, str_detect(flags, "N_not_printed"))
+log_change("bioassays", np$test_id, "N not printed: N, D = NA (imputed in data_v7)", nd(np$cur_ins, np$cur_N, np$cur_D),
+           nd(np$insecticide, NA, NA), "2", paste0(str_remove(np$notes, "^EXISTING: [^.]*\\. "), " (", np$from, ")"))
 
-# rule 4: N stated as a range (no digitised row states one)
-ranges <- tribble(~paper_id, ~lower, ~replicates, ~stated,
-                  "koudou2011", 20, 4, "Methods: batches of 20-25, at least four replicates",
-                  "djokotagne2025", 20, 4, "Methods: 4 replicates of 20-25")
-r4 <- str_detect(bio$flags, "N_range_stated")
-pct <- as.numeric(str_match(bio$notes, "^([0-9.]+)% printed")[, 2])
-stopifnot(bio$paper_id[r4] %in% ranges$paper_id, !is.na(pct[r4]))
-rg <- ranges[match(bio$paper_id, ranges$paper_id), ]
-N4 <- rg$lower * rg$replicates
-D4 <- round_half_up(pct * N4 / 100)
-log_change("bioassays", bio$test_id[r4], "N from a stated range: lower bound x replicates; D = round(% x N)",
-           if_else(bio$existing, nd(bio$cur_ins, bio$cur_N, bio$cur_D), NA_character_)[r4], nd(bio$insecticide, N4, D4)[r4],
-           "4", paste0(pct, "% printed; ", rg$stated, " -> N = ", rg$lower, " x ", rg$replicates, "; extraction had ",
-                       bio$N, "/", bio$D, " (N default 50) (", bio$from, ")")[r4])
-bio <- bio %>% mutate(N = if_else(r4, N4, N), D = if_else(r4, D4, D),
-                      flags = if_else(r4, paste0(str_remove(flags, "N_default_50;?"), ";v5_N_range_lower_bound"), flags))
+# (rule 4, N from a stated range, removed 4 Dec 2026: a stated range counts as N not printed; see the header)
 
 # rule 5: trials that share a test form one population (exceptions 5a, 5b)
 pairs <- bind_rows(tibble(a = bio$trial, b = str_match(bio$flags, "shared_test\\(([^)]+)\\)")[, 2]),
@@ -270,7 +274,8 @@ log_change(c("trials", "bioassays", "bioassays"), c("population", "test_id", "so
 stopifnot(
   all(bioassays$trial %in% trials$trial), all(arms$trial %in% trials$trial),
   all(trials$trial %in% c(arms$trial, bioassays$trial)),
-  all(bioassays$D <= bioassays$N), all(bioassays$D >= 0), !any(is.na(bioassays$rho)),
+  all(bioassays$D <= bioassays$N, na.rm = TRUE), all(bioassays$D >= 0, na.rm = TRUE), !any(is.na(bioassays$rho)),
+  is.na(bioassays$N) == str_detect(bioassays$flags, "N_not_printed"), is.na(bioassays$D) == is.na(bioassays$N),
   bioassays$trial == trials$population[match(bioassays$trial, trials$trial)],     # attached to the population's first trial
   !anyDuplicated(unlist(str_split(bioassays$test_id, "\\+"))),                     # no test entered twice
   !anyDuplicated(bio %>% select(population, paper_id, insecticide, N, D, period)),  # nor twice within a population
