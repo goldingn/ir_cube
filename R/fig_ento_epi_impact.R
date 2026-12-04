@@ -490,7 +490,10 @@ curve_points <- list(
 # The second design (sim_malariasimulation_v2; mint_sim/design_v2.R,
 # emulator_v2.R, curves_v2.R): nets retained along the MITN loss curve, each
 # net type with its own insecticidal decay, from the hut-trial model fit
-# f3a_splPDENL_v7; its curves also give the dual-AI (dual) and PBO nets'
+# f3a_splPDENL_v7 (draw set f3a_splPDENL_v7_prot: each net's gamman fitted to
+# the fraction of its insecticidal protection, killing plus repelling,
+# remaining over net age; net_age/decay/decay.R DECAY_FIT=prot); its curves
+# also give the dual-AI (dual) and PBO nets'
 # effectiveness (pbo_east, pbo_west) relative to pyrethroid-only nets at
 # k = 1, which panel A uses. The spline hut model's curves under the first
 # design (share_spl, sim_malariasimulation_spl) are kept for comparison
@@ -499,7 +502,8 @@ sim_runs <- tribble(
   ~folder, ~draw_set, ~file, ~model, ~pinned,
   "malariasimulation", "share_spl", "curves_share_spl.rds",
   "sim_malariasimulation_spl", FALSE,
-  "malariasimulation_v2", "f3a_splPDENL_v7", "curves_f3a_splPDENL_v7.rds",
+  "malariasimulation_v2", "f3a_splPDENL_v7_prot",
+  "curves_f3a_splPDENL_v7_prot.rds",
   "sim_malariasimulation_v2", TRUE
 )
 # the quantiles of the hut-model posterior at which the main figure's maps pin
