@@ -1,15 +1,21 @@
 # One malariasimulation burn-in and its branches, resumable. Rows of the
 # design file with this burn_in: columns stratum, log_eir, seed, branch, run,
 # and either m (hut mortality; dn0 and rn0 from net_params(), gamman
-# net_gamman_days) or dn0, rn0 and gamman_days (validation runs at MINT's own
-# net parameters); m and dn0 NA for the no-net branch. Writes to results/malariasimulation/:
+# net_gamman_days, or the design's gamman_days if it has that column: the
+# second design) or dn0, rn0 and gamman_days (validation runs at MINT's own
+# net parameters); m and dn0 NA for the no-net branch. Net retention from the
+# design's column retention if it has one ("exponential" or "logistic",
+# sim_malariasimulation.R), else exponential. Writes to
+# results/<results folder>/ (argument 3, default malariasimulation):
 #   runs/<run>.rds           one row per branch (cases, timing)
 #   burn_ins/<burn_in>.rds   the burn-in's prevalence and timing
 #   state/<burn_in>.rds      the burn-in's saved state, deleted once every
 #                            branch is done
 # Finished branches are skipped, and the burn-in is not rerun while its state
 # file exists, so a killed job resumes where it stopped.
-# Usage: Rscript run_malsim_group.R <design.csv> <burn_in>
+# The state is written to MINT_STATE_DIR if set (a pod's local disk), else
+# to state/ there.
+# Usage: Rscript run_malsim_group.R <design.csv> <burn_in> [results folder]
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "mint_sim/common.R"))
 source(file.path(HUT, "mint_sim", "sim_malariasimulation.R"))
@@ -18,12 +24,13 @@ design <- read.csv(args[1])
 group <- design[design$burn_in == args[2], ]
 stopifnot(nrow(group) > 0, length(unique(group$log_eir)) == 1)
 
-out <- results_dir("malariasimulation")
-for (d in c("runs", "burn_ins", "state")) {
-  dir.create(file.path(out, d), recursive = TRUE, showWarnings = FALSE)
+out <- results_dir(if (length(args) > 2) args[3] else "malariasimulation")
+state_dir <- Sys.getenv("MINT_STATE_DIR", file.path(out, "state"))
+for (d in c(file.path(out, c("runs", "burn_ins")), state_dir)) {
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }
 run_file <- function(run) file.path(out, "runs", paste0(run, ".rds"))
-state_file <- file.path(out, "state", paste0(args[2], ".rds"))
+state_file <- file.path(state_dir, paste0(args[2], ".rds"))
 burn_file <- file.path(out, "burn_ins", paste0(args[2], ".rds"))
 todo <- group[!file.exists(run_file(group$run)), ]
 stamp <- function(...) cat(format(Sys.time(), "%H:%M:%S"), args[2], ..., "\n")
@@ -64,10 +71,14 @@ for (i in seq_len(nrow(todo))) {
     net <- list(dn0 = NA, rn0 = NA, gamman_days = net_gamman_days)
   } else {
     p <- net_params(d$m)
-    net <- list(dn0 = p$dn0, rn0 = p$rn0, gamman_days = net_gamman_days)
+    net <- list(dn0 = p$dn0, rn0 = p$rn0,
+                gamman_days = if ("gamman_days" %in% names(d)) d$gamman_days
+                              else net_gamman_days)
   }
+  retention <- if ("retention" %in% names(d)) d$retention else "exponential"
   params <- if (is.na(net$dn0)) none else
-    malsim_parameters(stratum, log_eir, net$dn0, net$rn0, net$gamman_days)
+    malsim_parameters(stratum, log_eir, net$dn0, net$rn0, net$gamman_days,
+                      retention)
   set.seed(d$seed + d$branch)
   t0 <- Sys.time()
   sim <- malariasimulation::run_resumable_simulation(

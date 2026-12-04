@@ -11,9 +11,13 @@ malsim_population <- 100000
 
 # parameters for one stratum, without nets (dn0 = NA) or with one mass
 # distribution at t_dist of a net with these dn0, rn0 and gamman (days, the
-# mean lifetime of its efficacy)
+# mean lifetime of its efficacy), retained as an exponential of mean
+# net_retention_years ("exponential", the first design) or along the MITN
+# loss curve ("logistic", design_v2.R; common.R)
 malsim_parameters <- function(stratum, log_eir, dn0 = NA, rn0 = NA,
-                              gamman_days = net_gamman_days) {
+                              gamman_days = net_gamman_days,
+                              retention = "exponential") {
+  stopifnot(retention %in% c("exponential", "logistic"))
   sp <- stratum_species(stratum)
   s <- mint_seasonality[[strata$seasonality[strata$stratum == stratum]]]
   p <- malariasimulation::get_parameters(overrides = list(
@@ -46,16 +50,22 @@ malsim_parameters <- function(stratum, log_eir, dn0 = NA, rn0 = NA,
     p, drug = 2, timesteps = 1, coverages = treatment[["SP_AQ"]])
   if (!is.na(dn0)) {
     n_species <- length(species)
-    p <- malariasimulation::set_bednets(
-      p,
+    nets <- list(
+      parameters = p,
       timesteps = t_dist,
       coverages = net_use,
-      retention = net_retention_years * year,
       dn0 = matrix(dn0, nrow = 1, ncol = n_species),
       rn = matrix(rn0, nrow = 1, ncol = n_species),
       rnm = matrix(net_rnm, nrow = 1, ncol = n_species),
       gamman = gamman_days
     )
+    nets <- c(nets, if (retention == "exponential") {
+      list(retention = net_retention_years * year)
+    } else {
+      list(logistic_half_life = net_logistic_half_life_days,
+           logistic_k = net_logistic_k)
+    })
+    p <- do.call(malariasimulation::set_bednets, nets)
   }
   malariasimulation::set_equilibrium(p, init_EIR = exp(log_eir))
 }

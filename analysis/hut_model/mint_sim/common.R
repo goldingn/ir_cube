@@ -131,6 +131,21 @@ net_rnm <- 0.24
 net_half_life_years <- 2.64
 net_gamman_days <- year * net_half_life_years / log(2)
 
+# Nets of the second design (design_v2.R; retention "logistic"). Retention:
+# the Africa-wide MITN net loss curve (Tan et al. 2026, Nat Commun; MITN run
+# 08 LLIN curves, the crop-weighted medians of the country half-lives and
+# kappas: dual_ai/net_age/loss_curve/africa_loss_curve.csv), the same for
+# every net type, S(t) = exp(kappa - kappa / (1 - (t / l)^2)) for t < l, 0
+# after, l = h (log 2 / (kappa + log 2))^(-1/2): malariasimulation 3.0.1's
+# logistic_net_retention_time(), with logistic_half_life = h in days and
+# logistic_k = kappa. Half-life h 1.78 years, kappa 18.6. Each net's
+# insecticidal decay is a design input: half-life H (years) log-uniform over
+# half_life_range, passed as the mean lifetime gamman = 365 H / log 2 days
+net_logistic_half_life_days <- 648.7944151949606
+net_logistic_k <- 18.602930195299088
+half_life_range <- c(0.5, 25)
+n_nets_v2 <- 12
+
 # Hut mortality m to the model's net parameters (dn0, rn0), one function of m
 # for every net type: Churcher's chain in Mosq-Net-Efficacy, "R code/Part 5
 # Parameter determination median.R" (resistance_ITN_default_params_2_f), with
@@ -202,6 +217,44 @@ sobol_1d_owen <- function(n, seed, bits = 30) {
     out[i] <- x
   }
   out
+}
+
+# The first n points of the 2-D Sobol sequence, each dimension with Owen's
+# nested uniform scrambling as sobol_1d_owen(): n x 2. Dimension 1 is the van
+# der Corput sequence; dimension 2 has direction numbers v_c = m_c / 2^c from
+# the primitive polynomial x + 1 (m_1 = 1, m_c = 2 m_(c-1) XOR m_(c-1): 1, 3,
+# 5, 15, ...), so binary digit j of point i is the XOR over the bits c >= j
+# of i of bit c - j of m_c
+sobol_2d_owen <- function(n, seed, bits = 30) {
+  set.seed(seed)
+  index_bits <- t(sapply(seq_len(n) - 1, function(i) {
+    as.integer(intToBits(i))[seq_len(bits)]
+  }))
+  m <- numeric(bits)
+  m[1] <- 1
+  for (c in seq_len(bits)[-1]) {
+    m[c] <- bitwXor(2 * m[c - 1], m[c - 1])
+  }
+  generator <- outer(seq_len(bits), seq_len(bits), function(j, c) {
+    ifelse(c >= j, bitwAnd(bitwShiftR(m[c], pmax(c - j, 0)), 1), 0)
+  })
+  digits <- list(index_bits, (index_bits %*% t(generator)) %% 2)
+  sapply(digits, function(d) {
+    flips <- new.env()
+    out <- numeric(n)
+    for (i in seq_len(n)) {
+      x <- 0
+      for (j in seq_len(bits)) {
+        key <- paste0("p", paste(d[i, seq_len(j - 1)], collapse = ""))
+        if (is.null(flips[[key]])) {
+          flips[[key]] <- sample(0:1, 1)
+        }
+        x <- x + bitwXor(d[i, j], flips[[key]]) / 2^j
+      }
+      out[i] <- x
+    }
+    out
+  })
 }
 
 # --- outputs -----------------------------------------------------------------
