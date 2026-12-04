@@ -45,10 +45,9 @@
 # least 0.75, and likewise for dual-AI nets, uncertain between. Under the
 # second simulation design (sim_malariasimulation_v2) the main figure has two
 # such maps, C and D, with the hut model's uncertainty pinned at its 10th and
-# 90th percentiles of the break-even difference (favouring dual-AI and
-# pyrethroid-only nets), so that their probabilities come from the posterior
-# of susceptibility only; the map averaged over the hut model's posterior too
-# is a supplementary figure
+# 90th percentiles of the break-even difference, so that their probabilities
+# come from the posterior of susceptibility only; the map averaged over the
+# hut model's posterior too is a supplementary figure
 
 # B is projected to 2030 from the two-stage model's forecasts
 # (compute_epi_impact() also holds net use at its 2025 values after 2025,
@@ -507,8 +506,8 @@ sim_runs <- tribble(
   "sim_malariasimulation_v2", TRUE
 )
 # the quantiles of the hut-model posterior at which the main figure's maps pin
-# the break-even difference, named by the net type each favours
-pinned_quantiles <- c(dual_ai = 0.1, pyrethroid = 0.9)
+# the break-even difference
+pinned_quantiles <- c(q10 = 0.1, q90 = 0.9)
 sim_models <- character()
 for (run in seq_len(nrow(sim_runs))) {
   file <- file.path(sim_dir, sim_runs$folder[run], sim_runs$file[run])
@@ -542,16 +541,17 @@ for (run in seq_len(nrow(sim_runs))) {
   # for the main figure's two maps (second design only): each setting's
   # break-even difference d(k) = e(k) - e*(D) e_d(k) at a quantile over the
   # hut-model draws, pointwise in k, so that the maps' probabilities come from
-  # the posterior of susceptibility only. The 10th percentile of d favours
-  # dual-AI nets (_pinned_dual_ai), the 90th pyrethroid-only nets
-  # (_pinned_pyrethroid). Stored as effectiveness d and threshold 0, for panel
+  # the posterior of susceptibility only: the 10th percentile of d
+  # (_pinned_q10) and the 90th (_pinned_q90). Stored as effectiveness d and
+  # threshold 0, for panel
   # C's probability only (map_only_models)
   if (sim_runs$pinned[run]) {
-    for (favoured in names(pinned_quantiles)) {
-      curve_points[[paste0(model, "_pinned_", favoured)]] <- stratum_curves %>%
+    for (quantile_name in names(pinned_quantiles)) {
+      curve_points[[paste0(model, "_pinned_", quantile_name)]] <-
+        stratum_curves %>%
         group_by(prevalence, setting = stratum, susceptibility = k) %>%
         summarise(effectiveness = quantile(e - threshold,
-                                           pinned_quantiles[[favoured]]),
+                                           pinned_quantiles[[quantile_name]]),
                   .groups = "drop") %>%
         mutate(threshold = 0)
     }
@@ -1243,64 +1243,45 @@ better_buy_legend <- function() {
     theme(plot.background = element_rect(fill = "white", colour = NA))
 }
 
-# the same legend in one row, under the main figure's two maps: each class's
-# tile, its probability below and the net type above the tiles at either end
-better_buy_legend_row <- function() {
-  rows <- tibble(
-    class = factor(names(band_cols), levels = names(band_cols)),
-    x = seq_along(band_cols),
-    probability = c("≥90%", "≥75%", "<75%", "≥75%",
-                    "≥90%")
-  )
-  labels <- tibble(x = c(1.5, 3, 4.5), y = 1.75, hjust = 0.5,
-                   label = c("Pyrethroid-only", "Uncertain", "Dual-AI"))
-  ggplot(rows, aes(x = x)) +
-    geom_tile(aes(y = 1, fill = class), width = 1, height = 0.6) +
-    geom_text(aes(y = 0.35, label = probability), size = 0.62 * 11 / .pt,
-              colour = grey(0.4)) +
-    geom_text(data = labels, aes(y = y, label = label),
-              size = 0.7 * 11 / .pt) +
-    annotate("text", x = 0, y = 1, label = "Most\ncost-effective",
-             hjust = 1, size = 0.8 * 11 / .pt, lineheight = 0.9) +
-    scale_fill_manual(values = band_cols, guide = "none") +
-    scale_x_continuous(limits = c(-1.6, 6.6), expand = c(0, 0)) +
-    scale_y_continuous(limits = c(0.1, 2), expand = c(0, 0)) +
-    coord_cartesian(clip = "off") +
-    theme_void()
-}
-
-# the main figure under the second design: A and B as epi_impact_figure(),
-# and below them the two maps with the hut model pinned (C favouring dual-AI
-# nets, D pyrethroid-only nets), each the full 3.5 width of its column (free()
-# of A and B's axes), the legend in a row beneath
+# the main figure under the second design: A and B stacked on the left, and
+# the two maps with the hut model pinned (C at the 10th percentile, D at the
+# 90th) side by side on the right, each the full height, panel C's legend in
+# the Atlantic of map C as in epi_impact_figure(). The panels are fixed at
+# their sizes in epi_impact_figure() as drawn there (inches on the device, at
+# ggsave()'s scale of 0.75): A and B 1.63 by 1.7325, each map 4.2487 wide; a
+# column of 0.3 between B and C clears the legend's overhang to the left of
+# map C, and a row below B makes up the maps' height. Map C's panel spans the
+# three rows, so it is taller than its map: the legend's place in it is set
+# so that the legend has the size and place relative to the map that it has
+# in epi_impact_figure()
 epi_impact_pinned_figure <- function(model) {
-  # each map's label in the Atlantic, off Angola (longitude, latitude)
-  map_label <- function(label) {
-    annotate("text", x = -17.5, y = -12, label = label, hjust = 0, vjust = 1,
-             size = 0.7 * 11 / .pt, lineheight = 0.9)
-  }
-  coverage_panel(model) +
+  # A's axis title next to its axis, as in epi_impact_figure(), not aligned
+  # with B's below it
+  free(coverage_panel(model), type = "label", side = "l") +
     effectiveness_panel(model) +
-    free(better_buy_panel(paste0(model, "_pinned_dual_ai")) +
-           map_label("Favouring\ndual-AI")) +
-    free(better_buy_panel(paste0(model, "_pinned_pyrethroid")) +
-           map_label("Favouring\npyrethroid-only")) +
-    better_buy_legend_row() +
+    better_buy_panel(paste0(model, "_pinned_q10")) +
+    inset_element(better_buy_legend(), left = -0.0874, bottom = 0.1875,
+                  right = 0.2726, top = 0.4176, align_to = "panel",
+                  ignore_tag = TRUE) +
+    better_buy_panel(paste0(model, "_pinned_q90")) +
     plot_layout(
-      design = "AB\nCD\nEE",
-      heights = c(2.7, 3.6, 0.55)
+      design = "A#CD\nB#CD\n##CD",
+      widths = unit(c(1.63, 0.3, 4.2487, 4.2487), "in"),
+      heights = unit(c(1.7325, 1.7325, 0.5), "in")
     ) +
     plot_annotation(
-      tag_levels = list(c("A", "B", "C", "D", ""))
+      tag_levels = "A"
     )
 }
 
 # the supplementary figure under the second design: the map averaged over the
-# hut model's posterior too (its draws), with the legend in the Atlantic
+# hut model's posterior too (its draws), with panel C's legend in the Atlantic,
+# its place set so that it sits where it does relative to the map in
+# epi_impact_figure()
 epi_impact_averaged_figure <- function(model) {
   better_buy_panel(paste0(model, "_draws")) +
-    inset_element(better_buy_legend(), left = 0, bottom = 0.14,
-                  right = 0.36, top = 0.405, align_to = "panel")
+    inset_element(better_buy_legend(), left = -0.0885, bottom = 0.14,
+                  right = 0.2715, top = 0.405, align_to = "panel")
 }
 
 # the figure under an effectiveness model: A and B side by side above, each
@@ -1348,8 +1329,8 @@ for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
     filename = paste0("figures/epi_impact_", model, "_pinned.png"),
     plot = epi_impact_pinned_figure(model),
     bg = "white",
-    width = 7,
-    height = 7.3,
+    width = 15.8,
+    height = 7.4,
     scale = 0.75,
     dpi = 400
   )
@@ -1358,7 +1339,7 @@ for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
     plot = epi_impact_averaged_figure(model),
     bg = "white",
     width = 7,
-    height = 7,
+    height = 6.187,
     scale = 0.75,
     dpi = 400
   )
