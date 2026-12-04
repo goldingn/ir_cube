@@ -1,4 +1,7 @@
 bioassays_all: every eligible pyrethroid bioassay for the joint_v4 trials, not only the net's pyrethroid (1 Dec 2026)
+4 Dec 2026 (Nick): where the source prints a % but not the number tested, N and D are NA (flag N_not_printed) and the %
+is in pct_printed; the N = 50 default is gone. The number tested is imputed in the model data (bioassay_audit/data_v7,
+bioassay_audit/impute_n.R: the IR cube's infer_sample_size()). 18 rows; no other row changed.
 DATA ONLY: nothing was fitted and no existing file was changed. joint_v4/bioassays.csv (66 rows) is untouched.
 
 FILES
@@ -13,17 +16,20 @@ FILES
 COLUMNS (data_bioassays_all.csv)
   trial                 joint_v4/trials.csv key
   insecticide           permethrin | deltamethrin | alpha-cypermethrin | lambda-cyhalothrin
-  N                     mosquitoes exposed (count); NA = existing row whose value could not be found in its source
-  D                     of those, dead 24 h after exposure (count)
+  N                     mosquitoes exposed (count); NA = not printed (flag N_not_printed), or existing row whose value could
+                        not be found in its source
+  D                     of those, dead 24 h after exposure (count); NA where N is NA
+  pct_printed           % mortality as printed, for N_not_printed rows (NA otherwise)
   species               species (and generation/origin) as the source describes the tested mosquitoes
   period                collection or test dates as printed, with the hut trial's dates for comparison
   concentration         as printed (e.g. 0.05%, 12.5 ug/bottle)
   test                  test type as printed (WHO tube / cylinder; WHO bottle; CDC bottle; 'not stated')
   paper_id              review_artifact paper id of the source the counts come from
   counts_source         exact location (table/figure/supplement/text, rows and columns, quoted where text)
-  counts_exact          TRUE = N and D both printed (or D = N at 100%); FALSE = D derived, or N defaulted/approximate/compiled
+  counts_exact          TRUE = N and D both printed (or D = N at 100%); FALSE = D derived, N not printed, approximate or compiled
   existing              TRUE = this test is a joint_v4/bioassays.csv row
-  agrees_with_existing  TRUE/FALSE for existing rows (insecticide, N and D all equal); NA = new row, or source not checkable.
+  agrees_with_existing  TRUE/FALSE for existing rows (insecticide, N and D all equal); NA = new row, source not checkable, or
+                        N not printed.
                         When not TRUE, notes start with 'EXISTING: <insecticide> N <n>, D <d>'
   meets_rules           TRUE = meets every rule below; FALSE = fails one (kept only because it is an existing row); NA = cannot
                         be judged (source not open or compilation only)
@@ -33,11 +39,12 @@ COLUMNS (data_bioassays_all.csv)
   not_used.csv: trial (';' when it applies to several), paper_id, description (% or counts as printed), location, reason.
 
 FLAGS
-  derived_D             D = round(% x N), half up (the existing rows' convention: 57% x 50 = 28.5 -> 29)
-  N_default_50          N not printed and no stated N: 50 (Nash 2021 default)
+  derived_D             D = round(% x N), half up, N printed (the existing rows' convention: 57% x 99 = 56.43 -> 56)
+  N_not_printed         % printed, N not printed (or only a range): N, D = NA, % in pct_printed; N imputed in the model data
   N_approx              paper states an approximate N ('approximately 100'): that N
   N_from_methods        paper states the replicate structure with single numbers ('four batches of 25'): N = product (100)
-  N_range_stated        paper states a range ('4 replicates of 20-25', 'batches of 20-25, at least four'): N = 50 default (see Q2)
+  N_range_stated        paper states a range ('4 replicates of 20-25', 'batches of 20-25, at least four'): treated as N not
+                        printed (N_not_printed), the range kept in the notes
   N_from_compilation    N only in Nash 2021 Database A1 (paper not open)
   new_pyrethroid / new_row   not in joint_v4; new_pyrethroid = the trial had no row of that insecticide, new_row = it had one
   shared_test(x)        the same test is entered for trial x as well
@@ -62,7 +69,9 @@ RULES AS APPLIED
      Other papers at the same station within a year and Vector Atlas rows (the broader joint_v2/pbo tier 4-5 rule) were NOT
      searched (Q10).
   3. Mortality 24 h after exposure; uncorrected counts. No source printed only Abbott-corrected values for a used test.
-  4. N, D as printed. % only: D = round(% x N) half up. N not printed: approximate N if stated, else 50 (flags above).
+  4. N, D as printed. % only: D = round(% x N) half up. N not printed: approximate N if stated ('approximately 100'), or the
+     product of single stated numbers ('four batches of 25'); else (including a stated range) N, D = NA with the % in
+     pct_printed (4 Dec; before, N = 50).
   5. Values only in figures were not digitised (listed in not_used.csv).
   6. not_used.csv lists pyrethroid tests only (other pyrethroids, bottle tests, intensity doses, synergists, other species,
      periods, sexes, figure-only values, qualitative statements). Non-pyrethroid tests (DDT, carbamates, organophosphates,
@@ -80,7 +89,8 @@ COUNTS (rows; meets_rules TRUE in brackets)
   total                         66              90 (79)           24
   The 24 new rows are 18 distinct tests: Sovegnon 2024's tests serve both dual_w10 and dual_w19 (4 new tests entered twice, and
   each trial's existing test entered for the other trial).
-  Existing rows: 49 agree, 14 disagree, 3 not checkable (list below). One existing row changes insecticide (Nash trial 36).
+  Existing rows: 49 agree, 14 disagree, 3 not checkable (list below) as extracted on 1 Dec. Since 4 Dec the 16 existing rows
+  with N not printed have agrees_with_existing NA (38 TRUE, 9 FALSE, 19 NA). One existing row changes insecticide (Nash trial 36).
 
   Trials gaining a pyrethroid they had no row for (13): Nash trial 3 (lambda-cyhalothrin; Asale 2014 Table 1, the reviewer's
   example), agbevo2025_Mibellon (permethrin), bayili2019_VK_2016 (permethrin), dual_w10 (deltamethrin, permethrin), dual_w19
@@ -99,6 +109,7 @@ COUNTS (rows; meets_rules TRUE in brackets)
   source), dual_w3, dual_w26, dual_w27 (bottle tests only), pbo_adeogun2012 (compilation only).
 
 EXISTING ROWS THAT DISAGREE (existing -> here)
+  (1 Dec values; since 4 Dec the rows with N not printed are N, D = NA with the printed %: Nash 9, 21, 26, 36.)
   Nash trial 9   permethrin 100/29 -> 50/15; deltamethrin 100/29 -> 50/14. Kweka 2017 prints % only (29.0, 28.8) and no N.
   Nash trial 15  permethrin 100/8 -> 106/8; deltamethrin 100/10 -> 103/10. Ngufor 2017 Additional file 1 Table S1 prints counts.
   Nash trial 34  permethrin 50/4 -> 106/8; deltamethrin 50/5 -> 103/10. Same trial and test as Nash 15; the WHOPES 2017 report
@@ -137,7 +148,7 @@ RULE QUESTIONS FOR THE REVIEWER
   Q1  Bottle tests. Four existing rows are bottle tests: dual_w3 (WHO bottle), dual_w20 (WHO bottle), dual_w26 and dual_w27 (CDC
       bottle). They fail the WHO tube rule. Keep them? If yes, Martin 2024a's CDC bottle permethrin 12% (An. gambiae s.l.) should
       join dual_w26 (in not_used.csv).
-  Q2  N for replicate statements. Used k x m when single numbers are printed (Corbel 4 x 25, Alou 4 x 25 -> 100; Alou's existing
+  Q2  (Answered 4 Dec: a stated range counts as N not printed; N imputed in the model data.) N for replicate statements. Used k x m when single numbers are printed (Corbel 4 x 25, Alou 4 x 25 -> 100; Alou's existing
       row used 50) and 50 when a range is printed (Koudou 'batches of 20-25, at least four'; Djoko Tagne '4 replicates of 20-25').
       Use the range's lower bound (80) instead?
   Q3  Shared tests (Sovegnon w10/w19, Hughes 2016/2017, Ngufor 2014b Nash 17/18, Nash 15/34): the same test now enters up to two

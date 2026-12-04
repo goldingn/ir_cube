@@ -1,6 +1,9 @@
 # Builds data_bioassays_all.csv and not_used.csv (1 Dec 2026). DATA ONLY: nothing is fitted.
-# Every row below was located by hand in its source (paths in NOTES.txt). Dead counts derived from a printed %
-# use round half up (the convention of the existing rows, e.g. 57% x 50 = 28.5 -> 29).
+# Every row below was located by hand in its source (paths in NOTES.txt). Dead counts derived from a printed % and a
+# printed N use round half up (the convention of the existing rows, e.g. 57% x 99 = 56.43 -> 56).
+# Where the source prints a % but not the number tested (or only a range, e.g. '4 replicates of 20-25'), N and D are NA,
+# the % is kept in pct_printed and the row is flagged N_not_printed (Nick, 4 Dec 2026): the number tested is imputed
+# later, in the model data (bioassay_audit/impute_n.R, with the IR cube's infer_sample_size()), not here.
 # Run: python3 build_bioassays_all.py   (reads ../joint_v4/bioassays.csv and ../joint_v4/trials.csv, writes here)
 import csv
 import os
@@ -19,11 +22,13 @@ def dead(n, pct):
 ROWS = []
 
 
-def row(trial, ins, N, D, species, period, conc, test, paper_id, src, exact, existing=None, meets=True, flags="", notes=""):
-    """existing = (insecticide, N, D) of the joint_v4/bioassays.csv row this test is, or None for a new row."""
-    ROWS.append(dict(trial=trial, insecticide=ins, N=N, D=D, species=species, period=period, concentration=conc, test=test,
-                     paper_id=paper_id, counts_source=src, counts_exact=exact, existing_key=existing, meets_rules=meets,
-                     flags=flags, notes=notes))
+def row(trial, ins, N, D, species, period, conc, test, paper_id, src, exact, existing=None, meets=True, flags="", notes="", pct=None):
+    """existing = (insecticide, N, D) of the joint_v4/bioassays.csv row this test is, or None for a new row.
+    pct = the printed % mortality (string, as printed) of a row whose N is not printed (N, D = None)."""
+    assert (pct is not None) == ("N_not_printed" in flags) == (N is None and pct is not None), (trial, ins)
+    ROWS.append(dict(trial=trial, insecticide=ins, N=N, D=D, pct_printed=pct, species=species, period=period, concentration=conc,
+                     test=test, paper_id=paper_id, counts_source=src, counts_exact=exact, existing_key=existing,
+                     meets_rules=meets, flags=flags, notes=notes))
 
 
 NOT_USED = []
@@ -74,24 +79,24 @@ SP = "An. gambiae s.s. (3-5 day old F0 females reared from larval collections)"
 PER = "not printed; trial Apr-Jul 2009"
 SRC = ("Results 'Mean KD and mortality rates against pyrethroid-resistant wild caught An. gambiae s.s': 'DDT, deltamethrin and "
        "permethrin (2.9%, 10.6% and 43.9% mortality, respectively)'")
-for ins, pct, conc in [("permethrin", 43.9, "0.75%"), ("deltamethrin", 10.6, "0.05%")]:
-    row("Nash trial 8", ins, 50, dead(50, pct), SP, PER, conc, "WHO tube", "koudou2011", SRC, False, (ins, 50, dead(50, pct)),
-        flags="derived_D;N_default_50;N_range_stated",
-        notes=f"{pct}% printed; N not printed (Methods: batches of 20-25, at least four replicates, i.e. >= 80), so N = 50 default. "
+for ins, pct, conc in [("permethrin", "43.9", "0.75%"), ("deltamethrin", "10.6", "0.05%")]:
+    row("Nash trial 8", ins, None, None, SP, PER, conc, "WHO tube", "koudou2011", SRC, False, (ins, 50, dead(50, pct)),  # existing: joint_v4 row (Nash N = 50)
+        flags="N_not_printed;N_range_stated", pct=pct,
+        notes=f"{pct}% printed; N not printed (Methods: batches of 20-25, at least four replicates, i.e. >= 80), so N and D are NA. "
               "The Discussion attributes the 43.9% to deltamethrin; the Results sentence is unambiguous. Churcher 2016 source data 2 "
               "has deltamethrin 100/11 for this trial.")
 
 # ---- Nash trial 9: Kweka 2017, Lower Moshi (Mabogini); no trial dates printed
 SP = "An. gambiae s.l. (wild-caught adult females; PCR: An. arabiensis)"
 PER = "not printed (no trial dates; Nash's 2013 is an estimate)"
-row("Nash trial 9", "permethrin", 50, dead(50, 29.0), SP, PER, "0.75%", "WHO tube", "kweka2017",
+row("Nash trial 9", "permethrin", None, None, SP, PER, "0.75%", "WHO tube", "kweka2017",
     "Results 'Permethrin-susceptibility test using wild and laboratory-reared mosquito populations': mortality 29.0% (survival 71.0%)",
-    False, ("permethrin", 100, 29), flags="derived_D;N_default_50",
-    notes="N not printed anywhere in the paper; existing N = 100 is Nash's (Bioassay_N_known = 1). 29.0% x 50 = 14.5 -> 15.")
-row("Nash trial 9", "deltamethrin", 50, dead(50, 28.8), SP, PER, "0.05%", "WHO tube", "kweka2017",
+    False, ("permethrin", 100, 29), flags="N_not_printed", pct="29.0",
+    notes="29.0% printed; N not printed anywhere in the paper, so N and D are NA; existing N = 100 is Nash's (Bioassay_N_known = 1).")
+row("Nash trial 9", "deltamethrin", None, None, SP, PER, "0.05%", "WHO tube", "kweka2017",
     "Results 'Deltamethrin-susceptibility test using wild and laboratory-reared mosquito populations': mortality 28.8% (survival 71.2%)",
-    False, ("deltamethrin", 100, 29), flags="derived_D;N_default_50",
-    notes="N not printed anywhere in the paper; existing N = 100 and dead 29 are Nash's (29% of 100).")
+    False, ("deltamethrin", 100, 29), flags="N_not_printed", pct="28.8",
+    notes="28.8% printed; N not printed anywhere in the paper, so N and D are NA; existing N = 100 and dead 29 are Nash's (29% of 100).")
 
 # ---- Nash trial 10: Malima 2013, Zeneti, May-Aug 2006 (two species, one test each)
 SRC = "Results 'Insecticide susceptibility' (Phase II): 'An gambiae (100% mortality, N=351) and An funestus (100% mortality, N=401)'"
@@ -123,10 +128,10 @@ for ins, pct, conc in [("permethrin", 96, "0.75%"), ("deltamethrin", 100, "0.05%
 SP = "An. gambiae s.l. 'Cove strain' (local strain colonized from rice fields near the huts; 2-3 day old adults)"
 PER = "not printed; hut trial Oct 2014 - Jan 2015 per the WHOPES 2017 report (Nash's 2012 is an estimate)"
 SRC = "Results 'WHO susceptibility tests and intensity dose-response bioassay': 'Percentage mortality was 8% and 12% respectively' (permethrin, deltamethrin)"
-for ins, pct in [("permethrin", 8), ("deltamethrin", 12)]:
-    row("Nash trial 13", ins, 50, dead(50, pct), SP, PER, "diagnostic (not printed)", "WHO tube (cylinder)", "nguessan2016", SRC, False,
-        (ins, 50, dead(50, pct)), flags="derived_D;N_default_50;colony_strain",
-        notes=f"{pct}% printed; N not printed. Concentrations not printed ('diagnostic concentrations of pyrethroid insecticides'). "
+for ins, pct in [("permethrin", "8"), ("deltamethrin", "12")]:
+    row("Nash trial 13", ins, None, None, SP, PER, "diagnostic (not printed)", "WHO tube (cylinder)", "nguessan2016", SRC, False,
+        (ins, 50, dead(50, pct)), flags="N_not_printed;colony_strain", pct=pct,
+        notes=f"{pct}% printed; N not printed, so N and D are NA. Concentrations not printed ('diagnostic concentrations of pyrethroid insecticides'). "
               "The WHOPES 2017 report (Cove study 1) gives the same population as 92% and 88% resistant (i.e. 8% and 12% mortality).")
 nu("Nash trial 13", "nguessan2016", "CDC bottle alpha-cypermethrin dose-response (LC50 0.083 ug/ml, resistance ratio 207)", "Table 1", "CDC bottle intensity assay")
 
@@ -165,11 +170,11 @@ for tr, oth in [("Nash trial 17", "Nash trial 18"), ("Nash trial 18", "Nash tria
         notes="2% (0-7) printed; dead = 2. The Results text misprints the dose as 0.5%. One test serves both trials (known issue).")
 
 # ---- Nash trial 21: Pennetier 2013, Malanville, 18 Sep - 10 Dec 2011
-row("Nash trial 21", "permethrin", 50, dead(50, 22), "An. gambiae s.l. (95% An. gambiae s.s. M form, 5% An. arabiensis)",
+row("Nash trial 21", "permethrin", None, None, "An. gambiae s.l. (95% An. gambiae s.s. M form, 5% An. arabiensis)",
     "2010 (hut trial 18 Sep - 10 Dec 2011)", "0.75%", "WHO tube (test papers)", "pennetier2013",
     "Methods, study-site paragraph on Malanville: '22% mortality with 0.75% permethrin test papers in 2010 ... [30]' (ref 30 = Djegbe et al. 2011)",
-    False, ("permethrin", 100, 22), flags="derived_D;N_default_50;cited_source;before_trial",
-    notes="N not printed (existing N = 100 is Nash's). Ref 30 (Djegbe 2011 Malar J 10:261, PMC3179749, open; copy in lit/djegbe2011) shows "
+    False, ("permethrin", 100, 22), flags="N_not_printed;cited_source;before_trial", pct="22",
+    notes="22% printed; N not printed, so N and D are NA (existing N = 100 is Nash's). Ref 30 (Djegbe 2011 Malar J 10:261, PMC3179749, open; copy in lit/djegbe2011) shows "
           "the Malanville bioassays only in figures (batches of 25, no totals). The WHOPES 2012 report (section 2.3.2) prints the same 22% "
           "for this trial ('WHO cylinder assays'), also without N.")
 nu("Nash trial 21", "pennetier2013", "Djegbe 2011 (ref 30): Malanville permethrin and deltamethrin tests, with and without PBO, Oct 2008 - Jun 2010",
@@ -203,12 +208,13 @@ row("Nash trial 24", "deltamethrin", None, None, "An. gambiae s.s.", "none", "0.
 SP = "An. funestus (F1 of adults collected from huts with untreated nets)"
 SRC = ("Results 'Resistance status': '0.75% permethrin papers was 46.7% for An. gambiae and 56.7% for An. funestus in the first trial (2015) and "
        "43% and 52.6%, respectively in the second (2016)'")
-row("Nash trial 26", "permethrin", 50, dead(50, 56.7), SP, "first trial (2015; collected before and during the trial); hut trial Nov-Dec 2015",
-    "0.75%", "WHO tube", "tungu2021", SRC, False, ("permethrin", 50, 29), flags="derived_D;N_default_50",
-    notes="56.7% printed (also in the WHOPES 2017 report, Muheza section 1); 56.7% x 50 = 28.35 -> 28. The existing 29 is Nash's 57% x 50.")
-row("Nash trial 35", "permethrin", 50, dead(50, 52.6), SP, "second trial (2016; WHOPES 2017: collected during and just after the trial); hut trial May-Jul 2016",
-    "0.75%", "WHO tube", "tungu2021", SRC, False, ("permethrin", 50, 26), flags="derived_D;N_default_50",
-    notes="52.6% printed (also in the WHOPES 2017 report, Muheza section 2, 'Tungu et al. 2017a').")
+row("Nash trial 26", "permethrin", None, None, SP, "first trial (2015; collected before and during the trial); hut trial Nov-Dec 2015",
+    "0.75%", "WHO tube", "tungu2021", SRC, False, ("permethrin", 50, 29), flags="N_not_printed", pct="56.7",
+    notes="56.7% printed (also in the WHOPES 2017 report, Muheza section 1); N not printed, so N and D are NA. The existing 29 is "
+          "Nash's 57% x 50.")
+row("Nash trial 35", "permethrin", None, None, SP, "second trial (2016; WHOPES 2017: collected during and just after the trial); hut trial May-Jul 2016",
+    "0.75%", "WHO tube", "tungu2021", SRC, False, ("permethrin", 50, 26), flags="N_not_printed", pct="52.6",
+    notes="52.6% printed (also in the WHOPES 2017 report, Muheza section 2, 'Tungu et al. 2017a'); N not printed, so N and D are NA.")
 for tr in ["Nash trial 26", "Nash trial 35"]:
     nu(tr, "tungu2021", "permethrin, F1 from Zeneti 'in the year before the hut trials': An. funestus 62%, An. gambiae s.s. 56%", "Methods 'Study site and experimental huts'", "other period (year before the hut trials)")
 nu("Nash trial 26", "tungu2021", "permethrin 0.75%, An. gambiae, first trial (2015): 46.7%", "Results 'Resistance status'", "other species group (hut arms are An. funestus)")
@@ -229,11 +235,11 @@ for ins, conc, n, d in [("permethrin", "0.75%", 114, 2), ("deltamethrin", "0.05%
         notes=f"Existing {n}/{d} is from Nash 2021 Database A1 trial 33 (Bioassay_N_known = 1); original source not found.")
 
 # ---- Nash trial 36: unpublished in Nash; it is the Mabogini trial in the WHOPES 2017 report ('Kirby et al., 2017')
-row("Nash trial 36", "alpha-cypermethrin", 50, dead(50, 71), "An. arabiensis", "not printed", "not printed", "WHO susceptibility test (type not stated)",
+row("Nash trial 36", "alpha-cypermethrin", None, None, "An. arabiensis", "not printed", "not printed", "WHO susceptibility test (type not stated)",
     "whopes2017", "WHOPES 2017 report, section 2.2 'Mabogini, United Republic of Tanzania' (printed page 11): 'The population was resistant to "
     "alpha-cypermethrin with 71% mortality in WHO susceptibility tests'", False, ("permethrin", 50, 36),
-    flags="derived_D;N_default_50;insecticide_mismatch;test_type_not_stated",
-    notes="Trial identified: Mosq-Net-Efficacy Orig_ID 112 (Lower Moshi; untreated 105/0, Interceptor 74/45, Interceptor 20x 59/25, IG2 106/75 at 24 h) "
+    flags="N_not_printed;insecticide_mismatch;test_type_not_stated", pct="71",
+    notes="71% printed; N not printed, so N and D are NA. Trial identified: Mosq-Net-Efficacy Orig_ID 112 (Lower Moshi; untreated 105/0, Interceptor 74/45, Interceptor 20x 59/25, IG2 106/75 at 24 h) "
           "matches WHOPES 2017 Table 2.2 row 'Mabogini, Tanzania, An. arabiensis (464)': 0%, 61%, 42%, 71%. The existing row (Nash's file) "
           "has the same 71% (n imputed 50) labelled permethrin; the report says alpha-cypermethrin. NB the report says cows, not people, "
           "slept under the nets in this trial (see NOTES).")
@@ -409,11 +415,11 @@ nu("dual_w21", "syme2025", "alpha-cypermethrin 5x 90/24, 10x 93/47; deltamethrin
    "Additional file 1 Tables S4", "intensity concentrations; synergist")
 
 # ---- dual_w22 / dual_w23: Kibondo 2022, Lupiro (Ifakara huts)
-row("dual_w22", "alpha-cypermethrin", 50, dead(50, 57), "An. arabiensis (wild; > 99.9% of the An. gambiae complex)",
+row("dual_w22", "alpha-cypermethrin", None, None, "An. arabiensis (wild; > 99.9% of the An. gambiae complex)",
     "November 2020 (main trial Feb-Mar 2021; design experiments Jul-Aug 2021)", "1x WHO discriminating concentration", "WHO test (type not stated)",
     "kibondo2022", "Methods 'Study area': 'resistance to alphacypermethrin was recorded (57% mortality at 1 x WHO discriminating concentration)'",
-    False, ("alpha-cypermethrin", 50, 29), flags="derived_D;N_default_50;before_trial;test_type_not_stated",
-    notes="N not printed; 57% x 50 = 28.5 -> 29 (half up). One test for the three hut experiments merged in dual_w22.")
+    False, ("alpha-cypermethrin", 50, 29), flags="N_not_printed;before_trial;test_type_not_stated", pct="57",
+    notes="57% printed; N not printed, so N and D are NA. One test for the three hut experiments merged in dual_w22.")
 nu("dual_w23", "kibondo2022", "alpha-cypermethrin 1x, An. arabiensis, Nov 2020: 57%", "Methods 'Study area'", "other species group (dual_w23 is the An. funestus arm)")
 
 # ---- dual_w24 / dual_w25: Lissenden 2025
@@ -424,12 +430,12 @@ nu("dual_w25", "lissenden2025", "Mwagagala (Misungwi): 'The vectors were resista
 SRC = ("Methods (study site): 'Baseline resistance monitoring using CDC bottle assay reported a 69% mortality (24 hours post exposure) in An. gambiae s.l. "
        "exposed to the diagnostic dose of alpha-cypermethrin and 12% mortality for those exposed to permethrin. While a 25% mortality was reported for An. funestus s.l. "
        "after exposure to permethrin.'")
-row("dual_w26", "alpha-cypermethrin", 50, dead(50, 69), "An. gambiae s.l.", "baseline (date not printed; hut rounds 2020-2022)", "diagnostic dose (not printed)",
-    "CDC bottle", "martin2024a", SRC, False, ("alpha-cypermethrin", 50, 35), meets=False, flags="bottle_test;derived_D;N_default_50",
-    notes="Fails the WHO tube rule (CDC bottle); kept because it is an existing row.")
-row("dual_w27", "permethrin", 50, dead(50, 25), "An. funestus s.l.", "baseline (date not printed; hut rounds 2020-2022)", "diagnostic dose (not printed)",
-    "CDC bottle", "martin2024a", SRC, False, ("permethrin", 50, 13), meets=False, flags="bottle_test;derived_D;N_default_50",
-    notes="Fails the WHO tube rule (CDC bottle); kept because it is an existing row. 25% x 50 = 12.5 -> 13.")
+row("dual_w26", "alpha-cypermethrin", None, None, "An. gambiae s.l.", "baseline (date not printed; hut rounds 2020-2022)", "diagnostic dose (not printed)",
+    "CDC bottle", "martin2024a", SRC, False, ("alpha-cypermethrin", 50, 35), meets=False, flags="bottle_test;N_not_printed", pct="69",
+    notes="69% printed; N not printed, so N and D are NA. Fails the WHO tube rule (CDC bottle); kept because it is an existing row.")
+row("dual_w27", "permethrin", None, None, "An. funestus s.l.", "baseline (date not printed; hut rounds 2020-2022)", "diagnostic dose (not printed)",
+    "CDC bottle", "martin2024a", SRC, False, ("permethrin", 50, 13), meets=False, flags="bottle_test;N_not_printed", pct="25",
+    notes="25% printed; N not printed, so N and D are NA. Fails the WHO tube rule (CDC bottle); kept because it is an existing row.")
 nu("dual_w26", "martin2024a", "CDC bottle permethrin, An. gambiae s.l., baseline: 12%", "Methods (study site)", "CDC bottle (would qualify if the existing CDC-bottle rows are kept)")
 nu("dual_w26", "martin2024a", "CDC bottle permethrin, An. funestus s.l., baseline: 25%", "Methods (study site)", "other species group; CDC bottle")
 nu("dual_w27", "martin2024a", "CDC bottle alpha-cypermethrin 69% and permethrin 12%, An. gambiae s.l., baseline", "Methods (study site)", "other species group; CDC bottle")
@@ -448,11 +454,11 @@ nu("dual_w30;dual_w31", "sanou2026", "WHO tube alpha-cypermethrin 0.05% and delt
 # ---- dual_w32: Tchouakui 2023 (Elende); bioassays from Djoko Tagne 2025 (Elende, 2022)
 SRC = ("Djoko Tagne 2025 Results: 'WHO tube bioassays conducted using female mosquitoes from Elende revealed mortality rates of 34.4% +/- 2.8, 70.21% +/- 2.5 "
        "and 59.55% +/- 1.7 after 1-h exposure to 0.05% alphacypermethrin, 0.05% deltamethrin, and 0.75% permethrin, respectively'")
-for ins, pct, conc, ex in [("alpha-cypermethrin", 34.4, "0.05%", ("alpha-cypermethrin", 50, 17)), ("deltamethrin", 70.21, "0.05%", None),
-                           ("permethrin", 59.55, "0.75%", None)]:
-    row("dual_w32", ins, 50, dead(50, pct), "An. funestus (F1 females, Elende)", "collected 2022 (month not printed); hut trial Dec 2021 - Jan 2022 (Methods) or Dec 2020 - Jan 2021 (Table S1)",
-        conc, "WHO tube", "djokotagne2025", SRC, False, ex, flags="derived_D;N_default_50;N_range_stated;cited_source" + ("" if ex else ";new_pyrethroid"),
-        notes=f"{pct}% printed; N not printed (Methods: 4 replicates of 20-25), so N = 50 default.")
+for ins, pct, conc, ex in [("alpha-cypermethrin", "34.4", "0.05%", ("alpha-cypermethrin", 50, 17)), ("deltamethrin", "70.21", "0.05%", None),
+                           ("permethrin", "59.55", "0.75%", None)]:
+    row("dual_w32", ins, None, None, "An. funestus (F1 females, Elende)", "collected 2022 (month not printed); hut trial Dec 2021 - Jan 2022 (Methods) or Dec 2020 - Jan 2021 (Table S1)",
+        conc, "WHO tube", "djokotagne2025", SRC, False, ex, flags="N_not_printed;N_range_stated;cited_source" + ("" if ex else ";new_pyrethroid"),
+        pct=pct, notes=f"{pct}% printed; N not printed (Methods: 4 replicates of 20-25), so N and D are NA.")
 
 # ---- dual_w33: Zahouli 2023 (no bioassay of the wild population)
 
@@ -484,11 +490,11 @@ nu("pbo_mahande2018_magugu_2015", "mahande2018", "pyrethroid mortality 98-99% in
 # ---- pbo_menze2020_mibellon_2016: bioassays from Menze 2018 (Mibellon F1, collected Jan 2017)
 SRC = ("Menze 2018 Results 'Insecticide susceptibility bioassays in An. funestus s.s.': 'For permethrin (Type I), mortality was 48.88 +/- 5.76% for females ... "
        "For deltamethrin (Type II), mortality was 38.34 +/- 5.79% for females'")
-for ins, pct, conc in [("permethrin", 48.88, "0.75%"), ("deltamethrin", 38.34, "0.05%")]:
-    row("pbo_menze2020_mibellon_2016", ins, 50, dead(50, pct), "An. funestus s.s. (F1 females from indoor-resting females collected at Mibellon)",
-        "parents collected January 2017 (hut trial Jul-Oct 2016)", conc, "WHO tube", "menze2018", SRC, False, (ins, 50, dead(50, pct)),
-        flags="derived_D;N_default_50;cited_source;after_trial",
-        notes=f"{pct}% (females) printed; N per test not printed (2700 F1 tested over seven insecticides and both sexes).")
+for ins, pct, conc in [("permethrin", "48.88", "0.75%"), ("deltamethrin", "38.34", "0.05%")]:
+    row("pbo_menze2020_mibellon_2016", ins, None, None, "An. funestus s.s. (F1 females from indoor-resting females collected at Mibellon)",
+        "parents collected January 2017 (hut trial Jul-Oct 2016)", conc, "WHO tube", "menze2018", SRC, False, (ins, 50, dead(50, pct)),  # existing: joint_v4 row (Nash N = 50)
+        flags="N_not_printed;cited_source;after_trial", pct=pct,
+        notes=f"{pct}% (females) printed; N per test not printed (2700 F1 tested over seven insecticides and both sexes), so N and D are NA.")
 nu("pbo_menze2020_mibellon_2016", "menze2018", "etofenprox 0.05%, An. funestus females: 82.9%", "Menze 2018 Results", "other pyrethroid (etofenprox)")
 nu("pbo_menze2020_mibellon_2016", "menze2018", "An. funestus males: permethrin 90.72%, deltamethrin 53.96%, etofenprox 97.83%", "Menze 2018 Results", "males (hut outcome counts females)")
 nu("pbo_menze2020_mibellon_2016", "menze2018", "An. gambiae s.s. females: permethrin 0%, deltamethrin 0%, etofenprox 9.92%", "Menze 2018 Results; Fig. 2", "other species group (hut arms are An. funestus)")
@@ -532,7 +538,9 @@ for r in ROWS:
         assert ex_count[key] > used[key], f"no unmatched existing row {key}"
         used[key] += 1
         r["existing"] = "TRUE"
-        if r["N"] is None:
+        if "N_not_printed" in r["flags"]:
+            agree = "NA"  # N not printed: the counts cannot be compared (the printed % is in pct_printed)
+        elif r["N"] is None:
             agree = "FALSE"
         elif r["paper_id"] in ("mosha2008", "ngufor2016stm"):
             agree = "NA"
@@ -543,6 +551,7 @@ for r in ROWS:
             r["notes"] = (f"EXISTING: {ek[0]} N {ek[1]}, D {ek[2]}. " + r["notes"]).strip()
     r["N"] = "NA" if r["N"] is None else r["N"]
     r["D"] = "NA" if r["D"] is None else r["D"]
+    r["pct_printed"] = "NA" if r["pct_printed"] is None else r["pct_printed"]
     r["counts_exact"] = "TRUE" if r["counts_exact"] else "FALSE"
     r["meets_rules"] = {True: "TRUE", False: "FALSE", None: "NA"}[r["meets_rules"]]
     out.append(r)
@@ -550,7 +559,7 @@ for r in ROWS:
 missing = [k for k in ex_count if used[k] != ex_count[k]]
 assert not missing, f"existing rows not re-located: {missing}"
 
-COLS = ["trial", "insecticide", "N", "D", "species", "period", "concentration", "test", "paper_id", "counts_source", "counts_exact",
+COLS = ["trial", "insecticide", "N", "D", "pct_printed", "species", "period", "concentration", "test", "paper_id", "counts_source", "counts_exact",
         "existing", "agrees_with_existing", "meets_rules", "flags", "notes"]
 order = {t: i for i, t in enumerate(trials)}
 out.sort(key=lambda r: (order[r["trial"]], ["permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin"].index(r["insecticide"])))
@@ -575,7 +584,7 @@ print("meets_rules TRUE rows per pyrethroid:", {i: sum(1 for r in ok if r["insec
 print("new rows (existing FALSE) per pyrethroid:", {i: sum(1 for r in out if r["insecticide"] == i and r["existing"] == "FALSE") for i in ins_list})
 by_trial = defaultdict(set)
 for r in out:
-    if r["N"] != "NA":
+    if r["N"] != "NA" or r["pct_printed"] != "NA":
         by_trial[r["trial"]].add(r["insecticide"])
 ex_trial = defaultdict(set)
 for r in existing:
