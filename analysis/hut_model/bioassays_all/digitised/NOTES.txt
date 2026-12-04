@@ -1,7 +1,10 @@
 digitised: pyrethroid WHO tube bioassays that the sources show only in figures (1 Dec 2026)
+4 Dec 2026 (Nick): where no N is printed or stated (Sanou 2026, Oruni 2024: 18 rows), N and D are NA with the % read in
+pct_used and flag N_not_printed, in place of the N = 50 default; the model data impute N (bioassay_audit/impute_n.R, the
+IR cube's infer_sample_size()). The '/50' counts below are the 1 Dec values.
 DATA ONLY: nothing was fitted and no file outside this folder was changed. Same rules as ../NOTES.txt, plus the reviewer's
 decisions of 1 Dec: WHO tube only; printed text wins over a figure (only values printed nowhere are digitised); N = stated N,
-else a range's lower bound, else the stated approximate N, else 50; one bioassay entered once, with the trials it serves in
+else a range's lower bound, else the stated approximate N, else (since 4 Dec) NA; one bioassay entered once, with the trials it serves in
 `serves`; An. coluzzii and An. gambiae s.s. pooled.
 
 FILES
@@ -78,7 +81,7 @@ FLAGS (new ones; the rest as in ../NOTES.txt)
    Used: 2019, 2020, 2021 (hut trials ran late Aug - early Nov of those years and are pooled by site). Not used, after the trials:
      2022  Tengrela alpha-cypermethrin 1.64, deltamethrin 7.86; Tiefora alpha-cypermethrin 5.37, deltamethrin 34.01  (% mortality)
    Controls (untreated papers, not used): Tengrela 0.3-0.5%, Tiefora 0.6-0.9% in every year.
-   N: not printed (Methods give no number tested) -> 50. Error bars: no standard binomial interval reproduces the two printed
+   N: not printed (Methods give no number tested) -> 50 (since 4 Dec: NA, N_not_printed). Error bars: no standard binomial interval reproduces the two printed
    chlorfenapyr CIs (closest Clopper-Pearson: 45/51 = 88.2% (76.1-95.6) and 135/138 = 97.8% (93.8-99.6), whose point values
    are not the printed 88.0 and 97.6), so the CIs may come from a model. Read as Clopper-Pearson anyway, the widths imply far
    more than 50 per test: Tengrela about 245-480, Tiefora about 70-180 (errorbar_counts, '~'). (Q3)
@@ -106,7 +109,7 @@ FLAGS (new ones; the rest as in ../NOTES.txt)
    Nov-23 points and the Results averages (permethrin 1x 10.8%, alpha-cypermethrin 6.6%, deltamethrin 8.2%) equal the
    five-point means of the table above (10.84, 6.60, 8.21), not the four-point means without Nov 2023 (13.55, 7.27, 9.82).
    So the printed Results support the Nov 2023 tests; the Methods sentence looks wrong (Q4).
-   N: not printed -> 50. The bioassay mosquitoes came from four Mayuge villages, one of them Kigandalo, the hut village.
+   N: not printed -> 50 (since 4 Dec: NA, N_not_printed). The bioassay mosquitoes came from four Mayuge villages, one of them Kigandalo, the hut village.
    Oruni 2026's own supplement (Supp. Figs 1-4, Table 1) has no bioassay. Neither paper has an An. gambiae s.l. bioassay, so
    dual_w29 still has none (Oruni 2026 ref 37, Tchouakui 2021, Mayuge, predates the trial by >= 2 years; not read).
 
@@ -136,7 +139,7 @@ FLAGS (new ones; the rest as in ../NOTES.txt)
       2024's give near-exact ones (25/88 or 26/91, 22/92, 4/97-101). The rule gave N = 100. Use the error-bar counts where they
       are unique? The same bars give counts for the existing Agbevo 2025 rows: Cove alpha 17/101, Mibellon alpha 39/95, and
       Mibellon permethrin 17/80 = 21.2%, where the row uses the text's 30%.
-  Q3  Sanou N: rule default 50 makes Tengrela's 1-4% values 1-2 dead of 50. The error bars suggest N of roughly 245-480
+  Q3  (Answered 4 Dec: N not printed, N and D NA, imputed in the model data.) Sanou N: rule default 50 makes Tengrela's 1-4% values 1-2 dead of 50. The error bars suggest N of roughly 245-480
       (Tengrela) and 70-180 (Tiefora), but the interval method is unconfirmed. Keep 50?
   Q4  Oruni dual_w28: keep the Nov 2023 tests (in the trial period; Results averages include them; Methods sentence says none)?
       Keep May 2023 as well (3 months before the trial), or only one of the two?

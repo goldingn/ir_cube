@@ -1,6 +1,8 @@
 # Builds digitised.csv (1 Dec 2026): pyrethroid WHO tube bioassays that the sources show only in figures.
 # DATA ONLY: nothing is fitted. Readings come from the scripts in work/ (run_all.sh reruns them); see NOTES.txt.
 # D = round(pct_used x N / 100), half up (the convention of data_bioassays_all.csv: 28.5 -> 29).
+# N not printed or stated (Sanou 2026, Oruni 2024): N and D are NA with the % read in pct_used, flag N_not_printed (Nick,
+# 4 Dec 2026; before, N = 50 by default). The number tested is imputed in the model data (bioassay_audit/impute_n.R).
 # Run: python3 build_digitised.py
 import csv
 import os
@@ -20,7 +22,9 @@ ROWS = []
 
 def row(trial, serves, ins, N, read, unc, species, period, conc, test, paper, figure, method, eb, flags, notes, used=None):
     used = read if used is None else used
-    ROWS.append(dict(trial=trial, serves=serves, insecticide=ins, N=N, D=dead(N, used), read_pct="%.2f" % read,
+    assert (N is None) == ("N_not_printed" in flags), (trial, ins)
+    ROWS.append(dict(trial=trial, serves=serves, insecticide=ins, N="NA" if N is None else N, D="NA" if N is None else dead(N, used),
+                     read_pct="%.2f" % read,
                      read_uncertainty_pp=unc, pct_used="%.2f" % used, species=species, period=period, concentration=conc, test=test,
                      paper_id=paper, figure=figure, method=method, counts_exact="FALSE", errorbar_counts=eb, flags=flags, notes=notes))
 
@@ -89,10 +93,10 @@ SAN = [
 for site, tr, sp, yr, ins, r1, r2, m, lo, hi, eb in SAN:
     colour = "green" if ins == "alpha-cypermethrin" else "teal"
     ci = ("lower end at 0" if lo is None else "%.2f" % lo) + "-%.2f" % hi
-    row(tr, tr, ins, 50, m, 0.25, sp, PER_S.format(yr), "0.05%", "WHO tube (cylinder)", "sanou2026",
+    row(tr, tr, ins, None, m, 0.25, sp, PER_S.format(yr), "0.05%", "WHO tube (cylinder)", "sanou2026",
         "Figure 2, %s facet, %d, %s bar (%s)" % (site, yr, "Alpha-cypermethrin" if ins == "alpha-cypermethrin" else "Deltamethrin", colour),
-        "raster", eb + " (CP; method unconfirmed)", "derived_D;N_default_50;errorbar_N_rough;new_trial",
-        "Bar top: preprint JPEG %.2f, published Sci Rep PNG %.2f; mean %.2f. N not printed: 50 default. Error bar %s; a Clopper-Pearson "
+        "raster", eb + " (CP; method unconfirmed)", "N_not_printed;errorbar_N_rough;new_trial",
+        "Bar top: preprint JPEG %.2f, published Sci Rep PNG %.2f; mean %.2f. N not printed, so N and D are NA. Error bar %s; a Clopper-Pearson "
         "interval of that width needs about the counts given, but the CI method does not reproduce the two printed chlorfenapyr CIs "
         "exactly (NOTES)." % (r1, r2, m, ci))
 
@@ -101,7 +105,7 @@ SP_O = "An. funestus s.l. (F1 progeny of indoor-resting females from four Mayuge
 MEANS = ("Oruni 2024 Methods: bioassays 'at all the time points except for November 2023', but Fig. 4 plots Nov-23 points and the Results "
          "averages (permethrin 1x 10.8%, alpha-cypermethrin 6.6%, deltamethrin 8.2%) equal the five-point means of the read values "
          "(10.84, 6.60, 8.21), not the four-point means without Nov-23 (13.55, 7.27, 9.82).")
-CITE = "Oruni 2026 has no bioassay of its own; it cites Oruni 2024 (ref 36) for the site's resistance. N not printed: 50 default."
+CITE = "Oruni 2026 has no bioassay of its own; it cites Oruni 2024 (ref 36) for the site's resistance. N not printed, so N and D are NA."
 # (time, insecticide, conc, marker read, polyline read, used read, error bar text)
 ORU = [
     ("Nov 2023", "permethrin", "0.75%", 0.12, 0.03, 0.00, "no error bar (SEM 0)"),
@@ -116,9 +120,9 @@ for t, ins, conc, r1, r2, m, ebt in ORU:
     per = ("Nov 2023 collection (F1 tested afterwards); hut trial 26 Aug - 18 Nov 2023 (Oruni 2026)" if nov else
            "May 2023 collection; before the hut trial (26 Aug - 18 Nov 2023, Oruni 2026)")
     zero = " On the 0 gridline: 0%." if m == 0 else ""
-    row("dual_w28", "dual_w28", ins, 50, m, 0.25, SP_O, per, conc, "WHO tube", "oruni2024",
+    row("dual_w28", "dual_w28", ins, None, m, 0.25, SP_O, per, conc, "WHO tube", "oruni2024",
         "Fig. 4, top row, %s panel, 1x (red) point at %s" % (ins.capitalize(), t[:3] + "-" + t[-2:]), "raster", "",
-        "derived_D;N_default_50;cited_source;" + ("text_figure_conflict" if nov else "before_trial") + ";new_trial",
+        "N_not_printed;cited_source;" + ("text_figure_conflict" if nov else "before_trial") + ";new_trial",
         "Point: marker centre %.2f, polyline vertex %.2f; %s.%s " % (r1, r2, ebt, zero) + CITE + (" " + MEANS if nov else ""))
 
 with open(os.path.join(HERE, "digitised.csv"), "w", newline="") as f:
@@ -128,4 +132,4 @@ with open(os.path.join(HERE, "digitised.csv"), "w", newline="") as f:
         w.writerow(r)
 print("digitised.csv:", len(ROWS), "rows")
 for r in ROWS:
-    print("  %-16s %-18s N %3d D %3d  read %6s  used %s" % (r["trial"], r["insecticide"], r["N"], r["D"], r["read_pct"], r["pct_used"]))
+    print("  %-16s %-18s N %3s D %3s  read %6s  used %s" % (r["trial"], r["insecticide"], r["N"], r["D"], r["read_pct"], r["pct_used"]))

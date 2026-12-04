@@ -150,15 +150,16 @@ print('dropped', sorted(drop))
 print('populations losing all own bioassays:', sorted(with_v6 - with_v7))
 print(collections.Counter(a['verdict'] for a in audit))
 
-# N imputation (4 Dec 2026, Nick): a test whose source prints the % but not the number tested (extraction flag
-# N_not_printed, a stated range included) gets N = infer_sample_size(%) (R/functions.R, as the IR cube data preparation)
+# N imputation (4 Dec 2026, Nick): a test whose source prints the % but not the number tested (extraction or digitised
+# flag N_not_printed, a stated range included; for a digitised test the % read from the figure) gets N = infer_sample_size(%) (R/functions.R, as the IR cube data preparation)
 # and D = round(N x % / 100), flag N_imputed; its obsolete N tags (derived_D, N_default_50, v5_N_range_lower_bound: the
 # N = 50 default and data_v5 rule 4, both removed) give way to N_not_printed. Each change is a row of changes.csv
 # (arm_id = the test_id, field 'N/D'). Only the lines of the changed rows are rewritten.
 FUN = os.path.join(DA, '..', '..', 'R', 'functions.R')
 IMP = os.path.join(HERE, 'n_imputed.csv')
 subprocess.run(['Rscript', os.path.join(HERE, 'impute_n.R'), FUN, os.path.join(V7, 'bioassays.csv'),
-                os.path.join(DA, 'bioassays_all', 'data_bioassays_all.csv'), IMP], check=True)
+                os.path.join(DA, 'bioassays_all', 'data_bioassays_all.csv'),
+                os.path.join(DA, 'bioassays_all', 'digitised', 'digitised.csv'), IMP], check=True)
 imp = {r['test_id']: r for r in csv.DictReader(open(IMP))}
 with open(os.path.join(V7, 'bioassays.csv'), newline='') as f:
     lines = f.read().splitlines(keepends=True)
@@ -177,7 +178,7 @@ for l in lines[1:]:
     buf = io.StringIO(); csv.writer(buf, lineterminator='\n').writerow([r[k] for k in hdr])
     out.append(buf.getvalue())
     chg.append(dict(arm_id=r['test_id'], field='N/D', old=f"{m['N_old']}/{m['D_old']}", new=f"{m['N_new']}/{m['D_new']}",
-                    source=f"Nick 4 Dec: N not printed ({m['pct_printed']}% printed, {m['from']}); N = infer_sample_size("
+                    source=f"Nick 4 Dec: N not printed ({m['pct_printed']}% {'read from the figure' if m['from'].startswith('digitised') else 'printed'}, {m['from']}); N = infer_sample_size("
                            f"{m['pct_printed']}) (R/functions.R, as the IR cube data preparation), D = round(N x % / 100); "
                            f"data_v6 had the N = 50 default or data_v5 rule 4 (both removed)"))
 assert len(chg) == len(imp), (len(chg), len(imp))

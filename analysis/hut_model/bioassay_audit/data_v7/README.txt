@@ -1,6 +1,6 @@
 data_v7: joint_v4/data_v6 with the bioassays on conditioned samples removed (3 Dec 2026) and the number tested imputed
 where the source prints none (4 Dec 2026)
-DATA ONLY: nothing was fitted. Every file is a byte copy of data_v6 except bioassays.csv, changes.csv (15 rows appended)
+DATA ONLY: nothing was fitted. Every file is a byte copy of data_v6 except bioassays.csv, changes.csv (30 rows appended)
 and this README (and nearby_exclusions.csv, new). Built by ../build_audit.py (with ../impute_n.R); per-row verdicts and
 quotes in ../audit.csv.
 
@@ -29,7 +29,9 @@ the % in pct_printed and flag N_not_printed. Here the number tested is imputed a
 (R/prep_bioassays.R): N = infer_sample_size(%) from the repository's R/functions.R (the number closest to 100 in
 50-200 that gives a whole number dead, else 100), D = round(N x % / 100); flag N_imputed. This replaces the
 extraction's N = 50 default and data_v5's rule 4 (N = lower bound x replicates for a stated range), both removed
-(their tags derived_D, N_default_50, v5_N_range_lower_bound dropped on these rows). 15 rows; each is a row of
+(their tags derived_D, N_default_50, v5_N_range_lower_bound dropped on these rows). The same rule applies to the
+digitised figure-only tests with no N printed or stated (bioassays_all/digitised/digitised.csv, flag N_not_printed, the %
+read from the figure in pct_used; before, N = 50 by default). 30 rows (15 extracted, 15 digitised); each is a row of
 changes.csv (arm_id = test_id, field N/D, old and new N/D, the reason). No other row changed.
   test_id                                   printed %   data_v6 N/D   data_v7 N/D
   BA-Nash_trial_8-per-50-22                  43.9        80/35         100/44     (range stated: batches of 20-25, >= 4)
@@ -47,11 +49,33 @@ changes.csv (arm_id = test_id, field N/D, old and new N/D, the reason). No other
   BA-dual_w32-alp-50-17                      34.4        80/28         125/43     (range stated)
   BA-pbo_menze2020_mibellon_2016-per-50-24   48.88       50/24         100/49
   BA-pbo_menze2020_mibellon_2016-del-50-19   38.34       50/19         100/38
+  Digitised (% read from the figure; data_v6 N = 50 by default):
+  test_id                                   read %   data_v6 N/D   data_v7 N/D
+  BA-dual_w30-alp-50-1-dig6                  1.09     50/1          100/1      (Sanou 2026, Tengrela 2019)
+  BA-dual_w30-alp-50-1-dig7                  2.88     50/1          100/3      (2020)
+  BA-dual_w30-alp-50-1-dig8                  2.70     50/1          100/3      (2021)
+  BA-dual_w30-del-50-1-dig9                  1.83     50/1          100/2      (2019)
+  BA-dual_w30-del-50-1-dig10                 2.62     50/1          100/3      (2020)
+  BA-dual_w30-del-50-2-dig11                 4.35     50/2          100/4      (2021)
+  BA-dual_w31-alp-50-2-dig12                 3.58     50/2          100/4      (Sanou 2026, Tiefora 2019)
+  BA-dual_w31-alp-50-5-dig13                 9.26     50/5          100/9      (2020)
+  BA-dual_w31-alp-50-4-dig14                 8.61     50/4          100/9      (2021)
+  BA-dual_w31-del-50-5-dig15                 9.94     50/5          100/10     (2019)
+  BA-dual_w31-del-50-7-dig16                 13.67    50/7          100/14     (2020)
+  BA-dual_w31-del-50-11-dig17                21.43    50/11         100/21     (2021)
+  BA-dual_w28-per-50-0-dig18                 0.00     50/0          100/0      (Oruni 2024, Nov 2023)
+  BA-dual_w28-alp-50-2-dig19                 3.92     50/2          100/4      (Nov 2023)
+  BA-dual_w28-del-50-1-dig20                 1.74     50/1          100/2      (Nov 2023)
   N is the number of mosquitoes tested and D the number dead 24 h after exposure (counts).
   Not changed (N not printed but entered otherwise): Nash trial 24 deltamethrin 50/50 (Nash's imputation from a statement,
-  no test result printed; data_v5 rule 2 kept the current value); the 15 digitised Sanou 2026 / Oruni 2024 rows (N = 50
-  default of the digitising rule, bioassays_all/digitised); N stated approximately ('approximately 100': Agbevo 2025,
-  digitised Agbevo rows) or as single replicate numbers ('four batches of 25': Corbel 2010, Alou 2026).
+  no test result printed; data_v5 rule 2 kept the current value); N stated approximately ('approximately 100': Agbevo
+  2025, digitised Agbevo rows) or as single replicate numbers ('four batches of 25': Corbel 2010, Alou 2026); N from a
+  compilation (Nash trials 16, 37; Adeogun 2012).
+
+## Nearby exclusions in the Stan data (4 Dec 2026, Nick)
+nearby_exclusions.csv is applied in the Stan data export (nearby_v2/common.R: nearby_for drops the listed rids when the
+data folder has this file). In the 25 km +-3 y set it removes 9 records: rid 3863 (Corbel 2010), 9229, 9232, 9239,
+9249, 9250, 9251 (Djegbe 2011), 9857, 9879 (Adeogun 2012).
 
 NOT DROPPED BUT UNVERIFIED (22 rows; see ../audit.csv): the paper does not say where the tested adults came from, or no
 methods could be obtained. They stay in the data.

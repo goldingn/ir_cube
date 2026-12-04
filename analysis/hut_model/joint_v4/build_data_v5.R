@@ -50,10 +50,18 @@ all <- read_csv(file.path(D, "bioassays_all/data_bioassays_all.csv"), show_col_t
   mutate(k = row_number(), from = paste("bioassays_all row", k), flags = coalesce(flags, ""))
 ex <- str_match(all$notes, "EXISTING: ([a-z-]+) N (\\d+), D (\\d+)")
 # a new test with N not printed keeps the id it was given on 1 Dec (when N was entered as 50), from this script's earlier
-# output, so the review page's marks and data_v6/data_v7's test_ids stay attached (ids are stable across value changes)
-id_kept <- read_csv(file.path(out, "bioassays.csv"), show_col_types = FALSE) %>%
-  separate_rows(source, test_id, sep = " \\+ |\\+") %>%
-  transmute(from = str_extract(source, "bioassays_all row \\d+"), kept_id = test_id) %>% filter(!is.na(from))
+# output (bioassays.csv, or decisions.csv for a test not added), so the review page's marks and data_v6/data_v7's test_ids
+# stay attached (ids are stable across value changes)
+src_row <- "(bioassays_all|digitised) row \\d+"
+id_kept <- bind_rows(
+  read_csv(file.path(out, "bioassays.csv"), show_col_types = FALSE) %>%
+    separate_rows(source, test_id, sep = " \\+ |\\+") %>%
+    transmute(from = str_extract(source, src_row), kept_id = test_id),
+  read_csv(file.path(out, "decisions.csv"), show_col_types = FALSE) %>%
+    filter(table == "bioassays", str_starts(key, "BA-"), !str_detect(key, "\\+")) %>%
+    transmute(from = str_extract(note, src_row), kept_id = key)) %>%
+  filter(!is.na(from)) %>% distinct()
+stopifnot(!anyDuplicated(id_kept$from))
 all <- all %>%
   left_join(id_kept, by = "from") %>%
   mutate(cur_id = if_else(existing, review_id(trial, coalesce(ex[, 2], insecticide), coalesce(as.numeric(ex[, 3]), N),
@@ -64,8 +72,12 @@ stopifnot(!is.na(all$test_id))
 stopifnot(sum(all$existing) == nrow(bio0), setequal(na.omit(all$cur_id), bio0$cur_id), !anyDuplicated(all$test_id))
 dig <- read_csv(file.path(D, "bioassays_all/digitised/digitised.csv"), show_col_types = FALSE) %>%
   mutate(k = row_number(), from = paste("digitised row", k), flags = coalesce(flags, ""), existing = FALSE,
-         counts_source = figure, test_id = paste0(review_id(trial, insecticide, N, D), "-dig", k))
-stopifnot(dig$D == round_half_up(dig$pct_used * dig$N / 100))  # printed text over figure already applied (rule 10)
+         counts_source = figure) %>%
+  left_join(id_kept, by = "from") %>%
+  mutate(test_id = if_else(is.na(N), kept_id, paste0(review_id(trial, insecticide, N, D), "-dig", k))) %>%
+  select(-kept_id)
+stopifnot(!is.na(dig$test_id), !anyDuplicated(c(all$test_id, dig$test_id)),
+          dig$D == round_half_up(dig$pct_used * dig$N / 100) | is.na(dig$N))  # printed text over figure already applied (rule 10)
 bio <- bind_rows(all, dig) %>%
   select(from, test_id, cur_id, trial, insecticide, N, D, species, period, paper_id, counts_source, flags, notes,
          existing, serves) %>%
