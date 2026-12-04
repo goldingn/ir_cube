@@ -502,8 +502,13 @@ sim_runs <- tribble(
   "sim_malariasimulation_v2", TRUE
 )
 # the quantiles of the hut-model posterior at which the main figure's maps pin
-# the break-even difference
-pinned_quantiles <- c(q10 = 0.1, q90 = 0.9)
+# the break-even difference: the 10th and 90th percentiles, or others given as
+# PINNED_Q (e.g. PINNED_Q=0.25,0.75, written to _pinned_q25_q75.png)
+pinned_quantiles <- setNames(
+  as.numeric(strsplit(Sys.getenv("PINNED_Q", "0.1,0.9"), ",")[[1]]),
+  c("lo", "hi"))
+pinned_suffix <- if (identical(unname(pinned_quantiles), c(0.1, 0.9))) "" else
+  paste0("_q", paste(round(100 * pinned_quantiles), collapse = "_q"))
 sim_models <- character()
 for (run in seq_len(nrow(sim_runs))) {
   file <- file.path(sim_dir, sim_runs$folder[run], sim_runs$file[run])
@@ -537,8 +542,8 @@ for (run in seq_len(nrow(sim_runs))) {
   # for the main figure's two maps (second design only): each setting's
   # break-even difference d(k) = e(k) - e*(D) e_d(k) at a quantile over the
   # hut-model draws, pointwise in k, so that the maps' probabilities come from
-  # the posterior of susceptibility only: the 10th percentile of d
-  # (_pinned_q10) and the 90th (_pinned_q90). Stored as effectiveness d and
+  # the posterior of susceptibility only: the lower quantile of d
+  # (_pinned_lo, the 10th percentile by default) and the upper (_pinned_hi). Stored as effectiveness d and
   # threshold 0, for panel
   # C's probability only (map_only_models)
   if (sim_runs$pinned[run]) {
@@ -1034,6 +1039,78 @@ effectiveness_panel <- function(model) {
 }
 
 
+# the main figure's panel between coverage and effectiveness, under the second
+# design: the ratio of the effective coverage of dual-AI to pyrethroid-only
+# nets, e_d(k) / e(k), against bioassay mortality k, at the mean PfPR2-10 in
+# 2000 over the population at risk in 2025 (about 50%); the spread over the
+# hut-model draws (strata averaged) as a 95% band and the 25% and 75%
+# quantiles as lines, pointwise in k; the break-even 1 / e*(D) dotted, above
+# which dual-AI nets are more cost-effective; and where each quantile line
+# crosses it, a dashed line to the x axis labelled with k. From
+# ~/ir_cube_checks/2026-11-30_epi_impact/dual_ai/fig5_v2/ratio_panel.R
+# (ratio_quantiles_<draw set>.csv: k, lo95, q25, q75, hi95, prevalence;
+# ratio_crossings_<draw set>.csv: quantity, value for threshold, prevalence,
+# cross_q25, cross_q75). Styled as panel B
+ratio_panel <- function(draw_set) {
+  folder <- file.path(sim_dir, "malariasimulation_v2")
+  quantiles <- read_csv(file.path(folder, paste0("ratio_quantiles_", draw_set,
+                                                 ".csv")),
+                        show_col_types = FALSE)
+  crossings <- read_csv(file.path(folder, paste0("ratio_crossings_", draw_set,
+                                                 ".csv")),
+                        show_col_types = FALSE)
+  threshold <- crossings$value[crossings$quantity == "threshold"]
+  stopifnot(isTRUE(all.equal(threshold, 1 / break_even, tolerance = 1e-6)))
+  drops <- crossings %>%
+    filter(quantity %in% c("cross_q25", "cross_q75"), !is.na(value)) %>%
+    transmute(k = value)
+  ggplot(quantiles, aes(x = k)) +
+    geom_ribbon(
+      aes(ymin = lo95, ymax = hi95),
+      fill = "#B7CDB0",
+      alpha = 0.6
+    ) +
+    geom_line(aes(y = q25), colour = dual_ai_col, linewidth = 0.5) +
+    geom_line(aes(y = q75), colour = dual_ai_col, linewidth = 0.5) +
+    geom_hline(yintercept = threshold, colour = grey(0.4), linetype = 3) +
+    geom_segment(
+      data = drops,
+      aes(x = k, xend = k, y = threshold, yend = -Inf),
+      colour = grey(0.4),
+      linetype = 2,
+      linewidth = 0.3
+    ) +
+    geom_text(
+      data = drops,
+      aes(x = k, y = -Inf, label = sprintf("%.0f%%", 100 * k)),
+      vjust = -0.4,
+      hjust = -0.1,
+      size = 2.6,
+      colour = grey(0.3)
+    ) +
+    scale_x_continuous(
+      labels = scales::percent,
+      breaks = c(0, 0.5, 1),
+      expand = expansion(mult = c(0, 0.05)),
+      name = "Bioassay mortality"
+    ) +
+    scale_y_continuous(
+      name = "Dual-AI /\npyrethroid-only"
+    ) +
+    coord_cartesian(
+      xlim = c(0, 1),
+      ylim = c(min(0.9, min(quantiles$lo95)), max(quantiles$hi95)),
+      clip = "off"
+    ) +
+    theme_minimal() +
+    theme(
+      panel.grid = element_blank(),
+      axis.line = element_line(colour = grey(0.3), linewidth = 0.3),
+      axis.ticks = element_line(colour = grey(0.3), linewidth = 0.3)
+    )
+}
+
+
 # A) Effective coverage by net type: stacked areas of dual-AI, PBO, then
 # pyrethroid-only nets, at their posterior means, and the line of the
 # counterfactual without resistance above. The gap between the line and the
@@ -1239,30 +1316,34 @@ better_buy_legend <- function() {
     theme(plot.background = element_rect(fill = "white", colour = NA))
 }
 
-# the main figure under the second design: A and B stacked on the left, and
-# the two maps with the hut model pinned (C at the 10th percentile, D at the
-# 90th) side by side on the right, each the full height, panel C's legend in
-# the Atlantic of map C as in epi_impact_figure(). The panels are fixed at
-# their sizes in epi_impact_figure() as drawn there (inches on the device, at
-# ggsave()'s scale of 0.75): A and B 1.63 by 1.7325, each map 4.2487 wide; a
-# column of 0.3 between B and C clears the legend's overhang to the left of
-# map C. Map C's panel spans A, B and B's axis, so it is a little taller than
-# its map: the legend's place in it is set so that the legend has the size and
-# place relative to the map that it has in epi_impact_figure()
+# the main figure under the second design: on the left, coverage (A), the
+# ratio of dual-AI to pyrethroid-only effective coverage (B, ratio_panel())
+# and effectiveness over time (C) stacked, and on the right the two maps with
+# the hut model pinned (D at the lower quantile, E at the upper) side by side,
+# panel C's legend of epi_impact_figure() in the Atlantic of map D. Sizes in
+# inches on the device (at ggsave()'s scale of 0.75): each map 4.2487 wide,
+# its size in epi_impact_figure(); the left panels 1.63 wide, their heights
+# (pinned_heights) set so that the left stack fills the maps' height; a
+# column of 0.3 between the left panels and map D clears the legend's
+# overhang to the left of the map. The legend's place is set so that it has
+# the size and place relative to the map that it has in epi_impact_figure()
+pinned_heights <- c(1.14, 0.95, 1.14)
 epi_impact_pinned_figure <- function(model) {
   # A's axis title next to its axis, as in epi_impact_figure(), not aligned
-  # with B's below it
-  free(coverage_panel(model), type = "label", side = "l") +
+  # with the panels' below it; A's empty x axis title dropped, so that its
+  # space does not separate A from B
+  free(coverage_panel(model) + labs(x = NULL), type = "label", side = "l") +
+    ratio_panel(sim_runs$draw_set[sim_runs$model == model]) +
     effectiveness_panel(model) +
-    better_buy_panel(paste0(model, "_pinned_q10")) +
-    inset_element(better_buy_legend(), left = -0.0874, bottom = 0.1539,
-                  right = 0.2726, top = 0.4082, align_to = "panel",
+    better_buy_panel(paste0(model, "_pinned_lo")) +
+    inset_element(better_buy_legend(), left = -0.0874, bottom = 0.1414,
+                  right = 0.2726, top = 0.4064, align_to = "panel",
                   ignore_tag = TRUE) +
-    better_buy_panel(paste0(model, "_pinned_q90")) +
+    better_buy_panel(paste0(model, "_pinned_hi")) +
     plot_layout(
-      design = "A#CD\nB#CD\n##CD",
+      design = "A#DE\nB#DE\nC#DE",
       widths = unit(c(1.63, 0.3, 4.2487, 4.2487), "in"),
-      heights = unit(c(1.7325, 1.7325, 0), "in")
+      heights = unit(pinned_heights, "in")
     ) +
     plot_annotation(
       tag_levels = "A"
@@ -1321,11 +1402,11 @@ for (model in names(figure_files)) {
 # the second design's main figure (pinned maps) and supplementary map
 for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
   ggsave(
-    filename = paste0("figures/epi_impact_", model, "_pinned.png"),
+    filename = paste0("figures/epi_impact_", model, "_pinned", pinned_suffix, ".png"),
     plot = epi_impact_pinned_figure(model),
     bg = "white",
     width = 15.8,
-    height = 6.92,
+    height = 7.33,
     scale = 0.75,
     dpi = 400
   )
