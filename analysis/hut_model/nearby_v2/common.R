@@ -3,7 +3,7 @@ source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
 BASE <- HUT
 OUT <- file.path(HUT_OUT, "nearby_v2")   # outputs
-DATA <- file.path(BASE, "joint_v4", "data_v6")
+DATA <- HUT_DATA   # joint_v4/data_v6 unless HUT_DATA says otherwise (paths.R)
 NB <- file.path(BASE, "joint_v4_nearby")
 pyrethroids <- c("deltamethrin", "permethrin", "alpha-cypermethrin", "lambda-cyhalothrin")  # first = reference (m = 0)
 regions <- c("West of Ghana", "East of Ghana", "Cameroon", "East Africa", "Ethiopia")

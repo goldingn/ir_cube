@@ -3,13 +3,16 @@
 # baseline fit), then adds nearby_v2's bioassay structure: 5 regions by site country (Churcher compilation sites:
 # r_s = 0, the mean of the regions), Ethiopia a_s = b_s = 0, Churcher sites b_s = 0, and the nearby IR cube bioassays
 # at 25 km +-3 y (nearby_v2/common.R: nearby_for). Writes runpod/data/<fit>.rds for
-#   nb0 (no nearby), nb25w3 (nearby), and the same with e (use_e = 1): nb0e, nb25w3e.
+#   nb0 (no nearby), nb25w3 (nearby), and the same with e (use_e = 1): nb0e, nb25w3e; and nb25w3_form3 (nb25w3 with the
+#   log-hazard k form, pyr_form 3, as stage 2's job h3), which share_v1/export_data.R and export_cond.R start from.
+# Data: HUT_DATA (paths.R; default joint_v4/data_v6).
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "joint_v5/common.R"))
 S2 <- file.path(HUT_OUT, "nearby_v2/stage2")   # writes runpod/data (Stan data)
 nbv2 <- new.env()
 sys.source(file.path(HUT, "nearby_v2/common.R"), envir = nbv2)
-opts <- modifyList(default_opts_v5, list(ell_dual = 0, phi_region = 1, data = 6))
+opts <- modifyList(default_opts_v5, list(ell_dual = 0, phi_region = 1))
+DATA <- HUT_DATA   # used by stan_data_v5 (joint_v4/common.R's DATA)
 d <- stan_data_v5(opts)
 trials <- read_csv(file.path(DATA, "trials.csv"), show_col_types = FALSE)
 sites <- unique(trials$site)                     # stan_data's site order
@@ -46,6 +49,7 @@ for (fit in c("nb0", "nb25w3", "nb0e", "nb25w3e")) {
   x <- modifyList(d, if (grepl("25", fit)) near else none)
   x$use_e <- as.integer(grepl("e$", fit))
   saveRDS(x, file.path(S2, "runpod", "data", paste0(fit, ".rds")))
+  if (fit == "nb25w3") saveRDS(modifyList(x, list(pyr_form = 3L)), file.path(S2, "runpod", "data", "nb25w3_form3.rds"))
 }
 cat("sites", length(sites), "regions", table(d$r_s), "| L", d$L, "NE", d$NE, "| nearby", near$NN, "cells", near$NLOC,
     "groups", near$NG, "\n")

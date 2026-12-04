@@ -30,8 +30,11 @@ same variables (`HUT_DIR`, `HUT_OUT`).
    - products: `share_v1/products/product_key.R` (each treated arm's product); survey weights of products within net
      types: `procurement/survey_product_weights.R` (DHS/MIS nets 2017-2022).
 2. **Stan data**: `nearby_v2/stage2/export_data.R` (hut data + nearby bioassays at 25 km, +-3 years) ->
-   `share_v1/export_cond.R` (conditional-share data sets) -> `share_v1/add_options.R` (option fields and the model
-   variants). Written to `<SV_OUT>/runpod/data/`.
+   `share_v1/export_data.R` (s0 data sets) -> `share_v1/export_cond.R` (conditional-share data sets) ->
+   `share_v1/add_options.R` (option fields and the model variants). Written to `<SV_OUT>/runpod/data/`. The hut data are
+   `HUT_DATA` (`paths.R`; default `joint_v4/data_v6`); `share_v1/export_version.sh <data folder> <suffix>` builds the
+   current variants from another version under new names without touching the existing data sets (data_v7:
+   `f3a_splP_v7`, `f3a_splPD_v7`, `f3a_splPE_v7`, `f3a_splPDE_v7`, 4 Dec 2026).
 3. **Fit**: `share_v1/joint_cond.stan` (4 chains, 1000 warm-up + 2000 draws; `share_v1/runpod/pod_fit_cond.R`). On
    RunPod: `share_v1/runpod/launch_cond.sh <job> <model> ...` uploads a job to the network volume, a pod runs
    `pod_run.sh <job>`, `watch_share_job.sh` waits for it; marginal likelihoods (stepping stones, `pod_ss_cond.R`) only with
