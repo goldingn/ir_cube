@@ -994,7 +994,8 @@ for (model in pbo_models) {
 }
 
 # panel B: Declining effectiveness of nets, under an effectiveness model
-effectiveness_panel <- function(model, thresholds = "threshold") {
+effectiveness_panel <- function(model, thresholds = "threshold",
+                                y_limits = c(0.6, 1.1)) {
   panel_b_data <- panel_data[[model]]$b
 
   # split into past and future, both including the latest year of data so there is
@@ -1012,12 +1013,13 @@ effectiveness_panel <- function(model, thresholds = "threshold") {
   ) +
     scale_y_continuous(
       labels = scales::percent,
+      breaks = seq(y_limits[1], y_limits[2], by = 0.1),
       name = "Pyrethroid-only\nLLIN effectiveness"
     ) +
     # zoomed, without dropping the ribbon where it goes outside; to 110%, as
     # the break-even is above 100% while mosquitoes are susceptible
     coord_cartesian(
-      ylim = c(0.6, 1.1)
+      ylim = y_limits
     ) +
     # vertical dividing line for past and future, light grey and solid,
     # unlike the break-even line
@@ -1073,7 +1075,7 @@ effectiveness_panel <- function(model, thresholds = "threshold") {
     annotate(
       "text",
       x = c(max(years_plot), min(years_plot)),
-      y = c(1.1, 0.6),
+      y = y_limits[c(2, 1)],
       label = c("Pyrethroid-only\nmore\ncost-effective",
                 "Dual-AI\nmore\ncost-effective"),
       hjust = c(1, 0),
@@ -1403,7 +1405,9 @@ epi_impact_pinned_figure <- function(model) {
     # C's empty x axis title and bottom margin dropped, so that the maps
     # can reach down to the bottom of its axis labels
     # C: the break-evens at the maps' two quantiles in place of the mean's
-    (effectiveness_panel(model, paste0("threshold_", names(pinned_quantiles))) +
+    # (its y range down to 50%, so that both stay inside)
+    (effectiveness_panel(model, paste0("threshold_", names(pinned_quantiles)),
+                         y_limits = c(0.5, 1.1)) +
        labs(x = NULL) +
        theme(plot.margin = margin(5.5, 5.5, 0, 5.5))) +
     better_buy_panel(paste0(model, "_pinned_lo")) +
