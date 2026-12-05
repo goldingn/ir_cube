@@ -512,7 +512,32 @@ sim_runs <- tribble(
   # the fourth design: the upper end of the cohort retention range (half-life
   # 3.5 y, kappa 20)
   "malariasimulation_v4", "f3a_splPDENL_v7_r35",
-  "curves_f3a_splPDENL_v7_r35.rds", "sim_malariasimulation_v4", TRUE
+  "curves_f3a_splPDENL_v7_r35.rds", "sim_malariasimulation_v4", TRUE,
+  # the fifth design (net retention as the third; nets by feeding success s,
+  # killed share q and decay; design_v5.R, emulator_v5.R, curves_v5.R), the
+  # hut model with the resistance scaling by outcome and region
+  # (f3a_splPDENL_v7_feedpw3ro): pyrethroid-only and dual-AI nets with the
+  # East's scalings (_E) or West and Central's (_WC), PBO nets each with
+  # their own region's in both. Components of the regions model
+  # sim_malariasimulation_v5 (region_runs)
+  "malariasimulation_v5", "f3a_splPDENL_v7_feedpw3ro_E",
+  "curves_f3a_splPDENL_v7_feedpw3ro_E.rds", "sim_malariasimulation_v5_E",
+  TRUE,
+  "malariasimulation_v5", "f3a_splPDENL_v7_feedpw3ro_WC",
+  "curves_f3a_splPDENL_v7_feedpw3ro_WC.rds", "sim_malariasimulation_v5_WC",
+  TRUE
+)
+# models whose nets differ by region: each cell's map (panel C) takes its own
+# region's model (East: Eastern and Southern Africa and Sudan, as the PBO
+# nets; pbo_regions), and the panels of curves over Africa mix the regions'
+# curves in each band of PfPR by the regions' shares of the panel's weights,
+# as the PBO nets (mixed_curve_draws()). Model: the regions model; east and
+# west: its components (sim_runs); draw_set: the ratio panel's files
+region_runs <- tribble(
+  ~model, ~east, ~west, ~folder, ~draw_set,
+  "sim_malariasimulation_v5", "sim_malariasimulation_v5_E",
+  "sim_malariasimulation_v5_WC", "malariasimulation_v5",
+  "f3a_splPDENL_v7_feedpw3ro_regions"
 )
 # the main design (Nick, 5 Dec): the third. Its figure with the maps pinned at
 # the 10th and 90th percentiles is the paper's Fig. 5 (figures/epi_impact.png)
@@ -595,6 +620,22 @@ for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
   }
 }
 
+# the regions models and their variants (_draws, _pinned_<q>), each with its
+# components', for those whose components were read
+region_models <- list()
+for (run in seq_len(nrow(region_runs))) {
+  if (!all(c(region_runs$east[run], region_runs$west[run]) %in% sim_models)) {
+    next
+  }
+  for (variant in c("", "_draws",
+                    paste0("_pinned_", names(pinned_quantiles)))) {
+    region_models[[paste0(region_runs$model[run], variant)]] <- c(
+      east = paste0(region_runs$east[run], variant),
+      west = paste0(region_runs$west[run], variant))
+  }
+}
+region_model_names <- intersect(region_runs$model, names(region_models))
+
 # a model's curves (its column `column`) at k, for each prevalence band: k x
 # the band's settings
 band_curves <- function(model, k, column = "effectiveness") {
@@ -610,7 +651,16 @@ band_curves <- function(model, k, column = "effectiveness") {
 # each draw's sum over cells of a model's curve, its band's settings
 # averaged, from the sums of the hat functions (basis, draws x knots x bands
 # x years; compute_epi_draws()): draws x years
-curve_draws <- function(basis, model, column = "effectiveness") {
+# (or, for a regions model, its regions' curves mixed by east_share, bands x
+# years: mixed_curve_draws())
+curve_draws <- function(basis, model, column = "effectiveness",
+                        east_share = NULL) {
+  if (model %in% names(region_models)) {
+    stopifnot(!is.null(east_share))
+    return(mixed_curve_draws(basis, region_models[[model]][["east"]],
+                             region_models[[model]][["west"]], column,
+                             column, east_share))
+  }
   e_knots <- sapply(band_curves(model, draws$knots, column), rowMeans)
   `colnames<-`(apply(basis, 4, function(sums) {
     matrix(sums, dim(sums)[1]) %*% as.vector(e_knots)
@@ -673,14 +723,73 @@ pbo_regions <- cached_figure_data(
              "data/raw/UNSD — Methodology.csv")
 )
 
+# the same regional shares for the regions models (region_runs), in each band
+# and year: of pyrethroid-only and dual-AI net use (panel A), and of the
+# population at risk in 2000 (panel C's weights, the same in every year;
+# par_2000), from the regions of pbo_regions: bands x years each
+compute_net_region_shares <- function(years_plot, net_type_files, cells,
+                                      band, east, n_bands) {
+  terraOptions(todisk = TRUE)
+  ir <- rast(ir_map_files("llin_effective", years_plot))
+  pr2000 <- rast("data/clean/pfpr_2000.tif")
+  pop_all <- c(rast("data/clean/pop_cube.tif"),
+               rast("data/clean/pop_cube_future.tif"))
+  names(pop_all) <- str_remove(names(pop_all), "^pop_")
+  at_cells <- function(x) {
+    values <- as.matrix(terra::extract(x, cells))
+    values[is.na(values)] <- 0
+    values
+  }
+  people <- at_cells(pop_all[[as.character(years_plot)]]) *
+    at_cells(pr2000)[, 1] * (at_cells(!is.na(ir)) > 0)
+  shares_of <- function(weight) {
+    total <- rowsum(weight, factor(band, seq_len(n_bands)))
+    share <- rowsum(weight * east, factor(band, seq_len(n_bands))) / total
+    share[total == 0] <- 0.5
+    dimnames(share) <- list(NULL, years_plot)
+    share
+  }
+  use_shares <- lapply(net_type_files[c("pyrethroid", "dual_ai")],
+                       function(file) {
+    nets <- rast(file)
+    names(nets) <- str_remove(names(nets), "^nets_")
+    nets <- post_pad_cube(nets, max(years_plot))[[as.character(years_plot)]]
+    shares_of(people * at_cells(nets))
+  })
+  par_2000 <- matrix(people[, "2000"], nrow(people), length(years_plot))
+  c(use_shares, list(par_2000 = shares_of(par_2000)))
+}
+if (nrow(region_runs) > 0) {
+  net_regions <- cached_figure_data(
+    "temporary/fig_ento_epi_impact_net_regions.rds",
+    compute_net_region_shares,
+    args = list(years_plot = years_plot, net_type_files = net_type_files,
+                cells = draws$cells$cell, band = draws$cells$band,
+                east = pbo_regions$east,
+                n_bands = length(prevalence_breaks) + 1),
+    sources = c("R/packages.R", "R/functions.R", "R/model_covariates.R"),
+    inputs = c(ir_map_files("llin_effective", years_plot), net_type_files,
+               "data/clean/pfpr_2000.tif", "data/clean/pop_cube.tif",
+               "data/clean/pop_cube_future.tif")
+  )
+}
+
 # each draw's sum over cells of the PBO nets' curve, the regions' curves of
 # each band mixed by the band's shares of PBO use in each year (or, with
 # east_share all 1 or all 0, the East's or the West's curve everywhere):
 # draws x years
 pbo_curve_draws <- function(basis, model,
                             east_share = pbo_regions$east_share) {
-  east <- sapply(band_curves(model, draws$knots, "pbo_east"), rowMeans)
-  west <- sapply(band_curves(model, draws$knots, "pbo_west"), rowMeans)
+  parts <- region_models[[model]] %||% c(east = model, west = model)
+  mixed_curve_draws(basis, parts[["east"]], parts[["west"]], "pbo_east",
+                    "pbo_west", east_share)
+}
+# the same for any two curves: east_column of the model east_model and
+# west_column of west_model, mixed by east_share (bands x years)
+mixed_curve_draws <- function(basis, east_model, west_model, east_column,
+                              west_column, east_share) {
+  east <- sapply(band_curves(east_model, draws$knots, east_column), rowMeans)
+  west <- sapply(band_curves(west_model, draws$knots, west_column), rowMeans)
   `colnames<-`(sapply(seq_along(years_plot), function(j) {
     e_knots <- sweep(east, 2, east_share[, j], "*") +
       sweep(west, 2, 1 - east_share[, j], "*")
@@ -692,14 +801,17 @@ pbo_curve_draws <- function(basis, model,
 # value at k = 1 (its band's settings averaged): the band's use (the sum of
 # its hat functions, the same in every draw) times that value. pbo mixes the
 # regions as pbo_curve_draws(): a vector over years
-no_resistance_coverage <- function(basis, model, column) {
+no_resistance_coverage <- function(basis, model, column, east_share = NULL) {
   use <- apply(basis[1, , , , drop = FALSE], c(3, 4), sum)   # bands x years
-  at_1 <- function(column) {
-    sapply(band_curves(model, 1, column), mean)
+  parts <- region_models[[model]] %||% c(east = model, west = model)
+  at_1 <- function(column, part = "east") {
+    sapply(band_curves(parts[[part]], 1, column), mean)
   }
   if (column == "pbo") {
     e_1 <- at_1("pbo_east") * pbo_regions$east_share +
-      at_1("pbo_west") * (1 - pbo_regions$east_share)
+      at_1("pbo_west", "west") * (1 - pbo_regions$east_share)
+  } else if (model %in% names(region_models)) {
+    e_1 <- at_1(column) * east_share + at_1(column, "west") * (1 - east_share)
   } else {
     e_1 <- at_1(column)
   }
@@ -734,19 +846,24 @@ stopifnot(isTRUE(all.equal(draws$use_weight_pbo, epi$coverage$pbo,
                            check.attributes = FALSE, tolerance = 1e-6)),
           isTRUE(all.equal(draws$use_weight_dual_ai, epi$coverage$dual_ai,
                            check.attributes = FALSE, tolerance = 1e-6)))
-panel_data <- lapply(setNames(nm = setdiff(names(curve_points),
-                                           map_only_models)), function(model) {
-  coverage_pyrethroid <- curve_draws(draws$basis_use, model)
-  own_curves <- all(c("pbo_east", "pbo_west", "dual") %in%
-                      names(curve_points[[model]]))
+panel_data <- lapply(setNames(nm = c(setdiff(names(curve_points),
+                                             map_only_models),
+                                     region_model_names)), function(model) {
+  # a regions model's columns: its components'
+  columns <- names(curve_points[[region_models[[model]][["east"]] %||%
+                                   model]])
+  coverage_pyrethroid <- curve_draws(draws$basis_use, model,
+                                     east_share = net_regions$pyrethroid)
+  own_curves <- all(c("pbo_east", "pbo_west", "dual") %in% columns)
   n_draws <- nrow(coverage_pyrethroid)
   as_draws <- function(x) matrix(x, n_draws, length(x), byrow = TRUE)
   if (own_curves) {
     coverage_pbo <- pbo_curve_draws(draws$basis_use_pbo, model)
-    coverage_dual <- curve_draws(draws$basis_use_dual_ai, model, "dual")
+    coverage_dual <- curve_draws(draws$basis_use_dual_ai, model, "dual",
+                                 net_regions$dual_ai)
     pbo_no_ir <- no_resistance_coverage(draws$basis_use_pbo, model, "pbo")
     dual_no_ir <- no_resistance_coverage(draws$basis_use_dual_ai, model,
-                                         "dual")
+                                         "dual", net_regions$dual_ai)
   } else {
     coverage_pbo <- as_draws(epi$coverage$pbo)
     coverage_dual <- as_draws(epi$coverage$dual_ai)
@@ -768,15 +885,17 @@ panel_data <- lapply(setNames(nm = setdiff(names(curve_points),
       ) %>%
       bind_cols(select(posterior_summary(coverage_total), lower, upper)),
     b = reduce(
-      intersect(paste0("threshold_", names(pinned_quantiles)),
-                names(curve_points[[model]])),
+      intersect(paste0("threshold_", names(pinned_quantiles)), columns),
       function(b, column) {
-        b[[column]] <- colMeans(curve_draws(draws$basis_2000, model, column))
+        b[[column]] <- colMeans(curve_draws(draws$basis_2000, model, column,
+                                            net_regions$par_2000))
         b
       },
-      .init = posterior_summary(curve_draws(draws$basis_2000, model)) %>%
+      .init = posterior_summary(curve_draws(draws$basis_2000, model,
+                                            east_share = net_regions$par_2000)) %>%
         mutate(threshold = colMeans(curve_draws(draws$basis_2000, model,
-                                                "threshold")))
+                                                "threshold",
+                                                net_regions$par_2000)))
     )
   )
 })
@@ -785,14 +904,16 @@ panel_data <- lapply(setNames(nm = setdiff(names(curve_points),
 # the effectiveness line minus each is the population-weighted mean of the
 # pinned difference d_q in each year (so their signs agree), and the 2025
 # values
-for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
+for (model in c(intersect(sim_runs$model[sim_runs$pinned], sim_models),
+                region_model_names)) {
   b <- panel_data[[model]]$b
   cat(sprintf("\nPanel C of the main figure under %s in 2025 (%%): effectiveness %.1f",
               model, 100 * b$mean[b$year == 2025]))
   for (quantile_name in names(pinned_quantiles)) {
     threshold_q <- b[[paste0("threshold_", quantile_name)]]
     d_mean <- colMeans(curve_draws(draws$basis_2000,
-                                   paste0(model, "_pinned_", quantile_name)))
+                                   paste0(model, "_pinned_", quantile_name),
+                                   east_share = net_regions$par_2000))
     stopifnot(max(abs((b$mean - threshold_q) - d_mean)) < 1e-9,
               all(sign(b$mean - threshold_q) == sign(d_mean)))
     cat(sprintf("; break-even at the %.0fth percentile %.1f (mean d %.2f)",
@@ -819,6 +940,11 @@ above_share <- function(e0, e1, e_star) {
   pmin(pmax(share, 0), 1)
 }
 better_buy_probability <- function(model) {
+  if (model %in% names(region_models)) {   # each cell its own region's
+    return(if_else(pbo_regions$east,
+                   better_buy_probability(region_models[[model]][["east"]]),
+                   better_buy_probability(region_models[[model]][["west"]])))
+  }
   differences <- map2(band_curves(model, draws$knots),
                       band_curves(model, draws$knots, "threshold"), `-`)
   shares <- sapply(differences, function(d) {
@@ -935,7 +1061,8 @@ for (model in sim_models) {
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, under each model
-class_shares <- map_dfr(names(curve_points), function(model) {
+class_shares <- map_dfr(c(names(curve_points), names(region_models)),
+                        function(model) {
   tibble(model = model,
          class = factor(class_names[better_buy_class(model)],
                         levels = class_names),
@@ -1414,8 +1541,10 @@ epi_impact_pinned_figure <- function(model) {
   free(coverage_panel(model) + labs(x = NULL), type = "label", side = "l") +
     # B: the ratio's quantiles that match the maps' (map D's lower quantile q
     # of d is the ratio's 1 - q)
-    ratio_panel(sim_runs$draw_set[sim_runs$model == model],
-                sim_runs$folder[sim_runs$model == model],
+    ratio_panel(c(sim_runs$draw_set, region_runs$draw_set)[
+                  c(sim_runs$model, region_runs$model) == model],
+                c(sim_runs$folder, region_runs$folder)[
+                  c(sim_runs$model, region_runs$model) == model],
                 ratio_quantiles = 1 - pinned_quantiles) +
     # C's empty x axis title and bottom margin dropped, so that the maps
     # can reach down to the bottom of its axis labels
@@ -1474,11 +1603,22 @@ epi_impact_figure <- function(model, model_c = model) {
 figure_files <- c(churcher_cases_prevalence = "figures/epi_impact_churcher_cases_prevalence.png")
 # the simulation models (test): A and B from the posterior-mean curves, C
 # from all the draws
-for (model in sim_models) {
+for (model in c(sim_models, region_model_names)) {
   figure_files[[model]] <- paste0("figures/epi_impact_", model, ".png")
 }
-for (model in names(figure_files)) {
-  model_c <- if (model %in% sim_models) paste0(model, "_draws") else model
+# the models to render: all, or those named in FIG_MODELS (comma-separated,
+# e.g. FIG_MODELS=sim_malariasimulation_v5), so that a new model's figures can
+# be drawn without redrawing the others
+fig_models <- strsplit(Sys.getenv("FIG_MODELS"), ",")[[1]]
+render <- function(models) {
+  if (length(fig_models) == 0) models else intersect(models, fig_models)
+}
+for (model in render(names(figure_files))) {
+  model_c <- if (model %in% c(sim_models, region_model_names)) {
+    paste0(model, "_draws")
+  } else {
+    model
+  }
   ggsave(
     filename = figure_files[[model]],
     plot = epi_impact_figure(model, model_c),
@@ -1492,7 +1632,8 @@ for (model in names(figure_files)) {
 # each pinned design's figure (pinned maps) and its averaged map; the main
 # design's, with the maps at the default 10th and 90th percentiles, also as
 # the paper's Fig. 5 and its supplementary map
-for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
+for (model in render(c(intersect(sim_runs$model[sim_runs$pinned], sim_models),
+                       region_model_names))) {
   ggsave(
     filename = paste0("figures/epi_impact_", model, "_pinned", pinned_suffix, ".png"),
     plot = epi_impact_pinned_figure(model),
