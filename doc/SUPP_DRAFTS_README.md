@@ -9,6 +9,7 @@ Status says whether the text matches the current model.
 | `supp_hut_trial_model.md` | Hut-trial model of net killing (likelihood, conditional 24/72 h share, hazards, bioassay model, priors) | Current (3 Dec): conditional-share model; form of g(k) and its priors marked pending until the data_v7 comparison |
 | `supp_hut_model_figures.md` | Captions and methods text for the hut-model figure set (fit, population deviation, behaviour, ratio) | Current layout; fit not final |
 | `supp_k_form_comparison.md` | Comparison of the pyrethroid k forms (spline, power, linear) and Churcher et al. (2024) fixed, by marginal likelihood (PBO arms excluded); figure `kform_panels` | Current methods (3 Dec); weights [x] pending the data_v7 fits |
+| `malsim_calibration_review.md` | Which malariasimulation parameters were calibrated to what (human model fitted without nets; vector parameters from entomology), consequences for swapping in hut-derived feeding/repelling, draft methods caveat | Background review (5 Dec); for methods and discussion |
 | `two_stage_supplement_captions.md`, `cv_figure_captions.md` | IR cube two-stage model and CV captions | From earlier milestones |
 | `two_stage_plan.md`, `cv_run_plan.md` | Plans, not supplement text | Not for the supplement |
 

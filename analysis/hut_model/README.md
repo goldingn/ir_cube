@@ -11,8 +11,9 @@ The folders keep the layout of the working folder they were developed in (`~/ir_
 `dual_ai/` and `mint_sim/`), so earlier stages sit beside the current one. Run scripts from the repository root.
 `paths.R` sets the roots: `HUT` (this folder: code and input data) and the output folder (environment variable `HUT_OUT`,
 default the working folder, not in git), which holds Stan data, fits, jobs, results, figures and draws in the same
-layout (`SV_OUT` = `<HUT_OUT>/dual_ai/share_v1`, `MINT_OUT` = `<HUT_OUT>/mint_sim`). Shell and Python scripts read the
-same variables (`HUT_DIR`, `HUT_OUT`).
+layout (`SV_OUT` = `<HUT_OUT>/dual_ai/share_v1`, `FEED_OUT` = `<HUT_OUT>/dual_ai/feeding`, `MINT_OUT` =
+`<HUT_OUT>/mint_sim`; other folders write to `<HUT_OUT>/dual_ai/<folder>`). Shell and Python scripts read the same
+variables (`HUT_DIR`, `HUT_OUT`).
 
 ## Pipeline
 
@@ -39,18 +40,50 @@ same variables (`HUT_DIR`, `HUT_OUT`).
    RunPod: `share_v1/runpod/launch_cond.sh <job> <model> ...` uploads a job to the network volume, a pod runs
    `pod_run.sh <job>`, `watch_share_job.sh` waits for it; marginal likelihoods (stepping stones, `pod_ss_cond.R`) only with
    `ML=1`. On the box: run `pod_fit_cond.R <model>` in a copy of the job folder, in a memory-capped scope.
-4. **Residual diagnostics** (new-trial randomised PITs): `share_v1/pit_hist.R <fit>` (PITs and histograms), then
+4. **Residual diagnostics** (new-trial randomised PITs): `share_v1/pit_hist.R <fit>` (PITs and histograms; `SEED` for
+   Monte Carlo replicates), then
    `pit_covariates.R` (all residuals against every aspect of the data, KS tests with a min-p familywise threshold;
    `resid_tests.R`), `pit_by24.R` (pyrethroid-only by reporting group; `CROSS=1` pyrethroid x region), `pit_pairs.R`
-   (paired 24 h / 72 h residuals; `RAW24=1`, `BYK=1`), `pit_product.R`, `pit_year.R`, `pit_tree.R`; `hut_design.R`
-   writes the hut design of each trial used by these.
-5. **Figures**: `share_v1/plot_net_types_cond.R <fit>` (curves against the data, hazard figures; `RESID=1` the
+   (paired 24 h / 72 h residuals; `RAW24=1`, `BYK=1`), `pit_product.R`, `pit_year.R`, `pit_tree.R`, `pit_trial.R`,
+   `pit_species.R`, `pit_share_type.R`, `pit_fitnew.R`; `hut_design.R` writes the hut design of each trial used by these;
+   `fit_data.R` gives each fit's data tables (data_v6, data_v7 or data_v7nn by the fit's name). Effect tables:
+   `trial_effects.R`, `product_effects.R`, `forest_effects.R`, `era_split.R` (the era term's split year).
+5. **Feeding, entering and exiting** (`feeding/`, 5 Dec 2026; decisions and fits in `feeding/NOTES.md`): hut outcomes
+   extracted for every data_v7 arm (`extract/group_<k>_*.csv`, brief `extract/BRIEF.txt`, the extraction scripts in
+   `extract/tmp_g*/`), merged by `R/merge_extract.py` into `data/arms_outcomes.csv`, experiment blocks `R/make_blocks.py`
+   (`data/blocks.csv`); Stan data `R/build_data.R` and `R/build_*.R` (one per variant; `R/beh_defaults.R` adds the
+   default-off fields), `data/data_v7nn/` (data_v7 plus the no-net arms, `R/build_nn.R`). The likelihoods are switches in
+   `share_v1/joint_cond.stan` (default off); `stan/` holds the model as it was for each variant's fit, and
+   `R/check_*.R` the switch-off identity checks. Fit on the box: `R/fit_feed.R <name>`. Diagnostics: `R/pit_beh.R`,
+   `R/pit_beh_tests.R`, `R/pit_hist.R`, `R/pit_cov_seed.R` (`R/run_post.sh <fit>` runs the battery),
+   `R/region_resid_plot.R`, `R/region_re.R`, `R/g_region.R`, `R/rho_or.R`, `R/k_resid.R`, `R/pbo_diag.R`, `R/trace.R`,
+   `R/compare_params.R`, `R/compare_verdicts.R`; net probabilities and figures: `R/dn0_*.R`, `R/deter_compare.R`,
+   `R/plot_net_probabilities.R`, `R/plot_net_composition.R`.
+6. **Figures**: `share_v1/plot_net_types_cond.R <fit>` (curves against the data, hazard figures; `RESID=1` the
    residual version with tests); `pyr_hazard.R` holds the k forms.
-6. **Fig. 5**: `share_v1/make_draws_share.R <fit>` (hut mortality draws of pyrethroid-only and dual-AI nets against k)
+7. **Fig. 5**: `share_v1/make_draws_share.R <fit>` (hut mortality draws of pyrethroid-only and dual-AI nets against k)
    -> `mint_sim/` (transmission simulations: `design.R`, `run_malariasimulation.sh`, `emulator.R`; `curves.R <simulator>
    share_spl` gives the effectiveness curves and break-even k from the draws) -> `R/fig_ento_epi_impact.R` on branch
    `sim-curves` (worktree `~/Dropbox/github/ir_cube_sim_curves`), which renders `figures/epi_impact_sim_*.png` from the
-   curves in `<MINT_OUT>/results`.
+   curves in `<MINT_OUT>/results`. Later designs: `mint_sim/design_v2.R` ... `design_v5.R` (fifth: nets as dn0, rn0 from
+   the feeding model), `emulator_v2.R`, `emulator_v5.R` (check: `emulator_v5_check.R`), `curves_v2.R`, `curves_v5.R`, net draws `make_net_draws.R`,
+   `make_net_draws_v5.R`; box launchers `run_design.sh`, `run_v3.sh`. RunPod runs (`mint_sim/runpod_v2/`):
+   `job_template.sh` (one job per pod; `jobs/<name>/job.sh` and `queue.txt` are the jobs as run), `pod_run.sh` (pod start
+   command), `watch_v2.sh`, `fetch_v2.sh`, `fetch_v5.sh`; the pods read a copy of this folder staged on the network volume
+   (`/workspace/mint_v2/code/hut_model`) and the R library tarball, staged by hand. Fig. 5 supporting panels
+   (`fig5_v2/`): sensitivity tornado `tornado_v5.R` (plots `tornado3_plot.R`, `tornado_pinned_plot.R`; earlier
+   `tornado_plot_swing.R`), `ratio_panel.R` (run from the sim-curves checkout), `emulator_year.R`, `explain.R`; scenario engine and bias review of the curves:
+   `review_bias/` (`engine.R`, `run*.R`, `decay_variant.R`; `extract_cache.R` reads the Fig. 5 cache in the sim-curves
+   worktree, `FIG5_WORKTREE`; findings in `REVIEW.md`).
+8. **Simulation inputs** (findings in each folder's notes): net age and insecticidal decay of nets in the field
+   (`net_age/`: PMI durability-monitoring cohorts from `data/raw/durability`, MITN half-lives digitised from Tan et al.
+   2026 SI Fig. 4, `decay/decay.R` the decay fits used by the designs; `SIM_ALIGNMENT.md`), net retention curves
+   (`net_retention/`), break-even ratio in the literature and the MINT tables (`breakeven_lit/scripts/`, MINT tables in
+   `data/raw/mint_zenodo_8344312`), Churcher et al. 2024's chain from hut outcomes to malariasimulation parameters
+   (`churcher_chain/`, `README.txt`), and the replication of Nash et al. 2021 and Churcher et al. 2024/2016 bioassay-hut
+   fits (`nash_replicate/`, `report.md`; `scripts/nash_fig1_panels.R` gives the Nash comparison of the net-composition
+   figure). These read third-party code and data kept in the working folder (`HUT_CHECKS`: the Mosq-Net-Efficacy clone,
+   the Churcher et al. 2024 run folder with its Part 1 scripts, journal supplements).
 
 ## Current model and fits (4 Dec 2026)
 
@@ -67,6 +100,11 @@ Kept for the record; not needed to run the pipeline above: `joint_v3/`, most of 
 `plot_ratio.R`, `recover_delta.R`, `resid_hut.R`, `uncert_mock.R`, `joint_share.stan`, `runpod/launch.sh`, `pod_fit.R`,
 `pod_ss.R`, `watch_job.sh`, `watch_nsmooth.sh`. Their R paths point at this folder and the output folder; superseded shell
 launchers (`share_v1/runpod/launch.sh`, `nearby_v2/**/runpod/*.sh`, `*/run_queue.sh`) still hold working-folder paths.
+Also for the record: `share_v1/sampler/` (sampler tuning of 4 Dec, `NOTES.md`; adopted into `joint_cond.stan`; models
+in `models/`, `b0_baseline.stan` = the model the baseline job ran; its scripts read relative paths and run in
+`<SV_OUT>/sampler`), `share_v1/tnet/` (exploratory overall net-decay fit), `share_resid/` (24/72 h split from residuals,
+2 Dec), `time_points/design_history/` (holding-time literature review: `REPORT.md`; scripts run in
+`<HUT_OUT>/time_points/design_history`).
 
 ## Not in the repository
 
@@ -79,6 +117,10 @@ launchers (`share_v1/runpod/launch.sh`, `nearby_v2/**/runpod/*.sh`, `*/run_queue
   (`joint_v4_nearby/nearby/records.csv`, derived from the IR cube bioassay data): licensed; in the working folder.
 - Nash et al. database derivatives used by `hut_design.R` and the review page build (`churcher_check/`), and Churcher et
   al. 2024 source sheets: in the working folder.
+- Third-party code, papers and full texts used by the later folders: the Mosq-Net-Efficacy clone and the Churcher et al.
+  2024 run folder (`nash_replicate/`), journal supplements, paper full texts read for the hut-outcome extraction
+  (`feeding/extract/tmp_g*/*.txt`) and the literature reviews (`*/sources/`, `time_points/design_history/lit*/`), and
+  the Nash et al. / Churcher et al. compilations (`feeding/compilations/`): in the working folder under the same paths.
 - RunPod S3 credentials: never in the repository; `share_v1/runpod/s3.sh` uses the AWS CLI profile `runpod` (an S3 API
   key from the RunPod console) in `~/.aws`.
 
