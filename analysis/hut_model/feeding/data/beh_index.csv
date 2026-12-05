@@ -1,0 +1,814 @@
+quantity,a,arm_id,trial,block,b,y,n,off
+feeding,1,A1,dual_w1,dual_w1,5,86,305,NA
+feeding,8,A16,dual_w10,dual_w10,6,12,251,NA
+feeding,11,A2,Nash trial 13,Nash trial 13,55,161,697,NA
+feeding,17,A26,dual_w19,dual_w19,13,16,103,NA
+feeding,18,A27,dual_w20,dual_w20_agbevo2024,15,830,2123,NA
+feeding,19,A28,Nash trial 33,Nash trial 33,68,335,626,NA
+feeding,20,A29,dual_w20,dual_w20_fagbohoun2026_6m,16,21,73,NA
+feeding,21,A3,Nash trial 15,Nash trial 15,57,120,251,NA
+feeding,22,A30,dual_w21,dual_w21_fagbohoun2026_24m,19,64,166,NA
+feeding,23,A31,dual_w22,dual_w22_kibondo_main,23,23,690,NA
+feeding,24,A32,dual_w22,dual_w22_kibondo_design1,21,1,20,NA
+feeding,25,A33,dual_w22,dual_w22_kibondo_design2,22,6,390,NA
+feeding,26,A34,dual_w23,dual_w23,24,6,12,NA
+feeding,27,A35,dual_w24,dual_w24,25,256,650,NA
+feeding,28,A36,dual_w25,dual_w25,26,581,1202,NA
+feeding,29,A37,dual_w26,dual_w26_12m,27,5,32,NA
+feeding,30,A38,dual_w27,dual_w27_12m,30,3,17,NA
+feeding,31,A39,dual_w26,dual_w26_24m,28,8,26,NA
+feeding,32,A4,Nash trial 26,Nash trial 26,65,11,63,NA
+feeding,33,A40,dual_w27,dual_w27_24m,31,1,15,NA
+feeding,34,A41,dual_w26,dual_w26_36m,29,3,8,NA
+feeding,35,A42,dual_w27,dual_w27_36m,32,2,4,NA
+feeding,36,A43,dual_w28,dual_w28,33,69,177,NA
+feeding,37,A44,dual_w29,dual_w29,34,17,38,NA
+feeding,38,A45,dual_w30,dual_w30,36,590,1880,NA
+feeding,39,A46,dual_w31,dual_w31,37,253,475,NA
+feeding,40,A47,dual_w20,dual_w20_syme2023b_T1,17,72,309,NA
+feeding,41,A48,dual_w21,dual_w21_syme2025,20,352,828,NA
+feeding,42,A49,dual_w32,dual_w32,38,20,221,NA
+feeding,43,A50,dual_w33,dual_w33,39,139,421,NA
+feeding,44,A51,dual_w33,dual_w33,39,132,381,NA
+feeding,45,A6,Nash trial 35,Nash trial 35,69,11,103,NA
+feeding,47,A8,dual_w3,dual_w3,35,127,623,NA
+feeding,48,A9,dual_w3,dual_w3,35,123,459,NA
+feeding,49,B1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,47,368,NA
+feeding,50,B16,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,3,84,NA
+feeding,51,B23,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,27,176,NA
+feeding,52,B24,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,47,237,NA
+feeding,53,B25,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,64,114,NA
+feeding,54,B43,pbo_whopes2012olysetplus_Muheza_2012,pbo_whopes2012olysetplus_Muheza_2012,87,0,13,NA
+feeding,56,B6,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,67,371,NA
+feeding,57,B7,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,36,249,NA
+feeding,58,B8,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,663,1451,NA
+feeding,59,D1,dual_w1,dual_w1,5,128,255,NA
+feeding,65,D15,dual_w10,dual_w10,6,11,170,NA
+feeding,72,D24,dual_w19,dual_w19,13,16,91,NA
+feeding,73,D25,dual_w20,dual_w20_agbevo2024,15,905,1991,NA
+feeding,74,D27,dual_w20,dual_w20_fagbohoun2026_6m,16,43,118,NA
+feeding,75,D28,dual_w21,dual_w21_fagbohoun2026_24m,19,97,200,NA
+feeding,76,D29,dual_w22,dual_w22_kibondo_main,23,17,620,NA
+feeding,77,D30,dual_w22,dual_w22_kibondo_design1,21,1,61,NA
+feeding,78,D31,dual_w22,dual_w22_kibondo_design2,22,17,523,NA
+feeding,79,D32,dual_w23,dual_w23,24,1,12,NA
+feeding,80,D33,dual_w24,dual_w24,25,484,804,NA
+feeding,81,D34,dual_w25,dual_w25,26,580,1218,NA
+feeding,82,D35,dual_w26,dual_w26_12m,27,3,30,NA
+feeding,83,D36,dual_w27,dual_w27_12m,30,1,4,NA
+feeding,84,D37,dual_w26,dual_w26_24m,28,8,30,NA
+feeding,85,D38,dual_w27,dual_w27_24m,31,7,19,NA
+feeding,86,D39,dual_w26,dual_w26_36m,29,3,15,NA
+feeding,87,D40,dual_w27,dual_w27_36m,32,1,15,NA
+feeding,88,D41,dual_w28,dual_w28,33,100,211,NA
+feeding,89,D42,dual_w29,dual_w29,34,20,44,NA
+feeding,90,D43,dual_w30,dual_w30,36,336,1098,NA
+feeding,91,D44,dual_w31,dual_w31,37,184,431,NA
+feeding,92,D45,dual_w20,dual_w20_syme2023b_T1,17,136,352,NA
+feeding,93,D46,dual_w21,dual_w21_syme2025,20,397,753,NA
+feeding,94,D47,dual_w32,dual_w32,38,62,253,NA
+feeding,95,D48,dual_w33,dual_w33,39,240,381,NA
+feeding,97,D8,dual_w3,dual_w3,35,189,490,NA
+feeding,99,P1,Nash trial 3,Nash trial 3,67,235,426,NA
+feeding,100,P10,Nash trial 9,Nash trial 9,76,0,10,NA
+feeding,101,P12,Nash trial 10,Nash trial 10_gambiae,51,16,134,NA
+feeding,102,P13,Nash trial 10,Nash trial 10_funestus,50,11,68,NA
+feeding,103,P14,Nash trial 11,Nash trial 11_gambiae,53,28,177,NA
+feeding,104,P16,Nash trial 11,Nash trial 11_funestus,52,36,222,NA
+feeding,105,P18,Nash trial 12,Nash trial 12,54,7,196,NA
+feeding,106,P2,Nash trial 4,Nash trial 4,71,9,243,NA
+feeding,107,P20,Nash trial 13,Nash trial 13,55,148,631,NA
+feeding,108,P22,Nash trial 14,Nash trial 14,56,20,108,NA
+feeding,109,P23,Nash trial 15,Nash trial 15,57,65,175,NA
+feeding,110,P25,Nash trial 16,Nash trial 16,58,444,3804,NA
+feeding,111,P26,Nash trial 17,Nash trial 17,59,11,42,NA
+feeding,112,P27,Nash trial 18,Nash trial 18,60,15,72,NA
+feeding,113,P28,Nash trial 21,Nash trial 21,61,11,96,NA
+feeding,114,P29,Nash trial 22,Nash trial 22,62,595,1457,NA
+feeding,115,P3,Nash trial 5,Nash trial 5,72,116,329,NA
+feeding,116,P31,Nash trial 22,Nash trial 22,62,390,1458,NA
+feeding,117,P33,Nash trial 22,Nash trial 22,62,393,1075,NA
+feeding,118,P35,Nash trial 23,Nash trial 23,63,293,626,NA
+feeding,119,P37,Nash trial 23,Nash trial 23,63,275,922,NA
+feeding,120,P39,Nash trial 23,Nash trial 23,63,364,859,NA
+feeding,121,P4,Nash trial 6,Nash trial 6,73,16,105,NA
+feeding,122,P41,Nash trial 24,Nash trial 24,64,59,574,NA
+feeding,123,P42,Nash trial 26,Nash trial 26,65,14,94,NA
+feeding,124,P43,Nash trial 27,Nash trial 27,66,4,69,NA
+feeding,125,P44,Nash trial 33,Nash trial 33,68,310,519,NA
+feeding,126,P48,Nash trial 35,Nash trial 35,69,8,80,NA
+feeding,127,P5,Nash trial 7,Nash trial 7,74,77,389,NA
+feeding,129,P52,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,206,506,NA
+feeding,130,P53,bayili2019_VK_2016,bayili2019_VK_2016,4,933,1548,NA
+feeding,131,P54,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild,46,78,169,NA
+feeding,132,P55,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild,47,76,144,NA
+feeding,133,P56,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,45,202,NA
+feeding,134,P57,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,34,288,NA
+feeding,135,P58,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,43,171,NA
+feeding,136,P59,syme2021_cove_2018,syme2021_cove_2018,89,202,619,NA
+feeding,137,P60,ngufor2022_cove_2017,ngufor2022_cove_2017,77,324,1135,NA
+feeding,138,P61,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,228,936,NA
+feeding,139,P62,agbevo2025_Cove,agbevo2025_Cove,1,183,814,NA
+feeding,140,P63,agbevo2025_Mibellon,agbevo2025_Mibellon,3,118,286,NA
+feeding,141,P64,agbevo2025_Mbe,agbevo2025_Mbe,2,189,725,NA
+feeding,143,Q1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,10,344,NA
+feeding,144,Q10,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,24,224,NA
+feeding,145,Q11,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,183,1090,NA
+feeding,146,Q12,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,300,1049,NA
+feeding,147,Q13,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,206,707,NA
+feeding,148,Q14,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,411,1211,NA
+feeding,149,Q15,bayili2019_VK_2016,bayili2019_VK_2016,4,586,1365,NA
+feeding,150,Q16,bayili2019_VK_2016,bayili2019_VK_2016,4,286,846,NA
+feeding,151,Q17,Nash trial 4,Nash trial 4,71,1,214,NA
+feeding,152,Q18,Nash trial 6,Nash trial 6,73,41,146,NA
+feeding,153,Q19,Nash trial 5,Nash trial 5,72,96,463,NA
+feeding,154,Q2,dual_w20,dual_w20_agbevo2024,15,344,1708,NA
+feeding,155,Q20,Nash trial 7,Nash trial 7,74,16,310,NA
+feeding,156,Q21,Nash trial 7,Nash trial 7,74,10,304,NA
+feeding,158,Q23,Nash trial 9,Nash trial 9,76,0,16,NA
+feeding,159,Q24,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,31,241,NA
+feeding,160,Q25,dual_w27,dual_w27_12m,30,5,21,NA
+feeding,161,Q26,dual_w26,dual_w26_12m,27,4,23,NA
+feeding,162,Q27,dual_w27,dual_w27_24m,31,3,18,NA
+feeding,163,Q28,dual_w26,dual_w26_24m,28,2,25,NA
+feeding,164,Q29,dual_w27,dual_w27_36m,32,0,14,NA
+feeding,165,Q3,agbevo2025_Cove,agbevo2025_Cove,1,294,1139,NA
+feeding,166,Q30,dual_w26,dual_w26_36m,29,1,11,NA
+feeding,167,Q31,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,34,199,NA
+feeding,168,Q32,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,24,153,NA
+feeding,169,Q33,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,61,128,NA
+feeding,170,Q34,ngufor2022_cove_2017,ngufor2022_cove_2017,77,95,489,NA
+feeding,171,Q35,ngufor2022_cove_2017,ngufor2022_cove_2017,77,56,688,NA
+feeding,172,Q36,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,144,957,NA
+feeding,173,Q37,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,130,832,NA
+feeding,174,Q38,dual_w28,dual_w28,33,71,187,NA
+feeding,175,Q39,dual_w28,dual_w28,33,39,166,NA
+feeding,176,Q4,agbevo2025_Cove,agbevo2025_Cove,1,63,599,NA
+feeding,177,Q40,dual_w29,dual_w29,34,13,44,NA
+feeding,178,Q41,dual_w29,dual_w29,34,3,40,NA
+feeding,179,Q42,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,86,366,NA
+feeding,180,Q43,Nash trial 21,Nash trial 21,61,7,67,NA
+feeding,181,Q44,dual_w19,dual_w19,13,15,77,NA
+feeding,182,Q45,dual_w3,dual_w3,35,78,591,NA
+feeding,183,Q46,dual_w20,dual_w20_syme2023b_T1,17,111,644,NA
+feeding,184,Q47,dual_w21,dual_w21_syme2025,20,146,504,NA
+feeding,185,Q48,dual_w32,dual_w32,38,2,104,NA
+feeding,186,Q49,Nash trial 23,Nash trial 23,63,186,695,NA
+feeding,187,Q5,agbevo2025_Mbe,agbevo2025_Mbe,2,123,908,NA
+feeding,188,Q50,Nash trial 23,Nash trial 23,63,167,795,NA
+feeding,189,Q51,Nash trial 22,Nash trial 22,62,148,1278,NA
+feeding,190,Q52,Nash trial 22,Nash trial 22,62,92,657,NA
+feeding,191,Q53,Nash trial 24,Nash trial 24,64,11,425,NA
+feeding,192,Q54,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,52,256,NA
+feeding,193,Q55,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,49,319,NA
+feeding,194,Q56,pbo_whopes2012olysetplus_Muheza_2012,pbo_whopes2012olysetplus_Muheza_2012,87,4,44,NA
+feeding,196,Q58,dual_w33,dual_w33,39,125,326,NA
+feeding,197,Q6,agbevo2025_Mbe,agbevo2025_Mbe,2,139,785,NA
+feeding,198,Q7,agbevo2025_Mibellon,agbevo2025_Mibellon,3,133,306,NA
+feeding,199,Q8,agbevo2025_Mibellon,agbevo2025_Mibellon,3,97,283,NA
+feeding,200,Q9,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,27,317,NA
+feeding,201,G1,dual_w20,dual_w20_agbevo2024,15,211,774,NA
+feeding,202,G2,dual_w20,dual_w20_agbevo2024,15,187,627,NA
+feeding,203,G3,dual_w20,dual_w20_agbevo2024,15,156,797,NA
+feeding,204,G4,dual_w20,dual_w20_agbevo2024,15,184,858,NA
+feeding,205,G5,dual_w20,dual_w20_agbevo2024,15,171,599,NA
+feeding,206,G6,dual_w20,dual_w20_agbevo2024,15,251,728,NA
+feeding,207,G7,dual_w20,dual_w20_fagbohoun2026_6m,16,18,141,NA
+feeding,208,G8,dual_w21,dual_w21_fagbohoun2026_24m,19,107,214,NA
+feeding,209,G9,dual_w26,dual_w26_12m,27,17,128,NA
+feeding,210,G10,dual_w27,dual_w27_12m,30,11,53,NA
+feeding,211,G11,dual_w26,dual_w26_12m,27,29,155,NA
+feeding,212,G12,dual_w27,dual_w27_12m,30,4,38,NA
+feeding,213,G13,dual_w26,dual_w26_24m,28,28,120,NA
+feeding,214,G14,dual_w27,dual_w27_24m,31,10,50,NA
+feeding,215,G15,dual_w26,dual_w26_24m,28,34,121,NA
+feeding,216,G16,dual_w27,dual_w27_24m,31,15,59,NA
+feeding,217,G17,dual_w26,dual_w26_36m,29,11,44,NA
+feeding,218,G18,dual_w27,dual_w27_36m,32,6,47,NA
+feeding,219,G19,dual_w26,dual_w26_36m,29,7,55,NA
+feeding,220,G20,dual_w27,dual_w27_36m,32,7,40,NA
+feeding,221,G21,dual_w30,dual_w30,36,382,1166,NA
+feeding,222,G22,dual_w30,dual_w30,36,679,1845,NA
+feeding,223,G23,dual_w31,dual_w31,37,255,424,NA
+feeding,224,G24,dual_w31,dual_w31,37,218,443,NA
+feeding,225,G25,dual_w10,dual_w10,6,13,235,NA
+feeding,226,G26,dual_w19,dual_w19,13,17,108,NA
+feeding,227,G27,dual_w21,dual_w21_syme2025,20,206,706,NA
+feeding,228,G28,dual_w21,dual_w21_syme2025,20,314,850,NA
+feeding,229,G29,dual_w20,dual_w20_agbevo2024,15,182,795,NA
+feeding,230,G30,dual_w20,dual_w20_agbevo2024,15,240,1127,NA
+feeding,231,G31,dual_w20,dual_w20_agbevo2024,15,161,682,NA
+feeding,232,G32,dual_w26,dual_w26_12m,27,14,153,NA
+feeding,233,G33,dual_w27,dual_w27_12m,30,18,97,NA
+feeding,234,G34,dual_w26,dual_w26_24m,28,20,97,NA
+feeding,235,G35,dual_w27,dual_w27_24m,31,29,111,NA
+feeding,236,G36,dual_w26,dual_w26_36m,29,11,67,NA
+feeding,237,G37,dual_w27,dual_w27_36m,32,11,57,NA
+feeding,238,G38,dual_w19,dual_w19,13,17,122,NA
+feeding,239,G39,dual_w21,dual_w21_syme2025,20,203,823,NA
+feeding,240,U1,Nash trial 3,Nash trial 3,67,301,511,NA
+feeding,241,U2,Nash trial 4,Nash trial 4,71,107,285,NA
+feeding,242,U3,Nash trial 5,Nash trial 5,72,687,908,NA
+feeding,243,U4,Nash trial 6,Nash trial 6,73,209,401,NA
+feeding,244,U5,Nash trial 7,Nash trial 7,74,391,465,NA
+feeding,245,U6,Nash trial 8,Nash trial 8,75,68,796,NA
+feeding,246,U7,Nash trial 9,Nash trial 9,76,3,75,NA
+feeding,247,U8,Nash trial 10,Nash trial 10_gambiae,51,78,171,NA
+feeding,248,U9,Nash trial 10,Nash trial 10_funestus,50,26,81,NA
+feeding,249,U10,Nash trial 11,Nash trial 11_gambiae,53,30,112,NA
+feeding,250,U11,Nash trial 11,Nash trial 11_funestus,52,102,315,NA
+feeding,252,U13,Nash trial 13,Nash trial 13,55,395,673,NA
+feeding,253,U14,Nash trial 14,Nash trial 14,56,74,130,NA
+feeding,254,U15,Nash trial 15,Nash trial 15,57,210,310,NA
+feeding,255,U16,Nash trial 16,Nash trial 16,58,1004,2874,NA
+feeding,256,U17,Nash trial 17,Nash trial 17,59,64,81,NA
+feeding,257,U18,Nash trial 18,Nash trial 18,60,114,255,NA
+feeding,258,U19,Nash trial 21,Nash trial 21,61,43,69,NA
+feeding,259,U20,Nash trial 22,Nash trial 22,62,644,1095,NA
+feeding,260,U21,Nash trial 23,Nash trial 23,63,216,482,NA
+feeding,261,U22,Nash trial 24,Nash trial 24,64,202,723,NA
+feeding,262,U23,Nash trial 26,Nash trial 26,65,36,139,NA
+feeding,263,U24,Nash trial 27,Nash trial 27,66,11,84,NA
+feeding,264,U25,Nash trial 33,Nash trial 33,68,553,853,NA
+feeding,265,U27,Nash trial 35,Nash trial 35,69,16,111,NA
+feeding,267,U30,agbevo2025_Cove,agbevo2025_Cove,1,366,723,NA
+feeding,268,U31,agbevo2025_Mibellon,agbevo2025_Mibellon,3,410,618,NA
+feeding,269,U32,agbevo2025_Mbe,agbevo2025_Mbe,2,532,1366,NA
+feeding,270,U33,bayili2019_VK_2016,bayili2019_VK_2016,4,1190,1848,NA
+feeding,271,U34,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild,46,113,206,NA
+feeding,272,U35,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild,47,134,194,NA
+feeding,273,U36,ngufor2022_cove_2017,ngufor2022_cove_2017,77,496,962,NA
+feeding,274,U37,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,639,1055,NA
+feeding,275,U38,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,665,1054,NA
+feeding,276,U39,syme2021_cove_2018,syme2021_cove_2018,89,231,420,NA
+feeding,277,U40,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,36,182,NA
+feeding,278,U41,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,111,374,NA
+feeding,279,U42,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,270,470,NA
+feeding,280,U43,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,54,243,NA
+feeding,281,U45,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,176,385,NA
+feeding,282,U46,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,159,390,NA
+feeding,283,U47,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,121,185,NA
+feeding,284,U48,pbo_whopes2012olysetplus_Muheza_2012,pbo_whopes2012olysetplus_Muheza_2012,87,49,68,NA
+feeding,285,U50,dual_w1,dual_w1,5,300,611,NA
+feeding,286,U51,dual_w3,dual_w3,35,265,541,NA
+feeding,287,U52,dual_w10,dual_w10,6,39,325,NA
+feeding,288,U53,dual_w19,dual_w19,13,22,92,NA
+feeding,289,U54,dual_w20,dual_w20_agbevo2024,15,1922,3060,NA
+feeding,290,U55,dual_w20,dual_w20_fagbohoun2026_6m,16,110,241,NA
+feeding,291,U56,dual_w20,dual_w20_syme2023b_T1,17,574,835,NA
+feeding,292,U57,dual_w21,dual_w21_fagbohoun2026_24m,19,165,268,NA
+feeding,293,U58,dual_w21,dual_w21_syme2025,20,506,882,NA
+feeding,294,U59,dual_w22,dual_w22_kibondo_main,23,82,612,NA
+feeding,295,U60,dual_w22,dual_w22_kibondo_design1,21,2,48,NA
+feeding,296,U61,dual_w22,dual_w22_kibondo_design2,22,32,469,NA
+feeding,297,U62,dual_w23,dual_w23,24,3,22,NA
+feeding,298,U63,dual_w24,dual_w24,25,2039,2538,NA
+feeding,299,U64,dual_w25,dual_w25,26,1375,2331,NA
+feeding,300,U65,dual_w26,dual_w26_12m,27,60,203,NA
+feeding,301,U66,dual_w26,dual_w26_24m,28,32,95,NA
+feeding,302,U67,dual_w26,dual_w26_36m,29,31,100,NA
+feeding,303,U68,dual_w27,dual_w27_12m,30,25,67,NA
+feeding,304,U69,dual_w27,dual_w27_24m,31,35,101,NA
+feeding,305,U70,dual_w27,dual_w27_36m,32,13,60,NA
+feeding,306,U71,dual_w28,dual_w28,33,251,343,NA
+feeding,307,U72,dual_w29,dual_w29,34,54,86,NA
+feeding,308,U73,dual_w30,dual_w30,36,1428,3004,NA
+feeding,309,U74,dual_w31,dual_w31,37,578,1098,NA
+feeding,310,U75,dual_w32,dual_w32,38,57,213,NA
+feeding,311,U76,dual_w33,dual_w33,39,337,519,NA
+feeding,312,B45,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,94,197,NA
+feeding,313,B46,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,88,362,NA
+feeding,314,B47,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,65,1514,NA
+feeding,315,Q59,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,31,1489,NA
+feeding,316,Q60,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,32,1170,NA
+feeding,317,Q61,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,48,869,NA
+feeding,318,Q62,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,91,1710,NA
+feeding,319,U77,dual_w20,dual_w20_syme2023b_T2,18,101,179,NA
+feeding,320,Q63,dual_w20,dual_w20_syme2023b_T2,18,49,213,NA
+feeding,321,A52,dual_w20,dual_w20_syme2023b_T2,18,81,195,NA
+feeding,322,A53,dual_w20,dual_w20_syme2023b_T2,18,69,164,NA
+deterrence,1,A1,dual_w1,dual_w1,5,305,NA,3.58351893845611
+deterrence,8,A16,dual_w10,dual_w10,6,251,NA,3.58351893845611
+deterrence,11,A2,Nash trial 13,Nash trial 13,55,697,NA,4.2626798770413155
+deterrence,17,A26,dual_w19,dual_w19,13,103,NA,3.58351893845611
+deterrence,18,A27,dual_w20,dual_w20_agbevo2024,15,2123,NA,5.375278407684165
+deterrence,20,A29,dual_w20,dual_w20_fagbohoun2026_6m,16,73,NA,3.4011973816621555
+deterrence,21,A3,Nash trial 15,Nash trial 15,57,251,NA,3.9889840465642745
+deterrence,22,A30,dual_w21,dual_w21_fagbohoun2026_24m,19,166,NA,3.4011973816621555
+deterrence,23,A31,dual_w22,dual_w22_kibondo_main,23,690,NA,3.912023005428146
+deterrence,24,A32,dual_w22,dual_w22_kibondo_design1,21,20,NA,1.6094379124341003
+deterrence,25,A33,dual_w22,dual_w22_kibondo_design2,22,390,NA,3.2188758248682006
+deterrence,26,A34,dual_w23,dual_w23,24,12,NA,3.2188758248682006
+deterrence,27,A35,dual_w24,dual_w24,25,650,NA,4.969813299576001
+deterrence,28,A36,dual_w25,dual_w25,26,1202,NA,4.68213122712422
+deterrence,29,A37,dual_w26,dual_w26_12m,27,32,NA,3.1780538303479458
+deterrence,30,A38,dual_w27,dual_w27_12m,30,17,NA,3.1780538303479458
+deterrence,31,A39,dual_w26,dual_w26_24m,28,26,NA,3.1780538303479458
+deterrence,32,A4,Nash trial 26,Nash trial 26,65,63,NA,3.9889840465642745
+deterrence,33,A40,dual_w27,dual_w27_24m,31,15,NA,3.1780538303479458
+deterrence,34,A41,dual_w26,dual_w26_36m,29,8,NA,3.1780538303479458
+deterrence,35,A42,dual_w27,dual_w27_36m,32,4,NA,3.1780538303479458
+deterrence,36,A43,dual_w28,dual_w28,33,177,NA,3.58351893845611
+deterrence,37,A44,dual_w29,dual_w29,34,38,NA,3.58351893845611
+deterrence,40,A47,dual_w20,dual_w20_syme2023b_T1,17,309,NA,4.787491742782046
+deterrence,41,A48,dual_w21,dual_w21_syme2025,20,828,NA,4.356708826689592
+deterrence,42,A49,dual_w32,dual_w32,38,221,NA,3.58351893845611
+deterrence,43,A50,dual_w33,dual_w33,39,421,NA,4.1588830833596715
+deterrence,44,A51,dual_w33,dual_w33,39,381,NA,4.1588830833596715
+deterrence,45,A6,Nash trial 35,Nash trial 35,69,103,NA,3.58351893845611
+deterrence,47,A8,dual_w3,dual_w3,35,623,NA,3.9889840465642745
+deterrence,48,A9,dual_w3,dual_w3,35,459,NA,3.9889840465642745
+deterrence,49,B1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,368,NA,4.276666119016055
+deterrence,50,B16,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,84,NA,3.2188758248682006
+deterrence,51,B23,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,176,NA,4.0943445622221
+deterrence,52,B24,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,237,NA,4.0943445622221
+deterrence,53,B25,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,114,NA,4.02535169073515
+deterrence,56,B6,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,371,NA,3.58351893845611
+deterrence,57,B7,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,249,NA,3.58351893845611
+deterrence,58,B8,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,1451,NA,4.882801922586371
+deterrence,59,D1,dual_w1,dual_w1,5,255,NA,3.58351893845611
+deterrence,65,D15,dual_w10,dual_w10,6,170,NA,3.58351893845611
+deterrence,72,D24,dual_w19,dual_w19,13,91,NA,3.58351893845611
+deterrence,73,D25,dual_w20,dual_w20_agbevo2024,15,1991,NA,5.375278407684165
+deterrence,74,D27,dual_w20,dual_w20_fagbohoun2026_6m,16,118,NA,3.4011973816621555
+deterrence,75,D28,dual_w21,dual_w21_fagbohoun2026_24m,19,200,NA,3.4011973816621555
+deterrence,76,D29,dual_w22,dual_w22_kibondo_main,23,620,NA,3.912023005428146
+deterrence,77,D30,dual_w22,dual_w22_kibondo_design1,21,61,NA,1.6094379124341003
+deterrence,78,D31,dual_w22,dual_w22_kibondo_design2,22,523,NA,3.2188758248682006
+deterrence,79,D32,dual_w23,dual_w23,24,12,NA,3.2188758248682006
+deterrence,80,D33,dual_w24,dual_w24,25,804,NA,4.969813299576001
+deterrence,81,D34,dual_w25,dual_w25,26,1218,NA,4.68213122712422
+deterrence,82,D35,dual_w26,dual_w26_12m,27,30,NA,3.1780538303479458
+deterrence,83,D36,dual_w27,dual_w27_12m,30,4,NA,3.1780538303479458
+deterrence,84,D37,dual_w26,dual_w26_24m,28,30,NA,3.1780538303479458
+deterrence,85,D38,dual_w27,dual_w27_24m,31,19,NA,3.1780538303479458
+deterrence,86,D39,dual_w26,dual_w26_36m,29,15,NA,3.1780538303479458
+deterrence,87,D40,dual_w27,dual_w27_36m,32,15,NA,3.1780538303479458
+deterrence,88,D41,dual_w28,dual_w28,33,211,NA,3.58351893845611
+deterrence,89,D42,dual_w29,dual_w29,34,44,NA,3.58351893845611
+deterrence,92,D45,dual_w20,dual_w20_syme2023b_T1,17,352,NA,4.787491742782046
+deterrence,93,D46,dual_w21,dual_w21_syme2025,20,753,NA,4.356708826689592
+deterrence,94,D47,dual_w32,dual_w32,38,253,NA,3.58351893845611
+deterrence,95,D48,dual_w33,dual_w33,39,381,NA,4.1588830833596715
+deterrence,97,D8,dual_w3,dual_w3,35,490,NA,3.9889840465642745
+deterrence,99,P1,Nash trial 3,Nash trial 3,67,426,NA,3.6888794541139363
+deterrence,100,P10,Nash trial 9,Nash trial 9,76,10,NA,3.2188758248682006
+deterrence,101,P12,Nash trial 10,Nash trial 10_gambiae,51,134,NA,4.0943445622221
+deterrence,102,P13,Nash trial 10,Nash trial 10_funestus,50,68,NA,4.0943445622221
+deterrence,103,P14,Nash trial 11,Nash trial 11_gambiae,53,177,NA,3.6888794541139363
+deterrence,104,P16,Nash trial 11,Nash trial 11_funestus,52,222,NA,3.6888794541139363
+deterrence,106,P2,Nash trial 4,Nash trial 4,71,243,NA,4.276666119016055
+deterrence,107,P20,Nash trial 13,Nash trial 13,55,631,NA,4.248495242049359
+deterrence,109,P23,Nash trial 15,Nash trial 15,57,175,NA,3.9889840465642745
+deterrence,110,P25,Nash trial 16,Nash trial 16,58,3804,NA,3.7376696182833684
+deterrence,113,P28,Nash trial 21,Nash trial 21,61,96,NA,4.276666119016055
+deterrence,114,P29,Nash trial 22,Nash trial 22,62,1457,NA,3.58351893845611
+deterrence,115,P3,Nash trial 5,Nash trial 5,72,329,NA,3.58351893845611
+deterrence,116,P31,Nash trial 22,Nash trial 22,62,1458,NA,3.58351893845611
+deterrence,117,P33,Nash trial 22,Nash trial 22,62,1075,NA,3.58351893845611
+deterrence,118,P35,Nash trial 23,Nash trial 23,63,626,NA,3.58351893845611
+deterrence,119,P37,Nash trial 23,Nash trial 23,63,922,NA,3.58351893845611
+deterrence,120,P39,Nash trial 23,Nash trial 23,63,859,NA,3.58351893845611
+deterrence,121,P4,Nash trial 6,Nash trial 6,73,105,NA,3.58351893845611
+deterrence,122,P41,Nash trial 24,Nash trial 24,64,574,NA,3.9889840465642745
+deterrence,123,P42,Nash trial 26,Nash trial 26,65,94,NA,3.9889840465642745
+deterrence,124,P43,Nash trial 27,Nash trial 27,66,69,NA,3.7376696182833684
+deterrence,126,P48,Nash trial 35,Nash trial 35,69,80,NA,3.58351893845611
+deterrence,127,P5,Nash trial 7,Nash trial 7,74,389,NA,4.584967478670572
+deterrence,129,P52,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,506,NA,3.4011973816621555
+deterrence,130,P53,bayili2019_VK_2016,bayili2019_VK_2016,4,1548,NA,4.143134726391533
+deterrence,131,P54,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild,46,169,NA,2.302585092994046
+deterrence,132,P55,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild,47,144,NA,3.1780538303479458
+deterrence,133,P56,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,202,NA,3.58351893845611
+deterrence,134,P57,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,288,NA,3.58351893845611
+deterrence,135,P58,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,171,NA,3.58351893845611
+deterrence,136,P59,syme2021_cove_2018,syme2021_cove_2018,89,619,NA,4.564348191467836
+deterrence,137,P60,ngufor2022_cove_2017,ngufor2022_cove_2017,77,1135,NA,3.7376696182833684
+deterrence,138,P61,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,936,NA,3.7376696182833684
+deterrence,139,P62,agbevo2025_Cove,agbevo2025_Cove,1,814,NA,3.9889840465642745
+deterrence,140,P63,agbevo2025_Mibellon,agbevo2025_Mibellon,3,286,NA,3.9889840465642745
+deterrence,141,P64,agbevo2025_Mbe,agbevo2025_Mbe,2,725,NA,3.9889840465642745
+deterrence,142,P8,Nash trial 8,Nash trial 8,75,317,NA,4.0943445622221
+deterrence,143,Q1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,344,NA,4.276666119016055
+deterrence,144,Q10,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,224,NA,3.58351893845611
+deterrence,145,Q11,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,1090,NA,4.882801922586371
+deterrence,146,Q12,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,1049,NA,4.882801922586371
+deterrence,147,Q13,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,707,NA,4.882801922586371
+deterrence,148,Q14,pbo_alou2026_Mbe,pbo_alou2026_Mbe,83,1211,NA,4.882801922586371
+deterrence,149,Q15,bayili2019_VK_2016,bayili2019_VK_2016,4,1365,NA,4.143134726391533
+deterrence,150,Q16,bayili2019_VK_2016,bayili2019_VK_2016,4,846,NA,4.143134726391533
+deterrence,151,Q17,Nash trial 4,Nash trial 4,71,214,NA,4.276666119016055
+deterrence,152,Q18,Nash trial 6,Nash trial 6,73,146,NA,3.58351893845611
+deterrence,153,Q19,Nash trial 5,Nash trial 5,72,463,NA,3.58351893845611
+deterrence,154,Q2,dual_w20,dual_w20_agbevo2024,15,1708,NA,5.375278407684165
+deterrence,155,Q20,Nash trial 7,Nash trial 7,74,310,NA,4.584967478670572
+deterrence,156,Q21,Nash trial 7,Nash trial 7,74,304,NA,4.584967478670572
+deterrence,157,Q22,Nash trial 8,Nash trial 8,75,303,NA,4.0943445622221
+deterrence,158,Q23,Nash trial 9,Nash trial 9,76,16,NA,3.2188758248682006
+deterrence,159,Q24,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,241,NA,3.2188758248682006
+deterrence,160,Q25,dual_w27,dual_w27_12m,30,21,NA,3.1780538303479458
+deterrence,161,Q26,dual_w26,dual_w26_12m,27,23,NA,3.1780538303479458
+deterrence,162,Q27,dual_w27,dual_w27_24m,31,18,NA,3.1780538303479458
+deterrence,163,Q28,dual_w26,dual_w26_24m,28,25,NA,3.1780538303479458
+deterrence,164,Q29,dual_w27,dual_w27_36m,32,14,NA,3.1780538303479458
+deterrence,165,Q3,agbevo2025_Cove,agbevo2025_Cove,1,1139,NA,3.9889840465642745
+deterrence,166,Q30,dual_w26,dual_w26_36m,29,11,NA,3.1780538303479458
+deterrence,167,Q31,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,199,NA,4.0943445622221
+deterrence,168,Q32,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,153,NA,4.0943445622221
+deterrence,169,Q33,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,128,NA,4.02535169073515
+deterrence,170,Q34,ngufor2022_cove_2017,ngufor2022_cove_2017,77,489,NA,3.7376696182833684
+deterrence,171,Q35,ngufor2022_cove_2017,ngufor2022_cove_2017,77,688,NA,3.7376696182833684
+deterrence,172,Q36,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,957,NA,3.7376696182833684
+deterrence,173,Q37,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,832,NA,3.7376696182833684
+deterrence,174,Q38,dual_w28,dual_w28,33,187,NA,3.58351893845611
+deterrence,175,Q39,dual_w28,dual_w28,33,166,NA,3.58351893845611
+deterrence,176,Q4,agbevo2025_Cove,agbevo2025_Cove,1,599,NA,3.9889840465642745
+deterrence,177,Q40,dual_w29,dual_w29,34,44,NA,3.58351893845611
+deterrence,178,Q41,dual_w29,dual_w29,34,40,NA,3.58351893845611
+deterrence,179,Q42,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,366,NA,3.4011973816621555
+deterrence,180,Q43,Nash trial 21,Nash trial 21,61,67,NA,4.276666119016055
+deterrence,181,Q44,dual_w19,dual_w19,13,77,NA,3.58351893845611
+deterrence,182,Q45,dual_w3,dual_w3,35,591,NA,3.9889840465642745
+deterrence,183,Q46,dual_w20,dual_w20_syme2023b_T1,17,644,NA,4.787491742782046
+deterrence,184,Q47,dual_w21,dual_w21_syme2025,20,504,NA,4.356708826689592
+deterrence,185,Q48,dual_w32,dual_w32,38,104,NA,3.58351893845611
+deterrence,186,Q49,Nash trial 23,Nash trial 23,63,695,NA,3.58351893845611
+deterrence,187,Q5,agbevo2025_Mbe,agbevo2025_Mbe,2,908,NA,3.9889840465642745
+deterrence,188,Q50,Nash trial 23,Nash trial 23,63,795,NA,3.58351893845611
+deterrence,189,Q51,Nash trial 22,Nash trial 22,62,1278,NA,3.58351893845611
+deterrence,190,Q52,Nash trial 22,Nash trial 22,62,657,NA,3.58351893845611
+deterrence,191,Q53,Nash trial 24,Nash trial 24,64,425,NA,3.9889840465642745
+deterrence,192,Q54,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,256,NA,3.58351893845611
+deterrence,193,Q55,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,319,NA,3.58351893845611
+deterrence,196,Q58,dual_w33,dual_w33,39,326,NA,4.1588830833596715
+deterrence,197,Q6,agbevo2025_Mbe,agbevo2025_Mbe,2,785,NA,3.9889840465642745
+deterrence,198,Q7,agbevo2025_Mibellon,agbevo2025_Mibellon,3,306,NA,3.9889840465642745
+deterrence,199,Q8,agbevo2025_Mibellon,agbevo2025_Mibellon,3,283,NA,3.9889840465642745
+deterrence,200,Q9,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,317,NA,3.58351893845611
+deterrence,201,G1,dual_w20,dual_w20_agbevo2024,15,774,NA,4.68213122712422
+deterrence,202,G2,dual_w20,dual_w20_agbevo2024,15,627,NA,4.68213122712422
+deterrence,203,G3,dual_w20,dual_w20_agbevo2024,15,797,NA,3.9889840465642745
+deterrence,204,G4,dual_w20,dual_w20_agbevo2024,15,858,NA,3.9889840465642745
+deterrence,205,G5,dual_w20,dual_w20_agbevo2024,15,599,NA,3.9889840465642745
+deterrence,206,G6,dual_w20,dual_w20_agbevo2024,15,728,NA,3.9889840465642745
+deterrence,207,G7,dual_w20,dual_w20_fagbohoun2026_6m,16,141,NA,3.4011973816621555
+deterrence,208,G8,dual_w21,dual_w21_fagbohoun2026_24m,19,214,NA,3.4011973816621555
+deterrence,209,G9,dual_w26,dual_w26_12m,27,128,NA,4.787491742782046
+deterrence,210,G10,dual_w27,dual_w27_12m,30,53,NA,4.787491742782046
+deterrence,211,G11,dual_w26,dual_w26_12m,27,155,NA,4.787491742782046
+deterrence,212,G12,dual_w27,dual_w27_12m,30,38,NA,4.787491742782046
+deterrence,213,G13,dual_w26,dual_w26_24m,28,120,NA,4.787491742782046
+deterrence,214,G14,dual_w27,dual_w27_24m,31,50,NA,4.787491742782046
+deterrence,215,G15,dual_w26,dual_w26_24m,28,121,NA,4.787491742782046
+deterrence,216,G16,dual_w27,dual_w27_24m,31,59,NA,4.787491742782046
+deterrence,217,G17,dual_w26,dual_w26_36m,29,44,NA,4.787491742782046
+deterrence,218,G18,dual_w27,dual_w27_36m,32,47,NA,4.787491742782046
+deterrence,219,G19,dual_w26,dual_w26_36m,29,55,NA,4.787491742782046
+deterrence,220,G20,dual_w27,dual_w27_36m,32,40,NA,4.787491742782046
+deterrence,225,G25,dual_w10,dual_w10,6,235,NA,3.58351893845611
+deterrence,226,G26,dual_w19,dual_w19,13,108,NA,3.58351893845611
+deterrence,227,G27,dual_w21,dual_w21_syme2025,20,706,NA,4.356708826689592
+deterrence,228,G28,dual_w21,dual_w21_syme2025,20,850,NA,4.356708826689592
+deterrence,229,G29,dual_w20,dual_w20_agbevo2024,15,795,NA,4.68213122712422
+deterrence,230,G30,dual_w20,dual_w20_agbevo2024,15,1127,NA,3.9889840465642745
+deterrence,231,G31,dual_w20,dual_w20_agbevo2024,15,682,NA,3.9889840465642745
+deterrence,232,G32,dual_w26,dual_w26_12m,27,153,NA,4.77912349311153
+deterrence,233,G33,dual_w27,dual_w27_12m,30,97,NA,4.77912349311153
+deterrence,234,G34,dual_w26,dual_w26_24m,28,97,NA,4.787491742782046
+deterrence,235,G35,dual_w27,dual_w27_24m,31,111,NA,4.787491742782046
+deterrence,236,G36,dual_w26,dual_w26_36m,29,67,NA,4.787491742782046
+deterrence,237,G37,dual_w27,dual_w27_36m,32,57,NA,4.787491742782046
+deterrence,238,G38,dual_w19,dual_w19,13,122,NA,3.58351893845611
+deterrence,239,G39,dual_w21,dual_w21_syme2025,20,823,NA,4.356708826689592
+deterrence,240,U1,Nash trial 3,Nash trial 3,67,511,NA,3.6888794541139363
+deterrence,241,U2,Nash trial 4,Nash trial 4,71,285,NA,4.276666119016055
+deterrence,242,U3,Nash trial 5,Nash trial 5,72,908,NA,3.58351893845611
+deterrence,243,U4,Nash trial 6,Nash trial 6,73,401,NA,3.58351893845611
+deterrence,244,U5,Nash trial 7,Nash trial 7,74,465,NA,4.584967478670572
+deterrence,245,U6,Nash trial 8,Nash trial 8,75,796,NA,4.0943445622221
+deterrence,246,U7,Nash trial 9,Nash trial 9,76,75,NA,3.2188758248682006
+deterrence,247,U8,Nash trial 10,Nash trial 10_gambiae,51,171,NA,4.0943445622221
+deterrence,248,U9,Nash trial 10,Nash trial 10_funestus,50,81,NA,4.0943445622221
+deterrence,249,U10,Nash trial 11,Nash trial 11_gambiae,53,112,NA,3.6888794541139363
+deterrence,250,U11,Nash trial 11,Nash trial 11_funestus,52,315,NA,3.6888794541139363
+deterrence,252,U13,Nash trial 13,Nash trial 13,55,673,NA,4.290459441148391
+deterrence,254,U15,Nash trial 15,Nash trial 15,57,310,NA,3.9889840465642745
+deterrence,255,U16,Nash trial 16,Nash trial 16,58,2874,NA,3.7376696182833684
+deterrence,258,U19,Nash trial 21,Nash trial 21,61,69,NA,4.276666119016055
+deterrence,259,U20,Nash trial 22,Nash trial 22,62,1095,NA,3.58351893845611
+deterrence,260,U21,Nash trial 23,Nash trial 23,63,482,NA,3.58351893845611
+deterrence,261,U22,Nash trial 24,Nash trial 24,64,723,NA,3.9889840465642745
+deterrence,262,U23,Nash trial 26,Nash trial 26,65,139,NA,3.9889840465642745
+deterrence,263,U24,Nash trial 27,Nash trial 27,66,84,NA,3.7376696182833684
+deterrence,265,U27,Nash trial 35,Nash trial 35,69,111,NA,3.58351893845611
+deterrence,267,U30,agbevo2025_Cove,agbevo2025_Cove,1,723,NA,3.9889840465642745
+deterrence,268,U31,agbevo2025_Mibellon,agbevo2025_Mibellon,3,618,NA,3.9889840465642745
+deterrence,269,U32,agbevo2025_Mbe,agbevo2025_Mbe,2,1366,NA,3.9889840465642745
+deterrence,270,U33,bayili2019_VK_2016,bayili2019_VK_2016,4,1848,NA,4.143134726391533
+deterrence,271,U34,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild,46,206,NA,2.302585092994046
+deterrence,272,U35,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild,47,194,NA,3.1780538303479458
+deterrence,273,U36,ngufor2022_cove_2017,ngufor2022_cove_2017,77,962,NA,3.7376696182833684
+deterrence,274,U37,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,1055,NA,3.7376696182833684
+deterrence,275,U38,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,1054,NA,3.4011973816621555
+deterrence,276,U39,syme2021_cove_2018,syme2021_cove_2018,89,420,NA,4.564348191467836
+deterrence,277,U40,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,182,NA,3.58351893845611
+deterrence,278,U41,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,374,NA,3.58351893845611
+deterrence,279,U42,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,470,NA,4.276666119016055
+deterrence,280,U43,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,243,NA,3.58351893845611
+deterrence,281,U45,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,385,NA,3.2188758248682006
+deterrence,282,U46,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,390,NA,4.0943445622221
+deterrence,283,U47,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,185,NA,4.02535169073515
+deterrence,285,U50,dual_w1,dual_w1,5,611,NA,3.58351893845611
+deterrence,286,U51,dual_w3,dual_w3,35,541,NA,3.9889840465642745
+deterrence,287,U52,dual_w10,dual_w10,6,325,NA,3.58351893845611
+deterrence,288,U53,dual_w19,dual_w19,13,92,NA,3.58351893845611
+deterrence,289,U54,dual_w20,dual_w20_agbevo2024,15,3060,NA,5.375278407684165
+deterrence,290,U55,dual_w20,dual_w20_fagbohoun2026_6m,16,241,NA,3.4011973816621555
+deterrence,291,U56,dual_w20,dual_w20_syme2023b_T1,17,835,NA,4.787491742782046
+deterrence,292,U57,dual_w21,dual_w21_fagbohoun2026_24m,19,268,NA,3.4011973816621555
+deterrence,293,U58,dual_w21,dual_w21_syme2025,20,882,NA,4.356708826689592
+deterrence,294,U59,dual_w22,dual_w22_kibondo_main,23,612,NA,3.912023005428146
+deterrence,295,U60,dual_w22,dual_w22_kibondo_design1,21,48,NA,1.6094379124341003
+deterrence,296,U61,dual_w22,dual_w22_kibondo_design2,22,469,NA,3.2188758248682006
+deterrence,297,U62,dual_w23,dual_w23,24,22,NA,3.2188758248682006
+deterrence,298,U63,dual_w24,dual_w24,25,2538,NA,4.969813299576001
+deterrence,299,U64,dual_w25,dual_w25,26,2331,NA,4.68213122712422
+deterrence,300,U65,dual_w26,dual_w26_12m,27,203,NA,4.969813299576001
+deterrence,301,U66,dual_w26,dual_w26_24m,28,95,NA,4.969813299576001
+deterrence,302,U67,dual_w26,dual_w26_36m,29,100,NA,4.969813299576001
+deterrence,303,U68,dual_w27,dual_w27_12m,30,67,NA,4.969813299576001
+deterrence,304,U69,dual_w27,dual_w27_24m,31,101,NA,4.969813299576001
+deterrence,305,U70,dual_w27,dual_w27_36m,32,60,NA,4.969813299576001
+deterrence,306,U71,dual_w28,dual_w28,33,343,NA,3.58351893845611
+deterrence,307,U72,dual_w29,dual_w29,34,86,NA,3.58351893845611
+deterrence,310,U75,dual_w32,dual_w32,38,213,NA,3.58351893845611
+deterrence,311,U76,dual_w33,dual_w33,39,519,NA,4.1588830833596715
+deterrence,312,B45,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,197,NA,4.02535169073515
+deterrence,313,B46,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,362,NA,3.58351893845611
+deterrence,314,B47,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,1514,NA,4.276666119016055
+deterrence,315,Q59,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,1489,NA,4.276666119016055
+deterrence,316,Q60,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,1170,NA,4.276666119016055
+deterrence,317,Q61,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,869,NA,4.276666119016055
+deterrence,318,Q62,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro,82,1710,NA,4.276666119016055
+deterrence,319,U77,dual_w20,dual_w20_syme2023b_T2,18,179,NA,4.564348191467836
+deterrence,320,Q63,dual_w20,dual_w20_syme2023b_T2,18,213,NA,4.564348191467836
+deterrence,321,A52,dual_w20,dual_w20_syme2023b_T2,18,195,NA,4.564348191467836
+deterrence,322,A53,dual_w20,dual_w20_syme2023b_T2,18,164,NA,4.564348191467836
+exiting,1,A1,dual_w1,dual_w1,5,204,305,NA
+exiting,8,A16,dual_w10,dual_w10,6,127,251,NA
+exiting,11,A2,Nash trial 13,Nash trial 13,55,412,697,NA
+exiting,17,A26,dual_w19,dual_w19,13,43,103,NA
+exiting,18,A27,dual_w20,dual_w20_agbevo2024,15,1329,2123,NA
+exiting,19,A28,Nash trial 33,Nash trial 33,68,272,626,NA
+exiting,20,A29,dual_w20,dual_w20_fagbohoun2026_6m,16,40,73,NA
+exiting,22,A30,dual_w21,dual_w21_fagbohoun2026_24m,19,111,166,NA
+exiting,23,A31,dual_w22,dual_w22_kibondo_main,23,616,690,NA
+exiting,29,A37,dual_w26,dual_w26_12m,27,21,32,NA
+exiting,30,A38,dual_w27,dual_w27_12m,30,13,17,NA
+exiting,31,A39,dual_w26,dual_w26_24m,28,18,26,NA
+exiting,32,A4,Nash trial 26,Nash trial 26,65,51,63,NA
+exiting,33,A40,dual_w27,dual_w27_24m,31,7,15,NA
+exiting,34,A41,dual_w26,dual_w26_36m,29,5,8,NA
+exiting,35,A42,dual_w27,dual_w27_36m,32,2,4,NA
+exiting,36,A43,dual_w28,dual_w28,33,70,177,NA
+exiting,37,A44,dual_w29,dual_w29,34,13,38,NA
+exiting,38,A45,dual_w30,dual_w30,36,392,1880,NA
+exiting,39,A46,dual_w31,dual_w31,37,137,475,NA
+exiting,40,A47,dual_w20,dual_w20_syme2023b_T1,17,223,309,NA
+exiting,41,A48,dual_w21,dual_w21_syme2025,20,521,828,NA
+exiting,42,A49,dual_w32,dual_w32,38,105,221,NA
+exiting,43,A50,dual_w33,dual_w33,39,295,421,NA
+exiting,44,A51,dual_w33,dual_w33,39,281,381,NA
+exiting,45,A6,Nash trial 35,Nash trial 35,69,48,103,NA
+exiting,47,A8,dual_w3,dual_w3,35,418,623,NA
+exiting,48,A9,dual_w3,dual_w3,35,291,459,NA
+exiting,49,B1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,162,368,NA
+exiting,50,B16,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,73,84,NA
+exiting,51,B23,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,51,176,NA
+exiting,52,B24,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,42,237,NA
+exiting,53,B25,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,72,114,NA
+exiting,56,B6,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,253,371,NA
+exiting,57,B7,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,155,249,NA
+exiting,59,D1,dual_w1,dual_w1,5,114,255,NA
+exiting,65,D15,dual_w10,dual_w10,6,59,170,NA
+exiting,72,D24,dual_w19,dual_w19,13,25,91,NA
+exiting,73,D25,dual_w20,dual_w20_agbevo2024,15,1115,1991,NA
+exiting,74,D27,dual_w20,dual_w20_fagbohoun2026_6m,16,61,118,NA
+exiting,75,D28,dual_w21,dual_w21_fagbohoun2026_24m,19,106,200,NA
+exiting,76,D29,dual_w22,dual_w22_kibondo_main,23,561,620,NA
+exiting,82,D35,dual_w26,dual_w26_12m,27,27,30,NA
+exiting,83,D36,dual_w27,dual_w27_12m,30,4,4,NA
+exiting,84,D37,dual_w26,dual_w26_24m,28,21,30,NA
+exiting,85,D38,dual_w27,dual_w27_24m,31,13,19,NA
+exiting,86,D39,dual_w26,dual_w26_36m,29,13,15,NA
+exiting,87,D40,dual_w27,dual_w27_36m,32,12,15,NA
+exiting,88,D41,dual_w28,dual_w28,33,63,211,NA
+exiting,89,D42,dual_w29,dual_w29,34,19,44,NA
+exiting,90,D43,dual_w30,dual_w30,36,196,1098,NA
+exiting,91,D44,dual_w31,dual_w31,37,119,431,NA
+exiting,92,D45,dual_w20,dual_w20_syme2023b_T1,17,230,352,NA
+exiting,93,D46,dual_w21,dual_w21_syme2025,20,441,753,NA
+exiting,94,D47,dual_w32,dual_w32,38,136,253,NA
+exiting,95,D48,dual_w33,dual_w33,39,186,381,NA
+exiting,97,D8,dual_w3,dual_w3,35,248,490,NA
+exiting,99,P1,Nash trial 3,Nash trial 3,67,210,426,NA
+exiting,100,P10,Nash trial 9,Nash trial 9,76,9,10,NA
+exiting,101,P12,Nash trial 10,Nash trial 10_gambiae,51,116,134,NA
+exiting,102,P13,Nash trial 10,Nash trial 10_funestus,50,65,68,NA
+exiting,103,P14,Nash trial 11,Nash trial 11_gambiae,53,174,177,NA
+exiting,104,P16,Nash trial 11,Nash trial 11_funestus,52,206,222,NA
+exiting,105,P18,Nash trial 12,Nash trial 12,54,189,196,NA
+exiting,106,P2,Nash trial 4,Nash trial 4,71,149,243,NA
+exiting,107,P20,Nash trial 13,Nash trial 13,55,368,631,NA
+exiting,108,P22,Nash trial 14,Nash trial 14,56,55,108,NA
+exiting,110,P25,Nash trial 16,Nash trial 16,58,2493,3804,NA
+exiting,111,P26,Nash trial 17,Nash trial 17,59,24,42,NA
+exiting,112,P27,Nash trial 18,Nash trial 18,60,45,72,NA
+exiting,113,P28,Nash trial 21,Nash trial 21,61,68,96,NA
+exiting,114,P29,Nash trial 22,Nash trial 22,62,643,1457,NA
+exiting,115,P3,Nash trial 5,Nash trial 5,72,265,329,NA
+exiting,116,P31,Nash trial 22,Nash trial 22,62,818,1458,NA
+exiting,117,P33,Nash trial 22,Nash trial 22,62,561,1075,NA
+exiting,118,P35,Nash trial 23,Nash trial 23,63,163,626,NA
+exiting,119,P37,Nash trial 23,Nash trial 23,63,330,922,NA
+exiting,120,P39,Nash trial 23,Nash trial 23,63,255,859,NA
+exiting,121,P4,Nash trial 6,Nash trial 6,73,65,105,NA
+exiting,122,P41,Nash trial 24,Nash trial 24,64,491,574,NA
+exiting,123,P42,Nash trial 26,Nash trial 26,65,74,94,NA
+exiting,124,P43,Nash trial 27,Nash trial 27,66,20,69,NA
+exiting,125,P44,Nash trial 33,Nash trial 33,68,216,519,NA
+exiting,126,P48,Nash trial 35,Nash trial 35,69,53,80,NA
+exiting,127,P5,Nash trial 7,Nash trial 7,74,111,389,NA
+exiting,129,P52,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,279,506,NA
+exiting,130,P53,bayili2019_VK_2016,bayili2019_VK_2016,4,625,1548,NA
+exiting,131,P54,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild,46,48,169,NA
+exiting,132,P55,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild,47,24,144,NA
+exiting,133,P56,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,144,202,NA
+exiting,134,P57,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,220,288,NA
+exiting,135,P58,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,105,171,NA
+exiting,136,P59,syme2021_cove_2018,syme2021_cove_2018,89,350,619,NA
+exiting,137,P60,ngufor2022_cove_2017,ngufor2022_cove_2017,77,639,1135,NA
+exiting,138,P61,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,567,936,NA
+exiting,139,P62,agbevo2025_Cove,agbevo2025_Cove,1,587,814,NA
+exiting,140,P63,agbevo2025_Mibellon,agbevo2025_Mibellon,3,99,286,NA
+exiting,141,P64,agbevo2025_Mbe,agbevo2025_Mbe,2,387,725,NA
+exiting,142,P8,Nash trial 8,Nash trial 8,75,186,317,NA
+exiting,143,Q1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,142,344,NA
+exiting,144,Q10,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,200,224,NA
+exiting,149,Q15,bayili2019_VK_2016,bayili2019_VK_2016,4,694,1365,NA
+exiting,150,Q16,bayili2019_VK_2016,bayili2019_VK_2016,4,590,846,NA
+exiting,151,Q17,Nash trial 4,Nash trial 4,71,113,214,NA
+exiting,152,Q18,Nash trial 6,Nash trial 6,73,85,146,NA
+exiting,153,Q19,Nash trial 5,Nash trial 5,72,369,463,NA
+exiting,154,Q2,dual_w20,dual_w20_agbevo2024,15,1304,1708,NA
+exiting,155,Q20,Nash trial 7,Nash trial 7,74,174,310,NA
+exiting,156,Q21,Nash trial 7,Nash trial 7,74,178,304,NA
+exiting,157,Q22,Nash trial 8,Nash trial 8,75,154,303,NA
+exiting,158,Q23,Nash trial 9,Nash trial 9,76,13,16,NA
+exiting,159,Q24,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,188,241,NA
+exiting,160,Q25,dual_w27,dual_w27_12m,30,13,21,NA
+exiting,161,Q26,dual_w26,dual_w26_12m,27,16,23,NA
+exiting,162,Q27,dual_w27,dual_w27_24m,31,13,18,NA
+exiting,163,Q28,dual_w26,dual_w26_24m,28,20,25,NA
+exiting,164,Q29,dual_w27,dual_w27_36m,32,13,14,NA
+exiting,165,Q3,agbevo2025_Cove,agbevo2025_Cove,1,847,1139,NA
+exiting,166,Q30,dual_w26,dual_w26_36m,29,6,11,NA
+exiting,167,Q31,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,44,199,NA
+exiting,168,Q32,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,26,153,NA
+exiting,169,Q33,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,76,128,NA
+exiting,170,Q34,ngufor2022_cove_2017,ngufor2022_cove_2017,77,319,489,NA
+exiting,171,Q35,ngufor2022_cove_2017,ngufor2022_cove_2017,77,468,688,NA
+exiting,172,Q36,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,621,957,NA
+exiting,173,Q37,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,544,832,NA
+exiting,174,Q38,dual_w28,dual_w28,33,86,187,NA
+exiting,175,Q39,dual_w28,dual_w28,33,88,166,NA
+exiting,176,Q4,agbevo2025_Cove,agbevo2025_Cove,1,488,599,NA
+exiting,177,Q40,dual_w29,dual_w29,34,23,44,NA
+exiting,178,Q41,dual_w29,dual_w29,34,25,40,NA
+exiting,179,Q42,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,203,366,NA
+exiting,180,Q43,Nash trial 21,Nash trial 21,61,36,67,NA
+exiting,181,Q44,dual_w19,dual_w19,13,29,77,NA
+exiting,182,Q45,dual_w3,dual_w3,35,412,591,NA
+exiting,183,Q46,dual_w20,dual_w20_syme2023b_T1,17,478,644,NA
+exiting,184,Q47,dual_w21,dual_w21_syme2025,20,378,504,NA
+exiting,185,Q48,dual_w32,dual_w32,38,57,104,NA
+exiting,186,Q49,Nash trial 23,Nash trial 23,63,269,695,NA
+exiting,187,Q5,agbevo2025_Mbe,agbevo2025_Mbe,2,561,908,NA
+exiting,188,Q50,Nash trial 23,Nash trial 23,63,254,795,NA
+exiting,190,Q52,Nash trial 22,Nash trial 22,62,337,657,NA
+exiting,191,Q53,Nash trial 24,Nash trial 24,64,335,425,NA
+exiting,192,Q54,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,179,256,NA
+exiting,193,Q55,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,223,319,NA
+exiting,196,Q58,dual_w33,dual_w33,39,238,326,NA
+exiting,197,Q6,agbevo2025_Mbe,agbevo2025_Mbe,2,517,785,NA
+exiting,198,Q7,agbevo2025_Mibellon,agbevo2025_Mibellon,3,96,306,NA
+exiting,199,Q8,agbevo2025_Mibellon,agbevo2025_Mibellon,3,81,283,NA
+exiting,200,Q9,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,235,317,NA
+exiting,201,G1,dual_w20,dual_w20_agbevo2024,15,532,774,NA
+exiting,202,G2,dual_w20,dual_w20_agbevo2024,15,471,627,NA
+exiting,203,G3,dual_w20,dual_w20_agbevo2024,15,549,797,NA
+exiting,204,G4,dual_w20,dual_w20_agbevo2024,15,598,858,NA
+exiting,205,G5,dual_w20,dual_w20_agbevo2024,15,395,599,NA
+exiting,206,G6,dual_w20,dual_w20_agbevo2024,15,514,728,NA
+exiting,207,G7,dual_w20,dual_w20_fagbohoun2026_6m,16,103,141,NA
+exiting,208,G8,dual_w21,dual_w21_fagbohoun2026_24m,19,124,214,NA
+exiting,209,G9,dual_w26,dual_w26_12m,27,105,128,NA
+exiting,210,G10,dual_w27,dual_w27_12m,30,47,53,NA
+exiting,211,G11,dual_w26,dual_w26_12m,27,112,155,NA
+exiting,212,G12,dual_w27,dual_w27_12m,30,28,38,NA
+exiting,213,G13,dual_w26,dual_w26_24m,28,89,120,NA
+exiting,214,G14,dual_w27,dual_w27_24m,31,40,50,NA
+exiting,215,G15,dual_w26,dual_w26_24m,28,79,121,NA
+exiting,216,G16,dual_w27,dual_w27_24m,31,43,59,NA
+exiting,217,G17,dual_w26,dual_w26_36m,29,32,44,NA
+exiting,218,G18,dual_w27,dual_w27_36m,32,27,47,NA
+exiting,219,G19,dual_w26,dual_w26_36m,29,34,55,NA
+exiting,220,G20,dual_w27,dual_w27_36m,32,26,40,NA
+exiting,221,G21,dual_w30,dual_w30,36,237,1166,NA
+exiting,222,G22,dual_w30,dual_w30,36,364,1845,NA
+exiting,223,G23,dual_w31,dual_w31,37,76,424,NA
+exiting,224,G24,dual_w31,dual_w31,37,92,443,NA
+exiting,225,G25,dual_w10,dual_w10,6,99,235,NA
+exiting,226,G26,dual_w19,dual_w19,13,38,108,NA
+exiting,227,G27,dual_w21,dual_w21_syme2025,20,472,706,NA
+exiting,228,G28,dual_w21,dual_w21_syme2025,20,587,850,NA
+exiting,229,G29,dual_w20,dual_w20_agbevo2024,15,612,795,NA
+exiting,230,G30,dual_w20,dual_w20_agbevo2024,15,825,1127,NA
+exiting,231,G31,dual_w20,dual_w20_agbevo2024,15,484,682,NA
+exiting,232,G32,dual_w26,dual_w26_12m,27,121,153,NA
+exiting,233,G33,dual_w27,dual_w27_12m,30,80,97,NA
+exiting,234,G34,dual_w26,dual_w26_24m,28,73,97,NA
+exiting,235,G35,dual_w27,dual_w27_24m,31,93,111,NA
+exiting,236,G36,dual_w26,dual_w26_36m,29,57,67,NA
+exiting,237,G37,dual_w27,dual_w27_36m,32,45,57,NA
+exiting,238,G38,dual_w19,dual_w19,13,39,122,NA
+exiting,239,G39,dual_w21,dual_w21_syme2025,20,589,823,NA
+exiting,240,U1,Nash trial 3,Nash trial 3,67,211,511,NA
+exiting,241,U2,Nash trial 4,Nash trial 4,71,122,285,NA
+exiting,242,U3,Nash trial 5,Nash trial 5,72,288,908,NA
+exiting,243,U4,Nash trial 6,Nash trial 6,73,146,401,NA
+exiting,244,U5,Nash trial 7,Nash trial 7,74,61,465,NA
+exiting,245,U6,Nash trial 8,Nash trial 8,75,271,796,NA
+exiting,246,U7,Nash trial 9,Nash trial 9,76,7,75,NA
+exiting,247,U8,Nash trial 10,Nash trial 10_gambiae,51,147,171,NA
+exiting,248,U9,Nash trial 10,Nash trial 10_funestus,50,70,81,NA
+exiting,249,U10,Nash trial 11,Nash trial 11_gambiae,53,102,112,NA
+exiting,250,U11,Nash trial 11,Nash trial 11_funestus,52,288,315,NA
+exiting,252,U13,Nash trial 13,Nash trial 13,55,213,673,NA
+exiting,253,U14,Nash trial 14,Nash trial 14,56,38,130,NA
+exiting,255,U16,Nash trial 16,Nash trial 16,58,1325,2874,NA
+exiting,256,U17,Nash trial 17,Nash trial 17,59,27,81,NA
+exiting,257,U18,Nash trial 18,Nash trial 18,60,79,255,NA
+exiting,258,U19,Nash trial 21,Nash trial 21,61,15,69,NA
+exiting,259,U20,Nash trial 22,Nash trial 22,62,332,1095,NA
+exiting,260,U21,Nash trial 23,Nash trial 23,63,126,482,NA
+exiting,261,U22,Nash trial 24,Nash trial 24,64,618,723,NA
+exiting,262,U23,Nash trial 26,Nash trial 26,65,59,139,NA
+exiting,263,U24,Nash trial 27,Nash trial 27,66,31,84,NA
+exiting,264,U25,Nash trial 33,Nash trial 33,68,264,853,NA
+exiting,265,U27,Nash trial 35,Nash trial 35,69,75,111,NA
+exiting,267,U30,agbevo2025_Cove,agbevo2025_Cove,1,375,723,NA
+exiting,268,U31,agbevo2025_Mibellon,agbevo2025_Mibellon,3,120,618,NA
+exiting,269,U32,agbevo2025_Mbe,agbevo2025_Mbe,2,566,1366,NA
+exiting,270,U33,bayili2019_VK_2016,bayili2019_VK_2016,4,542,1848,NA
+exiting,271,U34,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild,46,56,206,NA
+exiting,272,U35,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild,47,30,194,NA
+exiting,273,U36,ngufor2022_cove_2017,ngufor2022_cove_2017,77,429,962,NA
+exiting,274,U37,nounagnon2025_cove_2022,nounagnon2025_cove_2022,78,400,1055,NA
+exiting,275,U38,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014,79,248,1054,NA
+exiting,276,U39,syme2021_cove_2018,syme2021_cove_2018,89,165,420,NA
+exiting,277,U40,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019,48,72,182,NA
+exiting,278,U41,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin,49,134,374,NA
+exiting,279,U42,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa,80,110,470,NA
+exiting,280,U43,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,121,243,NA
+exiting,281,U45,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015,84,118,385,NA
+exiting,282,U46,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016,85,27,390,NA
+exiting,283,U47,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,41,185,NA
+exiting,285,U50,dual_w1,dual_w1,5,180,611,NA
+exiting,286,U51,dual_w3,dual_w3,35,208,541,NA
+exiting,287,U52,dual_w10,dual_w10,6,86,325,NA
+exiting,288,U53,dual_w19,dual_w19,13,31,92,NA
+exiting,289,U54,dual_w20,dual_w20_agbevo2024,15,1195,3060,NA
+exiting,290,U55,dual_w20,dual_w20_fagbohoun2026_6m,16,116,241,NA
+exiting,291,U56,dual_w20,dual_w20_syme2023b_T1,17,304,835,NA
+exiting,292,U57,dual_w21,dual_w21_fagbohoun2026_24m,19,98,268,NA
+exiting,293,U58,dual_w21,dual_w21_syme2025,20,358,882,NA
+exiting,294,U59,dual_w22,dual_w22_kibondo_main,23,495,612,NA
+exiting,300,U65,dual_w26,dual_w26_12m,27,132,203,NA
+exiting,301,U66,dual_w26,dual_w26_24m,28,64,95,NA
+exiting,302,U67,dual_w26,dual_w26_36m,29,60,100,NA
+exiting,303,U68,dual_w27,dual_w27_12m,30,38,67,NA
+exiting,304,U69,dual_w27,dual_w27_24m,31,64,101,NA
+exiting,305,U70,dual_w27,dual_w27_36m,32,39,60,NA
+exiting,306,U71,dual_w28,dual_w28,33,83,343,NA
+exiting,307,U72,dual_w29,dual_w29,34,27,86,NA
+exiting,308,U73,dual_w30,dual_w30,36,525,3004,NA
+exiting,309,U74,dual_w31,dual_w31,37,202,1098,NA
+exiting,310,U75,dual_w32,dual_w32,38,82,213,NA
+exiting,311,U76,dual_w33,dual_w33,39,177,519,NA
+exiting,312,B45,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008,86,124,197,NA
+exiting,313,B46,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove,81,206,362,NA
+exiting,319,U77,dual_w20,dual_w20_syme2023b_T2,18,84,179,NA
+exiting,320,Q63,dual_w20,dual_w20_syme2023b_T2,18,154,213,NA
+exiting,321,A52,dual_w20,dual_w20_syme2023b_T2,18,122,195,NA
+exiting,322,A53,dual_w20,dual_w20_syme2023b_T2,18,104,164,NA

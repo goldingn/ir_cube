@@ -1,0 +1,323 @@
+arm_id,trial,block
+A1,dual_w1,dual_w1
+A10,dual_w4,dual_w4
+A11,dual_w5,dual_w5
+A12,dual_w6,dual_w6
+A13,dual_w7,dual_w7
+A14,dual_w8,dual_w8
+A15,dual_w9,dual_w9
+A16,dual_w10,dual_w10
+A17,dual_w11,dual_w11
+A18,dual_w12,dual_w12
+A2,Nash trial 13,Nash trial 13
+A20,dual_w14,dual_w14
+A22,dual_w16,dual_w16
+A23,dual_w17,dual_w17
+A24,dual_w17,dual_w17
+A25,dual_w18,dual_w18
+A26,dual_w19,dual_w19
+A27,dual_w20,dual_w20_agbevo2024
+A28,Nash trial 33,Nash trial 33
+A29,dual_w20,dual_w20_fagbohoun2026_6m
+A3,Nash trial 15,Nash trial 15
+A30,dual_w21,dual_w21_fagbohoun2026_24m
+A31,dual_w22,dual_w22_kibondo_main
+A32,dual_w22,dual_w22_kibondo_design1
+A33,dual_w22,dual_w22_kibondo_design2
+A34,dual_w23,dual_w23
+A35,dual_w24,dual_w24
+A36,dual_w25,dual_w25
+A37,dual_w26,dual_w26_12m
+A38,dual_w27,dual_w27_12m
+A39,dual_w26,dual_w26_24m
+A4,Nash trial 26,Nash trial 26
+A40,dual_w27,dual_w27_24m
+A41,dual_w26,dual_w26_36m
+A42,dual_w27,dual_w27_36m
+A43,dual_w28,dual_w28
+A44,dual_w29,dual_w29
+A45,dual_w30,dual_w30
+A46,dual_w31,dual_w31
+A47,dual_w20,dual_w20_syme2023b_T1
+A48,dual_w21,dual_w21_syme2025
+A49,dual_w32,dual_w32
+A50,dual_w33,dual_w33
+A51,dual_w33,dual_w33
+A6,Nash trial 35,Nash trial 35
+A7,dual_w2,dual_w2
+A8,dual_w3,dual_w3
+A9,dual_w3,dual_w3
+B1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa
+B16,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015
+B23,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016
+B24,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016
+B25,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008
+B43,pbo_whopes2012olysetplus_Muheza_2012,pbo_whopes2012olysetplus_Muheza_2012
+B44,pbo_yewhalaw2022_asendabo_2020,pbo_yewhalaw2022_asendabo_2020
+B6,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove
+B7,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove
+B8,pbo_alou2026_Mbe,pbo_alou2026_Mbe
+D1,dual_w1,dual_w1
+D10,dual_w5,dual_w5
+D11,dual_w6,dual_w6
+D12,dual_w7,dual_w7
+D13,dual_w8,dual_w8
+D14,dual_w9,dual_w9
+D15,dual_w10,dual_w10
+D16,dual_w11,dual_w11
+D17,dual_w12,dual_w12
+D19,dual_w14,dual_w14
+D21,dual_w16,dual_w16
+D22,dual_w17,dual_w17
+D23,dual_w18,dual_w18
+D24,dual_w19,dual_w19
+D25,dual_w20,dual_w20_agbevo2024
+D27,dual_w20,dual_w20_fagbohoun2026_6m
+D28,dual_w21,dual_w21_fagbohoun2026_24m
+D29,dual_w22,dual_w22_kibondo_main
+D30,dual_w22,dual_w22_kibondo_design1
+D31,dual_w22,dual_w22_kibondo_design2
+D32,dual_w23,dual_w23
+D33,dual_w24,dual_w24
+D34,dual_w25,dual_w25
+D35,dual_w26,dual_w26_12m
+D36,dual_w27,dual_w27_12m
+D37,dual_w26,dual_w26_24m
+D38,dual_w27,dual_w27_24m
+D39,dual_w26,dual_w26_36m
+D40,dual_w27,dual_w27_36m
+D41,dual_w28,dual_w28
+D42,dual_w29,dual_w29
+D43,dual_w30,dual_w30
+D44,dual_w31,dual_w31
+D45,dual_w20,dual_w20_syme2023b_T1
+D46,dual_w21,dual_w21_syme2025
+D47,dual_w32,dual_w32
+D48,dual_w33,dual_w33
+D7,dual_w2,dual_w2
+D8,dual_w3,dual_w3
+D9,dual_w4,dual_w4
+P1,Nash trial 3,Nash trial 3
+P10,Nash trial 9,Nash trial 9
+P12,Nash trial 10,Nash trial 10_gambiae
+P13,Nash trial 10,Nash trial 10_funestus
+P14,Nash trial 11,Nash trial 11_gambiae
+P16,Nash trial 11,Nash trial 11_funestus
+P18,Nash trial 12,Nash trial 12
+P2,Nash trial 4,Nash trial 4
+P20,Nash trial 13,Nash trial 13
+P22,Nash trial 14,Nash trial 14
+P23,Nash trial 15,Nash trial 15
+P25,Nash trial 16,Nash trial 16
+P26,Nash trial 17,Nash trial 17
+P27,Nash trial 18,Nash trial 18
+P28,Nash trial 21,Nash trial 21
+P29,Nash trial 22,Nash trial 22
+P3,Nash trial 5,Nash trial 5
+P31,Nash trial 22,Nash trial 22
+P33,Nash trial 22,Nash trial 22
+P35,Nash trial 23,Nash trial 23
+P37,Nash trial 23,Nash trial 23
+P39,Nash trial 23,Nash trial 23
+P4,Nash trial 6,Nash trial 6
+P41,Nash trial 24,Nash trial 24
+P42,Nash trial 26,Nash trial 26
+P43,Nash trial 27,Nash trial 27
+P44,Nash trial 33,Nash trial 33
+P48,Nash trial 35,Nash trial 35
+P5,Nash trial 7,Nash trial 7
+P50,Nash trial 37,Nash trial 37
+P52,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014
+P53,bayili2019_VK_2016,bayili2019_VK_2016
+P54,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild
+P55,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild
+P56,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019
+P57,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019
+P58,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019
+P59,syme2021_cove_2018,syme2021_cove_2018
+P60,ngufor2022_cove_2017,ngufor2022_cove_2017
+P61,nounagnon2025_cove_2022,nounagnon2025_cove_2022
+P62,agbevo2025_Cove,agbevo2025_Cove
+P63,agbevo2025_Mibellon,agbevo2025_Mibellon
+P64,agbevo2025_Mbe,agbevo2025_Mbe
+P8,Nash trial 8,Nash trial 8
+Q1,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa
+Q10,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove
+Q11,pbo_alou2026_Mbe,pbo_alou2026_Mbe
+Q12,pbo_alou2026_Mbe,pbo_alou2026_Mbe
+Q13,pbo_alou2026_Mbe,pbo_alou2026_Mbe
+Q14,pbo_alou2026_Mbe,pbo_alou2026_Mbe
+Q15,bayili2019_VK_2016,bayili2019_VK_2016
+Q16,bayili2019_VK_2016,bayili2019_VK_2016
+Q17,Nash trial 4,Nash trial 4
+Q18,Nash trial 6,Nash trial 6
+Q19,Nash trial 5,Nash trial 5
+Q2,dual_w20,dual_w20_agbevo2024
+Q20,Nash trial 7,Nash trial 7
+Q21,Nash trial 7,Nash trial 7
+Q22,Nash trial 8,Nash trial 8
+Q23,Nash trial 9,Nash trial 9
+Q24,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015
+Q25,dual_w27,dual_w27_12m
+Q26,dual_w26,dual_w26_12m
+Q27,dual_w27,dual_w27_24m
+Q28,dual_w26,dual_w26_24m
+Q29,dual_w27,dual_w27_36m
+Q3,agbevo2025_Cove,agbevo2025_Cove
+Q30,dual_w26,dual_w26_36m
+Q31,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016
+Q32,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016
+Q33,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008
+Q34,ngufor2022_cove_2017,ngufor2022_cove_2017
+Q35,ngufor2022_cove_2017,ngufor2022_cove_2017
+Q36,nounagnon2025_cove_2022,nounagnon2025_cove_2022
+Q37,nounagnon2025_cove_2022,nounagnon2025_cove_2022
+Q38,dual_w28,dual_w28
+Q39,dual_w28,dual_w28
+Q4,agbevo2025_Cove,agbevo2025_Cove
+Q40,dual_w29,dual_w29
+Q41,dual_w29,dual_w29
+Q42,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014
+Q43,Nash trial 21,Nash trial 21
+Q44,dual_w19,dual_w19
+Q45,dual_w3,dual_w3
+Q46,dual_w20,dual_w20_syme2023b_T1
+Q47,dual_w21,dual_w21_syme2025
+Q48,dual_w32,dual_w32
+Q49,Nash trial 23,Nash trial 23
+Q5,agbevo2025_Mbe,agbevo2025_Mbe
+Q50,Nash trial 23,Nash trial 23
+Q51,Nash trial 22,Nash trial 22
+Q52,Nash trial 22,Nash trial 22
+Q53,Nash trial 24,Nash trial 24
+Q54,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin
+Q55,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin
+Q56,pbo_whopes2012olysetplus_Muheza_2012,pbo_whopes2012olysetplus_Muheza_2012
+Q57,pbo_yewhalaw2022_asendabo_2020,pbo_yewhalaw2022_asendabo_2020
+Q58,dual_w33,dual_w33
+Q6,agbevo2025_Mbe,agbevo2025_Mbe
+Q7,agbevo2025_Mibellon,agbevo2025_Mibellon
+Q8,agbevo2025_Mibellon,agbevo2025_Mibellon
+Q9,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove
+G1,dual_w20,dual_w20_agbevo2024
+G2,dual_w20,dual_w20_agbevo2024
+G3,dual_w20,dual_w20_agbevo2024
+G4,dual_w20,dual_w20_agbevo2024
+G5,dual_w20,dual_w20_agbevo2024
+G6,dual_w20,dual_w20_agbevo2024
+G7,dual_w20,dual_w20_fagbohoun2026_6m
+G8,dual_w21,dual_w21_fagbohoun2026_24m
+G9,dual_w26,dual_w26_12m
+G10,dual_w27,dual_w27_12m
+G11,dual_w26,dual_w26_12m
+G12,dual_w27,dual_w27_12m
+G13,dual_w26,dual_w26_24m
+G14,dual_w27,dual_w27_24m
+G15,dual_w26,dual_w26_24m
+G16,dual_w27,dual_w27_24m
+G17,dual_w26,dual_w26_36m
+G18,dual_w27,dual_w27_36m
+G19,dual_w26,dual_w26_36m
+G20,dual_w27,dual_w27_36m
+G21,dual_w30,dual_w30
+G22,dual_w30,dual_w30
+G23,dual_w31,dual_w31
+G24,dual_w31,dual_w31
+G25,dual_w10,dual_w10
+G26,dual_w19,dual_w19
+G27,dual_w21,dual_w21_syme2025
+G28,dual_w21,dual_w21_syme2025
+G29,dual_w20,dual_w20_agbevo2024
+G30,dual_w20,dual_w20_agbevo2024
+G31,dual_w20,dual_w20_agbevo2024
+G32,dual_w26,dual_w26_12m
+G33,dual_w27,dual_w27_12m
+G34,dual_w26,dual_w26_24m
+G35,dual_w27,dual_w27_24m
+G36,dual_w26,dual_w26_36m
+G37,dual_w27,dual_w27_36m
+G38,dual_w19,dual_w19
+G39,dual_w21,dual_w21_syme2025
+U1,Nash trial 3,Nash trial 3
+U2,Nash trial 4,Nash trial 4
+U3,Nash trial 5,Nash trial 5
+U4,Nash trial 6,Nash trial 6
+U5,Nash trial 7,Nash trial 7
+U6,Nash trial 8,Nash trial 8
+U7,Nash trial 9,Nash trial 9
+U8,Nash trial 10,Nash trial 10_gambiae
+U9,Nash trial 10,Nash trial 10_funestus
+U10,Nash trial 11,Nash trial 11_gambiae
+U11,Nash trial 11,Nash trial 11_funestus
+U12,Nash trial 12,Nash trial 12
+U13,Nash trial 13,Nash trial 13
+U14,Nash trial 14,Nash trial 14
+U15,Nash trial 15,Nash trial 15
+U16,Nash trial 16,Nash trial 16
+U17,Nash trial 17,Nash trial 17
+U18,Nash trial 18,Nash trial 18
+U19,Nash trial 21,Nash trial 21
+U20,Nash trial 22,Nash trial 22
+U21,Nash trial 23,Nash trial 23
+U22,Nash trial 24,Nash trial 24
+U23,Nash trial 26,Nash trial 26
+U24,Nash trial 27,Nash trial 27
+U25,Nash trial 33,Nash trial 33
+U27,Nash trial 35,Nash trial 35
+U29,Nash trial 37,Nash trial 37
+U30,agbevo2025_Cove,agbevo2025_Cove
+U31,agbevo2025_Mibellon,agbevo2025_Mibellon
+U32,agbevo2025_Mbe,agbevo2025_Mbe
+U33,bayili2019_VK_2016,bayili2019_VK_2016
+U34,hughes2020_Tengrela_2016wild,hughes2020_Tengrela_2016wild
+U35,hughes2020_Tengrela_2017wild,hughes2020_Tengrela_2017wild
+U36,ngufor2022_cove_2017,ngufor2022_cove_2017
+U37,nounagnon2025_cove_2022,nounagnon2025_cove_2022
+U38,oumbouke2019b_Mbe_2014,oumbouke2019b_Mbe_2014
+U39,syme2021_cove_2018,syme2021_cove_2018
+U40,kweka2019_MAGNet,kweka2019_MAGNet_kweka2019
+U41,kweka2019_MAGNet,kweka2019_MAGNet_tungu2021veeralin
+U42,pbo_adeogun2012_NewBussa,pbo_adeogun2012_NewBussa
+U43,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove
+U45,pbo_mahande2018_magugu_2015,pbo_mahande2018_magugu_2015
+U46,pbo_menze2020_mibellon_2016,pbo_menze2020_mibellon_2016
+U47,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008
+U48,pbo_whopes2012olysetplus_Muheza_2012,pbo_whopes2012olysetplus_Muheza_2012
+U50,dual_w1,dual_w1
+U51,dual_w3,dual_w3
+U52,dual_w10,dual_w10
+U53,dual_w19,dual_w19
+U54,dual_w20,dual_w20_agbevo2024
+U55,dual_w20,dual_w20_fagbohoun2026_6m
+U56,dual_w20,dual_w20_syme2023b_T1
+U57,dual_w21,dual_w21_fagbohoun2026_24m
+U58,dual_w21,dual_w21_syme2025
+U59,dual_w22,dual_w22_kibondo_main
+U60,dual_w22,dual_w22_kibondo_design1
+U61,dual_w22,dual_w22_kibondo_design2
+U62,dual_w23,dual_w23
+U63,dual_w24,dual_w24
+U64,dual_w25,dual_w25
+U65,dual_w26,dual_w26_12m
+U66,dual_w26,dual_w26_24m
+U67,dual_w26,dual_w26_36m
+U68,dual_w27,dual_w27_12m
+U69,dual_w27,dual_w27_24m
+U70,dual_w27,dual_w27_36m
+U71,dual_w28,dual_w28
+U72,dual_w29,dual_w29
+U73,dual_w30,dual_w30
+U74,dual_w31,dual_w31
+U75,dual_w32,dual_w32
+U76,dual_w33,dual_w33
+B45,pbo_nguessan2010_Akron_2008,pbo_nguessan2010_Akron_2008
+B46,pbo_allossogbe2017_cove,pbo_allossogbe2017_cove
+B47,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro
+Q59,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro
+Q60,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro
+Q61,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro
+Q62,pbo_alou2026_Lupiro,pbo_alou2026_Lupiro
+U77,dual_w20,dual_w20_syme2023b_T2
+Q63,dual_w20,dual_w20_syme2023b_T2
+A52,dual_w20,dual_w20_syme2023b_T2
+A53,dual_w20,dual_w20_syme2023b_T2

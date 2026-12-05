@@ -1,0 +1,147 @@
+data_v5: joint_v4 data rebuilt with the re-checked and new bioassays and the known arm/trial errors fixed (1 Dec 2026)
+DATA ONLY: nothing was fitted; no .stan, common.R, fit.R or analysis script was changed; joint_v4/*.csv are untouched.
+Built by joint_v4/build_data_v5.R (Rscript build_data_v5.R; every check is a stopifnot in the script).
+
+FILES
+  arms.csv        hut arms, same columns as joint_v4/arms.csv
+  bioassays.csv   trial, insecticide, N, D, source, rho (as before) + test_id, paper_id, flags; one row per physical test
+  trials.csv      trial, site, year, year_imputed + population
+  decisions.csv   one row per change from joint_v4 or per rule application to a new row:
+                  table, key (trial / arm_id / test_id), change, old_value, new_value, rule (1-15 as in the script header,
+                  5a/5b/13a-c for the sub-rules, or "agent decision"), note
+                  Bioassay values are written "<insecticide> N/D".
+
+COLUMNS ADDED
+  population  trials sharing a bioassay test share one population (one latent resistance); its id is the population's
+              first trial alphabetically, which is also the `trial` of its bioassays. Other trials: their own key.
+  test_id     the review page's bioassay id (review_artifact/DB_LAYOUT.md: BA-<trial>-<ins>-<N>-<D>, built from the values
+              when the row first appeared, so it does not change when the values do; '-dig<k>' = digitised.csv row k);
+              '+' joins the two sibling-species tests pooled into one row.
+  paper_id    the source paper of the counts.
+  flags       the extraction's flags plus v5_ tags: v5_current_value_kept (rule 2), v5_N_range_lower_bound (rule 4; the
+              extraction's N_default_50 tag removed on those rows), v5_species_pooled (rule 6).
+  source      "<file> row <k>: <paper_id>" (bioassays_all = data_bioassays_all.csv, digitised = digitised.csv), or the
+              current source where the current value is kept.
+
+COUNTS (current joint_v4 -> data_v5)
+  trials        79 -> 77 (Nash trials 34 and 36 dropped); 75 populations; 40 sites
+  populations with more than one trial: Nash trial 17 = {Nash trial 17, Nash trial 18} (Ngufor 2014b VK5 test);
+                dual_w10 = {dual_w10, dual_w19} (Sovegnon 2024 Table 2 tests)
+  bioassays     66 -> 92 (69 from data_bioassays_all.csv, 20 digitised, 3 with the current value kept)
+                  permethrin 24 -> 30, deltamethrin 27 -> 36, alpha-cypermethrin 14 -> 24, lambda-cyhalothrin 1 -> 2
+                Reconciliation: 113 source rows - 4 bottle - 2 Nash 34 - 1 Nash 36 - 3 Oruni May 2023 - 1 Hughes 2016
+                - 7 second copies of shared tests - 3 by pooling species = 92.
+                Of the 66 current rows: 45 unchanged, 10 values changed, 2 merged (Nash 18 into Nash 17; dual_w19's
+                deltamethrin into dual_w10's pooled row), 1 pooled (dual_w10 alpha-cypermethrin), 8 dropped.
+  trials with a bioassay (via their population): 49 of 79 -> 47 of 77
+                newly covered: dual_w28, dual_w30, dual_w31 (digitised), pbo_adeogun2012_NewBussa (compilation only)
+                no longer covered: dual_w3, dual_w26, dual_w27 (their only tests were bottle tests),
+                hughes2020_Tengrela_2016wild (rule 5a), Nash trials 34 and 36 (dropped)
+  arms          320 -> 315: pyrethroid-only unused 98 -> 96 (P46, P49), dual-AI unused 51 -> 50 (A5), untreated 74 -> 72
+                (U26, U28); PBO unused 58, field-aged 13 + 11 + 15 unchanged. Values changed: A28 (d24 NA -> 488,
+                d72 488 -> 501), P42 (d72 35 -> 34).
+  trials        Nash trial 13 year 2012 -> 2014 (year_imputed FALSE).
+
+RULES AS APPLIED (details per row in decisions.csv)
+  2   changed to the re-checked source: Nash 9 (100/29 -> 50/15; 100/29 -> 50/14), Nash 15 (100/8 -> 106/8, 100/10 ->
+      103/10), Nash 21 (100/22 -> 50/11), Nash 26 (50/29 -> 50/28), pbo_alou2026_Mbe permethrin (50/3 -> 100/6).
+      Current values kept where the source prints none: Nash 24 deltamethrin 50/50, Nash 33 permethrin 114/2 and
+      deltamethrin 113/0. Not-checkable rows (Nash 12 x2, Nash 16) unchanged.
+  3   dropped: dual_w3, dual_w20 (alpha-cypermethrin 97/16), dual_w26, dual_w27 bottle tests.
+  4   N = 20 x 4 = 80: Nash 8 permethrin 50/22 -> 80/35 (43.9%), deltamethrin 50/5 -> 80/8 (10.6%); dual_w32 permethrin
+      80/48 (59.55%), deltamethrin 80/56 (70.21%), alpha-cypermethrin 50/17 -> 80/28 (34.4%). No digitised row states a range.
+  5   Nash 17/18 test entered once (on Nash trial 17); Sovegnon's six tests entered once (on dual_w10).
+      5a: Hughes 2020's test only on hughes2020_Tengrela_2017wild; hughes2020_Tengrela_2016wild has no bioassay.
+      5b: Syme 2023b trial-2 deltamethrin 96/10 (May-Oct 2022) kept on dual_w20; Syme 2025 alpha-cypermethrin 89/3 and
+      deltamethrin 96/3 (May-Jul 2023) on dual_w21; Agbevo 2024 2022 alpha-cypermethrin 4/100 on dual_w20. Each once.
+  6   Sovegnon pooled: permethrin 114/20 + 46/13 = 160/33; deltamethrin 116/73 + 44/25 = 160/98; alpha-cypermethrin
+      122/111 + 48/45 = 170/156.
+  7   Nash 34 dropped. Its two arms duplicate trial 15's (P46 = P23, U26 = U15); none moved.
+  8   Nash 36 dropped with its bioassay and arms A5, P49, U28.
+  9   dual_w28: Nov 2023 tests kept (0/50, 2/50, 1/50), May 2023 tests not added.
+  10  kept, each its own row: dual_w20 alpha-cypermethrin 2021 and 2022, deltamethrin 2021 and 2022 (all inside the pooled
+      Agbevo 2024 rounds, May 2021 - Jul 2023); dual_w30 and dual_w31 alpha-cypermethrin and deltamethrin 2019, 2020, 2021
+      (hut rounds of all three years pooled by site).
+  11  Asale 2014 is Nash trial 3. Table 1 (read from review_artifact/pdf/asale2014.pdf): 'Lambdacylothrin (0.05%)',
+      An. arabiensis, 80 tested, 29 dead (36.25%); N printed. Added as lambda-cyhalothrin 80/29.
+  12  rho per insecticide from outputs/bioassay_rho_hierarchical.csv (unchanged values).
+  13  A28 (Bayili 2017 Interceptor G2, joint_v2 dual-AI arm 28): d24 488, d72 501. P42 (Tungu 2021 trial 1 Interceptor):
+      d72 34. Nash trial 13 (N'Guessan 2016): year 2014.
+  14  untreated arms unchanged (checked in the script).
+  15  no trial was left with neither arms nor bioassays beyond Nash 34 and 36.
+
+AGENT DECISIONS (rule "agent decision" in decisions.csv)
+  1. Nash 34 arms counted as duplicates of trial 15's when type, product and n agree. P46 vs P23 (Interceptor, n 175):
+     d24 19 vs 20; U26 vs U15 (n 310): d24 6 vs 8. The trial-34 counts are the WHOPES 2017 report's rounded % x n,
+     trial 15's are Ngufor 2017's printed counts, so trial 15's are kept.
+  2. Population id = the population's first trial alphabetically.
+  3. test_id = the review page's ids (so rows can be matched to the review marks).
+  4. source and flags wording (above).
+
+NOT RESOLVED / FOR THE REVIEWER
+  1. Model code: common.R keys resistance latents by (trial, pyrethroid). To use the shared populations it must key them
+     by (population, pyrethroid); as it stands, Nash trial 18 and dual_w19 would get no bioassay. Not changed (data only).
+  2. Syme 2023b 2022 test: PLAN.md (1 Dec ~16:45) records it going to dual_w21; the brief's rule 5b keeps it on dual_w20
+     unless the period clearly says otherwise. 2022 lies inside both trials' periods, so it stays on dual_w20.
+  3. Trial years not changed by the rules: dual_w30 and dual_w31 (year 2019) pool hut rounds 2019-2021 and now carry
+     tests from all three years; dual_w20 (year 2021) carries tests from 2021 and 2022.
+  4. pbo_adeogun2012_NewBussa permethrin 140/106 entered under rule 1, but it is compilation-only (Churcher 2016 source
+     data) with site and period unverified (extraction meets_rules NA).
+  5. Values kept from the current data that no source prints: Nash 24 deltamethrin 50/50 (Nash's imputation from a
+     statement), Nash 33 permethrin 114/2 and deltamethrin 113/0 (Nash Database A1, original source not found).
+  6. Open extraction questions not covered by the rules were left as extracted: Agbevo 2024 2021 text vs figure values;
+     Sanou N = 50; Agbevo 2025 M'be alpha-cypermethrin 13.9% vs the text range; Agbevo 2025 Mibellon permethrin 30%
+     (text) vs about 21% (figure); Oumbouke 2019a vs 2019b at M'be 2014 (separate tests and trials, not one population).
+  7. Untreated-arm decisions (Bayili 2017 24 h control, Camara 2018, Mosha 2008 bedsheet, high control mortality) are
+     still pending (rule 14).
+  8. The review page's marks (Nick's data review) were not read; only the rules above were applied.
+
+
+==========================================================================================================================
+data_v6 (2 Dec 2026): data_v5 + Nick's 2 Dec decisions on the new 24 h / 72 h hut counts (time_points/, extracted 2 Dec)
+DATA ONLY: nothing was fitted. data_v5 is unchanged. Built by joint_v4/build_data_v6.py (python3 build_data_v6.py).
+Arm ids unchanged. arms.csv has the same columns as data_v5.
+
+NEW FILES
+  changes.csv         one row per changed value: arm_id, field (d24, d72, or "row" for a dropped arm), old, new, source
+  candidate_arms.csv  arms in time_points/ that are NOT in data_v5 and were not added (Nick's decision 6 covers existing
+                      arms only): 53 rows: washed arms (Kibondo, Tungu, Syme, N'Guessan, Camara, Tchouakui, Zahouli, Sanou),
+                      Martin 2024a's extra arms (untreated, Olyset Plus, positive-control Interceptor, 12-month arms; 12 of
+                      them in the dropped dual_w13/w15), Fagbohoun 2026's 2 pyrethroid arms.
+  decisions.csv gains 41 rows with rule "Nick 2 Dec (1)", "(2)", "(3)" or "(6)".
+
+CHANGES (data_v5 -> data_v6)
+  1  dual_w13 and dual_w15 dropped (trials 77 -> 75; arms 315 -> 311: A19, D18, A21, D20). They are Churcher Fig. 1A
+     rows 19 and 21, early cuts of Martin 2024a's 12-month hut trials 1-3, whose mosquitoes are already in dual_w27
+     (An. funestus) and dual_w26 (An. gambiae). Neither had a bioassay.
+  2  Camara 2018 (dual_w1): the paper's values replace the compiled (Churcher / Nash) counts. The paper prints no dead
+     counts; % were read from Fig. 3 (uncorrected, about +-1 point) and counts = round(% x n), n from Table 3.
+       U50 untreated   d24 74 -> 43,  d72 89 -> 56   (n 611)
+       D1  Interceptor d24 49 -> 40,  d72 59 -> 50   (n 255)
+       A1  IG2         d24 NA -> 256, d72 278 -> 272 (n 305)
+     FIGURE READ: flagged in each arm's sources ("2 Dec: Camara 2018 Fig. 3, figure read").
+  3  N'Guessan 2016 (Nash trial 13): d24 = deaths AT COLLECTION from the S1 dataset (immdead), replacing the Nash 2021
+     database's values, which are not in the paper or its data: U13 19 -> 18, P20 125 -> 100. The paper holds for 72 h
+     only, so these are a lower bound on deaths by 24 h. Flagged in sources ("d24 = deaths at collection").
+  6  New 24 h counts for arms already in the data (d24 NA -> value; d72 and n all agree with data_v5):
+       printed or summed from a published dataset (17): A3 137 (Ngufor 2017), A4 30, A6 31 (Tungu 2021),
+         A27 1113 (Agbevo 2024), A31 314 (Kibondo 2022), A35 556, A36 149 (Lissenden 2025), A37 13, A38 8, A39 13,
+         A40 9, A41 2, A42 2 (Martin 2024a), A45 573, A46 192 (Sanou 2026 preprint; Dead_24h assumed cumulative),
+         A50 386, A51 349 (Zahouli 2023)
+       derived from Sovegnon 2024's per-mosquito dataset, d24 = longevity <= 1 day (10): U52 2, D15 35, G25 35, A16 167
+         (trial 1, dual_w10); U53 11, D24 30, Q44 48, G38 70, A26 83, G26 62 (trial 2, dual_w19). Flagged in sources.
+     In total 30 arms gain or change d24 (27 new under 6, A1 under 2, U13 and P20 under 3); 3 arms change d72 (Camara).
+
+CHECKS
+  counts are integers; d24 <= d72 <= n wherever both are present: no exceptions.
+
+DECIDED AFTER THE FIRST BUILD / NOT CHANGED
+  Sovegnon 2024 trial 1 (dual_w10: U52, D15, G25, A16): 72 h counts DROPPED, 24 h kept (Nick, 2 Dec evening; rule 7
+  in build_data_v6.py, decisions.csv rule "Nick 2 Dec (7)"). Why, from the per-mosquito Figshare data: the untreated
+  arm had 0.6% (2/325) dead by 24 h but 51% (167/325) by 72 h, all on days 2-3 after collection (42 + 123); 31% in
+  weeks 1-3 and 55% in weeks 4-6, when catches rose from 8-30 to 64-110 per week; holding temperature (29-33 C) as in
+  trial 2, whose untreated arm had 12% / 20%. It is the highest untreated 72 h in the data (median 6% over 72
+  untreated arms). The same late deaths appear in every arm (e.g. Interceptor 21% -> 59%), so the 72 h counts would
+  read a holding die-off as delayed insecticide killing. The paper prints untreated 72 h 44.3% (both trials pooled)
+  without comment. The trial and its bioassays stay in (dual_w10 carries population dual_w10 = {dual_w10, dual_w19}).
+  The 13 unpublished Churcher compilation trials are kept (no 24 h available).

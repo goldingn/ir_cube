@@ -1,0 +1,49 @@
+Hut-trial outcome extraction (group GROUP). Work WITHOUT asking questions; make sensible decisions and record them.
+
+Goal: for every arm in /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/feeding/data/arm_paper_map.csv with
+group == GROUP, extract from the published paper(s) the hut outcomes listed in the "Extraction conventions" section of
+/home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/feeding/NOTES.md (read it first; it defines every column):
+total collected per arm, hut-nights, blood-fed (alive and dead separately where printed, and total), exiting
+(verandah/exit traps), mortality 24/72 h as printed (check against data_v7, never change data_v7), deterrence / BFI /
+personal protection as printed, species, quotes and table/figure refs. Plus one row per trial for the per-trial table.
+
+Inputs
+- arm_paper_map.csv columns: arm_id, trial, type (untreated/pyrethroid/pbo/dual), product, n, d24, d72, age_years
+  (net age; washed/aged arms exist), sources (how the mortality was built, e.g. pooled rounds), paper_ids,
+  mortality_location (where the mortality numbers were found). Identify each arm in the paper by product, age/wash
+  status and its n/d24/d72. Where data_v7 pooled several rounds/years/sites into one arm, pool the feeding etc. the
+  same way (sum counts) and say so in notes.
+- PDFs: /home/nick/Dropbox/github/ir_cube/data/raw/papers/ (INDEX.csv maps file -> paper_id). Use `pdftotext -layout`
+  into a scratch dir under /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/feeding/extract/tmp_gGROUP/; for
+  figure-only values render pages with `pdftoppm -r 150 -png -f P -l P` and read the image (flag digitised).
+- Supplementary files/datasets may already be local: search with
+  find /home/nick/ir_cube_checks/2026-11-30_epi_impact -ipath '*<paper_id>*' (e.g. dual_ai/va/lit/supp/<paper>/,
+  dual_ai/pbo/lit/<paper>/, dual_ai/va/extract/<paper>_arms.csv for earlier extractions with notes). If a needed
+  public supplement (S1 table/dataset) is not local, you may download it from Europe PMC
+  (https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/supplementaryFiles) or the journal into
+  feeding/extract/supp/<paper_id>/ ; never scrape MTM / IR Mapper / Vector Atlas.
+- Cross-check only: feeding/compilations/nash2021_A2_data.csv and churcher2024_data2.csv (N_total, N_fed, N_exited per
+  arm for many older trials). The paper is the source of record; if a paper prints nothing but the compilation has a
+  value, record the paper's NA and put the compilation value in notes ("compilation N_fed = x").
+
+Rules
+- Counts where printed. Only % printed -> record pct and derive count = round(pct * denominator / 100) with
+  fed_flag derived_pct (state denominator). Figure-only -> digitise, flag digitised. Not reported -> NA,
+  flag not_reported. Never guess.
+- Note the paper's denominator for feeding (total collected vs subset, e.g. alive only) and whether "blood-fed"
+  includes dead fed mosquitoes (fed_includes_dead). Many tables give unfed-alive / unfed-dead / fed-alive / fed-dead.
+- Do not edit anything under /home/nick/Dropbox (read only). Never copy PDFs anywhere in a git repo. Only write in
+  feeding/extract/. Light CPU only (pdftotext). No R model fits.
+
+Outputs (CSV, UTF-8, quoted as needed, exactly these columns in this order):
+- feeding/extract/group_GROUP_arms.csv:
+  arm_id,trial,paper_id,location,species,n_collected,n_v7_match,hut_nights,nights_flag,entry_pct_printed,
+  deterrence_pct_printed,fed_alive,fed_dead,fed_total,fed_denominator,fed_pct_printed,fed_flag,fed_includes_dead,
+  bfi_pct_printed,pp_pct_printed,exited,exit_denominator,exit_pct_printed,exit_flag,exit_definition,d24_printed,
+  d72_printed,mort_consistency,quote_fed,quote_entry,quote_exit,notes
+  One row per arm of your group (all of them, even if everything is NA).
+- feeding/extract/group_GROUP_trials.csv:
+  trial,paper_id,hut_design,n_huts,n_nights,sleepers_per_hut,rotation,collection,holding,species,quote,location,notes
+Finish by checking: row count equals your arms; every arm_id present once; fed_total <= fed_denominator; flags valid.
+Final report (your last message): per paper, what was found (counts / % / figure / NA), denominators, any
+inconsistency with data_v7 mortality, untreated-arm feeding %, and decisions you made. Keep it concise.

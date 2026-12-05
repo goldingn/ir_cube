@@ -1,0 +1,323 @@
+arm_id,trial,type,product,n,d24,d72,age_years,sources,paper_ids,mortality_location,group
+A1,dual_w1,dual,Interceptor G2,305,256,272,0,"dual-AI arm 1 | 2 Dec: Camara 2018 Fig. 3, figure read (24 h, 72 h)",camara2018,Methods p. 3; Fig. 3 p. 7,4
+A10,dual_w4,dual,Interceptor G2 (assumed),965,NA,211,0,dual-AI arm 10,churcher2024_unpublished,,0
+A11,dual_w5,dual,Interceptor G2 (assumed),207,NA,102,0,dual-AI arm 11,churcher2024_unpublished,,0
+A12,dual_w6,dual,Interceptor G2 (assumed),592,NA,116,0,dual-AI arm 12,churcher2024_unpublished,,0
+A13,dual_w7,dual,Interceptor G2 (assumed),417,NA,129,0,dual-AI arm 13,churcher2024_unpublished,,0
+A14,dual_w8,dual,Interceptor G2 (assumed),288,NA,182,0,dual-AI arm 14,churcher2024_unpublished,,0
+A15,dual_w9,dual,Interceptor G2 (assumed),184,NA,93,0,dual-AI arm 15,churcher2024_unpublished,,0
+A16,dual_w10,dual,Interceptor G2,251,167,NA,0,"dual-AI arm 16 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+A17,dual_w11,dual,Interceptor G2 (assumed),392,NA,351,0,dual-AI arm 17,churcher2024_unpublished,,0
+A18,dual_w12,dual,Interceptor G2 (assumed),180,NA,84,0,dual-AI arm 18,churcher2024_unpublished,,0
+A2,Nash trial 13,dual,Interceptor G2 LN (BASF),697,338,467,0,dual-AI arm 2,nguessan2016,"S1 Table immdead, treat 6 || Table 2 'Interceptor G2 LN 0'; S1 Table summed, treat 6",2
+A20,dual_w14,dual,Interceptor G2 (assumed),24,NA,13,0,dual-AI arm 20,churcher2024_unpublished,,0
+A22,dual_w16,dual,Interceptor G2 (assumed),35,NA,24,0,dual-AI arm 22,churcher2024_unpublished,,0
+A23,dual_w17,dual,Interceptor G2 (assumed),434,NA,391,0,dual-AI arm 23,churcher2024_unpublished,,0
+A24,dual_w17,dual,Interceptor G2 (assumed),338,NA,115,0,dual-AI arm 24,churcher2024_unpublished,,0
+A25,dual_w18,dual,Interceptor G2 (assumed),131,NA,129,0,dual-AI arm 25,churcher2024_unpublished,,0
+A26,dual_w19,dual,Interceptor G2,103,83,85,0,"dual-AI arm 26 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+A27,dual_w20,dual,Interceptor G2,2123,1113,1227,0,dual-AI arm 27,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+A28,Nash trial 33,dual,Interceptor G2,626,488,501,0,dual-AI arm 28,bayili2017,"Abstract p1; Fig. 2 p5 || Fig. 2 p5 || Table 1, p4",4
+A29,dual_w20,dual,Interceptor G2,73,NA,43,0,dual-AI arm 29,fagbohoun2026,Results p13; Fig 4; S2 Table,5
+A3,Nash trial 15,dual,Interceptor G2 LN (BASF),251,137,185,0,dual-AI arm 3,ngufor2017,Table 1 (n); Table 3 (N dead after 24 h / 72 h),2
+A30,dual_w21,dual,Interceptor G2,166,NA,112,0,dual-AI arm 30,fagbohoun2026,S2 Table; Fig 4,5
+A31,dual_w22,dual,Interceptor G2 (BASF),690,314,359,0,dual-AI arm 31,kibondo2022,"Additional file 3 (13071_2022_5207_MOESM3_ESM.xlsx), sheet 'Hut'",6
+A32,dual_w22,dual,Interceptor G2 (BASF),20,NA,6,0,dual-AI arm 32,kibondo2022,"Additional file 3, sheet 'Hut Design_5Nights', hut_type 'Exit traps'",6
+A33,dual_w22,dual,Interceptor G2 (BASF),390,NA,272,0,dual-AI arm 33,kibondo2022,"Additional file 3, sheet 'Hut Design_25 Nights', hut_type 'Exit traps'",6
+A34,dual_w23,dual,Interceptor G2 (BASF),12,NA,6,0,dual-AI arm 34,kibondo2022,"Additional file 3, sheet 'Hut Design_25 Nights', hut_type 'Exit traps'",6
+A35,dual_w24,dual,Interceptor G2,650,556,576,0,dual-AI arm 35,lissenden2025,Fig. 3 (full IG2 column); Additional file 2 MOESM2 csv re-summed (study 'CSRS IG,6
+A36,dual_w25,dual,Interceptor G2,1202,149,191,0,dual-AI arm 36,lissenden2025,Fig. 3; Additional file 2 re-summed (study 'NIMR IG2'),6
+A37,dual_w26,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",32,13,17,0,dual-AI arm 37,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table (pgph.0002586.s005.docx) 0 month,7
+A38,dual_w27,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",17,8,8,0,dual-AI arm 38,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+A39,dual_w26,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",26,13,15,0,dual-AI arm 39,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table (pgph.0002586.s005.docx) 0 month,7
+A4,Nash trial 26,dual,Interceptor G2 LN (BASF),63,30,38,0,dual-AI arm 4,tungu2021,Table 1 trial 1 'Total number caught' 63; Table 2 trial 1 'Interceptor G2 0 wash,2
+A40,dual_w27,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",15,9,9,0,dual-AI arm 40,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+A41,dual_w26,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",8,2,4,0,dual-AI arm 41,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table (pgph.0002586.s005.docx) 0 month,7
+A42,dual_w27,dual,"Interceptor G2 (BASF), new, six 4x4 cm holes",4,2,3,0,dual-AI arm 42,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+A43,dual_w28,dual,Interceptor G2,177,NA,125,0,dual-AI arm 43,oruni2026,"Table 2 (An. funestus), p6: Total females caught; Overall mortality (%)",6
+A44,dual_w29,dual,Interceptor G2,38,NA,24,0,dual-AI arm 44,oruni2026,"Table 3 (An. gambiae), p7: Total Females caught; Overall mortality (%)",6
+A45,dual_w30,dual,Interceptor G2,1880,573,670,0,dual-AI arm 45,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+A46,dual_w31,dual,Interceptor G2,475,192,263,0,dual-AI arm 46,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+A47,dual_w20,dual,Interceptor G2,309,NA,253,0,dual-AI arm 47,syme2023b,"Table 3, trial 1 single nets",5
+A48,dual_w21,dual,Interceptor G2,828,NA,510,0,dual-AI arm 48,syme2025,"Table 3 'Interceptor G2 New unwashed' N collected, N dead 72 h",5
+A49,dual_w32,dual,Interceptor G2,221,87,194,0,dual-AI arm 49,tchouakui2023,Additional file 2 Table S1 (40249_2023_1132_MOESM2_ESM.docx),4
+A50,dual_w33,dual,PermaNet Dual,421,386,392,0,dual-AI arm 50,zahouli2023,"Table 1, p7-8",4
+A51,dual_w33,dual,PermaNet Dual,381,349,351,0,dual-AI arm 51,zahouli2023,"Table 1, p7-8",4
+A6,Nash trial 35,dual,Interceptor G2 LN (BASF),103,31,55,0,dual-AI arm 6,tungu2021,Table 1 trial 2 'Interceptor G2 0 washes' 103; Table 2 trial 2,2
+A7,dual_w2,dual,Interceptor G2 (assumed),310,NA,221,0,dual-AI arm 7,churcher2024_unpublished,,0
+A8,dual_w3,dual,Interceptor G2 (BASF),623,NA,520,0,dual-AI arm 8,syme2023a,"Table 3, p8 || Table 3; Fig. 3",5
+A9,dual_w3,dual,PermaNet Dual (Vestergaard),459,NA,351,0,dual-AI arm 9,syme2023a,"Table 3, p8 || Table 3; Fig. 3",5
+B1,pbo_adeogun2012_NewBussa,pyrethroid,Olyset Net,368,144,NA,0,PBO trial: adeogun2012_NewBussa,adeogun2012,"Table 2, p. 37",3
+B16,pbo_mahande2018_magugu_2015,pyrethroid,"DuraNet, unwashed",84,10,NA,0,PBO trial: mahande2018_magugu_2015,mahande2018,"Table 1 p6, column DuraNet unwashed",3
+B23,pbo_menze2020_mibellon_2016,pyrethroid,Olyset,176,17,NA,0,PBO trial: menze2020_mibellon_2016,menze2020,Table 2 p7 (Olyset),3
+B24,pbo_menze2020_mibellon_2016,pyrethroid,PermaNet 2.0,237,29,NA,0,PBO trial: menze2020_mibellon_2016,menze2020,Table 2 p7 (PermaNet 2.0),3
+B25,pbo_nguessan2010_Akron_2008,pyrethroid,PermaNet 2.0,114,50,NA,0,PBO trial: nguessan2010_Akron_2008,nguessan2010,"Table 1, p. 761",2
+B43,pbo_whopes2012olysetplus_Muheza_2012,pyrethroid,Olyset Net unwashed,13,13,NA,0,PBO trial: whopes2012olysetplus_Muheza_2012,whopes2012,"Table 5, PDF p. 33",3
+B44,pbo_yewhalaw2022_asendabo_2020,pyrethroid,PermaNet 2.0 alone (no IRS),35,11,NA,0,PBO trial: yewhalaw2022_asendabo_2020,yewhalaw2022,Fig. 4 bar label (PermaNet 2.0) || Results p5,3
+B6,pbo_allossogbe2017_cove,pyrethroid,Olyset Net,371,45,NA,0,PBO trial: allossogbe2017_cove,allossogbe2017,"Table 4, p. 11",3
+B7,pbo_allossogbe2017_cove,pyrethroid,PermaNet 2.0,249,40,NA,0,PBO trial: allossogbe2017_cove,allossogbe2017,"Table 4, p. 11",3
+B8,pbo_alou2026_Mbe,pyrethroid,Olyset Net unwashed,1451,109,NA,0,PBO trial: alou2026_Mbe,alou2026,"Supplementary Table S4a, Unwashed",3
+D1,dual_w1,pyrethroid,Interceptor,255,40,50,0,"dual-AI Churcher 26: camara2018_T1 | 2 Dec: Camara 2018 Fig. 3, figure read (24 h, 72 h)",camara2018,Methods p. 3; Fig. 3 p. 7,4
+D10,dual_w5,pyrethroid,Interceptor (assumed),254,NA,53,0,dual-AI Churcher 26: row 11,churcher2024_unpublished,,0
+D11,dual_w6,pyrethroid,Interceptor (assumed),283,NA,38,0,dual-AI Churcher 26: row 12,churcher2024_unpublished,,0
+D12,dual_w7,pyrethroid,Interceptor (assumed),802,NA,84,0,dual-AI Churcher 26: row 13,churcher2024_unpublished,,0
+D13,dual_w8,pyrethroid,Interceptor (assumed),228,NA,42,0,dual-AI Churcher 26: row 14,churcher2024_unpublished,,0
+D14,dual_w9,pyrethroid,Interceptor (assumed),213,NA,76,0,dual-AI Churcher 26: row 15,churcher2024_unpublished,,0
+D15,dual_w10,pyrethroid,Interceptor,170,35,NA,0,"dual-AI Churcher 26: sovegnon2024_T1 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+D16,dual_w11,pyrethroid,Interceptor (assumed),306,NA,56,0,dual-AI Churcher 26: row 17,churcher2024_unpublished,,0
+D17,dual_w12,pyrethroid,Interceptor (assumed),139,NA,45,0,dual-AI Churcher 26: row 18,churcher2024_unpublished,,0
+D19,dual_w14,pyrethroid,Interceptor (assumed),17,NA,1,0,dual-AI Churcher 26: row 20,churcher2024_unpublished,,0
+D21,dual_w16,pyrethroid,Interceptor (assumed),40,NA,2,0,dual-AI Churcher 26: row 22,churcher2024_unpublished,,0
+D22,dual_w17,pyrethroid,Interceptor (assumed),394,NA,72,0,dual-AI Churcher 26: row 23,churcher2024_unpublished,,0
+D23,dual_w18,pyrethroid,Interceptor (assumed),111,NA,83,0,dual-AI Churcher 26: row 25,churcher2024_unpublished,,0
+D24,dual_w19,pyrethroid,PermaNet 2.0,91,30,51,0,"dual-AI Churcher 26: sovegnon2024_T2 | PBO trial: sovegnon2024_T2 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+D25,dual_w20,pyrethroid,Interceptor,1991,246,294,0,dual-AI new: agbevo2024_pooled_new | PBO trial: agbevo2024_pooled_new,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+D27,dual_w20,pyrethroid,Interceptor,118,NA,21,0,dual-AI new: fagbohoun2026_6m,fagbohoun2026,S2 Table 'Interceptor New' 6 months,5
+D28,dual_w21,pyrethroid,Interceptor,200,NA,38,0,dual-AI new: fagbohoun2026_24m,fagbohoun2026,S2 Table 'Interceptor New' 24 months,5
+D29,dual_w22,pyrethroid,Interceptor LN (BASF),620,129,219,0,dual-AI new: kibondo2022_main,kibondo2022,"Additional file 3 (13071_2022_5207_MOESM3_ESM.xlsx), sheet 'Hut'",6
+D30,dual_w22,pyrethroid,Interceptor LN (BASF),61,NA,8,0,dual-AI new: kibondo2022_design1_exittrap,kibondo2022,"Additional file 3, sheet 'Hut Design_5Nights', hut_type 'Exit traps'",6
+D31,dual_w22,pyrethroid,Interceptor LN (BASF),523,NA,274,0,dual-AI new: kibondo2022_design2_exittrap,kibondo2022,"Additional file 3, sheet 'Hut Design_25 Nights', hut_type 'Exit traps'",6
+D32,dual_w23,pyrethroid,Interceptor LN (BASF),12,NA,2,0,dual-AI new: kibondo2022_design2_exittrap,kibondo2022,"Additional file 3, sheet 'Hut Design_25 Nights', hut_type 'Exit traps'",6
+D33,dual_w24,pyrethroid,Interceptor,804,263,304,0,dual-AI new: CSRS IG2,lissenden2025,"Additional file 2 re-summed (study 'CSRS IG2', ITNAI 'Interceptor LN', 'fully tr",6
+D34,dual_w25,pyrethroid,Interceptor,1218,71,89,0,dual-AI new: NIMR IG2,lissenden2025,"Additional file 2 re-summed (study 'NIMR IG2', ITNAI 'Interceptor LN')",6
+D35,dual_w26,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",30,1,4,0,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table 0 month; S4 Table,7
+D36,dual_w27,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",4,1,2,0,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+D37,dual_w26,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",30,1,1,0,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table 0 month; S4 Table,7
+D38,dual_w27,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",19,1,4,0,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+D39,dual_w26,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",15,3,3,0,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table 0 month; S4 Table,7
+D40,dual_w27,pyrethroid,"Interceptor (BASF), new, six 4x4 cm holes",15,0,1,0,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+D41,dual_w28,pyrethroid,Interceptor,211,54,NA,0,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild,oruni2026,"Table 2 (An. funestus), p6: Total females caught; Overall mortality (%)",6
+D42,dual_w29,pyrethroid,Interceptor,44,11,NA,0,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild,oruni2026,"Table 3 (An. gambiae), p7: Total Females caught; Overall mortality (%)",6
+D43,dual_w30,pyrethroid,Interceptor (G1),1098,119,165,0,dual-AI new: Tengrela 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+D44,dual_w31,pyrethroid,Interceptor (G1),431,77,115,0,dual-AI new: Tiefora 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+D45,dual_w20,pyrethroid,Interceptor,352,NA,79,0,dual-AI new: syme2023b_T1 | PBO trial: syme2023b_T1,syme2023b,Table 3,5
+D46,dual_w21,pyrethroid,Interceptor,753,NA,74,0,dual-AI new: syme2025_T1 | PBO trial: syme2025_T1,syme2025,Table 3 'Interceptor New unwashed',5
+D47,dual_w32,pyrethroid,Royal Sentry,253,19,46,0,dual-AI new: tchouakui2023_T1 | PBO trial: tchouakui2023_T1,tchouakui2023,Additional file 2 Table S1 (40249_2023_1132_MOESM2_ESM.docx),4
+D48,dual_w33,pyrethroid,PermaNet 2.0,381,69,72,0,dual-AI new: zahouli2023_T1 | PBO trial: zahouli2023_T1,zahouli2023,"Table 1, p7-8",4
+D7,dual_w2,pyrethroid,Interceptor (assumed),234,NA,81,0,dual-AI Churcher 26: row 7,churcher2024_unpublished,,0
+D8,dual_w3,pyrethroid,PermaNet 2.0 (Vestergaard),490,NA,113,0,dual-AI Churcher 26: syme2023a_cove_2020 | PBO trial: syme2023a_cove_2020,syme2023a,"Table 3, p8 || Table 3; Fig. 3",5
+D9,dual_w4,pyrethroid,Interceptor (assumed),805,NA,142,0,dual-AI Churcher 26: row 10,churcher2024_unpublished,,0
+P1,Nash trial 3,pyrethroid,PermaNet 2.0,426,247,NA,0,Churcher 51: Nash trial 3,asale2014,Results p5; Table 2 p6,1
+P10,Nash trial 9,pyrethroid,PermaNet 2.0,10,6,NA,0,Churcher 51: Nash trial 9 | PBO trial: kweka2017_LowerMoshi,kweka2017,"Table 1, p6",1
+P12,Nash trial 10,pyrethroid,Interceptor,134,124,NA,0,Churcher 51: Nash trial 10,malima2013,"Tables 1 and 3, p7-8",1
+P13,Nash trial 10,pyrethroid,Interceptor,68,56,NA,0,Churcher 51: Nash trial 10,malima2013,"Tables 1 and 3, p7-8",1
+P14,Nash trial 11,pyrethroid,Olyset Net,177,111,NA,0,Churcher 51: Nash trial 11,malima2008,Table 2 (An. gambiae) 'New Olyset' '% Mortality' || Table 2 (An. gambiae) 'New Olyset' 'Total females caught',1
+P16,Nash trial 11,pyrethroid,Olyset Net,222,164,NA,0,Churcher 51: Nash trial 11,malima2008,Table 3 (An. funestus) 'New Olyset' '% Mortality' || Table 3 (An. funestus) 'New Olyset' 'Total females caught',1
+P18,Nash trial 12,pyrethroid,Olyset Net,196,23,NA,0,Churcher 51: Nash trial 12,mosha2008,"Table 2, p. 372",1
+P2,Nash trial 4,pyrethroid,PermaNet 2.0,243,216,NA,0,Churcher 51: Nash trial 4 | PBO trial: corbel2010_Malanville2008,corbel2010,"Additional file 3, Malanville PermaNet2.0 unwash, 'Overall mortality,%' || Additional file 3, Malanville PermaNet2.0 unwash, 'Total entered'",1
+P20,Nash trial 13,pyrethroid,Interceptor,631,100,138,0,"Churcher 51: Nash trial 13 | dual-AI Churcher 26: nguessan2016_cove | 2 Dec: N'Guessan 2016 S1 dataset, d24 = deaths at collection",nguessan2016,"S1 Table column immdead || Table 2 'Interceptor LN 0'; S1 Table summed, treat 5",2
+P22,Nash trial 14,pyrethroid,PermaNet 2.0,108,68,NA,0,Churcher 51: Nash trial 14,ngufor2014a,"Table 3 p6, column LLIN",2
+P23,Nash trial 15,pyrethroid,Interceptor,175,20,45,0,Churcher 51: Nash trial 15 | dual-AI Churcher 26: ngufor2017_cove_2015,ngufor2017,Table 1; Table 3,2
+P25,Nash trial 16,pyrethroid,Olyset Net,3804,1228,NA,0,Churcher 51: Nash trial 16,ngufor2016stm,"Table 3, p. 6",2
+P26,Nash trial 17,pyrethroid,PermaNet 2.0,42,25,NA,0,Churcher 51: Nash trial 17,ngufor2014b,"Table 4 (first combined intervention trial), column LLIN, p7",2
+P27,Nash trial 18,pyrethroid,PermaNet 2.0,72,32,NA,0,Churcher 51: Nash trial 18,ngufor2014b,"Table 5 (second combined intervention trial), column LLIN, p8",2
+P28,Nash trial 21,pyrethroid,Olyset Net,96,40,NA,0,Churcher 51: Nash trial 21 | PBO trial: pennetier2013_Malanville2011,pennetier2013,"Table 4, p7",2
+P29,Nash trial 22,pyrethroid,DawaPlus 2.0,1457,424,NA,0,Churcher 51: Nash trial 22,toe2018,"Results, Experimental hut results, p411",2
+P3,Nash trial 5,pyrethroid,PermaNet 2.0,329,146,NA,0,Churcher 51: Nash trial 5 | PBO trial: corbel2010_VK2007,corbel2010,"Additional file 3, Vallee du kou PermaNet2.0 unwash, 'Overall mortality,%' || Additional file 3, Vallee du kou PermaNet2.0 unwash, 'Total entered'",1
+P31,Nash trial 22,pyrethroid,Olyset Net,1458,454,NA,0,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014,toe2018,"Results, Experimental hut results, p411",2
+P33,Nash trial 22,pyrethroid,PermaNet 2.0,1075,384,NA,0,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014,toe2018,"Results, Experimental hut results, p411",2
+P35,Nash trial 23,pyrethroid,DawaPlus 2.0,626,94,NA,0,Churcher 51: Nash trial 23,toe2018,"Results, p411",2
+P37,Nash trial 23,pyrethroid,Olyset Net,922,179,NA,0,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014,toe2018,"Results, p411",2
+P39,Nash trial 23,pyrethroid,PermaNet 2.0,859,173,NA,0,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014,toe2018,"Results, p411",2
+P4,Nash trial 6,pyrethroid,PermaNet 2.0,105,87,NA,0,Churcher 51: Nash trial 6 | PBO trial: corbel2010_Pitoa2008,corbel2010,"Additional file 3, Pitoa PermaNet2.0 unwash, 'Overall mortality,%' || Additional file 3, Pitoa PermaNet2.0 unwash, 'Total entered'",1
+P41,Nash trial 24,pyrethroid,PermaNet 2.0,574,548,NA,0,Churcher 51: Nash trial 24 | PBO trial: tungu2010_Zeneti2008,tungu2010,"Table 1, p9",2
+P42,Nash trial 26,pyrethroid,Interceptor,94,14,34,0,Churcher 51: Nash trial 26 | dual-AI Churcher 26: tungu2021_T1,tungu2021,Table 1 trial 1 'Interceptor LN 0 washes' 94; Table 2 trial 1,2
+P43,Nash trial 27,pyrethroid,PermaNet,69,60,NA,0,Churcher 51: Nash trial 27,guillet2001,"Table 1 p108, column PermaNet",1
+P44,Nash trial 33,pyrethroid,Interceptor,519,112,NA,0,Churcher 51: Nash trial 33 | dual-AI new: bayili2017_T1,bayili2017,"Fig. 2, p5 (bar read at 300 dpi) || Table 1, p4",4
+P48,Nash trial 35,pyrethroid,Interceptor,80,10,13,0,Churcher 51: Nash trial 35 | dual-AI Churcher 26: tungu2021_T2,tungu2021,Table 1 trial 2 'Interceptor LN 0 washes' 80; Table 2 trial 2,2
+P5,Nash trial 7,pyrethroid,Yorkool,389,224,NA,0,Churcher 51: Nash trial 7 | PBO trial: ketoh2018_Kolokope2013,ketoh2018,"Table 5, p9",1
+P50,Nash trial 37,pyrethroid,Olyset Net,937,206,NA,0,Churcher 51: Nash trial 37,unpub_pyr,"No paper; Nash 2021 compilation (mortality_data_from_Nash2021.csv, Trial_code 37",0
+P52,oumbouke2019b_Mbe_2014,pyrethroid,MAGNet LN (VKA Polymers),506,147,NA,0,new: oumbouke2019b_Mbe_2014 | PBO trial: oumbouke2019b_Mbe_2014,oumbouke2019b,Table 1; Results p5,3
+P53,bayili2019_VK_2016,pyrethroid,DawaPlus 2.0 LN (TANA Netting),1548,232,NA,0,new: bayili2019_VK_2016 | PBO trial: bayili2019_VK_2016,bayili2019,Table 4 p7 (n); Table 3 p7 (%); S1 File pone.0226191.s001.xlsx (counts),3
+P54,hughes2020_Tengrela_2016wild,pyrethroid,PermaNet 2.0 (Vestergaard Frandsen),167,14,NA,0,new: hughes2020_Tengrela_2016wild,hughes2020,Results p5; Additional file 1 Table S7,3
+P55,hughes2020_Tengrela_2017wild,pyrethroid,PermaNet 2.0 (Vestergaard Frandsen),140,19,NA,0,new: hughes2020_Tengrela_2017wild,hughes2020,Results p5; Table S7,3
+P56,kweka2019_MAGNet,pyrethroid,MAGNet,202,12,NA,0,new: kweka2019_MAGNet,kweka2019,"Tables 1 and 3, p4-5",3
+P57,kweka2019_MAGNet,pyrethroid,DuraNet,288,12,NA,0,new: kweka2019_MAGNet | PBO trial: tungu2021veeralin_Veeralin,kweka2019,"Tables 1 and 3, p4-5",3
+P58,kweka2019_MAGNet,pyrethroid,Interceptor,171,14,NA,0,new: kweka2019_MAGNet,kweka2019,"Tables 1 and 3, p4-5",3
+P59,syme2021_cove_2018,pyrethroid,DuraNet,619,NA,47,0,new: syme2021_cove_2018,syme2021,Table 3; Table 5; S1 Table (pone.0245804.s001.xlsx),4
+P60,ngufor2022_cove_2017,pyrethroid,Olyset Net,1135,209,NA,0,new: ngufor2022_cove_2017 | PBO trial: ngufor2022_cove_2017,ngufor2022,Table 3,4
+P61,nounagnon2025_cove_2022,pyrethroid,Royal Sentry 2.0,936,255,NA,0,new: nounagnon2025_cove_2022 | PBO trial: nounagnon2025_cove_2022,nounagnon2025,"Table 4, p8",4
+P62,agbevo2025_Cove,pyrethroid,DuraNet,814,162,NA,0,new: agbevo2025_Cove | PBO trial: agbevo2025_Cove,agbevo2025,"Table 2, p7, Covè rows",4
+P63,agbevo2025_Mibellon,pyrethroid,DuraNet,286,40,NA,0,new: agbevo2025_Mibellon | PBO trial: agbevo2025_Mibellon,agbevo2025,"Table 2, p7, Mibellon rows",4
+P64,agbevo2025_Mbe,pyrethroid,DuraNet,725,89,NA,0,new: agbevo2025_Mbe | PBO trial: agbevo2025_Mbe,agbevo2025,"Table 2, p7, M'bé rows",4
+P8,Nash trial 8,pyrethroid,PermaNet 2.0,317,110,NA,0,Churcher 51: Nash trial 8 | PBO trial: koudou2011_Yaokoffikro2009,koudou2011,"Additional file 1 (1475-2875-10-172-S1.DOC), 'Total females caught', 'Total fema",1
+Q1,pbo_adeogun2012_NewBussa,pbo,PermaNet 3.0,344,252,NA,0,PBO arm 1,adeogun2012,"Table 2, p. 37",3
+Q10,pbo_allossogbe2017_cove,pbo,PermaNet 3.0,224,65,NA,0,PBO arm 10,allossogbe2017,"Table 4, p. 11",3
+Q11,pbo_alou2026_Mbe,pbo,Olyset Plus,1090,199,NA,0,PBO arm 11,alou2026,Supp Table S4a,3
+Q12,pbo_alou2026_Mbe,pbo,PermaNet 3.0,1049,217,NA,0,PBO arm 12,alou2026,Supp Table S4a,3
+Q13,pbo_alou2026_Mbe,pbo,Tsara Boost,707,162,NA,0,PBO arm 13,alou2026,Supp Table S4a,3
+Q14,pbo_alou2026_Mbe,pbo,Veeralin,1211,243,NA,0,PBO arm 14,alou2026,Supp Table S4a,3
+Q15,bayili2019_VK_2016,pbo,DawaPlus 3.0 LN (TANA Netting),1365,296,NA,0,PBO arm 15,bayili2019,Table 4 p7 (n); Table 3 p7 (%); S1 File pone.0226191.s001.xlsx (counts),3
+Q16,bayili2019_VK_2016,pbo,DawaPlus 4.0 LN (TANA Netting),846,365,NA,0,PBO arm 16,bayili2019,Table 4 p7 (n); Table 3 p7 (%); S1 File pone.0226191.s001.xlsx (counts),3
+Q17,Nash trial 4,pbo,PermaNet 3.0,214,207,NA,0,PBO arm 17,corbel2010,"Additional file 3, Malanville PermaNet3.0 unwash, 'Overall mortality,%' || Additional file 3, Malanville PermaNet3.0 unwash, 'Total entered'",1
+Q18,Nash trial 6,pbo,PermaNet 3.0,146,137,NA,0,PBO arm 18,corbel2010,"Additional file 3, Pitoa PermaNet3.0 unwash, 'Overall mortality,%' || Additional file 3, Pitoa PermaNet3.0 unwash, 'Total entered'",1
+Q19,Nash trial 5,pbo,PermaNet 3.0,463,362,NA,0,PBO arm 19,corbel2010,"Additional file 3, Vallee du kou PermaNet3.0 unwash, 'Overall mortality,%' || Additional file 3, Vallee du kou PermaNet3.0 unwash, 'Total entered'",1
+Q2,dual_w20,pbo,PermaNet 3.0 (Vestergaard),1708,579,627,0,PBO arm 2,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+Q20,Nash trial 7,pbo,PermaNet 3.0,310,257,NA,0,PBO arm 20,ketoh2018,"Table 5, p9",1
+Q21,Nash trial 7,pbo,Olyset Plus,304,215,NA,0,PBO arm 21,ketoh2018,"Table 5, p9",1
+Q22,Nash trial 8,pbo,PermaNet 3.0,303,166,NA,0,PBO arm 22,koudou2011,"Additional file 1, same rows",1
+Q23,Nash trial 9,pbo,PermaNet 3.0,16,8,NA,0,PBO arm 23,kweka2017,"Table 1, p6",1
+Q24,pbo_mahande2018_magugu_2015,pbo,PermaNet 3.0,241,10,NA,0,PBO arm 24,mahande2018,"Table 1 p6, column PermaNet 3.0 unwashed",3
+Q25,dual_w27,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",21,8,10,0,PBO arm 25,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+Q26,dual_w26,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",23,10,10,0,PBO arm 26,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table (pgph.0002586.s005.docx) 0 month,7
+Q27,dual_w27,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",18,6,8,0,PBO arm 27,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+Q28,dual_w26,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",25,13,19,0,PBO arm 28,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table (pgph.0002586.s005.docx) 0 month,7
+Q29,dual_w27,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",14,0,2,0,PBO arm 29,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+Q3,agbevo2025_Cove,pbo,Olyset Plus (Sumitomo Chemical),1139,182,NA,0,PBO arm 3,agbevo2025,"Table 2, p7, Covè rows",4
+Q30,dual_w26,pbo,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",11,3,3,0,PBO arm 30,martin2024a,S1 Data (pgph.0002586.s002.dta); S2/S3 Tables || S2 Table (pgph.0002586.s005.docx) 0 month,7
+Q31,pbo_menze2020_mibellon_2016,pbo,Olyset Plus,199,50,NA,0,PBO arm 31,menze2020,Table 2 p7 (Olyset Plus),3
+Q32,pbo_menze2020_mibellon_2016,pbo,PermaNet 3.0,153,46,NA,0,PBO arm 32,menze2020,Table 2 p7 (PermaNet 3.0),3
+Q33,pbo_nguessan2010_Akron_2008,pbo,PermaNet 3.0,128,67,NA,0,PBO arm 33,nguessan2010,"Table 1, p. 761",2
+Q34,ngufor2022_cove_2017,pbo,PermaNet 3.0 (Vestergaard),489,198,NA,0,PBO arm 34,ngufor2022,Table 3,4
+Q35,ngufor2022_cove_2017,pbo,Olyset Plus (Sumitomo),688,190,NA,0,PBO arm 35,ngufor2022,Table 3,4
+Q36,nounagnon2025_cove_2022,pbo,Olyset Plus (Sumitomo),957,168,NA,0,PBO arm 36,nounagnon2025,"Table 4, p8",4
+Q37,nounagnon2025_cove_2022,pbo,"Vector Guard (Disease Control Technologies; now SafeNet Plus, Mainpol)",832,303,NA,0,PBO arm 37,nounagnon2025,"Table 4, p8",4
+Q38,dual_w28,pbo,PermaNet 3.0 (Vestergaard),187,58,NA,0,PBO arm 38,oruni2026,"Table 2 (An. funestus), p6: Total females caught; Overall mortality (%)",6
+Q39,dual_w28,pbo,Olyset Plus (Sumitomo Chemical),166,60,NA,0,PBO arm 39,oruni2026,"Table 2 (An. funestus), p6: Total females caught; Overall mortality (%)",6
+Q4,agbevo2025_Cove,pbo,DuraNet Plus (Shobikaa Impex),599,187,NA,0,PBO arm 4,agbevo2025,"Table 2, p7, Covè rows",4
+Q40,dual_w29,pbo,PermaNet 3.0 (Vestergaard),44,27,NA,0,PBO arm 40,oruni2026,"Table 3 (An. gambiae), p7: Total Females caught; Overall mortality (%)",6
+Q41,dual_w29,pbo,Olyset Plus (Sumitomo Chemical),40,20,NA,0,PBO arm 41,oruni2026,"Table 3 (An. gambiae), p7: Total Females caught; Overall mortality (%)",6
+Q42,oumbouke2019b_Mbe_2014,pbo,VEERALIN LN (VKA Polymers),366,186,NA,0,PBO arm 42,oumbouke2019b,Results p5; Table 1,3
+Q43,Nash trial 21,pbo,Olyset Plus,67,54,NA,0,PBO arm 43,pennetier2013,"Table 4, p7",2
+Q44,dual_w19,pbo,PermaNet 3.0 (Vestergaard),77,48,57,0,"PBO arm 44 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+Q45,dual_w3,pbo,PermaNet 3.0 (Vestergaard),591,NA,331,0,PBO arm 45,syme2023a,"Table 3, p8 || Table 3; Fig. 3",5
+Q46,dual_w20,pbo,DuraNet Plus (Shobikaa Impex),644,NA,241,0,PBO arm 46,syme2023b,Table 3,5
+Q47,dual_w21,pbo,PermaNet 3.0,504,NA,163,0,PBO arm 47,syme2025,Table 3 'PermaNet 3.0 New unwashed',5
+Q48,dual_w32,pbo,PermaNet 3.0,104,43,56,0,PBO arm 48,tchouakui2023,Additional file 2 Table S1 (40249_2023_1132_MOESM2_ESM.docx),4
+Q49,Nash trial 23,pbo,Olyset Plus,695,196,NA,0,PBO arm 49,toe2018,"Results, p411",2
+Q5,agbevo2025_Mbe,pbo,Olyset Plus (Sumitomo Chemical),908,139,NA,0,PBO arm 5,agbevo2025,"Table 2, p7, M'bé rows",4
+Q50,Nash trial 23,pbo,PermaNet 3.0,795,371,NA,0,PBO arm 50,toe2018,"Results, p411",2
+Q51,Nash trial 22,pbo,Olyset Plus,1278,685,NA,0,PBO arm 51,toe2018,"Results, Experimental hut results, p411",2
+Q52,Nash trial 22,pbo,PermaNet 3.0,657,414,NA,0,PBO arm 52,toe2018,"Results, Experimental hut results, p411",2
+Q53,Nash trial 24,pbo,PermaNet 3.0,425,407,NA,0,PBO arm 53,tungu2010,"Table 1, p9",2
+Q54,kweka2019_MAGNet,pbo,PermaNet 3.0 (Vestergaard),256,64,NA,0,PBO arm 54,tungu2021veeralin,"Table 4, p. 4",3
+Q55,kweka2019_MAGNet,pbo,Veeralin LLIN (VKA Polymers / Vector Control Innovations),319,46,NA,0,PBO arm 55,tungu2021veeralin,"Table 4, p. 4",3
+Q56,pbo_whopes2012olysetplus_Muheza_2012,pbo,Olyset Plus,44,43,NA,0,PBO arm 56,whopes2012,"Table 5, PDF p. 33",3
+Q57,pbo_yewhalaw2022_asendabo_2020,pbo,PermaNet 3.0,40,33,NA,0,PBO arm 57,yewhalaw2022,Fig. 4 bar label (PermaNet 3.0) || Results p5,3
+Q58,dual_w33,pbo,PermaNet 3.0 (Vestergaard),326,163,164,0,PBO arm 58,zahouli2023,"Table 1, p7-8",4
+Q6,agbevo2025_Mbe,pbo,DuraNet Plus (Shobikaa Impex),785,192,NA,0,PBO arm 6,agbevo2025,"Table 2, p7, M'bé rows",4
+Q7,agbevo2025_Mibellon,pbo,Olyset Plus (Sumitomo Chemical),306,91,NA,0,PBO arm 7,agbevo2025,"Table 2, p7, Mibellon rows",4
+Q8,agbevo2025_Mibellon,pbo,DuraNet Plus (Shobikaa Impex),283,93,NA,0,PBO arm 8,agbevo2025,"Table 2, p7, Mibellon rows",4
+Q9,pbo_allossogbe2017_cove,pbo,Olyset Plus,317,44,NA,0,PBO arm 9,allossogbe2017,"Table 4, p. 11",3
+G1,dual_w20,pyrethroid,Interceptor,774,112,130,1,Agbevo 2024: agbevo2024_12m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G2,dual_w20,dual,Interceptor G2,627,207,228,1,Agbevo 2024: agbevo2024_12m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G3,dual_w20,pyrethroid,Interceptor,797,103,134,2,Agbevo 2024: agbevo2024_24m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G4,dual_w20,dual,Interceptor G2,858,255,269,2,Agbevo 2024: agbevo2024_24m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G5,dual_w20,pyrethroid,Interceptor,599,52,66,3,Agbevo 2024: agbevo2024_36m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G6,dual_w20,dual,Interceptor G2,728,130,147,3,Agbevo 2024: agbevo2024_36m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G7,dual_w20,dual,Interceptor G2,141,NA,78,0.5,Fagbohoun 2026: fagbohoun2026_6m,fagbohoun2026,S2 Table 'Interceptor G2 Mozambique' 6 months,5
+G8,dual_w21,dual,Interceptor G2,214,NA,83,2,Fagbohoun 2026: fagbohoun2026_24m,fagbohoun2026,S2 Table 'Interceptor G2 Mozambique' 24 months,5
+G9,dual_w26,pyrethroid,Interceptor,128,16,28,1,Martin 2024: martin2024a_12m,martin2024a,S2 Table (pgph.0002586.s005.docx),7
+G10,dual_w27,pyrethroid,Interceptor,53,7,10,1,Martin 2024: martin2024a_12m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G11,dual_w26,dual,Interceptor G2,155,53,64,1,Martin 2024: martin2024a_12m,martin2024a,S2 Table (pgph.0002586.s005.docx) 12 month,7
+G12,dual_w27,dual,Interceptor G2,38,14,19,1,Martin 2024: martin2024a_12m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G13,dual_w26,pyrethroid,Interceptor,120,11,23,2,Martin 2024: martin2024a_24m,martin2024a,S2 Table (pgph.0002586.s005.docx),7
+G14,dual_w27,pyrethroid,Interceptor,50,7,11,2,Martin 2024: martin2024a_24m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G15,dual_w26,dual,Interceptor G2,121,22,28,2,Martin 2024: martin2024a_24m,martin2024a,S2 Table (pgph.0002586.s005.docx),7
+G16,dual_w27,dual,Interceptor G2,59,10,15,2,Martin 2024: martin2024a_24m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G17,dual_w26,pyrethroid,Interceptor,44,5,7,3,Martin 2024: martin2024a_36m,martin2024a,S2 Table (pgph.0002586.s005.docx),7
+G18,dual_w27,pyrethroid,Interceptor,47,1,6,3,Martin 2024: martin2024a_36m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G19,dual_w26,dual,Interceptor G2,55,5,7,3,Martin 2024: martin2024a_36m,martin2024a,S2 Table (pgph.0002586.s005.docx),7
+G20,dual_w27,dual,Interceptor G2,40,1,7,3,Martin 2024: martin2024a_36m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G21,dual_w30,pyrethroid,Interceptor,1166,134,224,2,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+G22,dual_w30,dual,Interceptor G2,1845,225,346,2,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+G23,dual_w31,pyrethroid,Interceptor,424,33,88,2,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+G24,dual_w31,dual,Interceptor G2,443,76,146,2,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+G25,dual_w10,pyrethroid,Interceptor,235,35,NA,2,"Sovegnon 2024: sovegnon2024_T1 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+G26,dual_w19,dual,Interceptor G2,108,62,82,2,"Sovegnon 2024: sovegnon2024_T2 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+G27,dual_w21,pyrethroid,Interceptor,706,NA,75,3,Syme 2025: syme2025_T1,syme2025,Table 3 'Interceptor Field-aged 3 years',5
+G28,dual_w21,dual,Interceptor G2,850,NA,163,3,Syme 2025: syme2025_T1,syme2025,Table 3 'Interceptor G2 Field-aged 3 years',5
+G29,dual_w20,pbo,PermaNet 3.0,795,149,162,1,Agbevo 2024: agbevo2024_12m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G30,dual_w20,pbo,PermaNet 3.0,1127,156,179,2,Agbevo 2024: agbevo2024_24m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G31,dual_w20,pbo,PermaNet 3.0,682,84,125,3,Agbevo 2024: agbevo2024_36m,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+G32,dual_w26,pbo,Olyset Plus,153,33,43,1,Martin 2024: martin2024a_12m,martin2024a,S2 Table (pgph.0002586.s005.docx) 12 month; S4 Table,7
+G33,dual_w27,pbo,Olyset Plus,97,15,20,1,Martin 2024: martin2024a_12m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G34,dual_w26,pbo,Olyset Plus,97,19,23,2,Martin 2024: martin2024a_24m,martin2024a,S2 Table (pgph.0002586.s005.docx),7
+G35,dual_w27,pbo,Olyset Plus,111,11,26,2,Martin 2024: martin2024a_24m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G36,dual_w26,pbo,Olyset Plus,67,7,15,3,Martin 2024: martin2024a_36m,martin2024a,S2 Table (pgph.0002586.s005.docx),7
+G37,dual_w27,pbo,Olyset Plus,57,2,7,3,Martin 2024: martin2024a_36m,martin2024a,S3 Table (pgph.0002586.s006.docx; title says An. gambiae s.l. but is An. funestu,7
+G38,dual_w19,pbo,PermaNet 3.0,122,70,92,2,"Sovegnon 2024: sovegnon2024_T2 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+G39,dual_w21,pbo,PermaNet 3.0,823,NA,146,3,Syme 2025: syme2025_T1,syme2025,Table 3 'PermaNet 3.0 Field-aged 3 years',5
+U1,Nash trial 3,untreated,untreated,511,294,NA,0,Asale 2014: Nash trial 3,asale2014,Results p5; Table 2 p6,1
+U2,Nash trial 4,untreated,untreated,285,12,NA,0,Corbel 2010: Nash trial 4,corbel2010,"Additional file 3, Malanville Control, 'Overall mortality,%' || Additional file 3, Malanville Control, 'Total entered'",1
+U3,Nash trial 5,untreated,untreated,908,44,NA,0,Corbel 2010: Nash trial 5,corbel2010,"Additional file 3, Vallee du kou Control, 'Overall mortality,%' || Additional file 3, Vallee du kou Control, 'Total entered'",1
+U4,Nash trial 6,untreated,untreated,401,52,NA,0,Corbel 2010: Nash trial 6,corbel2010,"Additional file 3, Pitoa Control, 'Overall mortality,%' || Additional file 3, Pitoa Control, 'Total entered'",1
+U5,Nash trial 7,untreated,untreated,465,9,NA,0,Ketoh 2018: Nash trial 7,ketoh2018,"Table 5, p9",1
+U6,Nash trial 8,untreated,untreated,796,54,NA,0,Koudou 2011: Nash trial 8,koudou2011,"Additional file 1, same rows",1
+U7,Nash trial 9,untreated,untreated,75,1,NA,0,Kweka 2017: Nash trial 9,kweka2017,"Table 1, p6",1
+U8,Nash trial 10,untreated,untreated,171,12,NA,0,Malima 2013: Malima 2013,malima2013,"Tables 1 and 3, p7-8",1
+U9,Nash trial 10,untreated,untreated,81,11,NA,0,Malima 2013: Malima 2013,malima2013,"Tables 1 and 3, p7-8",1
+U10,Nash trial 11,untreated,untreated,112,4,NA,0,Malima 2008: Malima 2008,malima2008,Table 2 'Untreated net' '% Mortality' || Table 2 'Untreated net' 'Total females caught',1
+U11,Nash trial 11,untreated,untreated,315,25,NA,0,Malima 2008: Malima 2008,malima2008,Table 3 'Untreated net' '% Mortality' || Table 3 'Untreated net' 'Total females caught',1
+U12,Nash trial 12,untreated,untreated,195,0,NA,0,Mosha 2008: Nash trial 12,mosha2008,"Table 2, p. 372",1
+U13,Nash trial 13,untreated,untreated,673,18,32,0,"N'Guessan 2016: Nash trial 13 | 2 Dec: N'Guessan 2016 S1 dataset, d24 = deaths at collection",nguessan2016,S1 Table column immdead || Table 2; S1 treat 0; Results p7,2
+U14,Nash trial 14,untreated,untreated,130,20,NA,0,Ngufor 2014 (Tiassale): Nash trial 14,ngufor2014a,"Table 3 p6, column Control (untreated net)",2
+U15,Nash trial 15,untreated,untreated,310,8,16,0,Ngufor 2017: Nash trial 15,ngufor2017,Table 1; Table 3,2
+U16,Nash trial 16,untreated,untreated,2874,159,NA,0,Ngufor 2016 (Sci Transl Med): Nash trial 16,ngufor2016stm,"Table 3, p. 6",2
+U17,Nash trial 17,untreated,untreated,81,12,NA,0,Ngufor 2014 (VK5): Nash trial 17,ngufor2014b,"Table 4 (first combined intervention trial), column Control (untreated net), p7",2
+U18,Nash trial 18,untreated,untreated,255,24,NA,0,Ngufor 2014 (VK5): Nash trial 18,ngufor2014b,"Table 5 (second combined intervention trial), column Control, p8",2
+U19,Nash trial 21,untreated,untreated,69,0,NA,0,Pennetier 2013: Nash trial 21,pennetier2013,"Table 4, p7",2
+U20,Nash trial 22,untreated,untreated,1095,204,NA,0,Toe 2018: Nash trial 22,toe2018,"Results, Experimental hut results, p411",2
+U21,Nash trial 23,untreated,untreated,482,39,NA,0,Toe 2018: Nash trial 23,toe2018,"Results, p411",2
+U22,Nash trial 24,untreated,untreated,723,108,NA,0,Tungu 2010: Nash trial 24,tungu2010,"Table 1, p9",2
+U23,Nash trial 26,untreated,untreated,139,13,29,0,Tungu 2021 (IG2): Nash trial 26,tungu2021,Table 1 trial 1 'Untreated net' 139; Table 2 trial 1,2
+U24,Nash trial 27,untreated,untreated,84,8,NA,0,Guillet 2001: Nash trial 27,guillet2001,"Table 1 p108, column Untreated",1
+U25,Nash trial 33,untreated,untreated,853,82,94,0,Bayili 2017: Nash trial 33,bayili2017,"Fig. 2, p5 || Table 1, p4",4
+U27,Nash trial 35,untreated,untreated,111,12,14,0,Tungu 2021 (IG2): Nash trial 35,tungu2021,Table 1 trial 2 'Untreated net' 111; Table 2 trial 2,2
+U29,Nash trial 37,untreated,untreated,812,11,NA,0,"Unpublished: Nash trials 36, 37: Nash trial 37 (unpublished)",unpub_pyr,"No paper; Nash 2021 compilation (mortality_data_from_Nash2021.csv, Trial_code 37",0
+U30,agbevo2025_Cove,untreated,untreated,723,9,NA,0,Agbevo 2025/26 (3 sites): agbevo2025_Cove,agbevo2025,"Table 2, p7, Covè rows",4
+U31,agbevo2025_Mibellon,untreated,untreated,618,27,NA,0,Agbevo 2025/26 (3 sites): agbevo2025_Mibellon,agbevo2025,"Table 2, p7, Mibellon rows",4
+U32,agbevo2025_Mbe,untreated,untreated,1366,58,NA,0,Agbevo 2025/26 (3 sites): agbevo2025_Mbe,agbevo2025,"Table 2, p7, M'bé rows",4
+U33,bayili2019_VK_2016,untreated,untreated,1848,207,NA,0,Bayili 2019: bayili2019_VK_2016,bayili2019,Table 4 p7 (n); Table 3 p7 (%); S1 File pone.0226191.s001.xlsx (counts),3
+U34,hughes2020_Tengrela_2016wild,untreated,untreated,203,10,NA,0,Hughes 2020: hughes2020_Tengrela_2016wild,hughes2020,Results p5; Table S7,3
+U35,hughes2020_Tengrela_2017wild,untreated,untreated,189,10,NA,0,Hughes 2020: hughes2020_Tengrela_2017wild,hughes2020,Results p5; Table S7,3
+U36,ngufor2022_cove_2017,untreated,untreated,962,12,NA,0,Ngufor 2022: ngufor2022_cove_2017,ngufor2022,Table 3; Table 2 N collected 962,4
+U37,nounagnon2025_cove_2022,untreated,untreated,1055,11,NA,0,Nounagnon 2025: nounagnon2025_cove_2022,nounagnon2025,"Table 4, p8",4
+U38,oumbouke2019b_Mbe_2014,untreated,untreated,1054,23,NA,0,Oumbouke 2019 (Veeralin): oumbouke2019b_Mbe_2014,oumbouke2019b,"Fig. 2; Table 1 overall insecticidal effect || Table 1, p4",3
+U39,syme2021_cove_2018,untreated,untreated,420,NA,17,0,Syme 2021: syme2021_cove_2018,syme2021,Table 3; Table 5; S1 Table,4
+U40,kweka2019_MAGNet,untreated,untreated,182,12,NA,0,Kweka 2019: Kweka 2019 (MAGNet trial),kweka2019,"Tables 1 and 3, p4-5",3
+U41,kweka2019_MAGNet,untreated,untreated,374,10,NA,0,Tungu 2021 (Veeralin): Tungu 2021 (Veeralin trial),tungu2021veeralin,"Table 4, p. 4",3
+U42,pbo_adeogun2012_NewBussa,untreated,untreated,470,20,NA,0,Adeogun 2012: pbo_adeogun2012_NewBussa,adeogun2012,"Table 2, p. 37",3
+U43,pbo_allossogbe2017_cove,untreated,untreated,243,14,NA,0,Allossogbe 2017: pbo_allossogbe2017_cove,allossogbe2017,"Table 4, p. 11",3
+U45,pbo_mahande2018_magugu_2015,untreated,untreated,385,1,NA,0,Mahande 2018: pbo_mahande2018_magugu_2015,mahande2018,"Table 1 p6, column Untreated net (u)",3
+U46,pbo_menze2020_mibellon_2016,untreated,untreated,390,21,NA,0,Menze 2020: pbo_menze2020_mibellon_2016,menze2020,Table 2 p7 (Control),3
+U47,pbo_nguessan2010_Akron_2008,untreated,untreated,185,30,NA,0,N'Guessan 2010: pbo_nguessan2010_Akron_2008,nguessan2010,"Table 1, p. 761",2
+U48,pbo_whopes2012olysetplus_Muheza_2012,untreated,untreated,68,6,NA,0,WHOPES 2012 report: pbo_whopes2012olysetplus_Muheza_2012,whopes2012,"Table 5, PDF p. 33",3
+U50,dual_w1,untreated,untreated,611,43,56,0,"Camara 2018: camara2018_T1 | 2 Dec: Camara 2018 Fig. 3, figure read (24 h, 72 h)",camara2018,Methods p. 3; Fig. 3 p. 7,4
+U51,dual_w3,untreated,untreated,541,NA,13,0,Syme 2023 (Sci Rep): syme2023a_cove_2020,syme2023a,"Table 3, p8 || Table 3; Fig. 3",5
+U52,dual_w10,untreated,untreated,325,2,NA,0,"Sovegnon 2024: sovegnon2024_T1 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+U53,dual_w19,untreated,untreated,92,11,18,0,"Sovegnon 2024: sovegnon2024_T2 | 2 Dec: Sovegnon 2024 dataset, d24 = longevity <= 1 day (derived)",sovegnon2024,"Methods, EHTs procedure, p3 || Table 6, p8",5
+U54,dual_w20,untreated,untreated,3060,28,32,0,Agbevo 2024: agbevo2024_pooled_new,agbevo2024,"Additional file 1 (MOESM1) Table S1, rows N collected / N 24 h mortality / N 72 ",5
+U55,dual_w20,untreated,untreated,241,NA,4,0,Fagbohoun 2026: fagbohoun2026_6m,fagbohoun2026,S2 Table 'Untreated net' 6 months,5
+U56,dual_w20,untreated,untreated,835,NA,6,0,Syme 2023 (Malar J): syme2023b_T1,syme2023b,Table 3,5
+U57,dual_w21,untreated,untreated,268,NA,2,0,Fagbohoun 2026: fagbohoun2026_24m,fagbohoun2026,S2 Table 'Untreated net' 24 months,5
+U58,dual_w21,untreated,untreated,882,NA,9,0,Syme 2025: syme2025_T1,syme2025,Table 3 'Untreated net (control)',5
+U59,dual_w22,untreated,untreated,612,36,80,0,Kibondo 2022: kibondo2022_main,kibondo2022,"Additional file 3 (13071_2022_5207_MOESM3_ESM.xlsx), sheet 'Hut'",6
+U60,dual_w22,untreated,untreated,48,NA,1,0,Kibondo 2022: kibondo2022_design1_exittrap,kibondo2022,"Additional file 3, sheet 'Hut Design_5Nights', hut_type 'Exit traps'",6
+U61,dual_w22,untreated,untreated,469,NA,195,0,Kibondo 2022: kibondo2022_design2_exittrap,kibondo2022,"Additional file 3, sheet 'Hut Design_25 Nights', hut_type 'Exit traps'",6
+U62,dual_w23,untreated,untreated,22,NA,6,0,Kibondo 2022: kibondo2022_design2_exittrap,kibondo2022,"Additional file 3, sheet 'Hut Design_25 Nights', hut_type 'Exit traps'",6
+U63,dual_w24,untreated,untreated,2538,0,2,0,Lissenden 2025: CSRS IG2,lissenden2025,"Additional file 2 re-summed (study 'CSRS IG2', 'untreated')",6
+U64,dual_w25,untreated,untreated,2331,51,63,0,Lissenden 2025: NIMR IG2,lissenden2025,"Additional file 2 re-summed (study 'NIMR IG2', 'untreated')",6
+U65,dual_w26,untreated,untreated,203,7,13,0,Martin 2024: martin2024a_12m,martin2024a,S1 Data; S4 Table; S1 Fig,7
+U66,dual_w26,untreated,untreated,95,3,4,0,Martin 2024: martin2024a_24m,martin2024a,S1 Data; S4 Table; S1 Fig,7
+U67,dual_w26,untreated,untreated,100,0,3,0,Martin 2024: martin2024a_36m,martin2024a,S1 Data; S4 Table; S1 Fig,7
+U68,dual_w27,untreated,untreated,67,0,4,0,Martin 2024: martin2024a_12m,martin2024a,S1 Data; S4 Table; S1 Fig,7
+U69,dual_w27,untreated,untreated,101,0,3,0,Martin 2024: martin2024a_24m,martin2024a,S1 Data; S4 Table; S1 Fig,7
+U70,dual_w27,untreated,untreated,60,2,5,0,Martin 2024: martin2024a_36m,martin2024a,S1 Data; S4 Table; S1 Fig,7
+U71,dual_w28,untreated,untreated,343,NA,46,0,Oruni 2026: oruni2026_mayuge_wild,oruni2026,"Table 2 (An. funestus), p6: Total females caught; Overall mortality (%)",6
+U72,dual_w29,untreated,untreated,86,NA,20,0,Oruni 2026: oruni2026_mayuge_wild,oruni2026,"Table 3 (An. gambiae), p7: Total Females caught; Overall mortality (%)",6
+U73,dual_w30,untreated,untreated,3004,199,263,0,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+U74,dual_w31,untreated,untreated,1098,93,114,0,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,sanou2026,"Supplementary Table 1 (image), sanou2026_supp.pdf p1",7
+U75,dual_w32,untreated,untreated,213,6,13,0,Tchouakui 2023: tchouakui2023_T1,tchouakui2023,Additional file 2 Table S1 (40249_2023_1132_MOESM2_ESM.docx),4
+U76,dual_w33,untreated,untreated,519,2,3,0,Zahouli 2023: zahouli2023_T1,zahouli2023,"Table 1, p7-8",4
+B45,pbo_nguessan2010_Akron_2008,pyrethroid,Olyset Net,197,54,NA,0,N'Guessan 2010: Table 1 (4 Dec full-text check),nguessan2010,,2
+B46,pbo_allossogbe2017_cove,pyrethroid,LifeNet,362,33,NA,0,Allossogbe 2017: Table 4 (4 Dec full-text check),allossogbe2017,,3
+B47,pbo_alou2026_Lupiro,pyrethroid,Olyset Net,1514,598,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check),alou2026,,3
+Q59,pbo_alou2026_Lupiro,pbo,Olyset Plus,1489,719,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check),alou2026,,3
+Q60,pbo_alou2026_Lupiro,pbo,PermaNet 3.0,1170,737,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check),alou2026,,3
+Q61,pbo_alou2026_Lupiro,pbo,Tsara Boost,869,443,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check),alou2026,,3
+Q62,pbo_alou2026_Lupiro,pbo,Veeralin,1710,1031,NA,0,Alou 2026: Supp Table S4b (4 Dec full-text check),alou2026,,3
+U77,dual_w20,untreated,untreated,179,NA,5,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),syme2023b,,5
+Q63,dual_w20,pbo,PermaNet 3.0,213,NA,80,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),syme2023b,,5
+A52,dual_w20,dual,Interceptor G2,195,NA,143,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),syme2023b,,5
+A53,dual_w20,dual,PermaNet Dual,164,NA,111,0,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),syme2023b,,5
