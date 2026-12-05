@@ -1,0 +1,87 @@
+joint_v2: the dual-AI joint model refitted with the extended hut-trial data (30 Nov 2026)
+
+Files
+  build_new_pyr.R         new pyrethroid-only rows from extract/ -> new_pyr_rows.csv
+  build_data.R            both parts -> data_pyr.csv, data_dual_trials.csv, data_dual_arms.csv, sites.csv,
+                          data_dual_excluded.csv, data_base.rds
+  joint_v2.stan           joint/ml/joint_ml.stan with the changes listed below
+  churcher_ind_v2.stan    joint/ml/churcher_ind.stan indexed by trial and dual-AI arm
+  ml_run_v2.R, run_all_v2.sh   posterior fits (32,000 draws; draws in fits/) with bridge sampling (5
+                          repetitions), ml/ml_v2.csv; run_sens.sh the no-24 h sensitivity fits
+  joint_v2_ss.stan, churcher_ind_v2_ss.stan, ss_run.R, run_ss.sh   stepping-stone p(y2 | y1, rest), ml/ss_v2.csv
+  run_den.sh              denominators p(y1, rest | form) by bridge sampling (check), ml/ml_v2_den.csv
+  joint_v2_form_ss.stan, form_ss_run.R   denominators by stepping stone, ml/den_ss_v2.csv
+  run_queue2.sh, run_ss_rep.sh   replicate stepping stones, ml/ss_v2_rep.csv
+  summarise_v2.R          Bayes factors, weights, F posteriors -> ml/*_v2.csv
+  plot_bma_v2.R           bma_both_forms_v2.png (as joint/bma_both_forms.png, earlier run overlaid)
+  plot_effect_vs_bioassay.R  effect_vs_bioassay_v2.png (observed dual-AI effect per arm vs bioassay mortality)
+  extract/                per-paper extractions (BRIEF.txt is the brief); lit/ the downloaded sources
+  newer_pyr_status.csv    what happened to each trial on va/newer_pyr/newer_pyrethroid_only_ehts.csv
+
+Pyrethroid-only part (64 rows = Churcher's 51 + 13 new)
+  Same rules as Churcher's rows: factory-treated pyrethroid-only nets, unwashed, human-baited West/East
+  African huts (no Ifakara huts, no cow-baited huts), wild free-flying mosquitoes, 24 h hut mortality (one
+  new row, Syme 2021, has only 72 h). One row per arm with the trial's bioassay, as Churcher's rows (arms
+  of one trial share its bioassay; Churcher also add a row per bioassay, new rows do not). Bioassay: WHO
+  tube, diagnostic dose, no synergist, the hut arm's species group, the net's pyrethroid where tested.
+  Where only % is printed, dead = % x n; where no n is printed, the paper's stated approximate n (Agbevo
+  2025: ~100), else 50, Nash 2021's default (their Bioassay_N_known = 0 rows have n = 50).
+  Not added: arms already among Churcher's 51 (Tungu 2024's 2006 and 2008 arms; none of the others
+  match), arms that are the comparator of a dual-AI comparison, and other pyrethroid-only arms of
+  dual-AI trials (Martin 2024 positive controls, Fagbohoun 2026 MAGNet), whose only bioassay is already
+  the dual-AI trial's.
+
+Dual-AI part (48 trials, 51 dual-AI arms)
+  Churcher's 26 rows: public counts kept (rows 1-6); digitised rows matched to a published trial take
+  the published 72 h counts (rows 8, 9 = Syme 2023a; 26 = Sovegnon 2024 trial 2; 16 = Sovegnon 2024 trial 1,
+  a probable match by sample sizes: pyrethroid-only n 170 both, dual-AI n 250 vs 251, both arms ~5 points
+  lower in Churcher's, the same paper's other trial is row 26). Rows 8/9 and 23/24 share one
+  pyrethroid-only arm, so are one trial with two dual-AI arms.
+  New: every unwashed comparison with counts in both arms in va/dual_ai_eht_comparisons.csv not matched to a
+  Churcher row (25 arms in 24 trials), except Oxborough 2013 (hand-treated nets) and Kibondo 2022's two modified-hut
+  sub-experiments (windows covered); Zahouli 2023's two PermaNet Dual arms share one comparator.
+  Time point: 72 h in both arms; where the pyrethroid-only arm has only 24 h (Bayili 2017, Oruni 2026 x2)
+  its 24 h count is used and flagged. In the 32 pyrethroid-only arms (n >= 50) with both time points the
+  24-72 h rise is median 6 percentage points (IQR 3-10), so these trials' dual-AI effect is overstated by
+  about 0.3 logit; Bayili 2017 is the most resistant site with a bioassay, so a sensitivity fit (F, both
+  forms) leaves these three trials out (fits/draws_*_F_no24h.rds).
+  Bioassays: va/assemble.R's primary site bioassay (diagnostic dose, no synergist; same study, else
+  another published source at the same station within 1 year), dropped when its species group differs
+  from the hut arm's (Kibondo An. funestus arm). n missing -> 50 (Nash default), flagged (Kibondo,
+  Martin 2024, Syme 2023a). 24 of the 48 trials have one.
+  Sites: shared by station with Churcher's labels (Cove_Benin, VDK_BurkinaFaso, Tengrela_BurkinaFaso,
+  Tiassale_Cotedivoire, Muheza_Tanzania, Zeneti_Tanzania, LowerMoshi_Tanzania; Churcher's data label the
+  Zeneti station both Zeneti_Tanzania and Muheza_Tanzania, kept as they are); unlocated Churcher rows
+  each have their own site, as before.
+
+Model changes (joint_v2.stan, otherwise joint_ml.stan)
+  1. new pyrethroid-only rows enter the existing likelihood; r_b covers every site with a bioassay.
+  2. dual-AI part indexed by trial j (pyrethroid-only arm, latent w_j, eps_j) and dual-AI arm k
+     (zeta_k, pointer to j): a comparator shared by two dual-AI nets enters once.
+  3. a dual-AI trial's bioassay is binomial on its latent logit w + r_b[site]. No bioassay is used twice:
+     trials whose only bioassay is the same test share one latent w (Kibondo's three experiments, Martin's
+     three rounds, Cove 2021 and Cove 2023 tests used by two or three trials), and the six dual-AI trials
+     whose comparator arm and bioassay are among Churcher's 51 rows (Churcher dual-AI rows 2-6, Bayili 2017)
+     take that row's latent bioassay survival (the permethrin row). Their hut counts are still in both
+     parts (24 h in Churcher's row, 72 h as y1), as in the earlier run.
+  Churcher's independent model: same, indexed by trial and arm.
+  Marginal likelihoods: the conditional p(y2 | y1, rest), "rest" now including the dual-AI trials'
+  bioassays; Churcher's independent model's bioassay-hut part shares no parameters with its dual-AI
+  part, so cancels as before.
+  Estimator: bridge sampling, as in the earlier run, was unreliable at this dimension (about 330
+  parameters, against about 240 before): the log-logistic bridge values gave log BF D:F +4.6, E:F -2.7,
+  where the Savage-Dickey density ratios from the F draws (lambda at 1 and 0) give +0.6 and -1.2, and the
+  5-repetition SDs (1-7) understate the error, since the repetitions share one set of posterior draws.
+  So p(y2 | y1, rest) is estimated by stepping stone (ss_run.R): the dual-AI arms' likelihood raised to
+  12 powers (t/12)^3, 2,400 draws at each; its SE from the importance weights' ESS. On Churcher's model
+  (low-dimensional, where bridge sampling is reliable) the two agree to 0.06; against Savage-Dickey (F
+  draws) the stepping-stone log BFs agree within 0.1-1.5. A replicate pass with another seed (log-logistic
+  D, E, F; logistic E, F; not run for logistic B, C, D, whose weights are below 0.01) is pooled with the first (mean; SE the larger of the propagated SE and half the
+  difference).
+  Denominators p(y1, rest | form), for the cross-form weights: bridge sampling of the model without the
+  53 parameters that are prior-only when the dual-AI arms are out was stable for the log-logistic form
+  (-842.36, -842.21) but not the logistic (-852.75, -846.97). So the denominator is computed as
+  log p(Churcher's 51 | form) (the earlier run's bridge estimate, low-dimensional, SD 0.04-0.05) plus a
+  stepping-stone log p(new data | Churcher's 51, form) (form_ss_run.R, joint_v2_form_ss.stan: the new rows',
+  the dual-AI trials' bioassays' and their pyrethroid-only arms' likelihood to 20 powers (t/20)^5):
+  log-logistic -842.27 (SE 0.71, matching the stable bridge values), logistic -846.66 (SE 0.52).

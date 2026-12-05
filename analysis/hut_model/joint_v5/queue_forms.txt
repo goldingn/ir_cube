@@ -1,0 +1,8 @@
+Rscript fit.R 1000 2000 2026 drop_pbo=1
+Rscript fit.R 1000 2000 2026 drop_pbo=1 pyr_form=1
+Rscript fit.R 1000 2000 2026 drop_pbo=1 pyr_form=2
+Rscript fit.R 1000 2000 2026 drop_pbo=1 pyr_form=3
+Rscript stepping_stone.R 20 500 600 3000 drop_pbo=1
+Rscript stepping_stone.R 20 500 600 3000 drop_pbo=1 pyr_form=1
+Rscript stepping_stone.R 20 500 600 3000 drop_pbo=1 pyr_form=2
+Rscript stepping_stone.R 20 500 600 3000 drop_pbo=1 pyr_form=3

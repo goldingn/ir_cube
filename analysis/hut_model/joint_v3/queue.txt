@@ -1,0 +1,16 @@
+Rscript fit.R logistic free free 1000 2000 2026
+Rscript fit.R loglogistic free free 1000 2000 2026
+Rscript fit.R logistic free reversion-only 1000 2000 2026
+Rscript fit.R logistic free superiority-only 1000 2000 2026
+Rscript fit.R logistic reversion-only free 1000 2000 2026
+Rscript fit.R logistic superiority-only free 1000 2000 2026
+Rscript fit.R logistic reversion-only superiority-only 1000 2000 2026
+Rscript stepping_stone.R logistic free free dual 12 500 600 3000
+Rscript stepping_stone.R logistic free reversion-only dual 12 500 600 3000
+Rscript stepping_stone.R logistic free superiority-only dual 12 500 600 3000
+Rscript stepping_stone.R logistic free free pbo 12 500 600 3000
+Rscript stepping_stone.R logistic reversion-only free pbo 12 500 600 3000
+Rscript stepping_stone.R logistic superiority-only free pbo 12 500 600 3000
+Rscript stepping_stone.R logistic reversion-only superiority-only dual 12 500 600 3000
+Rscript stepping_stone.R logistic free free dual 12 500 600 4000
+Rscript stepping_stone.R logistic free free pbo 12 500 600 4000
