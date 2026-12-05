@@ -7,6 +7,8 @@
 #     trial (tests whether the model covers the spread between trials).
 # Quantities: 72 h deaths (arms with 72 h counts), 24 h deaths given 72 h deaths (arms with both, d72 > 0), and 24 h
 # deaths in 24 h-only arms. PIT = P(X < x) + U P(X = x) over 2000 posterior draws; uniform if the model is right.
+# era_eff: fitted and new trials both include the trial's early-era shifts (mu_x, mu_f): a new trial is a new draw of
+# the trial effects within the trial's own era. (Predictions for current nets use era 0; that is not a residual check.)
 # Observation model as fitted: with dm = 1 the share's overdispersion is 1 / (1 + phi_h m72) (phi_h = (1 - rho_h) / rho_h)
 # instead of rho_f; with marg24 = 1 the 24 h deaths of 24 h-only arms are drawn through the unobserved 72 h deaths. The raw
 # 24 h deaths of arms with both counts (pit24) are always drawn through their 72 h deaths (the model's generative form).
@@ -15,16 +17,23 @@ source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse)})
 D <- HUT; SV <- file.path(D, "share_v1")
 fit <- commandArgs(TRUE)[1]
-arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
+source(file.path(HUT, "share_v1/fit_data.R")); fd <- fit_data(fit)
+arms <- read_csv(file.path(fd$dir, "arms.csv"), show_col_types = FALSE)
 sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
 stopifnot(all(sd$n_a == arms$n))
 d <- map(readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
 for (v in c("sigma_f")) if (!is.null(dim(d[[v]]))) d[[v]] <- as.vector(d[[v]])
-set.seed(2026); i <- sample(nrow(d$L72), 2000); n_i <- length(i)
+# SEED (env, default 2026): Monte Carlo replicate; other seeds write results/pit_<fit>_s<SEED>.csv only (no figures)
+SEED <- as.integer(Sys.getenv("SEED", "2026")); tag <- if (SEED == 2026) "" else paste0("_s", SEED)
+set.seed(SEED); i <- sample(nrow(d$L72), 2000); n_i <- length(i)
+rz <- function(n) if (is.null(d$nu_re)) rnorm(n) else rt(n, df = as.vector(d$nu_re)[i])   # new random effects: N(0, 1), or t(nu) (re_t 1)
 tlab <- c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")
 rbb <- function(n, p, rho) { phi <- (1 - rho) / rho; p <- pmin(pmax(p, 1e-12), 1 - 1e-12); rbinom(length(p), n, rbeta(length(p), p * phi, (1 - p) * phi)) }
 pit <- function(xs, v) mean(xs < v) + runif(1) * mean(xs == v)
 is_on <- function(v) isTRUE(sd[[v]] == 1)
+# early-era shifts of trial j (era_eff)
+era_x <- function(j) if (is_on("era_eff")) as.vector(d$mu_x)[i] * sd$era_t[j] else 0
+era_f <- function(j) if (is_on("era_eff")) as.vector(d$mu_f)[i] * sd$era_t[j] else 0
 # overdispersion of 24 h deaths given 72 h deaths, per draw
 rho_c <- function(m72) if (is_on("dm")) 1 / (1 + (1 - d$rho_h[i]) / d$rho_h[i] * m72) else d$rho_f[i]
 # 24 h deaths drawn through the 72 h deaths
@@ -33,14 +42,15 @@ tp <- case_when(sd$has24 == 1 & sd$has72 == 1 ~ "both", sd$has24 == 1 ~ "24 h on
 out <- map_dfr(seq_len(nrow(arms)), function(a) {
   j <- sd$trial_a[a]; s <- sd$site_t[j]; t <- sd$type_a[a]
   bg_fit <- exp(d$alpha[i] + d$sigma_0[i] * d$z_r0[i, s] + d$sigma_eps0[i] * d$z_eps0[i, j])
-  logE_fit <- d$sigma_x[i] * d$z_rx[i, s] + d$sigma_epsx[i] * d$z_epsx[i, j]
+  logE_fit <- d$sigma_x[i] * d$z_rx[i, s] + d$sigma_epsx[i] * d$z_epsx[i, j] + era_x(j)
   if (t == 3 && sd$xi_a[a] > 0) logE_fit <- logE_fit + d$sigma_xi[i] * d$z_xi[i, sd$xi_a[a]]
-  H <- if (t > 0) (d$L72[i, a] - bg_fit) / exp(logE_fit) else 0
-  bg_new <- exp(d$alpha[i] + d$sigma_0[i] * rnorm(n_i) + d$sigma_eps0[i] * rnorm(n_i))
-  logE_new <- d$sigma_x[i] * rnorm(n_i) + d$sigma_epsx[i] * rnorm(n_i) + if (t == 3) d$sigma_xi[i] * rnorm(n_i) else 0
+  bnm <- if (isTRUE(sd$nn == 1)) as.vector(d$bn_mort)[i] * sd$net_a[a] else 0   # nn: net barrier in the background
+  H <- if (t > 0) (d$L72[i, a] - bg_fit - bnm) / exp(logE_fit) else 0
+  bg_new <- exp(d$alpha[i] + d$sigma_0[i] * rz(n_i) + d$sigma_eps0[i] * rz(n_i))
+  logE_new <- era_x(j) + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3) d$sigma_xi[i] * rz(n_i) else 0
   lf_fit <- d$lf[i, a]
-  lf_new <- lf_fit + if (!is.null(d$sigma_f)) d$sigma_f[i] * (rnorm(n_i) - d$z_f[i, j]) else 0
-  lev <- list(`Fitted trial` = list(L = d$L72[i, a], lf = lf_fit), `New trial` = list(L = bg_new + exp(logE_new) * H, lf = lf_new))
+  lf_new <- lf_fit + if (!is.null(d$sigma_f)) d$sigma_f[i] * (rz(n_i) - d$z_f[i, j]) else 0
+  lev <- list(`Fitted trial` = list(L = d$L72[i, a], lf = lf_fit), `New trial` = list(L = pmax(bg_new + bnm, 0) + exp(logE_new) * H, lf = lf_new))
   imap_dfr(lev, function(x, level) {
     m72 <- -expm1(-x$L); f <- plogis(x$lf); r <- list()
     if (tp[a] != "24 h only") r[["72 h deaths"]] <- pit(rbb(arms$n[a], m72, d$rho_h[i]), arms$d72[a])
@@ -52,20 +62,22 @@ out <- map_dfr(seq_len(nrow(arms)), function(a) {
     tibble(level = level, quantity = names(r), pit = unlist(r))
   }) %>% mutate(arm = arms$arm_id[a], type = tlab[t + 1], age = if_else(arms$age_years[a] > 0, "Aged", "New"))
 })
-write_csv(out, file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")))
+write_csv(out, file.path(SV_OUT, "results", paste0("pit_", fit, tag, ".csv")))
+if (SEED != 2026) quit(save = "no")
 # raw 24 h deaths of arms reporting both time points (new trial; drawn through their 72 h deaths), in a separate
 # pass with its own seed so the PITs above are unchanged: results/pit24_<fit>.csv
 set.seed(2027)
 out24 <- map_dfr(which(tp == "both"), function(a) {
   j <- sd$trial_a[a]; s <- sd$site_t[j]; t <- sd$type_a[a]
   bg_fit <- exp(d$alpha[i] + d$sigma_0[i] * d$z_r0[i, s] + d$sigma_eps0[i] * d$z_eps0[i, j])
-  logE_fit <- d$sigma_x[i] * d$z_rx[i, s] + d$sigma_epsx[i] * d$z_epsx[i, j]
+  logE_fit <- d$sigma_x[i] * d$z_rx[i, s] + d$sigma_epsx[i] * d$z_epsx[i, j] + era_x(j)
   if (t == 3 && sd$xi_a[a] > 0) logE_fit <- logE_fit + d$sigma_xi[i] * d$z_xi[i, sd$xi_a[a]]
-  H <- if (t > 0) (d$L72[i, a] - bg_fit) / exp(logE_fit) else 0
-  bg_new <- exp(d$alpha[i] + d$sigma_0[i] * rnorm(n_i) + d$sigma_eps0[i] * rnorm(n_i))
-  logE_new <- d$sigma_x[i] * rnorm(n_i) + d$sigma_epsx[i] * rnorm(n_i) + if (t == 3) d$sigma_xi[i] * rnorm(n_i) else 0
-  lf_new <- d$lf[i, a] + if (!is.null(d$sigma_f)) d$sigma_f[i] * (rnorm(n_i) - d$z_f[i, j]) else 0
-  m72_new <- -expm1(-(bg_new + exp(logE_new) * H))
+  bnm <- if (isTRUE(sd$nn == 1)) as.vector(d$bn_mort)[i] * sd$net_a[a] else 0   # nn: net barrier in the background
+  H <- if (t > 0) (d$L72[i, a] - bg_fit - bnm) / exp(logE_fit) else 0
+  bg_new <- exp(d$alpha[i] + d$sigma_0[i] * rz(n_i) + d$sigma_eps0[i] * rz(n_i))
+  logE_new <- era_x(j) + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3) d$sigma_xi[i] * rz(n_i) else 0
+  lf_new <- d$lf[i, a] + if (!is.null(d$sigma_f)) d$sigma_f[i] * (rz(n_i) - d$z_f[i, j]) else 0
+  m72_new <- -expm1(-(pmax(bg_new + bnm, 0) + exp(logE_new) * H))
   tibble(level = "New trial", quantity = "24 h deaths (24 + 72 h arms)", pit = pit(r24(arms$n[a], m72_new, plogis(lf_new)), arms$d24[a]),
          arm = arms$arm_id[a], type = tlab[t + 1], age = if_else(arms$age_years[a] > 0, "Aged", "New"))
 })

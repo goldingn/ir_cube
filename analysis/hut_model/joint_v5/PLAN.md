@@ -1,8 +1,370 @@
-# Hut-trial model joint_v5: state and plan (#75), 2 Dec 2026 16:45 AWST
+# Hut-trial model: state and plan (#75), updated 5 Dec 2026 ~13:50 AWST
 
-Read this first after a context reset. History before 2 Dec afternoon: ../joint_v4/PLAN.md.
+## LATEST (5 Dec 2026, ~20:00 AWST) — READ FIRST; then CURRENT STATE (13:50) below
 
-## The model (decided by Nick, 2 Dec)
+### CODE RULE (Nick, 5 Dec ~22:00): NO code outside a repo. All code in the epi-impact worktree
+  (~/Dropbox/github/ir_cube_epi_impact/analysis/hut_model, paths via paths.R), committed; outputs may stay here.
+  Migration agent copying all working-folder code into the repo + committing (copy only; delete the copies here
+  after the Fig 5 agent finishes). Model description committed 910ffd6.
+### Fig 5 (Nick ~21:50): MAIN = region scalings (per-pixel region psi, same split as PBO); East-everywhere and
+  WC-everywhere = tornado sensitivity items; tornado recreated on v5. Agent running (figure layout unchanged).
+
+### Hut model: NOT final. Rule (Nick): no model that fails checks, especially mortality (adjusted failures).
+- feedpw3 (feeding power, Ifakara merged) ALSO fails: pyr-only alpha-cypermethrin (= mostly Interceptor) adjusted in 2/6 seeds
+  (0/0/2/1/0/0); main mortality-only fit passes (1/0/0/0/0/0). feedpw3d (+ deterrence power zeta_d 0.41) fixed entry
+  checks and matched raw deterrence (pyr 18-20% vs raw 16-18%) but mortality 2/0/2/2/0/2 -> NOT adoptable.
+- No cut model (Nick). No powers on arbitrary parts; flexibility must be centred on the existing structure (e.g. a
+  transform of the spline with prior centred on it) and mechanistically justified. Separate feeding decay rejected (no
+  mechanism). Verandah explanation rejected (would apply to pyrethroid-only too).
+- Diagnostics (scripts in feeding/R: k_resid.R, pbo_diag.R, trace.R, region_resid_plot.R, region_re2.R):
+  * Feeding adds a LEVEL shift to pyr-only mortality (z -0.24 -> -0.33), no k-trend change; pyr feeding no k-trend.
+  * Alpha-cyp pyr-only predicted new-trial mortality 0.301 -> 0.316 entirely via net hazard (log g(k_trial) +0.07,
+    Interceptor nu +0.03); background unchanged; exposure spread slightly offsets.
+  * Within-trial feeding contrasts vs pyr-only, obs - pred log odds: PBO W&C -0.37 (0.13), East +0.20 (0.26); dual W&C
+    -0.25 (0.12), East +0.26 (0.24). Arm-level fitted feeding z: pyr W&C +0.27, East +0.06; PBO W&C -0.32, East -0.01;
+    dual +0.21/+0.25. Mortality pyr new-trial z: W&C -0.27, East -0.47; untreated W&C new-trial -0.75 (background).
+  * KEY: exposure site+trial effects East minus W&C: main fit -0.38 (-0.78 to -0.03), feedpw3 -0.13 (-0.47 to 0.17):
+    mortality wants ~30% lower insecticide hazard in the East (absorbed by exposure REs); feeding (sharing E) erases it
+    -> East mortality overpredicted.
+- Nick's hypothesis: resistance mechanism differs by region (kdr dominant in West hut-trial area; more metabolic
+  elsewhere) -> different k-to-outcome relationship. RUNNING (feeding agent): f3a_splPDENL_v7_feedpw3r = feedpw3 +
+  (CORRECTED by Nick 5 Dec ~20:15: resistance effect only, regions equal at k = 1) log g_r(k) = log g(1) +
+  rho_r [log g(k) - log g(1)], rho_WC = 1, log rho_E ~ N(0, 0.5); = spline coefs c_NBS + rho_r (c_j - c_NBS); in every
+  outcome and PBO/dual terms (PBO restoration phi_r (g(1) - g_r(k))); same East flag as phi_r. Level-multiplier run stopped. Report: m_East, exposure regional difference, residuals by type x region,
+  6-seed verdicts, standard plots.
+- ALSO RUNNING in parallel (Nick approved ~20:40): f3a_splPDENL_v7_feedpw3ro: R_{o,r}(k) = R(k)^psi_{o,r}, R = g(k)/g(1),
+  psi_kill,WC = 1, five log psi ~ N(0, 0.5); PBO phi_r (1 - R_{o,r}); chlorfenapyr no resistance. Nick: keep the psi in
+  the model even if estimated near 1 (mechanistically informative). Model description doc rewritten to this structure
+  (Insecticide hazards: Hazard of each chemical / Effect of resistance / Hazard of each net type; H^{pyr,omega}; priors
+  row for psi); backup of the old doc in joint_v5/supp_hut_trial_model_before_resistance_2026-12-05.md.
+  OPEN for Nick: which region's psi the malariasimulation net parameters use (doc placeholder '[in region: to decide]').
+- Marker agent (5 Dec ~20:40): kdr/metabolic marker frequencies, random samples only, from the dataset's papers ->
+  data_v7/markers.csv + review sheet (new GM- ids; back up db first) + summary by site/year/region.
+- v5 sims DONE, all 3 pods deleted (~$8.45 total), 8000 runs fetched; emulator_v5.R DONE 21:02 (5-fold CV by burn-in: share of
+  cases averted RMSE 0.0067, 95th pct abs error 0.013, max 0.072; prevalence logit RMSE 0.019; figure sent).
+- feedpw3r DONE: rho_E 0.91 (0.63-1.29), mortality checks WORSE (0/3/2/2/1/0). feedpw3ro running (due ~21:30).
+- Marker review DONE: data_v7/markers.csv (220 rows, 12 papers), review sheet v 1796475267-23b7 (marks intact).
+- Model description rewritten to the approved 12:15 formulation (Chemistry / Resistance / Nets cases); rendered page
+  https://claude.ai/artifact/Q2xhobRSrhDRRRyG2VjQkX (republish when the doc changes).
+
+### Composition figures (done; all sent): net_composition (ours, Nash order, muted colours, mean row on top, interval
+  rows washed 35%, direct labels upper-left, PBO West dashed dark grey), _age (k 50%), _nash (Nash classes/colours,
+  bioassay survival x axis), nash_original_fig1_panels (their code + draws, seed 1), _vs_nash (Nash medians top row, our
+  style), _age_vs_nash (malsim 3 classes; Nash/MINT row gamman = 365*H — Nick to confirm). Scripts feeding/R/plot_net_composition.R
+  (env AGE, NASH, VSNASH). Model description: doc/supp_hut_trial_model.md updated (extended pyrethroid, feeding, entry,
+  'Probabilities that a net kills, repels or allows feeding' with sequential split; East huts; p_succeed_no_net 0.699).
+
+### Simulations design_v5 RUNNING on RunPod (pods a md2s8iv57j3edl, c 6c7ywnwk27drxn, d vk6yls8uyuqghi; b deleted, its
+  queue moved to a/c/d); expected done ~20:15-20:30 AWST; watchers on a, c, d. Then: fetch_v5.sh, emulator_v5.R,
+  net draws (make_net_draws_v5.R; REDO from whichever hut model is adopted), curves, Fig 5. DELETE PODS when done.
+
+## CURRENT STATE (5 Dec 2026, 13:50 AWST) — READ THIS FIRST; the 4 Dec section below is history with details
+
+### Running now (agent aad3f9b..., the feeding agent; box only, two fits at once, capped 8G/4 cores each)
+- f3a_splPDENL_v7_feedpw3: feedpw2 with Ifakara MERGED into East African for the feeding baseline (reason below).
+- f3a_splPDENL_v7_feedpw3t: feedpw3 + heavy-tailed (Student-t, one shared nu ~ Gamma(2, 0.1); else nu = 4) random effects
+  for ALL random effects. Report vs feedpw2 and main: params incl. nu, feeding/entry residuals, 6-seed mortality verdicts,
+  standard plots (fit_resid, pit_covariates, pit_beh, fed_obs_pred), dn0/rn0/sn0 table.
+- Next decisions for Nick after these: adopt the behaviour model as the main hut model? If yes, Fig 5 must be
+  re-simulated with OUR dn0/rn0 (new simulation design; the current emulator takes m0 -> Churcher mapping).
+
+### 5 Dec ~15:10: no-net arms (4, all West huts: syme2021, asale2014, ngufor2014a/b) -> fit feedpw3nn RUNNING: net indicator
+  N adds barrier hazards beta_f (feeding), beta_m (mortality), beta_d (entry; entry already hazard form exp(-(beta_d N +
+  lam E H)), density c_a is the only non-hazard part). Model no-net fed/survival replaces kp0 = 0.699 for West huts.
+  Housing review (dual_ai/hut_housing/): West verandah inflates retries (Oumbouke 2017, Assenga 2026, Rapley hut); open eaves
+  common in both regions; agent recommends ~70% East / 30% West, each normalised to own no-net reference. Nick inclined to
+  West (PAR mostly West/Central) -> HUT WEIGHTING UNDECIDED; ballpark: dual/pyr share blocked 1.25 (West) vs 1.15 (East).
+  DECIDED (Nick ~15:20): 100% EAST AFRICAN huts for the simulation inputs (East huts measure one attempt; malariasimulation
+  models repeats). No-net reference for East: Lines 0.699 (Muheza East-style huts) UNLESS the feedpw3nn shared-barrier
+  extrapolation to East is similar (raw ballpark: ~0.47, i.e. not similar). Supersedes the 'average hut types' setting.
+### Nick ~15:45: feedpw3 STAYS FINAL; no-net extension (feedpw3nn) DROPPED, not reported. East huts with malariasimulation's
+  default K0 = 0.699 (Lines 1987; no East no-net arms in our data). Sequential split APPROVED; text ADDED to
+  supp_hut_trial_model.md ('Probabilities that a net kills, repels or allows feeding'; s_n0 max 0.80 in posterior).
+  Figure net_probabilities_f3a_splPDENL_v7_feedpw3 (rows d_n0, r_n0, 1-p_feed_insecticide, 1-s_n0; cols net types) by the
+  feeding agent: RUNNING.
+### feedpw3nn DONE 15:27 AWST (no-net arms + barrier hazards): model West no-net kp0 = 0.678 (0.55-0.79) ~ Churcher 0.699;
+  barrier: feeding 0.26 (0.16-0.36), mortality 0.004 (-0.03-0.03), entry 0.37 (-0.09-0.85, 2 arms); implied East no-net
+  fed 0.39 (extrapolated, not used: East keeps 0.699). Mortality/feeding checks ~ feedpw3; 25 divergences (bn_mort bound
+  kink?). Proposed: fix omega_m = 0 and refit; adopt as final. Doc updated (supp_hut_trial_model.md) incl. proposed
+  SEQUENTIAL hazard split for dn/rn/sn (model change vs Churcher's count split; awaiting Nick).
+### FINAL HUT MODEL (Nick, 5 Dec ~14:40): f3a_splPDENL_v7_feedpw3 (normal REs, Ifakara merged). Before the sims: (a) feeding
+  agent checking papers for NO-NET arms (feeding/data/no_net_arms.csv) to replace kp0 = 0.699; (b) lit agent on hut
+  designs vs real housing (dual_ai/hut_housing/); then ballpark the floor's effect on feeding blocked before deciding
+  on a hut-type sensitivity (Nick: tornado sensitivity likely too expensive).
+### feedpw3 / feedpw3t DONE (14:24 AWST): feedpw3 (Ifakara merged) = BEST; Student-t REs (nu 11, 4-44) improve nothing.
+- feedpw3: East huts pass (0.20); aged nets 0.029; mortality adjusted 0/0/2/1/0/0, pyr-only 72 h passes; g(k), T_pyr,
+  gam_fed as feedpw2. New adjusted trial failure dual_w22 (Lupiro: new-site untreated prediction 0.28 vs 0.04-0.13).
+  PIT hump unchanged. Repelling floor (untreated net, kp0 0.699): West 0.24, East 0.55, average 0.40 (0.29-0.50).
+- re_t switch left in joint_cond.stan (default off); residual scripts draw t(nu) when a fit has nu.
+
+### 5 Dec ~19:00: composition figures (ours, age, Nash-classes, Nash original, vs-Nash) done. Raw deterrence (new arms vs
+  trial untreated): pyr median 16%, PBO 33%, dual 23% (pooled 37%); Nash 30-40%; ours 2-20% (typical site, linear link).
+  feedpw3d DONE 18:52: zeta_d 0.41 (0.25-0.61); entry residuals all pass (feedpw3 failed All/new/PBO W); population-avg
+  deterrence matches raw (pyr 18-20% vs raw 16-18%; PBO 26% vs 31-33%; dual 28% vs 19-34%); mortality slightly worse
+  (adjusted 2/0/2/2/0/2; alpha-cyp pyr-only 4/6). AWAITING Nick: adopt feedpw3d? Nash/MINT age row uses gamman = 365*H.
+  WAS RUNNING: fit f3a_splPDENL_v7_feedpw3d = feedpw3 + power link zeta_d on deterrence (Nick approved); compare predicted vs
+  raw deterrence (typical site and population-averaged). If adopted, net draws (make_net_draws_v5.R) must be redone; the
+  v5 sims cover any s/q so stay valid. Pod b failed to start (deleted 18:03); its queue moved to a, c, d.
+### SIMS RUNNING (17:25 AWST 5 Dec): design_v5 (mint_sim/design_v5.R, results/design_v5.csv): 320 burn-ins x (no net + 24 nets),
+  nets by 3-D Sobol (first 24 of 64; extendable) over s_n0 in [0, 0.5], q = dn0/(dn0+rn0) in [0, 0.8], log half-life
+  [0.5, 25] y; rnm 0.619 (untreated East, feedpw3 median); retention 2.5 y k 20. sim_malariasimulation.R bypasses
+  set_bednets' rnm < rn check (79% of runs have rn0 < rnm; prob_repelled formula valid; checked). 4 pods cpu3c 32 vCPU
+  EU-RO-1 $0.96/h: md2s8iv57j3edl (a), 385m5gigb1phvz (b), 6c7ywnwk27drxn (c), vk6yls8uyuqghi (d); jobs mint_v5_a-d on
+  volume; watchers watch_v2.sh. Results -> malariasimulation_v5 (fetch: runpod_v2/fetch_v5.sh; 326 runs by 17:34, ~47/min -> done ~20:15 AWST, ~$11).
+  Prepared: emulator_v5.R (te(log_eir, s_n0, q_kill, log_g), K_EFFECT env, default 6,5,4,4; untested). Feeding agent:
+  make_net_draws_v5.R DONE -> results/net_draws_f3a_splPDENL_v7_feedpw3.csv (types pyr, dual, pbo_east, pbo_west; s_, q_,
+  dn0_, rn0_, gamman_). gamman fitted to d_n0(A) (dn RMS <= 0.04); pyr half-lives long (median 12-19 y; 18% > 25 y, clamped)
+  because entry rises as the net ages; rn(A) vs model RMS up to 0.09 (dual), floor fixed 0.619 vs per-draw 0.42-0.79.
+  4 pyr rows at k <= 0.02 have s up to 0.52 (> 0.5 design; clamp). Composition figures (bioassay + age at k 50%) done.
+  NEXT: fetch (adapt fetch_v2.sh), emulator in (log EIR,
+  s, q, log gamman), draws of (s, q, gamman) per net type from feedpw3 (decay fitted to killing), curves, Fig 5.
+### Scoped (5 Dec 14:10 AWST), superseded by v5: fourth simulation design with our dn0/rn0 as inputs
+- Inputs per net (dn0, rn0, gamman) + log EIR -> 4-D emulator per stratum (was te(log_eir, m, log_g), k 8/6/5; held-out
+  y RMSE 0.027, share RMSE 0.0069). Plumbing exists (run_malsim_group.R takes dn0/rn0/gamman_days directly).
+- Design: same 320 burn-ins (log EIR, seeds; states are deleted after each group, so burn-ins re-run), retention v3;
+  nets by scrambled 3-D Sobol over (fed share s = 1 - dn0 - rn0, killed share of blocked q = dn0/(dn0+rn0), log
+  half-life), domain covering OUR values and Churcher's mapping (so the same emulator gives the Churcher comparison).
+  Stage 1: 24 nets per burn-in (8,000 runs, ~1.8x the v3 cost, ~US$7 RunPod); 5-fold CV; extend the Sobol sequence to
+  36-48 nets (~US$10-13 total) only if CV error is clearly worse than v3.
+- DECIDED (Nick 5 Dec ~14:20, hut part SUPERSEDED ~15:20 by 100% East): field dn0/rn0 = AVERAGE of West and East African hut values; rnm = OUR untreated-net
+  repelling (fixed, not 0.24); gamman fitted to killing as now. Launch once the hut model is chosen.
+- EHT review page (artifact 7RFjSBmcWa5hz5c41dciXj) REPUBLISHED 14:24 AWST 5 Dec (v 1796451899-7da5): hut outcomes
+  (entered, hut-nights, fed, exited + flags/quotes) on 293 arms; 68 marks kept (backup db_backup_2026-12-05.json). Build from
+  the REPO copy analysis/hut_model/review_artifact/ (the ~/ir_cube_checks copy is stale). Page already showed data_v7.
+
+### Hut model
+- Main (published so far) fit: share_v1/fits/f3a_splPDENL_v7.rds (spline, era, product effects, ell_D=1, DM counts).
+- Behaviour extension (dual_ai/feeding/, NOTES.md decisions 1-13+): every arm extracted (data/arms_outcomes.csv: fed,
+  entering + hut-nights, exiting; extraction flags count / derived_pct / compilation / not_reported). joint_cond.stan
+  switches (all default off = main exactly): feed (1 multiplier form, 2 hazard form), deter (1 per-experiment entry, 2
+  site/trial/experiment entry), exitl (unusable: exit means different things by hut type), beh_split (separate
+  chlorfenapyr scaling), fed_pow (power link), fed_rho_hut (overdispersion by hut design), net_decay (T_net), chf.
+- BEST SO FAR = feedpw2: P(fed) = exp(-[exp(alpha_f[hut] + site + trial) + lam_fed (E H0_nonchl)^gam + lam_fed_c (E Hc0)^gam]),
+  E = mortality exposure (shared), gam 0.54 (0.44-0.65); deterrence NB with entry rate site/trial/experiment REs.
+  Mortality: adjusted failures 0/0/1/0/2/2 (main 1/0/0/0/0/0); pyr-only 72 h passes; g(k) 0.11/0.21/0.61 (main
+  0.11/0.18/0.49); T_pyr 10.2 (main 6.4). Feeding: aged nets 0.05 only; Ifakara + 2 trials (dual_w10,
+  pbo_allossogbe2017_cove) adjusted; PIT hump (also in mortality and entering; no trend with n or hut-nights -> no
+  variance inflation by nights). Entering passes everywhere.
+  dn0/rn0/sn0 (k=50%, West huts): pyr 0.21/0.44/0.35, dual 0.54/0.35/0.12 vs Churcher chain 0.16/0.75/0.09, 0.41/0.58/0.01.
+- DECISION Ifakara merge (Nick 5 Dec): all 3 Ifakara-hut trials (dual_w22, dual_w23, pbo_alou2026_Lupiro) are ONE site
+  (Lupiro, Tanzania) -> Ifakara effect identified by one site, confounded with the site effect; new-trial check redraws
+  the site effect and overpredicts a 'new Ifakara site'; KS treats 17 arms of one site as independent. Merged into East
+  African; Lupiro's low feeding carried by its site/trial effects. Do not undo.
+- Nick: no spline for the killing-feeding relation unless essential. Exploratory T_net: no change (not adopted).
+- Cone analysis DROPPED (not in supp). Standard residual scripts now accept _v7_tnet/_feed* fit names (fit_data.R,
+  plot_net_types_cond.R; pit_hist.R, pit_covariates.R, RESID=1 plot_net_types_cond.R).
+
+### Fig 5 (MAIN = third design: net retention half-life 2.5 y, kappa 20; Nick 5 Dec)
+- sim-curves (not pushed): ef2b9ac etc. figures/epi_impact.png = v3 pinned 10th/90th; epi_impact_averaged_map.png (supp);
+  v2 (Tan 1.78 y) and v4 (3.5 y) renders are supplementary; MINT figure renamed epi_impact_churcher_cases_prevalence.png.
+  Layout: A coverage, B ratio panel (green band, grey dashed quantile lines matching the map percentiles, drop lines),
+  C effectiveness over time with two dashed break-even lines at the map percentiles (y from 50%), D/E maps large.
+  PINNED_Q env (default 0.1,0.9). Language: never 'better buy'/'favouring'.
+- Results v3: k* median 4/7/8/6/5/4/1 % (PfPR 5-60%); maps 10th pct 6/6/48/23/17, 90th 100/0/0/0/0, averaged
+  14/33/53/0/0 (% PAR: pyr>=90/pyr>=75/unc/dual>=75/dual>=90). v2: k* 24-37; v4: k* 0.
+- Decay: gamman fitted to OUR hut killing above background (DECAY_FIT=net; protection refit reverted); draws
+  f3a_splPDENL_v7_r25 (and _r35, Tan _v7). Ratio panel: fig5_v2/ratio_panel.R (SIM, DRAWS env).
+- Tornado (fig5_v2/, not in a repo): on v3; tornado.png, tornado_pinned.png (10th/90th), tornado3.png (10th | averaged |
+  90th, ranked on averaged, baseline in place). Items incl. Net retention 1.8/3.5 y, MINT decay convention, e*, biting,
+  product, prevalence, seasonality, emulator error.
+- Explanatory figure (fig5_v2/explain.R) DEFERRED (Nick: no titles, x = bioassay SURVIVAL, one age plot; continuous age
+  needs monthly sims).
+- Sims: designs v2/v3/v4 (4160 runs each) in mint_sim/results/malariasimulation_v*; code on epi-impact (2ee711b);
+  pods all deleted (runpod_v2/pods.log; retention round ~$5.60).
+
+### Research done (notes in dual_ai/<folder>/NOTES.md)
+- net_retention/: cohorts (PMI durability) 2.5 y main, range 1.8-3.5; Tan/MITN short because reported distributions are
+  the inflow with no delivery loss (Bhatt 2015 eLife decision); use-map bias small (-1.5 pts access): no adjustment.
+- distribution_cycle/: 3-y cycles kept (shorter cycles rare; trend to longer gaps).
+- breakeven_lit/: no published e*-like ratio; MINT cost formula gives e* 0.826 (ours 0.829); MINT grid mean r 0.74.
+- malsim_calibration/ + doc/malsim_calibration_review.md (epi-impact repo, uncommitted, indexed in
+  doc/SUPP_DRAFTS_README.md): human params fitted without nets; vector params from entomology; swapping net params is
+  safe; draft methods caveat.
+
+### Other pending
+- Copy working-folder code (joint_cond.stan switches, scripts) to the repo; code review; PR #76 update (show Nick text).
+- Methods draft doc/supp_net_simulation_draft.md must be updated (protection fit reverted, retention 2.5 y, design v3).
+- Possible check: break-even under Churcher mapping vs our dn0/rn0 (needs new sims).
+
+## STATE OF 4 Dec 2026, late (history; superseded by the 5 Dec CURRENT STATE above)
+
+### Hut model in use
+- Fit `share_v1/fits/f3a_splPDENL_v7.rds`: data_v7, spline k form, era shift (mu_x, mu_f; predictions at era 0),
+  whole-net product effects nu_p (survey-weighted over products for net-type predictions), ell_D = 1 (dropped),
+  half-lives T_pyr, T_PBO, T_chl, Dirichlet-multinomial counts, reparameterised sampler (adapt 0.8). All residual
+  facet tests pass at the adjusted level. Model doc: ~/Dropbox/github/ir_cube_epi_impact/doc/supp_hut_trial_model.md.
+
+### k-form comparison (Nick: spline MAIN; linear simpler; Churcher fixed + refit = demonstration; power DROPPED)
+Log ML, PBO arms excluded (share_v1/results/kform_evidence_v7.csv): spline -1439.9 (0.7), linear -1444.6 (0.8),
+Churcher fixed -1459.3 (1.3), Churcher refit with their priors -1458.6 (0.9; 127 stepping-stone divergences, all
+in steps 1-5). Churcher model = their exact curves P(k) log-logistic (a, b), D = inv_logit(alpha_1 + alpha_2 P) as
+hazards -log(1 - curve), treated arms NO background (their curves are total hut mortality), untreated arms keep our
+background, no product effects (joint_cond.stan option chf 1/2). Refit posterior: a 0.37, b 5.2 (1.4-72), alpha_1
+0.65, alpha_2 -0.49 (their dual-AI curve goes flat on our data). Dashed Churcher curves in figures: no background.
+TODO: k-form figure (plot_kform_panels.R) with columns spline, linear, Churcher fixed, Churcher refit (curve code
+for the two chf columns still to write).
+
+### Cone analysis DROPPED (Nick, 4 Dec late): not in the supp; dual_ai/cone_decay/ deleted. (Standalone cone T_pyr
+was 1.6 y vs hut 6.4 y; hut controls checked: aged pyrethroid-only arms are well above their own untreated arms.)
+### Exploratory only: T_net (Nick, 4 Dec late) — NOT to replace the main fit
+f3a_splPDENL_v7 plus one overall net decay on every net's whole hazard, H_a 2^(-A_a / T_net), T_net ~ LogNormal(log 2, 1)
+(as the chemical half-lives); hut data only. Agent fits it once (RunPod) to see whether behaviour changes. Main fit stays.
+RESULT (pod 23:38-23:51 AWST, ~$0.06): T_net 7.9 y (3.3-31), not prior-driven at the low end; chemical half-lives
+lengthen (T_pyr 9.3, T_PBO 1.1, T_chl 1.2), combined pyrethroid 4.0 y (2.3-8.6), PBO 1.0, chlorfenapyr 1.0; curves
+within 3 points (max at k=90%, 3 y: pyr 35% -> 30%); mean hut ll -1622 -> -1624; residual verdicts unchanged in
+substance. Conclusion: no change to the main fit. Files share_v1/tnet/; switch net_decay in joint_cond.stan (0 = main).
+
+### Nick away ~10 h from ~23:50 AWST 4 Dec (back ~10:00 AWST 5 Dec): when the net-retention research agent (dual_ai/net_retention/) returns, I
+pick a main retention estimate + interval (most reliable evidence, not average opinion) and run the needed
+malariasimulation runs ON THE BOX ONLY (no new RunPod pods: Nick can't approve them). The already-approved T_net pod
+finishes and is deleted by its agent. Ratio panel (B) being added to pinned Fig 5 by the figure agent.
+
+### Net retention (decided by me overnight under Nick's authorisation, 5 Dec 00:05 AWST; for Nick to review)
+Research: dual_ai/net_retention/NOTES.md. malariasimulation's 5 y exponential = uncited Griffin 2010 assumption; Tan's
+1.78 y = crop-reconciliation residual (absorbs distribution leakage) -> low end. Main: prospective all-cause cohorts of
+campaign nets (PMI durability monitoring, pooled median 2.50 y, 2.20-2.84; 37% left at 3 y; dual-AI trials 1.6-2.4 y):
+compact sigmoid half-life 2.5 y, kappa 20 (logistic_half_life 912.5 d). Interval 1.8-3.5 y (country spread).
+Runs (box only): design_v3 (2.5 y) = design_v2's first 20 of 40 log EIRs per stratum x 12 nets, same burn-ins/seeds
+(160 burn-ins, 2080 runs; ~103 core-h full design was too long for the box), tmux mint_v3 from 00:05 AWST, 12
+workers, 20G; then design_v4 (3.5 y) chained in tmux mint_v4. Low end = existing v2 (Tan 1.78 y). Reduction check:
+emulator on v2's same subset (malariasimulation_v2sub, symlinks) vs full v2. Decay refit with retention weights
+2.5/20: net_age/decay/decay_draws_net_r25.csv (DECAY_FIT=net). Scripts: design_v3.R [h] [file], run_v3.sh,
+run_design.sh (DESIGN, SIMDIR), emulator_v2.R/curves_v2.R take SIM (and DESIGN) env.
+00:25 AWST: box runs ~4.1 runs/min -> v3 done ~08:30 AWST; v4 (3.5 y) cut to 10 log EIRs/stratum (80 burn-ins, 1040
+runs, ~4 h, chained). Half-design check (Tan runs, same 160 burn-ins): emulator share RMSE 0.0087 (full 0.007); k* at
+PfPR 5-60% 30/34/38/37/36/33/22 vs full 24/33/37/35/32/30/21 -> reduction adds ~1-6 points at low PfPR. Decay refit
+with 2.5 y retention weights: half-lives unchanged (dual 1.85 vs 1.84 at k=0.5). Draw set f3a_splPDENL_v7_r25.
+After v3: SIM=malariasimulation_v3 DESIGN=design_v3.csv emulator_v2.R; SIM=... curves_v2.R f3a_splPDENL_v7_r25;
+SIM=... DRAWS=f3a_splPDENL_v7_r25 ratio_panel.R; render Fig 5 (sim_runs row v3 added, uncommitted).
+06:00 AWST (Nick back, approved pods): box had 1756/2080 of design_v3 (I misjudged its speed and briefly stopped it;
+resumed 05:59 from its state, tmux mint_v3, log malariasimulation_v3_resume.log). Pods (runpod_v2/pods.log, $0.96/h
+each): mint-v3-b pnc2hhs6f2exqh = design_v3full.csv burn_in_index 21-40 -> completes the FULL 2.5 y design in
+results/malariasimulation_v3; mint-v4-a vu44wgbxvdyigr, mint-v4-b nwtoxoxmcv1z6d = full 3.5 y design (design_v4.csv, 40
+EIRs) -> malariasimulation_v4. One watcher each (watch_v2.sh); fetch with s3.sh sync of
+s3://x48lck7qih/mint_v2/checks/mint_sim/results/malariasimulation_v3|v4/. Emulator for v3 then on DESIGN=design_v3full.csv.
+
+### RETENTION RESULTS (5 Dec ~08:30 AWST): full designs v3 (2.5 y) and v4 (3.5 y), 4160 runs each, emulator share RMSE
+0.0069 both. Median k* (%) PfPR 5/10/20/30/40/50/60: Tan 1.78 y (v2) 24/33/37/35/32/30/21; 2.5 y (v3, draws _r25)
+4/7/8/6/5/4/1; 3.5 y (v4, _r35) 0/0/0/0/0/0/0 (95% upper 30-73). Mechanism: longer retention weights older nets;
+pyrethroid hazard decays slowly (~6 y) while the chlorfenapyr advantage is gone by year 3 (PfPR 30%, k=0: e/e_d =
+0.56/0.71 at 1.78 y, 0.58/0.70 at 2.5 y, 0.60/0.71 at 3.5 y; ratio 1.27/1.20/1.18 vs break-even 1.206). Maps (% PAR):
+see chat 5 Dec. sim-curves 2fa1c64 (v3), next commit v4; epi-impact 2ee711b. Pods total ~$5.60, all deleted.
+DECIDED (Nick 08:40 AWST): MAIN Fig 5 = v3 (2.5 y), maps 10th/90th; v2 (1.78) and v4 (3.5) supplementary. Figure
+agent: main-file switch + tornado rebased on v3 (single + two-column 10/90) with a 'Net retention' item.
+NEW (Nick): feeding-success likelihood: agent extracting blood-fed counts per arm (dual_ai/feeding/) and adding an
+optional likelihood to joint_cond.stan: P(fed) = p0_trial * exp(-lambda_f H_a), shared hazards and trial effects,
+own scaling and overdispersion; fit on the box only, end to end without Nick.
+RESULT 10:14 AWST (dual_ai/feeding/NOTES.md): all arms extracted (arms_outcomes.csv: entering + hut-nights 274 arms,
+fed 270, exiting 258). Switches feed/deter/exitl/beh_split in joint_cond.stan (off = main exactly). Primary feedsplit
+(mortality+feeding+deterrence, chlorfenapyr scaled separately): lam_fed 1.17 (pyr/PBO part) vs 0.18 (chlorfenapyr);
+feeding obs/pred r 0.93. BUT mortality worse: pyrethroid-only 72 h deaths overpredicted (adjusted failure 4-6/6 seeds;
+0.05 failures 18 -> 24.5): behaviour pulls the shared pyrethroid hazard up. Exiting unusable (meaning differs by hut
+type). p0/c per experiment (89 blocks). Our dn0/rn0/sn0 at k=50% vs Churcher chain: much less repelling, much more
+feeding (pyr sn0 0.29 vs 0.08). Open for Nick: should behaviour move the mortality hazard; p0 by hut design; aged nets
+feed less than predicted.
+feedhz (feed 2: hazard-form baseline alpha_f[hut design] + own site/trial REs; exposure on insecticide term only) and
+feedhz2 (+ deter 2: entry rate site/trial/experiment REs), 12:01 AWST: hut-design feeding misfit fixed; all entry
+residuals pass; baseline untreated fed 0.52/0.31/0.17 (West/East/Ifakara). STILL: g(k) +25-30%, T_pyr 9.9, pyrethroid-only
+72 h deaths fail adjusted in 5-6/6 seeds; aged nets feed less than predicted; feeding PITs hump-shaped (BB too wide for
+many arms). Proposed next: power link on the feeding insecticide term (exp(-E lam H0^gamma_f)).
+feedpw2 (power link + rho_fed by hut design + deter 2; feedpw killed as superseded), 12:51 AWST: gamma 0.54 (0.44-0.65);
+mortality adjusted failures 0/0/1/0/2/2 (main 1/0/0/0/0/0); pyrethroid-only 72 h no longer fails adjusted (median p
+0.0027); aged pyr p 0.005; g(k) 0.11/0.21/0.61 vs main 0.11/0.18/0.49; T_pyr 10.2. Feeding: aged nets 0.05 only;
+Ifakara (17 arms) and 2 trials adjusted; PIT hump remains (too narrow tails). Entering passes. dn0/rn0/sn0 at k=50%
+West huts: pyr 0.21/0.44/0.35, dual 0.54/0.35/0.12 (Churcher chain 0.16/0.75/0.09, 0.41/0.58/0.01). Nick: no spline for
+the killing-feeding relation unless essential.
+DECISION (Nick, 5 Dec ~13:30 AWST): Ifakara huts MERGED into East African for the feeding baseline (alpha_f by hut design).
+WHY: all three Ifakara-hut trials (dual_w22, dual_w23, pbo_alou2026_Lupiro) are at ONE site, Lupiro (Tanzania), so the
+Ifakara hut-design effect was identified by a single site and confounded with the Lupiro site effect; the new-trial check
+redraws the site effect and so overpredicts feeding for 'a new Ifakara site' (untreated predicted 0.18 vs 0.04-0.14
+observed), and its KS test treats 17 arms of one site as independent. Lupiro's low feeding is now carried by its site and
+trial effects. (Mortality's hut-design handling is unchanged.) Runs: feedpw3 = feedpw2 + merge; feedpw3t = + heavy-tailed
+(Student-t) random effects throughout. Beta-binomial 'hump': no trend of PIT spread with n or hut-nights (no variance
+inflation by nights); the hump also appears in mortality and entering PITs.
+
+### malariasimulation calibration (5 Dec, dual_ai/malsim_calibration/NOTES.md): human parameters fitted (Griffin 2010/2014/
+2015) to age-prevalence/incidence/feeding data CONDITIONAL ON SITE EIR, with NO nets in the model; vector parameters
+from entomology (larval to adult catches); nets entered only transmission-intensity calibrations (site files) and RCT
+comparisons (no net-effect scaling fitted). Our EIR set pre-intervention (burn-in without nets) -> unaffected. Swapping
+in our feeding/repelling conflicts with no calibration; ratio of cases averted depends on absolute net effects
+(nonlinearity). Caveat wording drafted there. Cheaper check: R(P0) under both parameterisations (needs sims).
+
+### Fig 5 (simulations, second design) — ~/Dropbox/github/ir_cube_sim_curves (branch sim-curves) + mint_sim/
+- Setup (Nick agreed): one mass campaign to 60% use, cases over 3 y (3-y cycle KEPT; distribution_cycle/ research:
+  shorter cycles rare, trend to longer gaps), rnm 0.24, Tan et al. 2026 MITN logistic retention (half-life 1.78 y,
+  kappa 18.6, crop-weighted medians of run 08 country LLIN posteriors; net_age/loss_curve/), dn0 = net_params(m0)
+  (malariasimulation/Churcher convention, background in dn0: OUT of scope), PBO by UN M49 region (Eastern +
+  Southern Africa + Sudan -> phi_E; else phi), decay gamman per draw x net type x k fitted by WLS (age weights = Tan retention) to OUR
+  HUT KILLING above background, dn(t) - dn_bg (DECAY_FIT=net; draw set f3a_splPDENL_v7); the sim decays all of dn0
+  to 0. Nick 4 Dec late: the protection (dn + rn) refit was REVERTED: rn comes from Churcher's mapping, not our data;
+  it overstated dual-AI killing (hut m at k=50%, 3 y: 0.33 vs ours 0.24; killing fit 0.18; RMS killing fit 0.02-0.03
+  dual, 0.01 pyr). Prot outputs deleted. Repelling is malariasimulation's (rnm 0.24), out of our scope.
+- Design v2: 320 burn-ins x 12 nets over (m, log half-life); emulator te(log EIR, m, log gamman), held-out RMSE
+  0.026 (commits 9a879dc, 567e1c0 on epi-impact). Per-year emulator in dual_ai/fig5_v2/.
+- Results (killing fit; prot numbers superseded): k* 21-37% (PfPR 5-60%); being rerendered. Panel C draws-averaged (supp): dual >=75 82%, uncertain 15%. Main
+  figure: two maps at the 10th and 90th percentiles of the hut-model posterior of the break-even (resistance
+  uncertainty only). Tornado (emulator-only, supplement): 100% stacked bars of the five classes, ALL rows ranked by dual-AI >=75 share
+  (highest top), baseline in its place in that ranking (Nick).
+- IN PROGRESS (agent): Fig 5 layout A/B stacked left, C/D full height right, panel C legend EXACTLY as agreed,
+  NO map labels (scenarios in caption); tornado as 100% stacked bars of the five probability classes, baseline
+  middle row. Nick: change nothing else in Fig 5.
+- LATER (Nick: too many changes now): explanatory figure (no titles; x = bioassay SURVIVAL; one age plot, both net
+  types; continuous age needs monthly sim outputs (rerun ~$3.5) or interpolation — decide later).
+- Methods draft doc/supp_net_simulation_draft.md (agent-written) must be updated to the protection fit and checked
+  before showing Nick inline.
+- Adversarial review: dual_ai/review_bias/REVIEW.md. Out of scope (Nick): RCT calibration; background-in-dn0.
+- Language (Nick): never "better buy" or "favouring"; probabilities, "more cost-effective".
+
+### Other pending
+- Copy working-folder code (joint_cond.stan options era, prod_net, chf; drop pyr_form 4 and fix_chain; pit fixes;
+  fit_data.R; plot scripts) into the repo; code review; PR #76 update (show Nick the text first).
+- Data_v7 review by Nick (review page version 1796378652-cb71).
+
+## Earlier state (4 Dec 2026, 15:50 AWST) — superseded by CURRENT STATE above
+
+Chosen model (Nick, 4 Dec): share_v1/joint_cond.stan with
+- Dirichlet-multinomial counts (dm = 1): (d24, d72 - d24, n - d72) ~ DirMult(n; kappa [f m72, (1 - f) m72, 1 - m72]),
+  evaluated as BB(n, m72; rho_h) x BB(d72, f; 1 / (1 + kappa m72)); one-timepoint arms as the margins.
+- Spline pyrethroid hazard g(k) (pyr_form 5); PBO-restored phi_r (g(1) - g(k)) by region; chlorfenapyr eta_chl;
+  half-lives per chemical; ell_B; ell_D = 1 (dropped by Nick 4 Dec: p of the one borderline facet is within Monte
+  Carlo error, median 0.002 with and without ell_D over 6 seeds).
+- Era shifts (era_eff = 1): trials before 2015 (e_j = 1) get mu_x on log exposure and mu_f on logit 24 h share,
+  N(0, 1) priors; predictions at e = 0. Both clearly non-zero (~1.1, ~1.0): keep both.
+- Product effect on the whole net hazard (product_eff = 1, prod_net = 1): exp(nu_p), nu_p ~ N(0, sigma_nu^2),
+  sigma_nu ~ N+(0, 0.5). Net-type predictions: survey-weighted average over products of the proportion killed
+  (procurement/survey_product_weights.csv, DHS/MIS 2017-22 pooled; products not in huts draw nu). Per-product
+  durability: not estimable (aged arms only for IG2, Interceptor, Olyset Plus, PermaNet 3.0).
+- Current fit: f3a_splPDEN (data_v6): 0 adjusted test failures (facets 14 / 101 at 0.05; trends 1 / 12); 10 divergences.
+  PermaNet Dual high residuals = its 2 trials are high-exposure trials (all treated arms high), not a product effect.
+  Species (pit_species.R): no adjusted failures; funestus pyrethroid-only/PBO arms slightly overpredicted (11 trials,
+  East Africa/Cameroon). 24 h share by net type (pit_share_type.R): all pass.
+- Model doc updated (doc/supp_hut_trial_model.md, uncommitted): DM likelihood, era shifts, product effect, "pulse"
+  wording removed. ell_D wording waits for the trim decision.
+
+Running / next, in order (Nick, 4 Dec):
+1. Sampler agent (share_v1/sampler/, NOTES.md): reparameterisations / sampler settings for f3a_splPDEN, same model,
+   no prior changes without Nick. Cap ~2 h.
+2. PDF agent: Nick's 9 PDFs + all other downloaded PDFs consolidated into ~/Dropbox/github/ir_cube/data/raw/papers/
+   (gitignored, never commit; INDEX.csv); every review-page entry checked against full text with the agreed rules
+   (rule 2; N not printed -> missing then infer_sample_size(); conditioned-sample drop; Mosha 2008 / Nash 12 drop to
+   confirm); review page updated keeping all of Nick's marks; _v7 Stan data regenerated if data_v7 changes.
+3. Then fit f3a_splPDEN_v7 (data_v7: data_v6 + Nash 12 conditioned drop + 30 imputed N + 9 nearby exclusions +
+   PDF-check changes) with the sampler agent's recommendation; check all tests pass.
+4. DONE: ell_D dropped. CURRENT FIT = f3a_splPDENL_v7 (data_v7, reparameterised, adapt 0.8; 1 divergence; 0 adjusted
+   failures in Monte Carlo terms). Doc already describes ell_D = 1. NO split-year sensitivity run (Nick).
+4b. Net age for the map and the single ratio figure (green k-form figure stays at new nets): mean age / age density
+   of nets in use from Tan's MITN net-loss function under a 3-year cycle (agent; net_age/); fallback 1.5 y.
+5. Then: k-form comparison by marginal likelihood (PBO arms excluded); figures incl. Fig 5 with product weights;
+   supplement (product-effects table results/product_effects_<fit>.csv, era term, durability limits); copy working-
+   folder code (era_eff, prod_net, pit_hist era fix, plots) into the repo; code review; PR #76 update.
+Nick to review later: data_v7 changes on the review page (Nash trial 8 rows + koudou2011 changed after his marks).
+
+Literature (time_points/design_history/): REPORT.md (holding time 24 h throughout since 2005; hut design),
+HYPOTHESES.md (2015 shift; nothing convincing: resistance-intensity and manufacturing explanations weak, control
+mortality fell from 2017), RELATED_MODELS.md (no study does latent k + per-chemical hazards + products + DM 24/72 h;
+in progress: Denz et al. bioRxiv, Fairbanks et al., Martin 2026 new hut data).
+
+## The model (decided by Nick, 2 Dec) — SUPERSEDED by Current state
 
 Definition: `~/Dropbox/github/ir_cube_epi_impact/doc/supp_hut_trial_model.md` (branch epi-impact, untracked file,
 updated 2 Dec), "Insecticide hazards" section; code `joint_v5.stan` (header comment documents every option).
@@ -327,3 +689,85 @@ kept) apply to the data_v7 refits.
   more internally consistent and simpler; keep it in the running. f3a_splPM (exact marginal) killed: too slow (8.7x
   gradient). Started f3a_splPYD = f3a_splPY (pyrethroid fixed effect, alpha-cypermethrin reference) + dm, to separate the
   structural misfit from the error model.
+- 4 Dec ~13:30 AWST: f3a_splPY / f3a_splPYD (pyrethroid fixed effect): beta ~ 0, misfit unchanged. Fitted-trial PITs pass,
+  new-trial fail: misfit is between trials. Posterior trial effects cluster by era: exposure +0.66 before 2015 vs -0.18
+  from 2015 (p 1e-5), share +0.34 vs -0.16 (p 8e-4), background n.s.; not hut design; best split 2015 (2014 close;
+  era_split.R). Literature: holding time 24 h throughout since 2005 (design_history/REPORT.md); hypotheses agent running.
+  Started f3a_splPE (= f3a_splP + era_eff) and f3a_splPDE (= f3a_splPD + era_eff): mu_x on log exposure and mu_f on logit
+  share for trials before 2015, N(0, 1) priors; new-trial predictions at era 0. Nick: prune one of mu_x / mu_f later if
+  one is not needed.
+- 4 Dec ~13:45 AWST: era fits f3a_splPE / f3a_splPDE: 0 facet and 0 trend tests fail at the adjusted level (were 7/9 and
+  2/3); mu_x 1.13 / 1.16, mu_f 0.98 / 1.09. pit_hist: new trials now drawn within their own era (fixed). PermaNet Dual
+  (3 arms, 2 trials) all 5 residuals high (p 0.002). Nick: product effect is a property of the net -> multiplies the whole
+  net hazard H (prod_net = 1), started f3a_splPEN / f3a_splPDEN (= PE / PDE + prod_net). Same likelihood as on E; for
+  pyrethroid-only and PBO nets identical to before; dual-AI arms now include chlorfenapyr in the scaled hazard.
+- 4 Dec 14:40 AWST: f3a_splPEN / f3a_splPDEN (product effect on whole H) done: 0 adjusted fails (facets 19 / 14 at 0.05);
+  2 / 10 divergences. PermaNet Dual exp(nu) 1.04 / 1.05, residuals still all high (p 0.007 / 0.01); sigma_nu 0.16 / 0.21.
+  Net-type curves now survey-weighted over products (plot_net_types_cond.R; new products nu ~ N(0, sigma_nu^2));
+  product_effects.R -> results/product_effects_<fit>.csv for the supplement. Stack label "Pyrethroid, type difference".
+- 4 Dec 15:50 AWST: Nick chose the DM model (f3a_splPDEN form). Doc updated. Sampler agent, data_v7 fixes (nearby
+  exclusions in export; digitised N rows imputed; f3a_splPDEN_v7 made) done; PDF check agent running. See Current state.
+- 4 Dec 15:55 AWST: sampler agent (share_v1/sampler/NOTES.md): divergences all in the spline (c1_s ridge, few
+  populations near k = 0); slow ESS from site/trial SD pairs at single-trial sites. Adopted its recommended exact
+  reparameterisation (spline anchored at c_4; SD pairs as total variance + share; single-trial-site rotation; same
+  model and priors) into joint_cond.stan (old: logs/joint_cond_before_sampler.stan). Confirmation fits on data_v6
+  f3a_splPDEN at adapt_delta 0.95 and 0.8: jobs/box_rec95, box_rec80.
+- 4 Dec 16:25 AWST: reparameterised joint_cond.stan confirmed on data_v6 f3a_splPDEN: 0 divergences at adapt_delta 0.95
+  (27 min) and 0.8 (18 min, min ESS 949); posterior means match the old fit. Driver default now adapt_delta 0.8.
+  PDF full-text check done (bioassay_audit/fulltext_check_2026-12-04.csv; commit 0610032): Mosha drop confirmed; one
+  value change (Nash 24 del -> imputed 100/100); 11 items for Nick's decision (listed in chat 4 Dec ~16:10) before the
+  data_v7 fit.
+- 4 Dec 17:40 AWST: data_v7 fits (reparameterised, adapt 0.8): f3a_splPDEN_v7 3 divergences, 0 adjusted failures
+  (facets 19/102 at 0.05; trends 2/12), ell_D 0.93 (0.38-2.02), mu_x 1.11, mu_f 0.99; f3a_splPDENL_v7 (ell_D = 1):
+  1 divergence, 1 adjusted failure (dual-AI East African huts p 0.00058). ell_D decision for Nick. Figures: ratio now
+  hut scale with background (plot_ratio.R, y 0-6, no title for one fit); kform_panels_mock2.png (green, 24 h-only arms
+  as squares, spline = current model). Scripts read data_v7 tables for _v7 fits (fit_data.R).
+  Nick: map/ratio need average net age (green k-form figure stays at new nets). Net-age agent running
+  (net_age/: PMI durability monitoring attrition -> mean age under 3-year cycle; fallback 1.5 y).
+- 4 Dec 17:30 AWST: Nick dropped ell_D; current fit f3a_splPDENL_v7. Net age: use Tan's published MITN loss function.
+- 4 Dec 17:45 AWST: Nick keeps product effects. Ratio figure now averaged over net age (AGE=tan: Tan et al. 2026 MITN
+  loss, half-life 1.58 y, kappa 20, 3-y cycle, mean 0.99 y; net_age/), y 0-4; green k-form figure stays new nets.
+  k-form evidence launched on data_v7, current model (era, products, ell_D = 1), PBO arms excluded (temper_pbo = 0;
+  pod_ss_cond.R keeps 0 tempers and drops those arms from the ML): kf_spl_v7 (c1 ~ N(log 0.1, 1.5)), kf_pow_v7,
+  kf_lin_v7, kf_chu_v7 (new fix_chain option: Churcher chain fixed, psi0 0, psi1 0.81, gamma 0.42, a_C 0.22,
+  b_C 2.69 = ell_D). Pods kform_a / kform_b (logs/pods.txt), watcher b0g32jjpa.
+- 4 Dec ~19:00 AWST, Fig 5 re-simulation (Nick agreed): 60% campaign, 3-y cases window, rnm 0.24 kept; retention =
+  Tan MITN logistic curve, one Africa-wide curve = crop-weighted medians of run 08 country LLIN posteriors
+  (half-life 1.78 y = 649 d, kappa 18.6; net_age/loss_curve/; averaging curves rejected: Ethiopia anomaly, kappa ->
+  inf); decay gamman per net type x k x draw fitted to f(m(t)) - f(1 - e^-B) (net_age/decay/, DECAY_FIT=net), dn0 =
+  f(m0) incl. background (Churcher et al. 2024 convention; f = Sherrard-Smith Mosq-Net-Efficacy Part 5); PBO by UN
+  M49 region (Eastern + Sudan + Southern -> phi_E; Western + Middle -> phi), PBO no longer fully effective in Fig 5.
+  Design: 320 burn-ins x ~12 nets over (m, log half-life); emulator te(log EIR, m, log gamman). Agent running
+  (RunPod approved ~$5-8). Methods draft -> doc/supp_net_simulation_draft.md (show Nick inline).
+- 4 Dec 20:15 AWST: k-form evidence (PBO excluded): power -1438.0 (w 0.87), spline -1439.9 (0.13), linear -1444.6.
+  The kf_chu_v7 fixed-chain model (power approximation + product effects) is SUPERSEDED (Nick): Churcher et al.'s
+  model = their exact curves (P log-logistic a, b; D = inv_logit(alpha_1 + alpha_2 P); H = -log(1 - curve)), treated
+  arms with NO background (their curves are total hut mortality), untreated arms keep our background (option i), no
+  product effects, our observation model otherwise. joint_cond.stan option chf: 1 fixed at their medians (kf_cfix_v7),
+  2 estimated with their priors a ~ N+(0,2), b ~ half-Cauchy(0,1), alpha ~ N(0,10) (kf_cfree_v7). New-net killing
+  checked exact (1e-16). Both running on the box (tmux kf_cfix_v7, kf_cfree_v7). Dashed Churcher curves in figures
+  now without background (plot_ratio.R, plot_kform_panels.R).
+  Fig 5 re-sim: agent stopped by Nick 19:27; its pods mint_v2_a/b keep running (watchers per pod); emulator, curves,
+  Fig 5 and methods draft still to do after they finish. Nick: decide the plan BEFORE executing anything.
+- 4 Dec 20:35 AWST, Nick: POWER k form DROPPED (it was only a proxy for refitting Churcher's curve; the exact chf form
+  replaces it). Comparison set: spline = MAIN result (Fig 5 draws, f3a_splPDENL_v7), linear = simpler version,
+  Churcher fixed (kf_cfix_v7) and Churcher refit with their priors (kf_cfree_v7) = demonstration that our form is
+  better (how their curve is used, and how it was fitted). Power and fixed-chain approximation outputs deleted;
+  pyr_form 4 and fix_chain code to be dropped when the model moves to the repo. kform panels columns: spline,
+  linear, C-fixed, C-free, weights over these four.
+- 4 Dec ~22:00 AWST: Fig 5 v2 rendered (spline, own decays, Tan retention, PBO regions): panel C (draws) 0% dual-AI,
+  73% uncertain, 27% pyrethroid-only; k* 21-37%. Adversarial review (dual_ai/review_bias/REVIEW.md): no bug; result
+  hinges on (1) one gamman decaying the whole dual-AI net incl. rn (MINT convention -> 85% dual >=90), (2) weakly
+  identified T_pyr, (3) fails RCT check (7-20% vs ~45% fewer cases), e*, product. Nick: background-in-dn0 OUT of
+  scope; no hut refit for the tornado; main fig = two maps at 10th/90th pct of the hut-model break-even (resistance
+  uncertainty only), averaged map -> supp; explanatory figs = absolute effectiveness vs k and vs year since campaign;
+  tornado (emulator-only) in supp. Agents: fig5_v2 (maps, explanatory, tornado), distribution_cycle (research on
+  shorter campaign intervals before changing the 3-y window). Retention spread: Tan country posteriors (proposed).
+- 4 Dec late: Nick approved review point 1 fix: gamman fitted to the fraction of insecticidal PROTECTION remaining
+  (P = dn + rn above the no-insecticide P; decay.R DECAY_FIT=prot; draws f3a_splPDENL_v7_prot). dn-only fit superseded
+  and its outputs replaced. k* 54-83% (PfPR 5-60%). Fig 5 (sim-curves 5252dd8): pinned maps 10th pct dual >=90 95%,
+  90th pct dual >=75 48% / uncertain 40%; averaged (supp) dual >=75 82%. Explanatory fig (fig5_v2/explain.png) and
+  tornado (largest: prevalence, e*, biting). 3-y cycle kept (Nick; distribution_cycle/ research: shorter cycles rare).
+  Cone bioassay T_pyr 1.6 y (1.35-2.0) vs hut 6.4 y (cone_decay/): conflict; options (a) fix T_pyr at cone value and
+  check aged-arm residuals, (b) hut/cone half-life ratio, (c) report as limitation -> Nick to decide.
+  Churcher refit (kf_cfree_v7, params saved): their dual-AI curve goes flat (alpha_2 ~ -0.5) on our data.

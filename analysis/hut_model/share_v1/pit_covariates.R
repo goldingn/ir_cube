@@ -7,21 +7,25 @@
 # panel title; tinted panel) and for each level within it (tinted level, p above it), orange below 0.05, red below the
 # min-p threshold for a familywise error rate of 0.05 over all the figure's tests. Black points and bars: mean z with
 # mean +- 1.96 sd / sqrt(n).
-#   Rscript pit_covariates.R <fit>      writes figures/pit_covariates_<fit>.png, results/pit_tests_<fit>.csv
+#   Rscript pit_covariates.R <fit>      writes figures/pit_covariates_<fit><PIT_TAG>.png, results/pit_tests_<fit><PIT_TAG>.csv
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(patchwork)})
 D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "resid_tests.R"))
 fit <- commandArgs(TRUE)[1]
-arms <- read_csv(file.path(D, "joint_v4/data_v6/arms.csv"), show_col_types = FALSE)
-trials <- read_csv(file.path(D, "joint_v4/data_v6/trials.csv"), show_col_types = FALSE)
-hut_tab <- read_csv(file.path(SV_OUT, "results/hut_design_trials.csv"), show_col_types = FALSE)
-key <- read_csv(file.path(SV, "products/product_key.csv"), show_col_types = FALSE)
+source(file.path(HUT, "share_v1/fit_data.R")); fd <- fit_data(fit)
+arms <- read_csv(file.path(fd$dir, "arms.csv"), show_col_types = FALSE)
+trials <- read_csv(file.path(fd$dir, "trials.csv"), show_col_types = FALSE)
+hut_tab <- fd$hut
+key <- read_csv(fd$key, show_col_types = FALSE)
 k_fit <- readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws$k
 sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
 groups <- c("Untreated", "Pyrethroid-only", "PBO, West and Central", "PBO, East", "Dual-AI")
 quantities <- c("72 h deaths", "24 h deaths given 72 h", "24 h deaths (24 h-only arms)")
-x <- read_csv(file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")), show_col_types = FALSE) %>%
+# PIT_TAG (env, e.g. _s12): another Monte Carlo seed's residuals (pit_hist.R with SEED, in feeding/results); outputs tagged
+TAG <- Sys.getenv("PIT_TAG", "")
+pit_file <- if (TAG == "") file.path(SV_OUT, "results", paste0("pit_", fit, ".csv")) else file.path(HUT_OUT, "feeding", "results", paste0("pit_", fit, TAG, ".csv"))
+x <- read_csv(pit_file, show_col_types = FALSE) %>%
   filter(level == "New trial") %>%
   left_join(arms %>% mutate(a = row_number()) %>% select(arm = arm_id, a, trial, pyrethroid, age_years), by = "arm") %>%
   left_join(trials %>% select(trial, site, year), by = "trial") %>%
@@ -47,7 +51,7 @@ tests <- bind_rows(
             summarise(idx = list(r), .groups = "drop") %>% mutate(aspect = v))) %>%
   test_groups(x$pit)
 thr <- attr(tests, "threshold")
-write_csv(tests %>% select(aspect, type, g, n, p, fail), file.path(SV_OUT, "results", paste0("pit_tests_", fit, ".csv")))
+write_csv(tests %>% select(aspect, type, g, n, p, fail), file.path(SV_OUT, "results", paste0("pit_tests_", fit, TAG, ".csv")))
 pan <- filter(tests, aspect == "Arm group")
 strip_lab <- setNames(sprintf("%s\nn = %d, p = %s", pan$type, pan$n, fmt_p(pan$p)), as.character(pan$type))
 
@@ -62,6 +66,9 @@ band <- list(geom_hline(yintercept = 0, colour = grey(0.5)),
 panel_tint <- geom_rect(data = filter(pan, fail != "Passes"), aes(xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf, fill = fail),
                         alpha = 0.3, inherit.aes = FALSE, show.legend = FALSE)
 red_circles <- geom_point(aes(alpha = out), shape = 21, size = 2.6, colour = "red", fill = NA, stroke = 0.5)
+# HL (default PermaNet Dual): that product's residuals marked with a blue square
+HL <- Sys.getenv("HL", "PermaNet Dual"); x <- mutate(x, hl = product == HL)
+hl_sq <- function(pos = "identity") geom_point(aes(alpha = hl), position = pos, shape = 22, size = 3.4, colour = "#08519C", fill = NA, stroke = 0.7)
 jit <- position_jitter(width = 0.15, height = 0, seed = 1)   # same jitter for the points and their red circles
 scales_theme <- list(scale_colour_manual(values = cols, name = NULL, drop = FALSE),
                      scale_alpha_manual(values = c(`FALSE` = 0, `TRUE` = 1), guide = "none"),
@@ -75,7 +82,7 @@ cat_panel <- function(v) {
     geom_tile(data = filter(tv, fail != "Passes"), aes(g, 0, fill = fail), height = 6.8, width = 0.9, alpha = 0.6, inherit.aes = FALSE, show.legend = FALSE) +
     geom_text(data = filter(tv, fail != "Passes"), aes(g, 3.25, label = fmt_p(p)), size = 2, inherit.aes = FALSE) +
     band + geom_point(aes(colour = quantity), position = jit, size = 0.8, alpha = 0.7) +
-    geom_point(aes(alpha = out), position = jit, shape = 21, size = 2.6, colour = "red", fill = NA, stroke = 0.5) +
+    geom_point(aes(alpha = out), position = jit, shape = 21, size = 2.6, colour = "red", fill = NA, stroke = 0.5) + hl_sq(jit) +
     geom_pointrange(data = s, aes(g, m, ymin = m - 1.96 * se, ymax = m + 1.96 * se), colour = "black", size = 0.2,
                     linewidth = 0.4, inherit.aes = FALSE) +
     facet_wrap(~ type, nrow = 1, drop = FALSE, scales = "free_x", labeller = as_labeller(strip_lab)) +
@@ -84,7 +91,7 @@ cat_panel <- function(v) {
 num_panel <- function(v, lab, xlab) {
   xv <- filter(x, !is.na(.data[[v]]))
   ggplot(xv, aes(.data[[v]], z)) + panel_tint + band +
-    geom_point(aes(colour = quantity), size = 0.8, alpha = 0.7) + red_circles +
+    geom_point(aes(colour = quantity), size = 0.8, alpha = 0.7) + red_circles + hl_sq() +
     geom_smooth(aes(group = 1), method = "loess", span = 1, se = TRUE, colour = "black", linewidth = 0.5, formula = y ~ x) +
     facet_wrap(~ type, nrow = 1, drop = FALSE, labeller = as_labeller(strip_lab)) +
     scales_theme + labs(x = xlab, title = lab) + theme(axis.text.x = element_text(angle = 0, hjust = 0.5))
@@ -96,10 +103,10 @@ g <- (cat_panel("quantity") | cat_panel("pyrethroid")) /
   (cat_panel("reported") | cat_panel("hut")) +
   plot_layout(guides = "collect") +
   plot_annotation(caption = sprintf(paste("%d residuals; %d KS tests (arm groups: panel; levels: column). Orange: p < 0.05.",
-                                          "Red: p < %s, the min-p threshold for familywise error 0.05. Red circles: outside the central 95%%."),
-                                    nrow(x), nrow(tests), fmt_p(thr))) &
+                                          "Red: p < %s, the min-p threshold for familywise error 0.05. Red circles: outside the central 95%%. Blue squares: %s."),
+                                    nrow(x), nrow(tests), fmt_p(thr), HL)) &
   theme(legend.position = "bottom")
-ggsave(file.path(SV_OUT, "figures", paste0("pit_covariates_", fit, ".png")), g, width = 20, height = 22, dpi = 170, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0("pit_covariates_", fit, TAG, ".png")), g, width = 20, height = 22, dpi = 170, bg = "white")
 cat("min-p threshold", signif(thr, 3), "over", nrow(tests), "tests\n")
 options(width = 160)
 print(tests %>% filter(fail != "Passes") %>% select(aspect, type, g, n, p, fail) %>% mutate(p = signif(p, 2)) %>% arrange(p), n = 100)

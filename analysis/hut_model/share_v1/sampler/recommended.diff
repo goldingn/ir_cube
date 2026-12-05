@@ -1,0 +1,100 @@
+--- ../joint_cond.stan	2026-12-04 13:43:58.529489801 +0800
++++ models/recommended.stan	2026-12-04 15:52:29.332818371 +0800
+@@ -208,6 +208,11 @@
+   vector[NN] Dn = to_vector(N_n) - Xn;
+   vector[S] fa = to_vector(free_a);
+   vector[S] fb = to_vector(free_b);
++  // sampler: sites with a single trial, whose site and trial effects enter only as their sum
++  array[S] int nt_s = rep_array(0, S);
++  array[S] int j1_s = rep_array(0, S);
++  for (j in 1:T) { nt_s[site_t[j]] += 1; j1_s[site_t[j]] = j; }
++  int m_anc = min(4, NBS);                  // sampler: spline coefficient sampled directly (best identified in f3a_splPDEN)
+ }
+ parameters {
+   vector[R] mu;
+@@ -224,14 +229,14 @@
+   real<lower = 0> sigma_c;
+   vector[P] z_c;
+   real alpha;                               // log background cumulative hazard to 72 h (night + holding)
+-  real<lower = 0> sigma_0;
+-  vector[S] z_r0;
+-  real<lower = 0> sigma_eps0;
+-  vector[T] z_eps0;
+-  real<lower = 0> sigma_x;
+-  vector[S] z_rx;
+-  real<lower = 0> sigma_epsx;
+-  vector[T] z_epsx;
++  vector[S] z_r0_raw;
++  vector[T] z_eps0_raw;
++  vector[S] z_rx_raw;
++  vector[T] z_epsx_raw;
++  real<lower = 0> V_0;                      // sampler: sigma_0^2 + sigma_eps0^2
++  real<lower = 0, upper = 1> s_0;           // sampler: sigma_0^2 / V_0
++  real<lower = 0> V_x;                      // sampler: sigma_x^2 + sigma_epsx^2
++  real<lower = 0, upper = 1> s_x;           // sampler: sigma_x^2 / V_x
+   real<lower = 0> sigma_xi;                 // dual-AI arms
+   vector[K] z_xi;
+   real<lower = 0> eta0;                     // pyrethroid hazard of an unused net against a fully resistant population
+@@ -248,7 +253,7 @@
+   array[phi_region] real<lower = 0, upper = 1> phi_E;   // PBO share at East African sites
+   array[pyr_form == 3] real a_probit;       // log-hazard form: log pyrethroid hazard of an unused net at k = 50%
+   array[pyr_form == 3] real<lower = 0> b_probit;
+-  array[pyr_form == 5] real c1_s;            // spline: log pyrethroid hazard at k = 0
++  array[pyr_form == 5] real c_anc_s;         // sampler: spline coefficient m_anc, c1_s + tau_s sum(dz_s[1:(m_anc - 1)])
+   vector<lower = 0>[pyr_form == 5 ? NBS - 1 : 0] dz_s;   // spline: standardised increments
+   array[pyr_form == 5] real<lower = 0> tau_s;   // spline: scale of the increments (smoothness)
+   array[pyr_form == 4] real<lower = 0> gamma_k;  // power form: exponent on k   // log-hazard form: slope against Phi^-1(k)
+@@ -261,9 +266,36 @@
+   real<lower = 0, upper = 1> rho_h;
+ }
+ transformed parameters {
++  // sampler: two N+(0, 1) SDs as total variance V ~ Gamma(1, 1/2) and share s ~ Beta(1/2, 1/2) (sigma^2 ~ chi^2_1,
++  // gamma-Dirichlet identity: the same prior)
++  real sigma_0 = sqrt(V_0 * s_0);
++  real sigma_eps0 = sqrt(V_0 * (1 - s_0));
++  real sigma_x = sqrt(V_x * s_x);
++  real sigma_epsx = sqrt(V_x * (1 - s_x));
++  // sampler: at a single-trial site s with trial j, (z_s, z_j) is the rotation of the raw pair by the angle of
++  // (sigma_site, sigma_trial), so the first raw coordinate carries the identified sum, sigma_site z_s + sigma_trial z_j =
++  // sqrt(V) raw_s, and the second the unidentified split; a rotation (unit Jacobian, std normal kept): the same model
++  vector[S] z_r0 = z_r0_raw;
++  vector[T] z_eps0 = z_eps0_raw;
++  vector[S] z_rx = z_rx_raw;
++  vector[T] z_epsx = z_epsx_raw;
++  for (s in 1:S) {
++    if (nt_s[s] == 1) {
++      int j = j1_s[s];
++      z_r0[s] = sqrt(s_0) * z_r0_raw[s] + sqrt(1 - s_0) * z_eps0_raw[j];
++      z_eps0[j] = sqrt(1 - s_0) * z_r0_raw[s] - sqrt(s_0) * z_eps0_raw[j];
++      z_rx[s] = sqrt(s_x) * z_rx_raw[s] + sqrt(1 - s_x) * z_epsx_raw[j];
++      z_epsx[j] = sqrt(1 - s_x) * z_rx_raw[s] - sqrt(s_x) * z_epsx_raw[j];
++    }
++  }
+   real ell_D = ell_dual_free ? ell_D_p[1] : 1;
+   vector[pyr_form == 5 ? NBS : 0] c_spl;      // spline coefficients, non-decreasing
+-  if (pyr_form == 5) c_spl = c1_s[1] + append_row(0, cumulative_sum(tau_s[1] * dz_s));
++  // sampler shear (unit Jacobian, the same model): c1_s recovered from the anchor coefficient; its prior stays on c1_s
++  array[pyr_form == 5] real c1_s;            // spline: log pyrethroid hazard at k = 0
++  if (pyr_form == 5) {
++    c1_s[1] = c_anc_s[1] - (m_anc > 1 ? tau_s[1] * sum(dz_s[1:(m_anc - 1)]) : 0);
++    c_spl = c1_s[1] + append_row(0, cumulative_sum(tau_s[1] * dz_s));
++  }
+   vector[L] u_lat;                          // latent logit bioassay survival
+   vector[L] k;
+   vector[I] m;
+@@ -368,13 +400,11 @@
+   target += normal_lpdf(sigma_c | 0, 1) + log(2);
+   target += std_normal_lpdf(z_c);
+   target += normal_lpdf(alpha | -2.8, 1.5);
+-  target += normal_lpdf(sigma_0 | 0, 1) + log(2);
++  target += exponential_lpdf(V_0 | 0.5) + beta_lpdf(s_0 | 0.5, 0.5);
+   target += std_normal_lpdf(z_r0);
+-  target += normal_lpdf(sigma_eps0 | 0, 1) + log(2);
+   target += std_normal_lpdf(z_eps0);
+-  target += normal_lpdf(sigma_x | 0, 1) + log(2);
++  target += exponential_lpdf(V_x | 0.5) + beta_lpdf(s_x | 0.5, 0.5);
+   target += std_normal_lpdf(z_rx);
+-  target += normal_lpdf(sigma_epsx | 0, 1) + log(2);
+   target += std_normal_lpdf(z_epsx);
+   target += normal_lpdf(sigma_xi | 0, 1) + log(2);
+   target += std_normal_lpdf(z_xi);

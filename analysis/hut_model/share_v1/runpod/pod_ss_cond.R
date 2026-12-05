@@ -14,14 +14,18 @@ K <- num(2, 20L); warmup <- num(3, 500L); draws <- num(4, 600L); seed <- num(5, 
 mod <- stan_model("joint_cond.stan")
 d <- readRDS(file.path("data", paste0(name, ".rds")))
 powers <- (0:K / K)^3
+tv <- c("temper_pyr", "temper_pbo", "temper_dual", "temper_untr")
+llv <- c("ll_pyr", "ll_pbo", "ll_dual", "ll_untr")[unlist(d[tv]) > 0]
+cat("arm groups in the ML:", llv, "\n")
 dir.create("ml", showWarnings = FALSE)
 t0 <- Sys.time()
 steps <- do.call(rbind, lapply(seq_len(K), function(k) {
   t_k <- powers[k]
-  dk <- d; dk$temper_pyr <- dk$temper_pbo <- dk$temper_dual <- dk$temper_untr <- t_k
+  # a temper of 0 in the data (e.g. temper_pbo = 0: PBO arms excluded) stays 0, and those arms leave the ML
+  dk <- d; for (v in tv) dk[[v]] <- d[[v]] * t_k
   fit <- sampling(mod, data = dk, chains = 4, cores = 4, warmup = warmup, iter = warmup + draws, seed = seed + k,
                   control = list(adapt_delta = 0.95, max_treedepth = 12), refresh = 0)
-  ll_chains <- Reduce(`+`, lapply(c("ll_pyr", "ll_pbo", "ll_dual", "ll_untr"),
+  ll_chains <- Reduce(`+`, lapply(llv,
                                   function(v) rstan::extract(fit, pars = v, permuted = FALSE)[, , 1]))
   ll <- as.vector(ll_chains)
   ess <- rstan::ess_bulk(ll_chains)

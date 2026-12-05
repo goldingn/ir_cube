@@ -7,26 +7,32 @@
 # pyrethroid-only mortality over the draws covering it, shown where at least half do); (3) dual-AI and (4)
 # pyrethroid-only hut mortality against k. Posterior mean and pointwise 95% interval (2000 draws). 72 h background:
 # e^alpha (conditional-share fits), (1 + delta0) e^alpha (s4a_lin). Dashed: Churcher et al.'s chain at their medians
-# (joint_v4/churcher_scenario.csv), the nets' own killing put on the data's scale with each column's posterior-mean
-# background survival. Data in the main figure set's style C: unused arms with 72 h counts; points at the posterior
+# (joint_v4/churcher_scenario.csv), as they define them: hut mortality, no background added (Nick, 4 Dec 2026). Data in the main figure set's style C: unused arms with 72 h counts; points at the posterior
 # mean k of the arm's population (of the column's fit) with its 95% interval, vertical Jeffreys 95% interval of the raw
 # proportion, size by mosquitoes, open = population without own bioassays; data under the ribbon (alpha 0.7, fill
 # colour-matched to render the net colour at alpha 0.25 over white), mean line on top. Pairs: a trial's dual-AI arm
 # with its pyrethroid-only arms of the same pyrethroid (else all), pooled; row 1 at the dual-AI arm's k, vertical 95%
 # Monte Carlo interval of the ratio (independent Jeffreys Beta draws of both proportions, 10^4), row 2 with Jeffreys intervals on both axes from the pooled counts.
-#   Rscript plot_kform_panels.R      writes figures/kform_panels_mock.png
-source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+#   Rscript plot_kform_panels.R      writes figures/kform_panels_v7.png (columns: the four k-form evidence fits, data_v7, PBO arms excluded)
 suppressMessages({library(tidyverse); library(patchwork)})
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "pyr_hazard.R"))   # spline_basis()
-DATA <- file.path(D, "joint_v4/data_v6")
+source(file.path(SV, "fit_data.R")); fd <- fit_data("kf_spl_v7"); DATA <- fd$dir   # data_v7 (4 Dec: k-form evidence fits)
 ch <- read_csv(file.path(D, "joint_v4/churcher_scenario.csv"), show_col_types = FALSE)
-cols <- c(spline = "f3a_spl", power = "f3a_pow", linear = "s4a_lin")
-labels <- c(spline = "Spline\nw = xx%", power = "Power\nw = xx%", linear = "Linear (mock: older share model)\nw = xx%")
-dual_col <- "#AE017E"; pyr_col <- "#56B1F7"
+cols <- c(spline = "kf_spl_v7", linear = "kf_lin_v7", cfix = "kf_cfix_v7", cfree = "kf_cfree_v7")   # Nick 4 Dec: power dropped
+ev <- read_csv(file.path(SV_OUT, "results/kform_evidence_v7.csv"), show_col_types = FALSE)
+wlab <- function(f) { w <- ev$w[ev$model == f]; if (w < 0.001) "w < 0.1%" else sprintf("w = %s%%", trimws(formatC(100 * w, format = "fg", digits = 2))) }
+labels <- c(power = "Power", spline = "Spline", linear = "Linear", churcher = "Churcher et al.'s chain")
+labels <- setNames(paste0(labels, "\n", sapply(cols[names(labels)], wlab)), names(labels))
+# all rows in the muted green of the earlier scenario panels (joint_v4/plot_scenario_panels.R)
+green_line <- "#3D5A3A"; green_pale <- "#B7CDB0"
+dual_col <- green_line; pyr_col <- green_line
 a_top <- 0.7
 top_col <- function(cl) { t <- 0.75 + 0.25 * col2rgb(cl)[, 1] / 255; rgb(t(pmin(pmax((t - (1 - a_top)) / a_top, 0), 1))) }
-sd <- readRDS(file.path(SV_OUT, "runpod/data/f3a_spl.rds"))   # arm order and latents (identical in f3a_pow, s4a_lin)
+sd <- readRDS(file.path(SV_OUT, "runpod/data/kf_spl_v7.rds"))   # arm order and latents (identical in all four kf_*_v7)
+wts <- read_csv(file.path(D, "procurement/survey_product_weights.csv"), show_col_types = FALSE)
+pidx <- read_csv(fd$index, show_col_types = FALSE)
 k_grid <- seq(0.005, 1, by = 0.005); u_grid <- seq(0.005, 1, by = 0.005)
 
 # model curves and each fit's k draws
@@ -35,14 +41,26 @@ curves <- map_dfr(names(cols), function(m) {
   d <- readRDS(file.path(SV_OUT, "fits", paste0(cols[[m]], ".rds")))$draws
   d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
   fit_k[[m]] <<- d$k
+  sdf <- readRDS(file.path(SV_OUT, "runpod/data", paste0(cols[[m]], ".rds"))); set.seed(11)
   i <- round(seq(1, length(d$alpha), length.out = 2000))
   bg <- if (length(d$delta0)) (1 + d$delta0[i]) * exp(d$alpha[i]) else exp(d$alpha[i])
   s_bg[[m]] <<- mean(exp(-bg))
   hp <- switch(m, spline = exp(d$c_spl[i, ] %*% t(spline_basis(k_grid, ncol(d$c_spl)))),
                power = d$eta0[i] + d$eta1[i] * outer(as.vector(d$gamma_k)[i], k_grid, function(g, k) k^g),
-               linear = d$eta0[i] + outer(d$eta1[i], k_grid))
-  hd <- (if (length(d$ell_D)) d$ell_D[i] else 1) * hp + d$eta_chl[i]   # ell_D fixed at 1 where not a parameter
-  mp <- 1 - exp(-bg - hp); md <- 1 - exp(-bg - hd)
+               linear = d$eta0[i] + outer(d$eta1[i], k_grid),
+               churcher = matrix(sdf$chain_v[1] + sdf$chain_v[2] * k_grid^sdf$chain_v[3], length(i), length(k_grid), byrow = TRUE))
+  # fix_chain: dual-AI hazard b_C lambda_pyr + a_C (chain_v[5], chain_v[4]); else ell_D (1 where not a parameter) and eta_chl
+  hd <- if (isTRUE(sdf$fix_chain == 1)) sdf$chain_v[5] * hp + sdf$chain_v[4] else (if (length(d$ell_D)) d$ell_D[i] else 1) * hp + d$eta_chl[i]
+  # product effect (product_eff): survey-weighted average over each type's products (as plot_ratio.R); else nu = 0
+  nu_of <- function(type) {
+    w <- filter(wts, type == .env$type)
+    nu <- sapply(seq_len(nrow(w)), \(q) if (!isTRUE(sdf$product_eff == 1)) rep(0, length(i)) else if (w$in_huts[q])
+      as.vector(d$sigma_nu)[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]] else as.vector(d$sigma_nu)[i] * rnorm(length(i)))
+    list(nu = matrix(nu, nrow = length(i)), w = w$weight / sum(w$weight))
+  }
+  wk <- function(H, S, x) Reduce(`+`, lapply(seq_along(x$w), \(q) x$w[q] * -expm1(-(bg + H + expm1(x$nu[, q]) * S))))
+  S_dual <- if (isTRUE(sdf$prod_net == 1)) hd else (if (length(d$ell_D)) d$ell_D[i] else 1) * hp   # whole-net product effect
+  mp <- wk(hp, hp, nu_of("Pyrethroid-only")); md <- wk(hd, S_dual, nu_of("Dual-AI"))
   summ <- function(v, row) tibble(row = row, x = k_grid, mean = colMeans(v), lo = apply(v, 2, quantile, 0.025),
                                   hi = apply(v, 2, quantile, 0.975))
   md_u <- t(sapply(seq_along(i), function(j) approx(mp[j, ], md[j, ], xout = u_grid)$y))
@@ -54,7 +72,7 @@ curves <- map_dfr(names(cols), function(m) {
 # Churcher et al.'s chain at their medians, with each column's background
 churcher <- map_dfr(names(cols), function(m) {
   P <- 1 / (1 + (k_grid / ch$churcher_b)^(-ch$churcher_a))
-  m_P <- 1 - s_bg[[m]] * (1 - P); m_D <- 1 - s_bg[[m]] * (1 - plogis(ch$alpha_1 + ch$alpha_2 * P))
+  m_P <- P; m_D <- plogis(ch$alpha_1 + ch$alpha_2 * P)   # their curves as defined: no background added (Nick, 4 Dec)
   bind_rows(tibble(row = "ratio", x = k_grid, y = m_D / m_P), tibble(row = "paired", x = m_P, y = m_D),
             tibble(row = "dual", x = k_grid, y = m_D), tibble(row = "pyr", x = k_grid, y = m_P)) %>% mutate(model = m)
 })
@@ -63,12 +81,14 @@ churcher <- map_dfr(names(cols), function(m) {
 arms <- read_csv(file.path(DATA, "arms.csv"), show_col_types = FALSE)
 trials <- read_csv(file.path(DATA, "trials.csv"), show_col_types = FALSE)
 stopifnot(nrow(arms) == sd$A)
+# arms with 72 h counts use them; 24 h-only arms (squares) their 24 h counts, on the same axes (scales differ)
 new <- arms %>% mutate(lat = sd$lat_a, has_bio = lat %in% sd$lat_b) %>%
-  filter(age_years == 0, !is.na(d72), type %in% c("pyrethroid", "dual"))
-pairs <- new %>% filter(type == "dual") %>% select(trial, lat, has_bio, pyrethroid, n_d = n, d_d = d72) %>%
-  inner_join(new %>% filter(type == "pyrethroid") %>% select(trial, pyr = pyrethroid, n_p = n, d_p = d72),
-             by = "trial", relationship = "many-to-many") %>%
-  group_by(trial, lat, has_bio, pyrethroid, n_d, d_d) %>%
+  filter(age_years == 0, !is.na(d72) | !is.na(d24), type %in% c("pyrethroid", "dual")) %>%
+  mutate(tp = if_else(is.na(d72), "24 h only", "72 h"), dd = coalesce(d72, d24))
+pairs <- new %>% filter(type == "dual") %>% select(trial, lat, has_bio, tp, pyrethroid, n_d = n, d_d = dd) %>%
+  inner_join(new %>% filter(type == "pyrethroid") %>% select(trial, tp, pyr = pyrethroid, n_p = n, d_p = dd),
+             by = c("trial", "tp"), relationship = "many-to-many") %>%
+  group_by(trial, lat, has_bio, tp, pyrethroid, n_d, d_d) %>%
   filter(if (any(pyr == pyrethroid)) pyr == pyrethroid else TRUE) %>%
   summarise(n_p = sum(n_p), d_p = sum(d_p), .groups = "drop") %>% mutate(n = n_d + n_p)
 jlo <- function(x, n) qbeta(0.025, x + 0.5, n - x + 0.5); jhi <- function(x, n) qbeta(0.975, x + 0.5, n - x + 0.5)
@@ -82,16 +102,17 @@ points <- map_dfr(names(cols), function(m) {
   kd <- fit_k[[m]]; km <- colMeans(kd); klo <- apply(kd, 2, quantile, 0.025); khi <- apply(kd, 2, quantile, 0.975)
   bind_rows(
     pairs %>% transmute(row = "ratio", x = km[lat], xmin = klo[lat], xmax = khi[lat], y = (d_d / n_d) / (d_p / n_p),
-                        ymin = r_lo, ymax = r_hi, n, has_bio),
+                        ymin = r_lo, ymax = r_hi, n, has_bio, tp),
     pairs %>% transmute(row = "paired", x = d_p / n_p, xmin = jlo(d_p, n_p), xmax = jhi(d_p, n_p), y = d_d / n_d,
-                        ymin = jlo(d_d, n_d), ymax = jhi(d_d, n_d), n, has_bio),
-    new %>% filter(type == "dual") %>% transmute(row = "dual", x = km[lat], xmin = klo[lat], xmax = khi[lat], y = d72 / n,
-                                                 ymin = jlo(d72, n), ymax = jhi(d72, n), n, has_bio),
-    new %>% filter(type == "pyrethroid") %>% transmute(row = "pyr", x = km[lat], xmin = klo[lat], xmax = khi[lat], y = d72 / n,
-                                                       ymin = jlo(d72, n), ymax = jhi(d72, n), n, has_bio)) %>%
+                        ymin = jlo(d_d, n_d), ymax = jhi(d_d, n_d), n, has_bio, tp),
+    new %>% filter(type == "dual") %>% transmute(row = "dual", x = km[lat], xmin = klo[lat], xmax = khi[lat], y = dd / n,
+                                                 ymin = jlo(dd, n), ymax = jhi(dd, n), n, has_bio, tp),
+    new %>% filter(type == "pyrethroid") %>% transmute(row = "pyr", x = km[lat], xmin = klo[lat], xmax = khi[lat], y = dd / n,
+                                                       ymin = jlo(dd, n), ymax = jhi(dd, n), n, has_bio, tp)) %>%
+    mutate(sh = paste(tp, has_bio)) %>%
     mutate(model = m)
 })
-cat(nrow(pairs), "pairs;", sum(new$type == "dual"), "dual-AI arms;", sum(new$type == "pyrethroid"), "pyrethroid-only arms\n")
+print(count(pairs, tp)); print(count(new, type, tp))
 
 panel_row <- function(r, ylab, xlab, ylim, col, ref = NULL, top = FALSE) {
   lv <- function(x) mutate(x, model = factor(labels[model], levels = labels))
@@ -100,13 +121,14 @@ panel_row <- function(r, ylab, xlab, ylim, col, ref = NULL, top = FALSE) {
     geom_linerange(data = pt, aes(y = y, xmin = xmin, xmax = xmax), colour = grey(0.8), linewidth = 0.25, inherit.aes = FALSE) +
     geom_linerange(data = filter(pt, !is.na(ymin)), aes(x = x, ymin = ymin, ymax = ymax), colour = grey(0.8), linewidth = 0.25,
                    inherit.aes = FALSE) +
-    geom_point(data = pt, aes(x, y, size = n, shape = has_bio), colour = grey(0.6), fill = "white", stroke = 0.4,
+    geom_point(data = pt, aes(x, y, size = n, shape = sh), colour = grey(0.6), fill = "white", stroke = 0.4,
                inherit.aes = FALSE) +
-    geom_ribbon(aes(ymin = lo, ymax = hi), fill = top_col(col), alpha = a_top) +
+    geom_ribbon(aes(ymin = lo, ymax = hi), fill = green_pale, alpha = 0.6) +
     geom_line(data = chl, aes(x, y), linetype = "42", colour = grey(0.25), linewidth = 0.5) +
     geom_line(aes(y = mean), colour = col, linewidth = 0.7) +
     facet_wrap(~ model, nrow = 1) +
-    scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
+    scale_shape_manual(values = c(`72 h TRUE` = 16, `72 h FALSE` = 21, `24 h only TRUE` = 15, `24 h only FALSE` = 22),
+                       breaks = c("72 h TRUE", "24 h only TRUE"), labels = c("72 h", "24 h only"), name = NULL) +
     scale_size_area(max_size = 3, name = "Mosquitoes", breaks = c(250, 1000, 4000), limits = c(0, max(points$n))) +
     scale_x_continuous(labels = scales::percent, breaks = c(0, 0.5, 1)) +
     coord_cartesian(xlim = c(0, 1), ylim = ylim, expand = FALSE) +
@@ -124,8 +146,8 @@ fig <- panel_row("ratio", "Relative killing effect\n(dual-AI / pyrethroid-only)"
   (panel_row("dual", "Dual-AI hut mortality", "Bioassay mortality", c(0, 1), dual_col) + pct_y) /
   (panel_row("pyr", "Pyrethroid-only hut mortality", "Bioassay mortality", c(0, 1), pyr_col) + pct_y) +
   plot_layout(guides = "collect") +
-  plot_annotation(caption = "Dashed: Churcher et al.'s chain at their medians (its posterior weight goes in the caption).") &
+  plot_annotation(caption = "Dashed: Churcher et al.'s published curves at their medians (no background added). w: posterior model probability (equal prior weights).") &
   theme(legend.position = "bottom")
-ggsave(file.path(SV_OUT, "figures", "kform_panels_mock.png"), fig, width = 8.6, height = 11.5, dpi = 220, bg = "white")
+ggsave(file.path(SV_OUT, "figures", "kform_panels_v7.png"), fig, width = 11, height = 11.5, dpi = 220, bg = "white")
 cat("background survival by column:", paste(names(s_bg), round(unlist(s_bg), 3)), "\n")
 cat("ratio points above 6:", sum(points$row == "ratio" & points$model == "spline" & points$y > 6, na.rm = TRUE), "\n")

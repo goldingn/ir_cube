@@ -1,0 +1,13 @@
+f <- readRDS("../fits/f3a_splPDEN.rds"); dr <- f$draws; v <- function(x) as.matrix(x); n <- function(x) as.numeric(x)
+d <- readRDS("../runpod/data/f3a_splPDEN.rds"); e1 <- d$era_t == 1
+zf <- v(dr$z_f) * n(dr$sigma_f); fE <- rowMeans(zf[, e1]); fL <- rowMeans(zf[, !e1])
+bf <- v(dr$beta_f); bfm <- rowMeans(bf)
+cat("r(beta_f mean, f late mean)", cor(bfm, fL), " r(beta_f[k], fL)", round(cor(bf, fL), 2), "\n")
+cat("r(mu_f, fE)", cor(n(dr$mu_f), fE), " r(mu_f, fE - fL)", cor(n(dr$mu_f), fE - fL), " r(mu_f, beta mean)", cor(n(dr$mu_f), bfm), "\n")
+zx <- v(dr$z_epsx) * n(dr$sigma_epsx); xE <- rowMeans(zx[, e1]); xL <- rowMeans(zx[, !e1])
+xs <- rowMeans(v(dr$z_rx)) * n(dr$sigma_x)
+cat("r(mu_x, xE)", cor(n(dr$mu_x), xE), " r(mu_x, xE - xL)", cor(n(dr$mu_x), xE - xL), " r(mu_x, xs)", cor(n(dr$mu_x), xs), "\n")
+lvl <- cbind(c1 = n(dr$c1_s), leta = log(n(dr$eta_chl)), lellB = log(n(dr$ell_B)), lellD = log(n(dr$ell_D)), xL = xL, xs = xs, xE = xE, mu_x = n(dr$mu_x))
+print(round(cor(lvl), 2))
+r0 <- rowMeans(v(dr$z_r0)) * n(dr$sigma_0); e0 <- rowMeans(v(dr$z_eps0)) * n(dr$sigma_eps0)
+cat("r(alpha, site bg)", cor(n(dr$alpha), r0), " r(alpha, trial bg)", cor(n(dr$alpha), e0), "r(alpha, site+trial)", cor(n(dr$alpha), r0 + e0), "\n")

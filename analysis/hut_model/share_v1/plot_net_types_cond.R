@@ -28,7 +28,7 @@
 #   3 Dec 2026): no data and no background; three columns, pyrethroid-only, pyrethroid-PBO, dual-AI, all deltamethrin
 #   nets (pyrethroid and PBO-restored hazards times exp(delta)), PBO at East African sites (phi_E). Top row: proportion
 #   killed by the net by 72 h, 1 - exp(-hazard), posterior mean and 95% interval; bottom row: posterior means of the
-#   killing hazards, stacked (top to bottom: PBO, extra pyrethroid, pyrethroid, chlorfenapyr), proportion killed on the
+#   killing hazards, stacked (top to bottom: PBO, pyrethroid type difference [the (ell - 1) part of the pyrethroid hazard of a PBO or dual-AI net, ell_B or ell_D: a difference in the pyrethroid's effect in that net type (concentration, bioavailability, design), not extra chemical], pyrethroid, chlorfenapyr), proportion killed on the
 #   right-hand axis. Dotted: the non-deltamethrin net's posterior mean (top) and top of its hazard stack (bottom), for
 #   PBO non-deltamethrin at West and Central African sites (phi). delta from the fit (delta_k), else the value in the
 #   environment variable DELTA (default 0: no deltamethrin effect, dotted on solid).
@@ -40,7 +40,7 @@ suppressMessages(library(patchwork))
 # curves stop at k = 95%
 SV <- file.path(HUT, "share_v1")
 source(file.path(SV, "pyr_hazard.R"))   # spline_basis()
-fits <- c(f3a_log = "f3a_log", f3a_pow = "f3a_pow", f3a_spl = "f3a_spl", f3a_splT = "f3a_splT", f3a_splP = "f3a_splP", f3a_splPD = "f3a_splPD", f3a_splPY = "f3a_splPY", f3a_splPM = "f3a_splPM", f3a_splPYD = "f3a_splPYD")
+fits <- c(f3a_log = "f3a_log", f3a_pow = "f3a_pow", f3a_spl = "f3a_spl", f3a_splT = "f3a_splT", f3a_splP = "f3a_splP", f3a_splPD = "f3a_splPD", f3a_splPY = "f3a_splPY", f3a_splPM = "f3a_splPM", f3a_splPYD = "f3a_splPYD", f3a_splPE = "f3a_splPE", f3a_splPDE = "f3a_splPDE", f3a_splPEN = "f3a_splPEN", f3a_splPDEN = "f3a_splPDEN", f3a_splPDEN_v7 = "f3a_splPDEN_v7", f3a_splPDENL_v7 = "f3a_splPDENL_v7")
 # environment HUT=1: the fit_* figures only, points shaped by hut design (results/hut_design_trials.csv; filled: own
 # bioassay, open: none), written as fit_hut_<fit>.png
 HUT_FIG <- Sys.getenv("HUT") == "1"   # (HUT is the code root, paths.R)
@@ -55,21 +55,33 @@ PITFLAG <- Sys.getenv("PITFLAG") == "1"
 # 24 h-only arms and 24 h deaths given 72 h of arms with both; 72 h and age rows, 72 h deaths. Untreated arms (no curve)
 # are not shown. Curves at delta = 0 and nu = 0.
 RESID <- Sys.getenv("RESID") == "1"
+# data version: data_v7 when the fits asked for are _v7 fits (fit_data.R), else data_v6; one version per run
+source(file.path(SV, "fit_data.R"))
+V7 <- length(commandArgs(TRUE)) > 0 && all(grepl("_v7(_tnet|_feed[a-z0-9]*)?$", commandArgs(TRUE)))
+stopifnot(!length(commandArgs(TRUE)) || V7 || !any(grepl("_v7(_tnet|_feed[a-z0-9]*)?$", commandArgs(TRUE))))
+fd <- fit_data(if (V7) commandArgs(TRUE)[1] else "f3a_splP")
+# HL (default PermaNet Dual): that product's arms marked with a blue square on the fit figures
+HL <- Sys.getenv("HL", "PermaNet Dual")
+hl_arms <- read_csv(fd$key, show_col_types = FALSE) %>% filter(product == HL) %>% pull(arm_id)
 source(file.path(SV, "resid_tests.R"))
 hut_lv <- c("West African", "East African", "Ifakara", "Not known")
-hut_tab <- read_csv(file.path(SV_OUT, "results/hut_design_trials.csv"), show_col_types = FALSE)
+hut_tab <- fd$hut
 hut_of <- function(tr) factor(coalesce(hut_tab$hut_design[match(tr, hut_tab$trial)], "Not known"), hut_lv)
 hut_shapes <- c(`West African.TRUE` = 16, `West African.FALSE` = 1, `East African.TRUE` = 17, `East African.FALSE` = 2,
                 `Ifakara.TRUE` = 15, `Ifakara.FALSE` = 0, `Not known.TRUE` = 4, `Not known.FALSE` = 4)
 # argument: fits to draw (default all)
-if (length(commandArgs(TRUE))) fits <- fits[commandArgs(TRUE)]
-use_data_of_fit("x_d6")   # data_v6, as the share_v1 fits
-sd <- readRDS(file.path(SV_OUT, "runpod/data/f3a_log.rds"))   # arm order and latent indices (identical in f3a_pow)
-stopifnot(identical(sd$lat_a, readRDS(file.path(SV_OUT, "runpod/data/f3a_pow.rds"))$lat_a))
+if (length(commandArgs(TRUE))) fits <- setNames(commandArgs(TRUE), commandArgs(TRUE))
+if (V7) {   # data_v7: arm order and latent indices from the fit's own Stan data
+  DATA <- fd$dir; sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(commandArgs(TRUE)[1], ".rds")))
+} else {
+  use_data_of_fit("x_d6")   # data_v6, as the share_v1 fits
+  sd <- readRDS(file.path(SV_OUT, "runpod/data/f3a_log.rds"))   # arm order and latent indices (identical in f3a_pow)
+  stopifnot(identical(sd$lat_a, readRDS(file.path(SV_OUT, "runpod/data/f3a_pow.rds"))$lat_a))
+}
 nets <- c(pyrethroid = "Pyrethroid-only", pbo_west = "PBO, West and Central", pbo_east = "PBO, East",
           dual = "Dual-AI")
 net_cols <- setNames(c("#56B1F7", "#8279BE", "#8279BE", "#AE017E"), nets)
-part_cols <- c(Pyrethroid = "#56B1F7", `Extra pyrethroid` = "#B9DDFB", PBO = "#8279BE", Chlorfenapyr = "#AE017E")
+part_cols <- c(Pyrethroid = "#56B1F7", `Pyrethroid, type difference` = "#B9DDFB", PBO = "#8279BE", Chlorfenapyr = "#AE017E")
 k_grid <- seq(0, 1, by = 0.01); t_grid <- seq(0, 3, by = 0.05)
 k_behaviour <- 0.5
 
@@ -109,6 +121,24 @@ k_age <- median(age_arms$k, na.rm = TRUE)
 age_points <- age_arms %>% mutate(hut = hut_of(trial)) %>% group_by(trial, product, net, hut, dm, x = age_years) %>%
   summarise(dd = sum(d72), m = sum(d72) / sum(n), n = sum(n), has_bio = !all(is.na(k)), .groups = "drop")
 
+# Survey product weights (procurement/survey_product_weights.csv: product shares within each net type, DHS/MIS 2017-22
+# pooled). A net type's curves are the weighted average over its products of the proportion killed, each product's net
+# hazard H with the part S its effect scales multiplied by exp(nu_p): H + (exp(nu_p) - 1) S (S = H with prod_net = 1;
+# without prod_net, the pyrethroid and PBO-restored hazards). Products not in the hut data get a new draw nu ~ N(0,
+# sigma_nu^2). Fits without a product effect: nu = 0, the type's curve. The stacked hazards are scaled by the effective
+# multiplier -log(1 - weighted proportion killed by the net) / H, per draw.
+wts <- read_csv(file.path(SV, "../procurement/survey_product_weights.csv"), show_col_types = FALSE) %>%
+  filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
+  mutate(tk = c(`Pyrethroid-only` = "pyr", PBO = "pbo", `Dual-AI` = "dual")[type])
+pidx <- read_csv(fd$index, show_col_types = FALSE)
+stopifnot(all(wts$product[wts$in_huts] %in% pidx$product))
+W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
+# weighted proportion killed, background B: sum_p w_p (1 - exp(-B - H - (exp(nu_p) - 1) S))
+wkill <- function(draw, B, H, S, tk) {
+  nu <- NU[[tk]]; w <- W[[tk]]; out <- 0
+  for (q in seq_along(w)) out <- out + w[q] * (1 - exp(-B - H - expm1(nu[draw, q]) * S))
+  out
+}
 # hazards, and the proportion killed with (hut_*) and without (net_*) background mortality
 # dm: deltamethrin nets, pyrethroid and PBO-restored hazards times exp(delta)
 hazards <- function(p, k, t, dm = FALSE) {
@@ -118,8 +148,16 @@ hazards <- function(p, k, t, dm = FALSE) {
            PBO_east = f * phi_E * pbo_k(draw, k, lam) * 2^(-t / T_PBO), Chlorfenapyr = eta_chl * 2^(-t / T_chl),
            H_pyrethroid = Pyrethroid, H_pbo_west = ell_B * Pyrethroid + PBO_west,
            H_pbo_east = ell_B * Pyrethroid + PBO_east, H_dual = ell_D * Pyrethroid + Chlorfenapyr,
-           across(starts_with("H_"), ~ 1 - exp(-.x), .names = "net_{str_remove(.col, '^H_')}"),
-           across(starts_with("H_"), ~ 1 - exp(-Background - .x), .names = "hut_{str_remove(.col, '^H_')}"),
+           S_dual = if (whole) H_dual else ell_D * Pyrethroid,
+           net_pyrethroid = wkill(draw, 0, H_pyrethroid, H_pyrethroid, "pyr"),
+           net_pbo_west = wkill(draw, 0, H_pbo_west, H_pbo_west, "pbo"), net_pbo_east = wkill(draw, 0, H_pbo_east, H_pbo_east, "pbo"),
+           net_dual = wkill(draw, 0, H_dual, S_dual, "dual"),
+           hut_pyrethroid = wkill(draw, Background, H_pyrethroid, H_pyrethroid, "pyr"),
+           hut_pbo_west = wkill(draw, Background, H_pbo_west, H_pbo_west, "pbo"),
+           hut_pbo_east = wkill(draw, Background, H_pbo_east, H_pbo_east, "pbo"),
+           hut_dual = wkill(draw, Background, H_dual, S_dual, "dual"),
+           m_pyr = -log1p(-net_pyrethroid) / H_pyrethroid, m_pbo_west = -log1p(-net_pbo_west) / H_pbo_west,
+           m_pbo_east = -log1p(-net_pbo_east) / H_pbo_east, m_dual = -log1p(-net_dual) / H_dual,
            hut24_pyrethroid = plogis(beta_pyr + gamma_pyr * t) * hut_pyrethroid,
            hut24_pbo_west = plogis(beta_pbo + gamma_pbo * t) * hut_pbo_west,
            hut24_pbo_east = plogis(beta_pbo + gamma_pbo * t) * hut_pbo_east,
@@ -167,6 +205,8 @@ fit_row <- function(s, points, x_scale, h = 72, join = FALSE, tests = NULL) {
     (if (HUT_FIG) scale_shape_manual(values = hut_shapes, limits = names(hut_shapes), breaks = paste0(hut_lv, ".TRUE"), labels = hut_lv, name = NULL,
                                  drop = FALSE) else
       scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none")) +
+    (if ("arm_id" %in% names(points)) geom_point(data = filter(points, arm_id %in% hl_arms), aes(y = m), shape = 22, size = 4.8,
+                                                  colour = "#08519C", fill = NA, stroke = 0.7)) +
     (if ("flag" %in% names(points)) geom_point(data = filter(points, flag), aes(y = m), shape = 21, size = 4.2,
                                                 colour = "red", fill = NA, stroke = 0.7)) +
     curve_layers(top = TRUE) + x_scale + y_pct(paste0("Hut mortality, ", h, " h")) +
@@ -225,7 +265,7 @@ save_fig <- function(plot, name, height = 5.2, columns = 4) {
 }
 
 for (fit in names(fits)) {
-  pyr_form <- c(f3a_log = 3L, f3a_pow = 4L, f3a_spl = 5L, f3a_splT = 5L, f3a_splP = 5L, f3a_splPD = 5L, f3a_splPY = 5L, f3a_splPM = 5L, f3a_splPYD = 5L)[[fit]]
+  pyr_form <- c(f3a_log = 3L, f3a_pow = 4L, f3a_spl = 5L, f3a_splT = 5L, f3a_splP = 5L, f3a_splPD = 5L, f3a_splPY = 5L, f3a_splPM = 5L, f3a_splPYD = 5L, f3a_splPE = 5L, f3a_splPDE = 5L, f3a_splPEN = 5L, f3a_splPDEN = 5L, f3a_splPDEN_v7 = 5L, f3a_splPDENL_v7 = 5L, f3a_splPDENL_v7_tnet = 5L, f3a_splPDENL_v7_feed = 5L, f3a_splPDENL_v7_feedsplit = 5L, f3a_splPDENL_v7_feedonly = 5L, f3a_splPDENL_v7_feedexit = 5L, f3a_splPDENL_v7_feedhz = 5L, f3a_splPDENL_v7_feedhz2 = 5L, f3a_splPDENL_v7_feedpw = 5L, f3a_splPDENL_v7_feedpw2 = 5L, f3a_splPDENL_v7_feedpw3 = 5L, f3a_splPDENL_v7_feedpw3t = 5L, f3a_splPDENL_v7_feedpw3nn = 5L, f3a_splPDENL_v7_feedpw3d = 5L, f3a_splPDENL_v7_feedpw3r = 5L, f3a_splPDENL_v7_feedpw3ro = 5L, f3a_splPDENL_v7_feedro = 5L)[[fit]]
   drop_pbo <- FALSE
   new_all <- new_arm_table(drop_pbo)
   k_grid <- if (pyr_form == 3) seq(0, 0.99, by = 0.01) else seq(0, 1, by = 0.01)
@@ -258,6 +298,13 @@ for (fit in names(fits)) {
               T_pyr = d$T_half[i, 1], T_PBO = d$T_half[i, 2], T_chl = d$T_half[i, 3],
               delta = if (is.null(d$delta_k)) rep(as.numeric(Sys.getenv("DELTA", "0")), length(i)) else as.vector(d$delta_k)[i])
   L72 <- d$L72[i, ]; lf <- d$lf[i, ]   # arms' fitted 72 h hazard and logit share, all effects (popdev figure)
+  # product effects per draw for each net type's survey products (columns in the order of W)
+  sdf <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fits[[fit]], ".rds")))
+  nu_on <- isTRUE(sdf$product_eff == 1); whole <- isTRUE(sdf$prod_net == 1)
+  set.seed(11)
+  NU <- map(split(wts, wts$tk), \(w) do.call(cbind, lapply(seq_len(nrow(w)), \(q)
+    if (!nu_on) rep(0, length(i)) else if (w$in_huts[q]) d$sigma_nu[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]]
+    else d$sigma_nu[i] * (if (is.null(d$nu_re)) rnorm(length(i)) else rt(length(i), df = as.vector(d$nu_re)[i])))))
   rm(d); invisible(gc())
   h_k <- hazards(p, k_grid, 0); h_age <- hazards(p, k_age, t_grid); h_t <- hazards(p, k_behaviour, t_grid)
 
@@ -329,9 +376,9 @@ for (fit in names(fits)) {
   cols3 <- c(`Pyrethroid-only` = "#56B1F7", `Pyrethroid-PBO` = "#8279BE", `Dual-AI` = "#AE017E")
   three <- function(h, x) {
     h %>% mutate(x = {{ x }}, f = exp(delta),
-                 main_pyr = f * Pyrethroid, weak_pyr = Pyrethroid,
-                 main_pbo = f * (ell_B * Pyrethroid + PBO_east), weak_pbo = ell_B * Pyrethroid + PBO_west,
-                 main_dual = f * ell_D * Pyrethroid + Chlorfenapyr, weak_dual = ell_D * Pyrethroid + Chlorfenapyr)
+                 main_pyr = m_pyr * f * Pyrethroid, weak_pyr = m_pyr * Pyrethroid,
+                 main_pbo = m_pbo_east * f * (ell_B * Pyrethroid + PBO_east), weak_pbo = m_pbo_west * (ell_B * Pyrethroid + PBO_west),
+                 main_dual = m_dual * (f * ell_D * Pyrethroid + Chlorfenapyr), weak_dual = m_dual * (ell_D * Pyrethroid + Chlorfenapyr))
   }
   lab3 <- function(n) factor(c(pyr = "Pyrethroid-only", pbo = "Pyrethroid-PBO", dual = "Dual-AI")[n], names(cols3))
   killed3 <- function(h3) {
@@ -349,15 +396,17 @@ for (fit in names(fits)) {
   }
   stack3 <- function(h3) {
     s <- h3 %>% group_by(x) %>%
-      summarise(pyr.Pyrethroid = mean(f * Pyrethroid),
-                pbo.Pyrethroid = mean(f * Pyrethroid), `pbo.Extra pyrethroid` = mean(f * (ell_B - 1) * Pyrethroid),
-                pbo.PBO = mean(f * PBO_east),
-                dual.Pyrethroid = mean(f * ell_D * Pyrethroid), dual.Chlorfenapyr = mean(Chlorfenapyr), .groups = "drop") %>%
+      summarise(pyr.Pyrethroid = mean(m_pyr * f * Pyrethroid),
+                pbo.Pyrethroid = mean(m_pbo_east * f * Pyrethroid), `pbo.Pyrethroid, type difference` = mean(m_pbo_east * f * (ell_B - 1) * Pyrethroid),
+                pbo.PBO = mean(m_pbo_east * f * PBO_east),
+                dual.Pyrethroid = mean(m_dual * f * pmin(ell_D, 1) * Pyrethroid),
+                `dual.Pyrethroid, type difference` = mean(m_dual * f * pmax(ell_D - 1, 0) * Pyrethroid),
+                dual.Chlorfenapyr = mean(m_dual * Chlorfenapyr), .groups = "drop") %>%
       pivot_longer(-x, names_to = c("net", "part"), names_sep = "\\.", values_to = "hazard") %>%
-      mutate(net = lab3(net), part = factor(part, c("PBO", "Extra pyrethroid", "Pyrethroid", "Chlorfenapyr")))
+      mutate(net = lab3(net), part = factor(part, c("PBO", "Pyrethroid, type difference", "Pyrethroid", "Chlorfenapyr")))
     w <- h3 %>% group_by(x) %>% summarise(pyr = mean(weak_pyr), pbo = mean(weak_pbo), dual = mean(weak_dual), .groups = "drop") %>%
       pivot_longer(-x, names_to = "net", values_to = "H") %>% mutate(net = lab3(net))
-    stopifnot(mean(h3$ell_B) >= 1, mean(h3$ell_D) <= 1 + 1e-9)
+    stopifnot(mean(h3$ell_B) >= 1)
     hm <- max(s %>% group_by(net, x) %>% summarise(H = sum(hazard), .groups = "drop") %>% pull(H), w$H)
     hmx <- if (hm < 2.2) 2.2 else if (hm < 4) 4 else ceiling(hm * 1.05)
     ggplot(s, aes(x, hazard, fill = part)) + geom_area(colour = NA) +
