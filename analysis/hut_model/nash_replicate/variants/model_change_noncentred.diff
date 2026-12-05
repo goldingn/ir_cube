@@ -1,0 +1,78 @@
+--- v2_loglogistic_betabinomial.stan	2026-11-30 12:47:01.798416342 +0800
++++ v2nc_loglogistic_betabinomial_noncentred.stan	2026-11-30 12:57:29.411913937 +0800
+@@ -1,4 +1,4 @@
+-// A1 Log-logistic Model + beta-binomial bioassay
++// A1 Log-logistic Model + beta-binomial bioassay; hut residual non-centred
+ 
+ functions{
+   real log_logistic(real x, real b, real a){
+@@ -24,7 +24,7 @@
+ 
+ parameters{
+   array[S] real<lower=0, upper=1> theta_b;
+-  array[S] real theta_h_logit;
++  vector[S] z_h; // standardised hut residual (non-centred)
+   real<lower=0> b;
+   real<lower=0> a;
+   real<lower=0> sigma;
+@@ -36,8 +36,11 @@
+ 
+ transformed parameters{
+  array[S] real theta_h_bar_logit;
++ array[S] real theta_h_logit;
+  for(i in 1:S)
+   theta_h_bar_logit[i] = logit(log_logistic(theta_b[i], b, a));
++ for(i in 1:S)
++  theta_h_logit[i] = theta_h_bar_logit[i] + sigma * z_h[i]; // = N(theta_h_bar_logit, sigma)
+ }
+ 
+ model{
+@@ -54,8 +57,7 @@
+   
+   // Prior for hut survival
+   sigma ~ normal(0, 2);
+-  for(i in 1:S)
+-    theta_h_logit[i] ~ normal(theta_h_bar_logit[i], sigma);
++  z_h ~ std_normal(); // theta_h_logit ~ normal(theta_h_bar_logit, sigma)
+     
+   // Priors for random effects
+   r_b ~ normal(0, sigma_b);
+--- v4_logistic_betabinomial.stan	2026-11-30 12:47:01.800416290 +0800
++++ v4nc_logistic_betabinomial_noncentred.stan	2026-11-30 12:57:29.411913937 +0800
+@@ -1,4 +1,4 @@
+-// A1 Logistic Model (Nash Supplementary file 5 form) + beta-binomial bioassay
++// A1 Logistic Model (Nash Supplementary file 5 form) + beta-binomial bioassay; hut residual non-centred
+ 
+ functions{
+   real logistic(real x, real b, real a){
+@@ -24,7 +24,7 @@
+ 
+ parameters{
+   array[S] real<lower=0, upper=1> theta_b;
+-  array[S] real theta_h_logit;
++  vector[S] z_h; // standardised hut residual (non-centred)
+   real<lower=0> b;
+   real a;
+   real<lower=0> sigma;
+@@ -36,8 +36,11 @@
+ 
+ transformed parameters{
+  array[S] real theta_h_bar_logit;
++ array[S] real theta_h_logit;
+  for(i in 1:S)
+   theta_h_bar_logit[i] = logit(logistic(theta_b[i], b, a));
++ for(i in 1:S)
++  theta_h_logit[i] = theta_h_bar_logit[i] + sigma * z_h[i]; // = N(theta_h_bar_logit, sigma)
+ }
+ 
+ model{
+@@ -54,8 +57,7 @@
+   
+   // Prior for hut survival
+   sigma ~ normal(0, 2);
+-  for(i in 1:S)
+-    theta_h_logit[i] ~ normal(theta_h_bar_logit[i], sigma);
++  z_h ~ std_normal(); // theta_h_logit ~ normal(theta_h_bar_logit, sigma)
+     
+   // Priors for random effects
+   r_b ~ normal(0, sigma_b);

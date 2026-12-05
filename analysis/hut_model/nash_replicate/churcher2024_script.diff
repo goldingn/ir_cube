@@ -1,0 +1,18 @@
+--- "Part 1 log logistic fit.R.orig"	2026-11-30 12:00:00.038834881 +0800
++++ "R code/Part 1 log logistic fit.R"	2026-11-30 12:00:00.040834831 +0800
+@@ -67,13 +67,13 @@
+ # }
+ surv_upp = surv = 1 - (1/(1+((1-x)/base$b[2625])^(-base$a[2625])))
+ surv_low = surv = 1 - (1/(1+((1-x)/base$b[3995])^(-base$a[3995])))
+-polygon(c(x,rev(x)),c(surv_low,rev(surv_upp)),col=adegenet::transp("yellow",0.4),border=NA)
++polygon(c(x,rev(x)),c(surv_low,rev(surv_upp)),col=grDevices::adjustcolor("yellow", alpha.f = 0.4),border=NA)
+ 
+ 
+ 
+ 
+ points(c((mt$Bioassay_N_tested - mt$Bioassay_N_dead)/mt$Bioassay_N_tested),
+-       c((mt$N_total - mt$N_dead)/mt$N_total),col=adegenet::transp("orange",0.7),pch=19,
++       c((mt$N_total - mt$N_dead)/mt$N_total),col=grDevices::adjustcolor("orange", alpha.f = 0.7),pch=19,
+        cex = c(log(50*(mt$N_total/max(mt$N_total))+1)))
+ 
+ ## saveRDS(stan_base,"stan model outputs/log_logistic_fit.RDS")

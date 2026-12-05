@@ -1,0 +1,11 @@
+model{
+ ##the relationship between assay mortality and hut trial mortality (Figure 2A)
+ for(mr in 1:n_study){my_rand[mr]~dnorm(0,tau)} ##Random effects
+ for (a in 1:n_convert) {assay_dead[a]~dbin(ap[a],assay_N[a])
+hut_dead[a]~dbin(bp[a],hut_N[a])
+af[a]<-k[6]+k[7]*(ap[a]-0.5)+my_rand[assay_study[a]]
+logit(bp[a])<-af[a]
+ap[a]~dunif(0,1)}
+ tau<-k[9]
+ ##Priors
+k[6]~dnorm(0,1.0E-6) k[7]~dnorm(0,1.0E-6) k[9]~dnorm(0,1.0E-6)}

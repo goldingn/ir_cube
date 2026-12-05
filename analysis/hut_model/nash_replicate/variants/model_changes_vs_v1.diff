@@ -1,0 +1,122 @@
+--- v1_loglogistic_binomial.stan	2026-11-30 12:46:52.676651318 +0800
++++ v2_loglogistic_betabinomial.stan	2026-11-30 12:47:01.798416342 +0800
+@@ -1,4 +1,4 @@
+-// A1 Log-logistic Model
++// A1 Log-logistic Model + beta-binomial bioassay
+ 
+ functions{
+   real log_logistic(real x, real b, real a){
+@@ -19,6 +19,7 @@
+   
+   int S_test;
+   vector[S_test] theta_b_test;
++  vector<lower=0, upper=1>[S] rho_b; // fixed beta-binomial ICC of the bioassay, by insecticide
+ }
+ 
+ parameters{
+@@ -41,7 +42,8 @@
+ 
+ model{
+   // Likelihood for bioassay
+-  X_b ~ binomial_logit(N_b, to_vector(logit(theta_b)) + r_b[site]);
++  X_b ~ beta_binomial(N_b, inv_logit(to_vector(logit(theta_b)) + r_b[site]) .* (1 ./ rho_b - 1),
++                     (1 - inv_logit(to_vector(logit(theta_b)) + r_b[site])) .* (1 ./ rho_b - 1));
+   
+   // Likelihood for huts
+   X_h ~ binomial_logit(N_h, to_vector(theta_h_logit) + r_h[site]);
+--- v1_loglogistic_binomial.stan	2026-11-30 12:46:52.676651318 +0800
++++ v3_logistic_binomial.stan	2026-11-30 12:47:01.795416419 +0800
+@@ -1,8 +1,8 @@
+-// A1 Log-logistic Model
++// A1 Logistic Model (Nash Supplementary file 5 form)
+ 
+ functions{
+-  real log_logistic(real x, real b, real a){
+-    return(1-(1 / (1 + ((1 - x) / b)^(-a))));
++  real logistic(real x, real b, real a){
++    return(1-(1 / (1 + exp(-((1 - x) - a) * b))));
+   }
+ }
+ 
+@@ -25,7 +25,7 @@
+   array[S] real<lower=0, upper=1> theta_b;
+   array[S] real theta_h_logit;
+   real<lower=0> b;
+-  real<lower=0> a;
++  real a;
+   real<lower=0> sigma;
+   vector[nsite] r_b;
+   vector[nsite] r_h;
+@@ -36,7 +36,7 @@
+ transformed parameters{
+  array[S] real theta_h_bar_logit;
+  for(i in 1:S)
+-  theta_h_bar_logit[i] = logit(log_logistic(theta_b[i], b, a));
++  theta_h_bar_logit[i] = logit(logistic(theta_b[i], b, a));
+ }
+ 
+ model{
+@@ -66,7 +66,7 @@
+   vector[S_test] theta_h_test;
+   vector[S] logLikelihood;
+   for(i in 1:S_test)
+-    theta_h_test[i] = log_logistic(theta_b_test[i], b, a);
++    theta_h_test[i] = logistic(theta_b_test[i], b, a);
+   for(i in 1:S)
+     logLikelihood[i] = binomial_logit_lpmf(X_b[i]|N_b[i], logit(theta_b[i]) + r_b[site[i]]) + binomial_logit_lpmf(X_h[i]|N_h[i], theta_h_logit[i] + r_h[site[i]]);
+ 
+--- v1_loglogistic_binomial.stan	2026-11-30 12:46:52.676651318 +0800
++++ v4_logistic_betabinomial.stan	2026-11-30 12:47:01.800416290 +0800
+@@ -1,8 +1,8 @@
+-// A1 Log-logistic Model
++// A1 Logistic Model (Nash Supplementary file 5 form) + beta-binomial bioassay
+ 
+ functions{
+-  real log_logistic(real x, real b, real a){
+-    return(1-(1 / (1 + ((1 - x) / b)^(-a))));
++  real logistic(real x, real b, real a){
++    return(1-(1 / (1 + exp(-((1 - x) - a) * b))));
+   }
+ }
+ 
+@@ -19,13 +19,14 @@
+   
+   int S_test;
+   vector[S_test] theta_b_test;
++  vector<lower=0, upper=1>[S] rho_b; // fixed beta-binomial ICC of the bioassay, by insecticide
+ }
+ 
+ parameters{
+   array[S] real<lower=0, upper=1> theta_b;
+   array[S] real theta_h_logit;
+   real<lower=0> b;
+-  real<lower=0> a;
++  real a;
+   real<lower=0> sigma;
+   vector[nsite] r_b;
+   vector[nsite] r_h;
+@@ -36,12 +37,13 @@
+ transformed parameters{
+  array[S] real theta_h_bar_logit;
+  for(i in 1:S)
+-  theta_h_bar_logit[i] = logit(log_logistic(theta_b[i], b, a));
++  theta_h_bar_logit[i] = logit(logistic(theta_b[i], b, a));
+ }
+ 
+ model{
+   // Likelihood for bioassay
+-  X_b ~ binomial_logit(N_b, to_vector(logit(theta_b)) + r_b[site]);
++  X_b ~ beta_binomial(N_b, inv_logit(to_vector(logit(theta_b)) + r_b[site]) .* (1 ./ rho_b - 1),
++                     (1 - inv_logit(to_vector(logit(theta_b)) + r_b[site])) .* (1 ./ rho_b - 1));
+   
+   // Likelihood for huts
+   X_h ~ binomial_logit(N_h, to_vector(theta_h_logit) + r_h[site]);
+@@ -66,7 +68,7 @@
+   vector[S_test] theta_h_test;
+   vector[S] logLikelihood;
+   for(i in 1:S_test)
+-    theta_h_test[i] = log_logistic(theta_b_test[i], b, a);
++    theta_h_test[i] = logistic(theta_b_test[i], b, a);
+   for(i in 1:S)
+     logLikelihood[i] = binomial_logit_lpmf(X_b[i]|N_b[i], logit(theta_b[i]) + r_b[site[i]]) + binomial_logit_lpmf(X_h[i]|N_h[i], theta_h_logit[i] + r_h[site[i]]);
+ 

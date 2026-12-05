@@ -1,0 +1,11 @@
+1c1
+< // A1 Log-logistic Model + beta-binomial bioassay; hut residual non-centred
+---
+> // A1 Log-logistic Model + beta-binomial bioassay and hut counts; hut residual non-centred
+22a23
+>   vector<lower=0, upper=1>[S] rho_h; // fixed beta-binomial ICC of the hut counts: half the bioassay's
+52c53,54
+<   X_h ~ binomial_logit(N_h, to_vector(theta_h_logit) + r_h[site]);
+---
+>   X_h ~ beta_binomial(N_h, inv_logit(to_vector(theta_h_logit) + r_h[site]) .* (1 ./ rho_h - 1),
+>                      (1 - inv_logit(to_vector(theta_h_logit) + r_h[site])) .* (1 ./ rho_h - 1));

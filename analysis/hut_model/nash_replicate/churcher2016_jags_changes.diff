@@ -1,0 +1,27 @@
+--- /tmp/claude-1000/-home-nick-Dropbox-github-ir-cube/3758563e-5d26-42fd-a78a-181608595268/scratchpad/nash_replicate/churcher2016_openbugs_fig2_model_as_distributed.bug	2026-11-30 12:05:24.001618946 +0800
++++ /tmp/claude-1000/-home-nick-Dropbox-github-ir-cube/3758563e-5d26-42fd-a78a-181608595268/scratchpad/nash_replicate/churcher2016_M1_jags_model.bug	2026-11-30 12:05:24.004618870 +0800
+@@ -1,15 +1,4 @@
+ model{
+-##the relationship between bioassay mortality with and without PBO for different mosquito species (Figure 2B)
+- for(mrs in 1:n_assays){ my_assay_rand[mrs]~dnorm(0,tauA)} ##Random effects
+- for(v in 1:n_points) {c_dead[v]~dbin(hp[v],c_n[v])
+-pbo_dead[v]~dbin(gp[v],pbo_n[v])
+-     my_funG[v]<-k[1]+(k[2]*(hp[v]-0.5))/(1+(hp[v]-0.5)*k[3])
+-my_funF[v]<-k[4]+(k[5]*(hp[v]-0.5))
+-my_fun[v]<-step(-abs(species[v]-2))*my_funF[v]+step(-abs(species[v]-1))*my_funG[v]
+-logit(mf[v])<-my_fun[v]+my_assay_rand[assays[v]]
+-gp[v]<-max(0,min(mf[v],1))
+-hp[v]~dunif(0,1)}
+- 
+  ##the relationship between assay mortality and hut trial mortality (Figure 2A)
+  for(mr in 1:n_study){my_rand[mr]~dnorm(0,tau)} ##Random effects
+  for (a in 1:n_convert) {assay_dead[a]~dbin(ap[a],assay_N[a])
+@@ -17,6 +6,6 @@
+ af[a]<-k[6]+k[7]*(ap[a]-0.5)+my_rand[assay_study[a]]
+ logit(bp[a])<-af[a]
+ ap[a]~dunif(0,1)}
+- tauA<-k[8]  tau<-k[9]
++ tau<-k[9]
+  ##Priors
+-k[1] ~dnorm(0,0) k[2] ~dnorm(0,0) k[3]~dnorm(0,0) k[4]~dnorm(0,0) k[5]~dnorm(0,0) k[6]~dnorm(0,0) k[7]~dnorm(0,0) k[8]~dnorm(0,0) k[9]~dnorm(0,0)}
++k[6]~dnorm(0,1.0E-6) k[7]~dnorm(0,1.0E-6) k[9]~dnorm(0,1.0E-6)}

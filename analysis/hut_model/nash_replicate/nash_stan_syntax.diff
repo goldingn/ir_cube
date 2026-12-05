@@ -1,0 +1,83 @@
+--- "mmc4/crpvbd_100047_Supplementary file 4 A1 Log-logistic Model EDIT 2_mmc4.stan"	2021-08-18 02:01:16.000000000 +0800
++++ nash_A1_loglogistic.stan	2026-11-30 12:03:23.761677599 +0800
+@@ -8,22 +8,22 @@
+ 
+ data{
+   int S;
+-  int N_b[S]; // Number in bioassay
+-  int N_h[S]; // Number in hut trial
+-  int X_b[S]; // Number alive in bioassay
+-  int X_h[S]; // Number alive in hut trial
++  array[S] int N_b; // Number in bioassay
++  array[S] int N_h; // Number in hut trial
++  array[S] int X_b; // Number alive in bioassay
++  array[S] int X_h; // Number alive in hut trial
+   
+   // Random effects
+   int nsite; 
+-  int site[S]; 
++  array[S] int site; 
+   
+   int S_test;
+   vector[S_test] theta_b_test;
+ }
+ 
+ parameters{
+-  real<lower=0, upper=1> theta_b[S];
+-  real theta_h_logit[S];
++  array[S] real<lower=0, upper=1> theta_b;
++  array[S] real theta_h_logit;
+   real<lower=0> b;
+   real<lower=0> a;
+   real<lower=0> sigma;
+@@ -34,7 +34,7 @@
+ }
+ 
+ transformed parameters{
+- real theta_h_bar_logit[S];
++ array[S] real theta_h_bar_logit;
+  for(i in 1:S)
+   theta_h_bar_logit[i] = logit(log_logistic(theta_b[i], b, a));
+ }
+--- "mmc5/crpvbd_100047_Supplementary file 5 A1 Logistic Model EDIT 2_mmc5.stan"	2021-08-18 02:01:16.000000000 +0800
++++ nash_A1_logistic.stan	2026-11-30 12:03:23.764677522 +0800
+@@ -8,14 +8,14 @@
+ 
+ data{
+   int S;
+-  int N_b[S]; // Number in bioassay
+-  int N_h[S]; // Number in hut trial
+-  int X_b[S]; // Number alive in bioassay
+-  int X_h[S]; // Number alive in hut trial
++  array[S] int N_b; // Number in bioassay
++  array[S] int N_h; // Number in hut trial
++  array[S] int X_b; // Number alive in bioassay
++  array[S] int X_h; // Number alive in hut trial
+   
+   // Random effects
+   int nsite;
+-  int site[S];
++  array[S] int site;
+  
+   int S_test;
+   vector[S_test] theta_b_test;
+@@ -23,8 +23,8 @@
+ }
+ 
+ parameters{
+-  real<lower=0, upper=1> theta_b[S];
+-  real theta_h_logit[S];
++  array[S] real<lower=0, upper=1> theta_b;
++  array[S] real theta_h_logit;
+   real<lower=0> b;
+   real a;
+   real<lower=0> sigma;
+@@ -35,7 +35,7 @@
+ }
+ 
+ transformed parameters{
+- real theta_h_bar_logit[S];
++ array[S] real theta_h_bar_logit;
+  for(i in 1:S)
+   theta_h_bar_logit[i] = logit(logistic(theta_b[i], b, a));
+ }
