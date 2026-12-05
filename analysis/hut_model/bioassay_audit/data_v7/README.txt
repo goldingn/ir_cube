@@ -137,3 +137,50 @@ Nick's decision, a quote and its location; build_audit.py applies them after the
     the trial year is not changed: evidence with Nick). No values or flags change, so no changes.csv row.
 Products: share_v1/products/product_key.R now reads this folder's arms.csv; LifeNet appended as product 21
 (product_index.csv); procurement/survey_product_weights.R maps the survey's Lifenet brand to it.
+
+## Resistance markers (5 Dec 2026)
+markers.csv: frequencies of genetic markers of insecticide resistance reported in the papers behind data_v7. CONTEXT DATA
+ONLY: no fit reads it, and no other data_v7 file changed. Built by ../build_markers.py (all values typed there with their
+quotes; PDFs in ../../review_artifact/pdf/). The rows are also on the review page (ids = marker_id).
+Rule: record every allele frequency a paper reports from its own genotyping of a field population at a data_v7 trial
+site, in random samples and in samples selected by an exposure or outcome; record how the sample was selected
+(sample_selection) and, for selected samples, the exposure and its totals so the population frequency can be reweighted
+later. Not recorded: values a paper cites from other studies (listed in the report, not here); laboratory colonies and
+laboratory hybrid crosses (Tchouakui 2023 NKOL/KIS, Oruni 2026 FANG x Mayuge, Djokotagne 2025 FANG x Mibellon/Mayuge);
+gene expression (qPCR) and synergist tests; localities that are not trial sites. Where the same hut mosquitoes are split
+several ways (alive/dead, fed/unfed, room/veranda), only the alive/dead split is recorded (Menze 2020, Tchouakui 2023).
+sample_selection values:
+  random_larvae         larvae collected at the site and reared, not exposed or not selected
+  random_adult          adults not selected by exposure or outcome: indoor-resting or other field collections, an
+                        untreated-hut collection with live and dead together, F1 of such adults
+  bioassay_unsplit      subsample of mosquitoes that went through bioassays, alive and dead together (proportions not
+                        stated); exposure does not change genotype, selection on outcome would
+  bioassay_alive        survivors of a bioassay (WHO tube, bottle or cone); exposure = insecticide and concentration or net
+  bioassay_dead         killed in a bioassay
+  hut_alive             collected alive in a hut arm (arm_id where the arm is in arms.csv; untreated arms flagged)
+  hut_dead              collected dead in a hut arm
+  hut_unsplit_treated   from a treated-net hut, not split by outcome (none found)
+  hut_pooled_arms       hut collections pooled over arms, treated and untreated, live and dead (Sanou 2026 Table 2)
+  offspring_selected    offspring of selected mosquitoes (none found)
+  other                 anything else, with a note (none used)
+Columns: marker_id (GM-<paper>-<k>, stable); paper_id; paper_trials (trials the paper is linked to on the review page);
+site (as trials.csv); site_trials (all trials.csv trials at that site); collection_year (as printed, with the paper's own
+caveats); species (as printed; molecular form noted); marker_class (target_site, metabolic); marker (Vgsc L1014F = L995F in
+An. gambiae numbering, Vgsc L1014S, Vgsc N1575Y, Ace-1 G119S, Ace-1 N485I (An. funestus), Rdl A296S, GSTe2 L119F, CYP6P9a,
+CYP6P9b, CYP9K1 G454A, 4.3kb SV, 6.5kb SV); allele (the resistant allele); freq (resistant allele frequency: proportion of
+alleles, 0-1; NA where only a bound is printed); freq_printed (as printed, % or proportion); freq_how (printed,
+from_genotype_counts = (2 RR + RS) / (2 n), from_genotype_percent = RR% + RS%/2 with the % printed in a figure,
+read_from_figure = the same from bar heights read to about 2 percentage points); n_genotyped (mosquitoes genotyped, count;
+NA if not printed, never imputed); genotypes (counts, or % where marked); sample_selection (above); sample_type;
+exposure (insecticide, concentration, test; or hut arm); arm_id (arms.csv id if the arm is in data_v7); outcome_group;
+exposure_n_total, exposure_n_dead (mosquitoes in the exposure the genotyped ones were drawn from: tested/collected and
+dead, counts; NA if not printed); exposure_pct_dead_printed (% mortality of that exposure, where only % is printed);
+exposure_totals_source (where those are printed; 'same test as' a data_v7 bioassay where it is the same test);
+in_pooled_row (for split rows that are also pooled in a random_adult row: that row's id; do not add both); flags
+(read_from_figure, N_not_printed, sampling_unclear, bound_only, untreated_arm, fed_unfed_balanced = genotyped hut sample
+drawn with equal numbers fed and unfed, pooled_from_split_rows); location; quote (exact text or table/figure cells); note.
+COUNTS: 220 rows from 12 papers; random samples 81 rows (random_adult 77, random_larvae 4) from 5 papers (Toe 2018,
+Ngufor 2014a untreated hut pooled, Menze 2018, Djokotagne 2025, Oruni 2024); selected samples 139 rows (hut_alive 43,
+hut_dead 47, bioassay_alive 12, bioassay_dead 11, bioassay_unsplit 20, hut_pooled_arms 6); 78 selected rows (Ngufor 2014a,
+Ngufor 2014b, Menze 2020 hut) have both exposure totals printed. Sites: Mayuge 64, Tiassale 42, VDK 36, Mibellon 26, Elende
+25, Tengrela 13, Tiefora 9, Kolokope 2, Malanville, Pitoa, New Bussa 1 each.
