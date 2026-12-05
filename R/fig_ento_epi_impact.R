@@ -503,7 +503,11 @@ sim_runs <- tribble(
   # the third design (5 Dec): net retention from durability cohorts (half-life
   # 2.5 y, kappa 20; design_v3.R), decay fitted with those retention weights
   "malariasimulation_v3", "f3a_splPDENL_v7_r25",
-  "curves_f3a_splPDENL_v7_r25.rds", "sim_malariasimulation_v3", TRUE
+  "curves_f3a_splPDENL_v7_r25.rds", "sim_malariasimulation_v3", TRUE,
+  # the fourth design: the upper end of the cohort retention range (half-life
+  # 3.5 y, kappa 20)
+  "malariasimulation_v4", "f3a_splPDENL_v7_r35",
+  "curves_f3a_splPDENL_v7_r35.rds", "sim_malariasimulation_v4", TRUE
 )
 # the quantiles of the hut-model posterior at which the main figure's maps pin
 # the break-even difference: the 10th and 90th percentiles, or others given as
