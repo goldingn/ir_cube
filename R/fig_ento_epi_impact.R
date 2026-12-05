@@ -1,7 +1,12 @@
 # Plot the decline (2000-2025 and projected 2025-2030) in the effectiveness of
 # pyrethroid-only ITNs across Africa due to IR, its cost to the effective
 # coverage of the nets in use, and where pyrethroid-only or dual-AI nets are
-# the better buy (#75). Effectiveness e(k) is the share of a pyrethroid-only
+# more cost-effective (#75). The paper's Fig. 5 (figures/epi_impact.png) is
+# the main figure under the third simulation design
+# (sim_malariasimulation_v3: net retention half-life 2.5 y, kappa 20), its
+# maps pinned at the 10th and 90th percentiles of the hut model; the
+# second (v2, retention half-life 1.78 y) and fourth (v4, 3.5 y) designs are
+# supplementary sensitivity renders. Effectiveness e(k) is the share of a pyrethroid-only
 # net's clinical cases averted that it keeps against resistance, from the MINT
 # simulations of Churcher et al. 2024 (R/net_effectiveness.R), for a place of
 # known prevalence but unknown mosquito biting and seasonality: each cell
@@ -20,8 +25,8 @@
 # 2000), as stacked areas: dual-AI nets, PBO nets, then pyrethroid-only nets
 # (LLINs, and conventional ITNs counting as 0.25 of an LLIN). Under MINT's
 # curves, PBO and dual-AI nets are assumed to be fully effective
-# (effectiveness 1), losing none of it to resistance; under the second
-# simulation design's curves (sim_malariasimulation_v2) they take their own
+# (effectiveness 1), losing none of it to resistance; under the simulation
+# designs' curves (sim_malariasimulation_v2, _v3, _v4) they take their own
 # simulated effectiveness against resistance, PBO nets by region (East:
 # Eastern and Southern Africa and Sudan; West and Central: elsewhere;
 # pbo_region_shares()). The dotted lines are the counterfactual without
@@ -43,7 +48,7 @@
 # the MINT simulations: pyrethroid-only nets where the posterior probability
 # that they do, averaged over the cell's settings, is at least 0.9, or at
 # least 0.75, and likewise for dual-AI nets, uncertain between. Under the
-# second simulation design (sim_malariasimulation_v2) the main figure has two
+# simulation designs (sim_malariasimulation_v2, _v3, _v4) the figure has two
 # such maps, C and D, with the hut model's uncertainty pinned at its 10th and
 # 90th percentiles of the break-even difference, so that their probabilities
 # come from the posterior of susceptibility only; the map averaged over the
@@ -509,6 +514,12 @@ sim_runs <- tribble(
   "malariasimulation_v4", "f3a_splPDENL_v7_r35",
   "curves_f3a_splPDENL_v7_r35.rds", "sim_malariasimulation_v4", TRUE
 )
+# the main design (Nick, 5 Dec): the third. Its figure with the maps pinned at
+# the 10th and 90th percentiles is the paper's Fig. 5 (figures/epi_impact.png)
+# and its averaged map the supplementary one
+# (figures/epi_impact_averaged_map.png); the second and fourth designs'
+# renders are supplementary sensitivity figures
+main_model <- "sim_malariasimulation_v3"
 # the quantiles of the hut-model posterior at which the main figure's maps pin
 # the break-even difference: the 10th and 90th percentiles, or others given as
 # PINNED_Q (e.g. PINNED_Q=0.25,0.75, written to _pinned_q25_q75.png)
@@ -547,7 +558,7 @@ for (run in seq_len(nrow(sim_runs))) {
   curve_points[[paste0(model, "_draws")]] <- stratum_curves %>%
     transmute(prevalence, setting = paste(stratum, draw),
               susceptibility = k, effectiveness = e, threshold)
-  # for the main figure's two maps (second design only): each setting's
+  # for the main figure's two maps (the pinned designs): each setting's
   # break-even difference d(k) = e(k) - e*(D) e_d(k) at a quantile over the
   # hut-model draws, pointwise in k, so that the maps' probabilities come from
   # the posterior of susceptibility only: the lower quantile of d
@@ -567,7 +578,7 @@ for (run in seq_len(nrow(sim_runs))) {
   }
 }
 map_only_models <- str_subset(names(curve_points), "_pinned_")
-# for the main figure's panel C (second design): the break-even at each pinned
+# for the main figure's panel C (the pinned designs): the break-even at each pinned
 # quantile q, threshold_<lo|hi>(k) = e(k) - d_q(k), with e the posterior-mean
 # effectiveness curve (the model's) and d_q the pinned break-even difference
 # of the maps, per setting; so where the effectiveness is above it, d_q > 0
@@ -1383,7 +1394,7 @@ better_buy_legend <- function() {
     theme(plot.background = element_rect(fill = "white", colour = NA))
 }
 
-# the main figure under the second design: on the left, coverage (A), the
+# the main figure under a simulation design (the third is the paper's): on the left, coverage (A), the
 # ratio of dual-AI to pyrethroid-only effective coverage (B, ratio_panel())
 # and effectiveness over time (C) stacked, and on the right the two maps with
 # the hut model pinned (D at the lower quantile, E at the upper) side by side,
@@ -1429,7 +1440,7 @@ epi_impact_pinned_figure <- function(model) {
     )
 }
 
-# the supplementary figure under the second design: the map averaged over the
+# the supplementary figure under a simulation design (the third is the paper's): the map averaged over the
 # hut model's posterior too (its draws), with panel C's legend in the Atlantic,
 # its place set so that it sits where it does relative to the map in
 # epi_impact_figure()
@@ -1458,9 +1469,9 @@ epi_impact_figure <- function(model, model_c = model) {
     )
 }
 
-# Churcher et al. 2024's on clinical cases; drawn at three quarters of the
-# size, so the text is larger
-figure_files <- c(churcher_cases_prevalence = "figures/epi_impact.png")
+# Churcher et al. 2024's on clinical cases (Fig. 5 before the simulation
+# designs); drawn at three quarters of the size, so the text is larger
+figure_files <- c(churcher_cases_prevalence = "figures/epi_impact_churcher_cases_prevalence.png")
 # the simulation models (test): A and B from the posterior-mean curves, C
 # from all the draws
 for (model in sim_models) {
@@ -1478,7 +1489,9 @@ for (model in names(figure_files)) {
     dpi = 400
   )
 }
-# the second design's main figure (pinned maps) and supplementary map
+# each pinned design's figure (pinned maps) and its averaged map; the main
+# design's, with the maps at the default 10th and 90th percentiles, also as
+# the paper's Fig. 5 and its supplementary map
 for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
   ggsave(
     filename = paste0("figures/epi_impact_", model, "_pinned", pinned_suffix, ".png"),
@@ -1498,4 +1511,12 @@ for (model in intersect(sim_runs$model[sim_runs$pinned], sim_models)) {
     scale = 0.75,
     dpi = 400
   )
+  if (model == main_model && pinned_suffix == "") {
+    stopifnot(
+      file.copy(paste0("figures/epi_impact_", model, "_pinned.png"),
+                "figures/epi_impact.png", overwrite = TRUE),
+      file.copy(paste0("figures/epi_impact_", model, "_averaged_map.png"),
+                "figures/epi_impact_averaged_map.png", overwrite = TRUE)
+    )
+  }
 }

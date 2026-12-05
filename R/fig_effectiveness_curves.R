@@ -7,7 +7,8 @@
 # each curve crosses its break-even (its break-even susceptibility k*), marked
 # and labelled, with k*'s 95% interval of the smoothing's uncertainty (the
 # MINT simulations' noise left in the smoothed cases). For the supplement,
-# alongside figures/epi_impact.png
+# alongside the epi impact figure under these curves
+# (figures/epi_impact_churcher_cases_prevalence.png)
 
 source("R/packages.R")
 source("R/net_effectiveness.R")
