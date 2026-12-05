@@ -99,14 +99,16 @@ if (length(draw_sets) == 2) {   # the regions' curves mixed, draw by draw
 curves <- curves %>% mutate(ratio = e_d / e)
 q <- curves %>% group_by(k) %>%
   summarise(lo95 = quantile(ratio, 0.025), q10 = quantile(ratio, 0.1), q25 = quantile(ratio, 0.25),
-            q75 = quantile(ratio, 0.75), q90 = quantile(ratio, 0.9), hi95 = quantile(ratio, 0.975), .groups = "drop")
+            q75 = quantile(ratio, 0.75), q90 = quantile(ratio, 0.9), hi95 = quantile(ratio, 0.975),
+            mean = mean(ratio), .groups = "drop")
 threshold <- 1 / e_star
 crossing <- function(x, y, h) {   # first k where y falls through h, by linear interpolation
   i <- which(diff(sign(y - h)) != 0)[1]
   if (is.na(i)) return(NA_real_)
   x[i] + (h - y[i]) * (x[i + 1] - x[i]) / (y[i + 1] - y[i])
 }
-cross <- tibble(quantile = c("q10", "q25", "q75", "q90")) %>%
+# (and, for the single-map figure, the posterior mean and the 95% band's edges)
+cross <- tibble(quantile = c("q10", "q25", "q75", "q90", "mean", "lo95", "hi95")) %>%
   mutate(k = map_dbl(quantile, \(x) crossing(q$k, q[[x]], threshold)))
 cat(sprintf("break-even ratio 1/e* = %.4f (e* = %.4f)\n", threshold, e_star)); print(cross)
 # for Fig. 5 (R/fig_ento_epi_impact.R reads these): the quantiles by k, and the break-even and crossings
@@ -123,9 +125,9 @@ fig <- ggplot(q, aes(k)) +
   geom_line(aes(y = q25), colour = dual_ai_col, linewidth = 0.5) +
   geom_line(aes(y = q75), colour = dual_ai_col, linewidth = 0.5) +
   geom_hline(yintercept = threshold, colour = grey(0.4), linetype = 3) +
-  geom_segment(data = filter(cross, !is.na(k)), aes(x = k, xend = k, y = threshold, yend = -Inf),
+  geom_segment(data = filter(cross, str_starts(quantile, "q"), !is.na(k)), aes(x = k, xend = k, y = threshold, yend = -Inf),
                colour = grey(0.4), linetype = 2, linewidth = 0.3) +
-  geom_text(data = filter(cross, !is.na(k)), aes(x = k, y = -Inf, label = sprintf("%.0f%%", 100 * k)),
+  geom_text(data = filter(cross, str_starts(quantile, "q"), !is.na(k)), aes(x = k, y = -Inf, label = sprintf("%.0f%%", 100 * k)),
             vjust = -0.4, hjust = -0.1, size = 2.6, colour = grey(0.3)) +
   scale_x_continuous(labels = scales::percent, name = "Bioassay mortality", breaks = c(0, 0.5, 1),
                      expand = c(0, 0)) +
