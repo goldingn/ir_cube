@@ -72,7 +72,7 @@ variables (`HUT_DIR`, `HUT_OUT`).
    command), `watch_v2.sh`, `fetch_v2.sh`, `fetch_v5.sh`; the pods read a copy of this folder staged on the network volume
    (`/workspace/mint_v2/code/hut_model`) and the R library tarball, staged by hand. Fig. 5 supporting panels
    (`fig5_v2/`): sensitivity tornado `tornado_v5.R` (plots `tornado3_plot.R`, `tornado_pinned_plot.R`; earlier
-   `tornado_plot_swing.R`), `ratio_panel.R` (run from the sim-curves checkout), `emulator_year.R`, `explain.R`; scenario engine and bias review of the curves:
+   `tornado_plot_swing.R`, and the second-design `tornado.R`, `tornado_plot.R`, archived), `ratio_panel.R` (run from the sim-curves checkout), `emulator_year.R`, `explain.R`; scenario engine and bias review of the curves:
    `review_bias/` (`engine.R`, `run*.R`, `decay_variant.R`; `extract_cache.R` reads the Fig. 5 cache in the sim-curves
    worktree, `FIG5_WORKTREE`; findings in `REVIEW.md`).
 8. **Simulation inputs** (findings in each folder's notes): net age and insecticidal decay of nets in the field
@@ -110,9 +110,9 @@ Archived snapshots (copied 5 Dec 2026, not rerun since; files that hold working-
 and keep their original paths): the first look at Churcher et al.'s dual-AI data (`early_30nov/`, the loose scripts of
 the working folder's `dual_ai/`), earlier model stages and searches (`joint/`, the rest of `joint_v2/` and `joint_v3/`,
 `joint_v4/background/` and `delayed/`, `joint_v4_greta/` and `joint_v5_nearby/` with their RunPod jobs, `joint_v4_nearby/scratch/`,
-`joint_v5/` runpod and plotting scripts, `nearby_v2/stage2/e_test/`, `nearby_smooth/`, `late_deaths/`, `form_choice/`),
+`joint_v5/` runpod and plotting scripts, `nearby_v2/stage2/e_test/` and the job scripts of its pod runs (`nearby_v2/stage2/jobs/`), `nearby_smooth/`, `late_deaths/`, `form_choice/`),
 data and literature work (`durability/`, `citn/`, `hut_genotypes/`, `net_dosing/`, literature search scripts in
-`pbo/lit/search/` and `va/`, `time_points/holding_review/`), checks of published work (`churcher_check/`, `irc_check/`,
+`pbo/lit/search/`, `va/` and `lit/` (Europe PMC search helpers), `time_points/holding_review/`), checks of published work (`churcher_check/`, `irc_check/`,
 `nash_refit/`) and simulation scoping (`mint_rerun/` benchmarks, `mint_noise/`, `fig5draws_runpod/`, `prevalence/`). Their
 third-party repositories, papers and outputs stay in the working folder.
 
