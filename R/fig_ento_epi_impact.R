@@ -600,6 +600,22 @@ for (run in seq_len(nrow(sim_runs))) {
                   .groups = "drop") %>%
         mutate(threshold = 0)
     }
+    # for the single-map figure's panel C: the break-even's 95% interval, at
+    # the 2.5% and 97.5% quantiles of d over the hut-model draws (those of its
+    # ratio panel's band), as the pinned break-evens below: threshold_band_<lo|hi>
+    # = e(k) - d_q(k), the upper line from the lower quantile of d
+    curve_points[[model]] <- curve_points[[model]] %>%
+      left_join(stratum_curves %>%
+                  group_by(prevalence, setting = stratum, susceptibility = k) %>%
+                  summarise(d_upper = quantile(e - threshold, 0.975),
+                            d_lower = quantile(e - threshold, 0.025),
+                            .groups = "drop"),
+                by = c("prevalence", "setting", "susceptibility")) %>%
+      mutate(threshold_band_lo = effectiveness - d_upper,
+             threshold_band_hi = effectiveness - d_lower) %>%
+      select(-d_upper, -d_lower)
+    stopifnot(!anyNA(curve_points[[model]]$threshold_band_lo),
+              !anyNA(curve_points[[model]]$threshold_band_hi))
   }
 }
 map_only_models <- str_subset(names(curve_points), "_pinned_")
@@ -885,7 +901,8 @@ panel_data <- lapply(setNames(nm = c(setdiff(names(curve_points),
       ) %>%
       bind_cols(select(posterior_summary(coverage_total), lower, upper)),
     b = reduce(
-      intersect(paste0("threshold_", names(pinned_quantiles)), columns),
+      intersect(c(paste0("threshold_", names(pinned_quantiles)),
+                  "threshold_band_lo", "threshold_band_hi"), columns),
       function(b, column) {
         b[[column]] <- colMeans(curve_draws(draws$basis_2000, model, column,
                                             net_regions$par_2000))
@@ -1137,7 +1154,8 @@ for (model in pbo_models) {
 
 # panel B: Declining effectiveness of nets, under an effectiveness model
 effectiveness_panel <- function(model, thresholds = "threshold",
-                                y_limits = c(0.6, 1.1)) {
+                                y_limits = c(0.6, 1.1),
+                                interval_thresholds = character()) {
   panel_b_data <- panel_data[[model]]$b
 
   # split into past and future, both including the latest year of data so there is
@@ -1211,6 +1229,27 @@ effectiveness_panel <- function(model, thresholds = "threshold",
         )
       )
     }) +
+    # the break-evens named in interval_thresholds (the single-map figure's
+    # 95% interval), dotted as the ratio panel's band-edge drop lines
+    lapply(interval_thresholds, function(column) {
+      list(
+        geom_line(
+          data = panel_b_data_past,
+          aes(y = .data[[column]]),
+          colour = grey(0.4),
+          linetype = 3,
+          linewidth = 0.3
+        ),
+        geom_line(
+          data = panel_b_data_future,
+          aes(y = .data[[column]]),
+          colour = grey(0.4),
+          linetype = 3,
+          linewidth = 0.3,
+          alpha = 0.5
+        )
+      )
+    }) +
     # which nets are more cost-effective on either side of the line, in the
     # corners the effectiveness leaves clear: top right above it, bottom left
     # below it; on three lines, so the top one stays clear of the line
@@ -1252,9 +1291,11 @@ effectiveness_panel <- function(model, thresholds = "threshold",
 # prevalence; ratio_crossings_<draw set>.csv: quantity, value for threshold,
 # prevalence, cross_q10, ..., cross_q90). Styled as panel B. With mean_line
 # (the single-map figure, epi_impact_figure()), in place of the quantile
-# lines the posterior mean of the ratio as a solid line, and the drops where
-# it and the 95% band's edges cross the break-even (quantiles' column mean;
-# crossings cross_mean, cross_lo95, cross_hi95)
+# lines the posterior mean of the ratio as a solid line, the break-even
+# solid, and the drops where the mean (dashed, as panel C's break-even) and
+# the 95% band's edges (dotted) cross it, with one label at the mean's: its
+# k with the edges' in brackets (quantiles' column mean; crossings
+# cross_mean, cross_lo95, cross_hi95)
 ratio_panel <- function(draw_set, results_folder = "malariasimulation_v2",
                         ratio_quantiles = c(0.75, 0.25), mean_line = FALSE) {
   columns <- if (mean_line) character() else
@@ -1275,7 +1316,17 @@ ratio_panel <- function(draw_set, results_folder = "malariasimulation_v2",
                                    crossings$quantity)))
   drops <- crossings %>%
     filter(quantity %in% paste0("cross_", drop_columns), !is.na(value)) %>%
-    transmute(k = value)
+    transmute(k = value, mean = quantity == "cross_mean")
+  if (mean_line) {
+    cross_at <- function(x) crossings$value[crossings$quantity == x]
+    stopifnot(sum(drops$mean) == 1)
+    labels <- tibble(k = cross_at("cross_mean"),
+                     label = sprintf("%.0f%% (%.0f\u2013%.0f%%)",
+                                     100 * k, 100 * cross_at("cross_lo95"),
+                                     100 * cross_at("cross_hi95")))
+  } else {
+    labels <- transmute(drops, k, label = sprintf("%.0f%%", 100 * k))
+  }
   ggplot(quantiles, aes(x = k)) +
     geom_ribbon(
       aes(ymin = lo95, ymax = hi95),
@@ -1288,22 +1339,55 @@ ratio_panel <- function(draw_set, results_folder = "malariasimulation_v2",
     }) +
     # or the posterior mean, solid, as panel C's
     (if (mean_line) geom_line(aes(y = mean), colour = grey(0.2))) +
-    geom_hline(yintercept = threshold, colour = grey(0.4), linetype = 3) +
-    geom_segment(
-      data = drops,
-      aes(x = k, xend = k, y = threshold, yend = -Inf),
-      colour = grey(0.4),
-      linetype = 2,
-      linewidth = 0.3
-    ) +
-    geom_text(
-      data = drops,
-      aes(x = k, y = -Inf, label = sprintf("%.0f%%", 100 * k)),
-      vjust = -0.4,
-      hjust = -0.1,
-      size = 2.6,
-      colour = grey(0.3)
-    ) +
+    geom_hline(yintercept = threshold, colour = grey(0.4),
+               linetype = if (mean_line) 1 else 3) +
+    (if (mean_line) {
+      list(
+        geom_segment(
+          data = filter(drops, mean),
+          aes(x = k, xend = k, y = threshold, yend = -Inf),
+          colour = grey(0.4),
+          linetype = 2
+        ),
+        geom_segment(
+          data = filter(drops, !mean),
+          aes(x = k, xend = k, y = threshold, yend = -Inf),
+          colour = grey(0.4),
+          linetype = 3,
+          linewidth = 0.3
+        ),
+        # on white, so the band-edge drop it crosses passes behind it
+        geom_label(
+          data = labels,
+          aes(x = k, y = -Inf, label = label),
+          vjust = -0.15,
+          hjust = -0.05,
+          size = 2.6,
+          colour = grey(0.3),
+          fill = "white",
+          border.colour = NA,
+          label.padding = unit(0.05, "lines")
+        )
+      )
+    } else {
+      list(
+        geom_segment(
+          data = drops,
+          aes(x = k, xend = k, y = threshold, yend = -Inf),
+          colour = grey(0.4),
+          linetype = 2,
+          linewidth = 0.3
+        ),
+        geom_text(
+          data = labels,
+          aes(x = k, y = -Inf, label = label),
+          vjust = -0.4,
+          hjust = -0.1,
+          size = 2.6,
+          colour = grey(0.3)
+        )
+      )
+    }) +
     scale_x_continuous(
       labels = scales::percent,
       breaks = c(0, 0.5, 1),
@@ -1345,7 +1429,7 @@ net_type_cols <- c(pyrethroid = "#56B1F7",
                    dual_ai = dual_ai_col)
 
 # panel A, under an effectiveness model
-coverage_panel <- function(model) {
+coverage_panel <- function(model, y_max = 0.55) {
   # the years of net use data only
   panel_a_data <- panel_data[[model]]$a %>%
     filter(
@@ -1388,7 +1472,8 @@ coverage_panel <- function(model) {
     ) +
     scale_y_continuous(
       labels = scales::percent,
-      limits = c(0, 0.55),
+      limits = c(0, y_max),
+      breaks = seq(0, y_max, by = 0.2),
       name = "Effective coverage"
     ) +
     scale_fill_manual(
@@ -1508,7 +1593,7 @@ better_buy_panel <- function(model) {
 # panel C's legend, drawn as a plot so that the net types are left-aligned
 # and the probabilities right-aligned: the text at the size of the map
 # legends' (theme_ir_maps(), 0.7 and 0.8 of 11 pt), in npc of the inset
-better_buy_legend <- function() {
+better_buy_legend <- function(text_scale = 1) {
   rows <- tibble(
     class = factor(names(band_cols), levels = names(band_cols)),
     y = rev(seq_along(band_cols)),
@@ -1518,11 +1603,12 @@ better_buy_legend <- function() {
   )
   ggplot(rows, aes(y = y)) +
     geom_tile(aes(x = 0.93, fill = class), width = 0.14, height = 1) +
-    geom_text(aes(x = 0.12, label = type), hjust = 0, size = 0.7 * 11 / .pt) +
+    geom_text(aes(x = 0.12, label = type), hjust = 0,
+              size = text_scale * 0.7 * 11 / .pt) +
     geom_text(aes(x = 0.83, label = probability), hjust = 1,
-              size = 0.62 * 11 / .pt, colour = grey(0.4)) +
+              size = text_scale * 0.62 * 11 / .pt, colour = grey(0.4)) +
     annotate("text", x = 1, y = 5.7, label = "Most cost-effective",
-             hjust = 1, vjust = 0, size = 0.8 * 11 / .pt) +
+             hjust = 1, vjust = 0, size = text_scale * 0.8 * 11 / .pt) +
     scale_fill_manual(values = band_cols, guide = "none") +
     scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
     scale_y_continuous(limits = c(0.5, 6.4), expand = c(0, 0)) +
@@ -1596,10 +1682,9 @@ epi_impact_averaged_figure <- function(model) {
 # ratio panel (those of epi_impact_pinned_figure()), three panels above, each
 # 3.5 by 2.7: coverage (A), the ratio with its posterior mean (B,
 # ratio_panel(mean_line = TRUE)) and effectiveness over time (C); and the map
-# (D) below, 10.5 by 10.5, the map scaled up with the figure's width; its
-# legend at the size it has on the 7 by 7 map (in npc of the larger map, two
-# thirds of its extent there), its right edge and vertical centre where they
-# are on that map
+# (D) below, 10.5 by 10.5, the map scaled up with the figure's width, its
+# legend with it (its text 1.5 times as large). A's y axis to 50%, and C's
+# from 50 to 100% with the break-even's 95% interval
 ratio_models <- c(sim_runs$model[sim_runs$pinned], region_runs$model)
 epi_impact_figure <- function(model, model_c = model) {
   if (!model %in% ratio_models) {
@@ -1619,17 +1704,19 @@ epi_impact_figure <- function(model, model_c = model) {
         )
     )
   }
-  coverage_panel(model) +
+  coverage_panel(model, y_max = 0.5) +
     ratio_panel(c(sim_runs$draw_set, region_runs$draw_set)[
                   c(sim_runs$model, region_runs$model) == model],
                 c(sim_runs$folder, region_runs$folder)[
                   c(sim_runs$model, region_runs$model) == model],
                 mean_line = TRUE) +
-    effectiveness_panel(model) +
+    effectiveness_panel(model, y_limits = c(0.5, 1),
+                        interval_thresholds = c("threshold_band_lo",
+                                                "threshold_band_hi")) +
     better_buy_panel(model_c) +
-    inset_element(better_buy_legend(), left = 0.035, bottom = 0.1842,
-                  right = 0.275, top = 0.3608, align_to = "panel",
-                  ignore_tag = TRUE) +
+    inset_element(better_buy_legend(text_scale = 1.5), left = -0.085,
+                  bottom = 0.14, right = 0.275, top = 0.405,
+                  align_to = "panel", ignore_tag = TRUE) +
     plot_layout(
       design = "ABC\nDDD",
       heights = c(2.7, 10.5)
