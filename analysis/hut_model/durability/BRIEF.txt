@@ -1,0 +1,50 @@
+LITERATURE BRIEF: durability of the insecticidal effect of PBO and dual-AI (chlorfenapyr) nets relative to
+pyrethroid-only LLINs under household use
+
+Context. The IR cube weights net types in a pyrethroid net-use covariate. A conventionally treated net (cITN) has
+weight w = 0.25 relative to a pyrethroid-only LLIN: the ratio of the two net types' MEDIAN DURATIONS OF MEETING THE
+WHO EFFICACY CRITERIA (cone/tunnel: >= 95% knockdown or >= 80% mortality in cone tests, or tunnel criteria), from a
+binomial GLM of the share of sampled household nets meeting the criteria against years of use (Tungu et al. 2016
+Parasit Vectors 9:189, Interceptor LN vs alpha-cypermethrin CTN). A sensitivity w = 0.47 used the ratio of
+exponential half-lives of insecticide content. We want the same kind of ratio for PBO nets and dual-AI nets
+against a pyrethroid-only LLIN, per component (the pyrethroid on these nets vs the PBO or chlorfenapyr).
+
+What to find (OPEN-ACCESS published sources only: journal open-access pages, PMC/Europe PMC, open preprints, open
+WHO / PMI / Global Fund reports. Never paywalled or unpublished material.)
+For each source, extract by net product and time point (months of household use) for EVERY net type in the study,
+including the pyrethroid-only comparator:
+ (1) chemical content: pyrethroid, PBO, chlorfenapyr (g/kg or mg/m2; mean/median; n nets; % of baseline retained);
+ (2) bioefficacy: share of sampled nets meeting a stated criterion (n tested, n meeting), with the exact criterion
+     (cone KD60 >= 95% or 24 h mortality >= 80%; tunnel >= 80% mortality or >= 90% blood-feeding inhibition;
+     chlorfenapyr criteria in tunnel at 72 h; the mosquito strain: susceptible Kisumu, resistant strain, wild);
+     or mean cone/tunnel mortality where pass shares are not printed;
+ (3) hut-trial mortality of field-aged nets (n entering, n dead, holding time) by months of use;
+ (4) any published functional-survival, median-bioefficacy-duration, half-life or decay-rate estimate, with what
+     exactly it measures;
+ (5) physical durability / attrition (survival in serviceable condition, nets lost, hole index): record briefly
+     but SEPARATELY; it is not the main target (the IR cube treats attrition separately through net use).
+Record the source of every number (table / figure / supplement and row). Copy numbers as printed; if derived
+(e.g. n meeting = round(% x n / 100)), say so (exact FALSE). Never guess a value; leave it blank. Figure-only:
+say so, do not digitise.
+
+Output files (write ONLY under /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/durability/; downloads in
+durability/lit/<key>/):
+  data/<key>_bioefficacy.csv   key,country,study_design,net_product,net_class,component,criterion,test_strain,
+                               months,n_nets,n_meet,pct_meet,mean_mortality_pct,source_location,exact,notes
+  data/<key>_content.csv       key,country,net_product,net_class,component,months,n_nets,statistic,value,unit,
+                               pct_of_baseline,source_location,exact,notes
+  data/<key>_hut.csv           (field-aged nets in huts only) key,country,site,net_product,net_class,months,species,
+                               n_total,n_dead,holding_h,source_location,exact,notes
+  data/<key>_estimates.csv     (published durations / half-lives / decay rates) key,net_product,component,quantity,
+                               value,lower,upper,unit,definition,source_location,notes
+  net_class: pyrethroid-only | pyrethroid-PBO | pyrethroid-chlorfenapyr | pyrethroid-pyriproxyfen | cITN
+  component: pyrethroid | PBO | chlorfenapyr | pyriproxyfen | whole net (when the test cannot separate them)
+Only write the files a source has data for.
+
+Rules: Do NOT query the Malaria Threats Map, IR Mapper or Vector Atlas websites or APIs. Do not contact anyone.
+Never write in any git repository or outside durability/. Nothing on GitHub. Light compute only (the machine is
+running model fits): no model fitting, no heavy or parallel jobs. Europe PMC REST API is fine:
+https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=...&format=json&resultType=core&pageSize=100
+https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML ; JATS-to-text converter:
+python3 /home/nick/ir_cube_checks/2026-11-30_epi_impact/dual_ai/pbo/lit/search/jats2txt.py <xml> > <txt>
+Supplements: curl -s -m 180 "https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/supplementaryFiles" -o x.zip

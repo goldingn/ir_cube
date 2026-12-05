@@ -1,0 +1,171 @@
+durability: how long PBO and dual-AI (chlorfenapyr) nets keep their insecticidal effect under household use,
+relative to a pyrethroid-only LLIN, per component (1 Dec 2026)
+Literature extraction plus simple descriptive fits; no model, covariate or repo file was changed.
+
+REFERENCE DEFINITION (R/net_type_weight.R)
+  cITN weight w = ratio of the two net types' median durations of meeting the WHO efficacy criteria, from a
+  binomial GLM of the share of sampled household nets meeting them against years of use (median = -a/b).
+  Tungu 2016 (Interceptor vs alpha-cypermethrin CTN): w = 0.25 (95% interval 0.12-0.36, reproduced here by
+  median_duration.R); sensitivity w = 0.47 = ratio of exponential half-lives of insecticide content.
+  Both are reproduced exactly by median_duration.R (first rows of its outputs).
+
+FILES
+  BRIEF.txt                  the brief given to the two literature subagents (dual-AI; PBO)
+  data/<key>_<type>.csv      extractions, every number with its source (table / figure / text) and exact TRUE/FALSE.
+                             Types: bioefficacy (share of nets meeting a criterion, mean mortality), content
+                             (insecticide content), hut (field-aged nets in huts), estimates (published durations,
+                             half-lives, model assumptions), physical (attrition, holes; kept separate).
+                             Files named <key>_dualai_<type>.csv are the dual-AI subagent's rows for the same key
+                             (it omitted rows the PBO subagent already held); read both sets per key.
+  make_extracts.py, build/*.py   the scripts that wrote data/ (typed values with sources)
+  lit/<key>/                 downloads (open-access full texts, supplements, reports)
+  median_duration.R          binomial GLM median durations and content half-lives, ratios with 95% intervals
+    -> median_duration.csv   columns: months (months of household use sampled), pct_meet / pct_meet_comparator
+                             (% of nets meeting the criterion at each of those months), median_years /
+                             median_years_comparator (years; -a/b of the GLM), ratio (point), ratio_med / ratio_lo /
+                             ratio_hi (median and 95% interval of 4,000 draws; medians capped at 10 years)
+    -> content_half_life.csv columns: pct_retained (% of the first measured content at each month),
+                             half_life_years (years; log 2 / -slope of a log-link quasi-Poisson GLM of mean
+                             content on years; negative = content did not decline), ratio, ratio_lo, ratio_hi
+                             (95% interval; none when only two time points)
+  hut_field_aged.R           hut mortality of field-aged nets (data already extracted in va/ and pbo/)
+    -> hut_field_aged_retained.csv  mort_t, mort_0, mort_c (% dead at 72 h: aged net, new net of the same
+                             product, untreated); retained (Abbott-corrected mortality of the aged net / that of the
+                             new net; median and 95% interval of Beta draws)
+    -> hut_field_aged_excess.csv    excess_new, excess_aged (percentage points of hut mortality above the
+                             same-study Interceptor of the same age); excess_retained (excess_aged / excess_new)
+
+WHAT EXISTS (open sources; 41 sources in data/, more screened)
+  Dual-AI, same-cohort comparisons with a pyrethroid-only LLIN: Tanzania Misungwi cRCT cohort (Mosha 2022/2024
+  content; Martin 2024 bioefficacy, Curr Res Parasitol Vector Borne Dis; Martin 2024 hut trial of nets aged 12/24/36
+  months), Benin cRCT cohort (Ngufor 2024 Parasit Vectors: bioefficacy and content at 0/12/24/36 months; Agbevo 2024
+  and Syme 2025 huts), Mozambique New Nets Project (Fagbohoun 2026: 0/6/12/24 months), Burkina Faso (Sanou 2026
+  huts at 2 years; Raharinjatovo 2024, IG2 and Interceptor in different districts). IG2-only monitoring (no
+  comparator): Cameroon (Esch 2026), Rwanda (Cyubahiro 2026), Cote d'Ivoire and Nigeria (PMI Evolve / GiveWell
+  reports). No open field-durability data for PermaNet Dual.
+  PBO: Kenya (Gichuki 2021, Olyset Plus vs Olyset Net, 0-36 months), Uganda LLINEUP (Mechan 2022, Olyset Plus,
+  PermaNet 3.0 vs Olyset Net, PermaNet 2.0, 0/12/25 months), Tanzania Muleba (Protopopoff 2018; Lukole 2022) and
+  Misungwi (Mosha 2022/2024; Martin 2024), Mozambique (Fagbohoun 2026), Benin (Agbevo 2024, Syme 2025), Burkina
+  Faso (Raharinjatovo 2024), Rwanda (Cyubahiro 2026), Sierra Leone/Kenya (Sudoi 2025), Cameroon (Esch 2026,
+  DuraNet Plus), India (Chalageri 2025: Veeralin, Olyset Plus vs MAGNet), others with means only. WHO 2017 and
+  2026 guideline statements, Gleave 2021 Cochrane (washed nets), modelling assumptions (Churcher 2016/2024,
+  Sherrard-Smith 2022, Champagne 2025).
+
+RESULTS BY COMPONENT (ratio = new net type / pyrethroid-only LLIN unless stated; 95% intervals)
+
+  Dual-AI (Interceptor G2: alpha-cypermethrin 100 mg/m2 + chlorfenapyr 200 mg/m2; Interceptor: alpha-cypermethrin
+  200 mg/m2)
+  Pyrethroid on IG2
+    Bioefficacy: not comparable. In Tanzania IG2's half-dose alpha-cypermethrin met the cone criterion (Kisumu) on
+    11/30 NEW nets and 0 at 12-36 months; Interceptor 30/30, 3/30, 0/30, 0/50; with cone then tunnel, every net of
+    both types met the criterion at every time (blood-feeding inhibition). Benin did not test IG2's pyrethroid.
+    Content half-life ratio vs Interceptor's alpha-cypermethrin: Tanzania 1.17 (0.79-2.02); Benin 2.08 (1.11-3.39)
+    (IG2 retained 28% / 38% at 36 months; Interceptor 17% / 14%). IG2-only cohorts: 32-63% retained at 33-37 months.
+  Chlorfenapyr on IG2
+    Bioefficacy median ratio, the same form as w (Benin, Ngufor 2024; both from the same cohort): IG2 tunnel
+    (72 h mortality >= 80% or blood-feeding inhibition >= 90%, resistant Akron) 30/30, 19/30, 6/30, 8/30 at
+    0/12/24/36 months, median 1.6 years; Interceptor (Kisumu, cone then tunnel) 30/30, 30/30, 19/30, 27/30,
+    median 4.6 years: ratio 0.35 (0.16-0.51). Each type is judged on its own test and strain.
+    Mozambique (Fagbohoun 2026): IG2 tunnel (VKPER, kdr only, so the pyrethroid contributes) 100/100/97/93% at
+    0/6/12/24 months, median 3.7 years; the pooled pyrethroid-only nets met the cone/tunnel criterion on 100% at
+    every time, so no ratio is estimable (against Benin's Interceptor median it would be about 0.8).
+    Tanzania gives means only: tunnel 72 h mortality (Muleba-Kis) 52, 34, 21, 20% at 0/12/24/36 months.
+    Content half-life ratio vs Interceptor's alpha-cypermethrin: Tanzania 0.64 (0.46-0.95), Benin 1.00 (0.55-1.56);
+    vs the alpha-cypermethrin on the same IG2 net: 0.55 (0.30-0.88) and 0.48 (0.33-0.68). Chlorfenapyr retained
+    8-15% at 36 months (Tanzania, Benin), 9-43% at 24-37 months elsewhere.
+    Huts (field-aged nets, 72 h): IG2's corrected mortality relative to new IG2 at 12/24/36 months 0.62/0.53/0.34
+    (Benin), 0.73/0.37/0.17 (Tanzania, An. gambiae), 0.37 and 0.50 at 24 months (Burkina, two sites), 0.30 at
+    36 months (Benin, Syme). Its excess over a same-age Interceptor kept 0.46/0.34/0.21 (Benin) and 0.45/0.09/-0.07
+    (Tanzania) of its new-net value: the chlorfenapyr advantage roughly halves in 1-1.5 years.
+
+  PBO nets
+  Pyrethroid on PBO nets
+    Bioefficacy median ratios vs pyrethroid-only, susceptible strains (pyrethroid, PBO may add knockdown):
+    Olyset Plus vs Olyset Net (Kenya, cone then tunnel) 1.11 (0.94-1.30); Olyset Plus vs Interceptor (Tanzania,
+    cone only) identical pass shares (100/10/0/0%), ratio 1.0 but both medians under a year; India (An. stephensi):
+    Veeralin vs MAGNet 2.39 (1.45-3.78), Olyset Plus vs MAGNet 1.00 (0.83-1.22).
+    Content half-life ratios vs the comparator's pyrethroid: Olyset Plus permethrin vs Olyset Net permethrin 0.38
+    (0.22-0.76) Kenya, 0.40 (0.20-0.98) Muleba, no decline in either (Uganda), 0.81 vs MAGNet (Mozambique);
+    PermaNet 3.0 roof deltamethrin (incorporated in polyethylene) vs PermaNet 2.0 1.67 (0.80-2.54), and 4-5x the
+    Interceptor's in Benin and Burkina; PermaNet 3.0 side panels (coated polyester, as PermaNet 2.0) 0.9-1.1 vs
+    Interceptor or Yahe. Olyset Net keeps its permethrin unusually well (76-93% at 2-3 years), so Olyset Plus loses
+    permethrin faster than Olyset Net but not faster than coated pyrethroid-only nets.
+  PBO
+    Content half-life of PBO vs the pyrethroid on the SAME net: 0.31 (0.16-0.53) Kenya, 0.29 (0.23-0.37) Muleba,
+    0.39 (0.27-0.60) Misungwi, 0.39 (0.29-0.57) Uganda PermaNet 3.0, 0.30 Benin, 0.23 (0.17-0.35) Burkina, 0.35
+    (0.22-0.78) Mozambique; PBO declined while the pyrethroid did not in Uganda Olyset Plus and Rwanda PermaNet 3.0.
+    PBO retained 8-77% (median 45%) at 21-25 months and 7-32% at 33-39 months (one outlier: Sudoi 2025's PermaNet
+    3.0, 84% at 34 months). Vs the comparator LLIN's pyrethroid: 0.08-0.28
+    against Olyset Net or MAGNet, 0.6-1.6 against fast-losing coated nets (Interceptor, Yahe, PermaNet 2.0).
+    Bioefficacy against P450-resistant strains (PBO + pyrethroid): Mozambique Olyset Plus tunnel (Akron) 100/73/53/47%
+    at 0/6/12/24 months, median 1.6 years, while the pyrethroid-only nets met their (Kisumu) criterion on 100%
+    throughout (no ratio estimable; against Benin's Interceptor median of 4.6 years about 0.35). Uganda (means):
+    PermaNet 3.0 cone mortality vs the resistant Busia strain fell 27 (16-37) points per year; Olyset Plus
+    wireball mortality 88, 44, 26% at 0/12/25 months.
+    Wild resistant mosquitoes, WHO cylinder on net pieces (Muleba, Martin 2021): Olyset Plus 76.8% new, 56.8% at 20
+    months; Olyset Net 27.5% and 12.8% (An. gambiae). India (An. culicifacies, resistant): Olyset Plus and Veeralin
+    met the 80% criterion on most nets to 12 months and on almost none from 18-24 months (no pyrethroid-only net
+    tested on that strain). Fagbohoun 2026's text (73/50/40%) does not match its Table 4 counts (used here).
+    Huts: the PBO net's excess mortality over a same-age pyrethroid-only net kept 0.16/-0.04/0.33 of its new-net
+    value at 12/24/36 months (Benin PermaNet 3.0), 0.31 at 36 months (Benin, Syme), 0.15/0.11/0.14 (Tanzania Olyset
+    Plus, An. gambiae): most of the PBO advantage is gone within a year.
+    Other evidence: Gleave 2021 (Cochrane) hut mortality risk ratio PBO vs pyrethroid-only at high resistance 1.84
+    unwashed, 1.20 (0.88-1.63) after 20 washes; WHO 2017 and 2026 guidelines say PBO is less wash-resistant than the
+    pyrethroid and its durability under use is a research gap; in Misungwi Olyset Plus was superior on malaria
+    prevalence at 12 months, not at 24 (Mosha 2022).
+
+  Physical durability (separate; the IR cube treats it through net use)
+    Median functional survival: IG2 1.9-2.1 years vs Interceptor 1.9-2.3 (Tanzania, Benin); Royal Guard 1.6-1.9;
+    Olyset Plus 0.9-2.2 vs Olyset Net 1.9-2.3; PermaNet 3.0 3.0-4.0 (Rwanda, Burkina, Sierra Leone). No consistent
+    difference between dual-AI and pyrethroid-only nets.
+
+  Published modelling assumptions (for comparison, not evidence)
+    Churcher 2024: pyrethroid-pyrrole nets' killing wanes like a pyrethroid-only net with the same hut mortality
+    (decay fitted to washed pyrethroid-only nets), giving longer half-lives for pyrrole nets (3.6 vs 2.1 years at
+    80% bioassay survival). Sherrard-Smith 2022: PBO nets use the pyrethroid-only washing-decay parameters and a
+    2.64-year half-life against susceptible mosquitoes (from a PermaNet study), so their shorter tabulated half-lives
+    (1.31 vs 1.62 years at 80% bioassay survival) come from initial mortality alone, not PBO decay data; Churcher
+    2024 assumes the same half-life for all net types "in the absence of durability data". Champagne 2025: linear
+    decay from unwashed to 20x-washed hut effect over 3 years for all types.
+
+COMPARABILITY WITH THE cITN WEIGHT
+  Only one estimate has the same form as w (same cohort, binomial GLM of the share meeting a criterion, ratio of
+  medians): Benin IG2 chlorfenapyr vs Interceptor, 0.35 (0.16-0.51); unlike Tungu 2016, the two net types are
+  judged on different tests and strains. For PBO nets, the same-form ratio is about 1 for the pyrethroid
+  (susceptible strains); for the PBO component no pyrethroid-only comparator in the same study ever fell to
+  half, so only a ratio against another study's LLIN median (about 0.35) can be formed. The content half-life
+  ratios correspond to the sensitivity definition (0.47 for cITNs); they depend strongly on the comparator's
+  fabric (incorporated polyethylene keeps pyrethroid far longer than coated polyester), so the same-net ratio
+  (non-pyrethroid vs that net's own pyrethroid) is the more stable figure: PBO 0.23-0.39, chlorfenapyr 0.48-0.55.
+
+RECOMMENDATION (for Nick to decide; not applied)
+  The new nets' pyrethroid lasts about as long as a pyrethroid-only LLIN's: use a duration factor of 1 for the
+  pyrethroid component of both classes (basis: bioefficacy ratios about 1 for PBO nets; content half-life ratios
+  1.2 and 2.1 for IG2's alpha-cypermethrin).
+  The non-pyrethroid wears off faster. If the class's selection weight comes from NEW-net hut mortality, it should
+  apply only for a fraction r of the pyrethroid's effective life, the net acting as a pyrethroid-only net of the
+  same pyrethroid after that:
+    PBO nets: r = 0.33 (range 0.2-0.4). Basis: PBO half-life 0.23-0.39 of the same net's pyrethroid in 7 studies;
+      resistant-strain bioefficacy median 1.6 years vs about 4.6-4.9 years for a pyrethroid-only LLIN's
+      pyrethroid (Ngufor 2024, Tungu 2016); hut advantage mostly gone within a year.
+    Dual-AI (pyrethroid-chlorfenapyr): r = 0.35 (0.16-0.51), the Benin bioefficacy median ratio, the only estimate
+      in the cITN weight's form; sensitivity 0.5-0.65 from content half-lives (chlorfenapyr vs alpha-cypermethrin
+      on the same net 0.48-0.55; vs Interceptor 0.64 Tanzania) and 0.8 from Mozambique; hut advantage halves in
+      about 1-1.5 years.
+  A single fixed w per class that combines both would be w = s_pyr + r (s_new - s_pyr), with s_new the class's
+  new-net selection weight from hut mortality and s_pyr the weight of a pyrethroid-only net carrying the class's
+  pyrethroid (for IG2, half Interceptor's dose).
+
+SOURCE PROBLEMS
+  Martin 2024 (Tanzania): the text's 36-month tunnel figures (88, 96, 95%) contradict Supplementary Table S3's
+  100%; Royal Guard's 12-month cone pass printed as 13 where the count is 3. Mosha 2022/2024 36-month content is
+  non-monotone for some nets. Mechan 2022 per-net pass shares are not printed (product-level only). Raharinjatovo
+  2024 and Cyubahiro 2026 use one brand per district and their first round (4-7 months) as baseline. Agbevo 2024's
+  PermaNet 3.0 came from a different village and channel than its Interceptor, and its chemistry skipped 12 and
+  24 months; Syme 2025's PermaNet 3.0 and IG2 are the same 36-month cohort. The chlorfenapyr tunnel pass
+  criteria (72 h mortality >= 80% or BFI >= 90%) are study-defined; WHO PQ sets no chlorfenapyr criterion.
+  Field-aged hut nets are holed (hole index 110-460 vs 6 standard holes in new nets), so hut declines mix
+  insecticide loss with damage. The dual-AI subagent's first run overwrote six PBO-subagent files in data/; it
+  restored them by re-running that subagent's build scripts and then wrote its own rows as *_dualai_*.csv.
+  Not obtained (paywalled or unpublished): Sih et al. 2026 NEJM Evidence (Cote d'Ivoire); New Nets Project final
+  reports for Nigeria and Rwanda; Tropical Health/BASF Mozambique IG2 durability study.

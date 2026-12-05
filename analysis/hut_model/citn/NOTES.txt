@@ -1,0 +1,145 @@
+citn: paired experimental hut trial (EHT) data, conventionally treated nets (cITN / CTN) vs factory-treated
+pyrethroid-only LLINs, with site bioassays (1 Dec 2026)
+DATA ONLY: no model was changed. Format follows joint_v2/data_dual_trials.csv and data_dual_arms.csv (and
+pbo/data_pbo_*.csv): the same column names first, then added columns. One descriptive summary is at the end
+(build/describe_citn.R), for the question of what the data could support.
+
+FILES
+  data_citn_trials.csv  22 rows, one per pyrethroid-only LLIN comparator arm (trial j): 10 for the main set
+                        (in_main TRUE; unwashed cITN vs unwashed LLIN), 12 comparators of washed / aged cITNs only
+  data_citn_arms.csv    11 rows, one per UNWASHED cITN arm (k) pointing to its trial j (main set)
+  data_citn_washed.csv  16 washed or field-aged cITN arms (w), each with its trial j, the trial's unwashed LLIN
+                        (n1, d1) and its washed / aged LLIN (n1w, d1w; the 20-wash arm where there is one)
+  data_citn_excluded.csv every cITN arm not in the two sets above with its reason (level "arm"), plus sources screened
+                        with nothing usable or not open (level "study")
+  data_citn_bioassays.csv every pyrethroid bioassay found for each trial j (82 rows), tier, and the primary one
+  sites_citn.csv        station labels: pbo/sites_pbo.csv indices kept (1-40), new stations appended
+  describe_citn.csv, describe_citn_summary.csv   per-pair logit-survival differences and their summary (see end)
+  extract/              per-source extractions <key>_arms.csv, <key>_bioassays.csv (BRIEF.txt is the brief);
+                        arm_patches.csv (dead counts printed in no open source, from Nash 2021 Database A2)
+  build/                assemble_citn.R (all data files from extract/), describe_citn.R, stations.csv,
+                        trial_exclusions.csv, study_exclusions.csv, *.log
+  lit/                  downloads (nash2021/ Database A1 and A2 as xlsx and csv; search/; WHOPES reports; papers)
+
+UNITS AND CODES (all tables)
+  n1, d1      number of female Anopheles collected in the LLIN arm (all compartments), and dead at pyr_tp hours
+  n2, d2      the same for the cITN arm, at citn_tp hours (always the same time point as the comparator: 24 h in
+              every pair; no source here prints 72 h for both arms)
+  n1w, d1w    the same for the trial's washed (usually 20-wash) or field-aged LLIN arm (washed file only)
+  d1_24h, d1_72h, d2_24h, d2_72h   dead at 24 h and 72 h where printed (NA if not)
+  b_n, b_dead, b_pct   site bioassay mosquitoes tested, dead, % mortality; N_b, D_b as joint_v2 (n 50 when not printed)
+  b_year      year of bioassay collection (or of the trial when not printed); b_km distance (km) from the trial
+  link        joint_v2/data_pyr.csv row i whose arm is this comparator (1-51 Churcher's rows; 0 none). As joint_v2
+              and pbo: the trial then takes that row's bioassay (b_ok FALSE, b_note says linked)
+  dual_link / dual_j   joint_v2 dual-AI trial whose comparator is this arm (none here); pbo_j   pbo trial whose
+              comparator is this arm (Corbel 2010 x3, Koudou 2011, Oumbouke 2019b, Pennetier 2013, Tungu 2010)
+  wi          latent-bioassay index over the trials that are not linked (trials sharing one bioassay share wi)
+  site        index into sites_citn.csv
+  citn_treatment   formulation, target dose (mg/m2), fabric, who treated, measured content, washes, as printed
+  counts      "published" (exact counts printed), "published, derived" (dead = % x n, or n from nights x mean
+              per night; counts_exact FALSE), "Nash A2 counts (paper not open)"
+  flags       plain-text flags per trial (pyrethroid mismatch, derived counts, overlaps, conflicts)
+
+SOURCES
+  1. Nash et al. 2021 Database A2 (open; 93 CTN + 4 CTN-old arms): trials with a pyrethroid CTN and a pyrethroid LLIN
+     arm (codes 5, 9-12, 16, 19, 20, 36, 39, 44, 47-49, 51, 52, 54, 55, 57-60, 67) were all followed to their
+     sources. Database A1 (unwashed nets with bioassays) has 25 CTN rows. Nash classes the K-Othrine SC, K-O TAB and
+     Fendona cITNs as "LLIN_Dip" (and Graham 2005's KO TAB as "LLIN"); they are conventional formulations, so cITN.
+  2. Europe PMC search (lit/search/q1: "experimental hut" x conventionally/hand-treated/CTN x long-lasting; 76
+     records screened) and the papers' own reference lists.
+  3. Open WHOPES Working Group reports, 5th (2001) to 20th (2017), which summarise the WHOPES phase II hut trials
+     with a cITN positive control (extract/whopes*_*.csv). Only the 7th report (2003) prints n per arm; from the
+     10th on, only the control-hut n and % per arm are printed.
+  Two extraction subagents (East Africa; West/Central Africa) followed extract/BRIEF.txt.
+  Not open / not used: listed in data_citn_excluded.csv (level "study"): Graham 2005 (Nash n placeholder only),
+  Adeogun 2012 (Nash: CTN insecticide not stated), Mosha 2008 Ann Trop Med Parasitol, N'Guessan 2010 Trans R Soc,
+  N'Guessan 2001 (WHOPES % only).
+
+INCLUSION RULES (as joint_v2 / pbo)
+  cITN: a net dipped in a conventional pyrethroid formulation (no binder), washed or not. Long-lasting kits (KO-Tab
+  1-2-3, ICON Maxx) are not cITNs. LLIN: a factory-treated pyrethroid-only net (PermaNet first generation is
+  included: factory-coated, but not wash-durable). Human-baited West or East African huts as the paper names or
+  describes them (no Ifakara or cow-baited huts), wild free-flying mosquitoes, Africa only, counts (n and dead) in
+  both arms from an open source.
+  Pairing: each cITN arm with the unwashed LLIN of the same trial and species (not a positive control; then the
+  cITN's pyrethroid; then the largest n). Unwashed cITNs form the main set; washed / field-aged cITNs go to the
+  washed file with the unwashed LLIN and the 20-wash (or same-age) LLIN. Badolo 2012 has two cITNs and two LLINs:
+  paired by pyrethroid (Fendona with Interceptor, K-O TAB with PermaNet), one trial j each.
+
+COUNTS
+  Main set (unwashed cITN vs unwashed LLIN): 10 trials, 11 cITN arms, 6 sources, 24 h, all An. gambiae complex
+  except Malima 2008's An. funestus arm:
+    Badolo 2012 Pissy (Burkina Faso) 2007: Fendona 6SC alpha-cypermethrin 40 mg/m2 vs Interceptor; K-O TAB
+      deltamethrin 25 mg/m2 vs PermaNet (derived counts)
+    Guillet 2001 Yaokoffikro (Cote d'Ivoire) 2000: bifenthrin 80 SC 50 mg/m2 vs PermaNet first generation (exact;
+      open copy at IRD Horizon via the Internet Archive)
+    Malima 2008 Zeneti (Tanzania) 2005: alpha-cypermethrin 20 mg/m2 vs new Olyset, An. gambiae and An. funestus
+      (derived)
+    Maxwell 2006 Muheza (Tanzania), 2 huts, no dates: permethrin 200 mg/m2 on 4 mm and 1.5 mm mesh vs Olyset;
+      bifenthrin 25 mg/m2 vs Olyset (approximate: nights x mean catch per night, and %)
+    WHOPES 7th report (2003), three unpublished trials: deltamethrin SC 25 mg/m2 vs PermaNet first generation
+      (Mosquiera 2002, Cote d'Ivoire, kdr; Traore-Lamizana 2003, Cote d'Ivoire, susceptible) and vs PermaNet 2.0
+      (Akogbeto 2003, Malanville, susceptible) (derived)
+  Washed / field-aged: 16 cITN arms in 12 trials: Corbel 2010 x3 (deltamethrin, 3 washes), Koudou 2011 (K-O TAB,
+  5 washes, nets intact), Pennetier 2013 (permethrin, washed to just before exhaustion), Djenontin 2018 (2 and 20
+  washes), Oumbouke 2019b (alpha-cypermethrin, 1 wash; counts from Nash A2), Clegban 2021 x2 (3 and 4 washes),
+  Malima 2013 x2 species (Fendona 10SC 200 mg/m2, 20 washes, at exhaustion), Tungu 2010 (K-Othrine SC, 3 washes),
+  Tungu 2026's Muheza "2010" Olyset trial (= the 2012 Olyset Plus WHOPES trial; permethrin at 1/5 of target dose;
+  counts from Nash A2 code 55), Malima 2008 x2 species (cITN after 20 months of household use, paired with
+  7-year-old Olyset).
+  Excluded arms: 36 with no counts in any open source (WHOPES reports 10th-18th give % only; Tungu 2026 gives n
+  entering only), 24 duplicates of a counted trial (WHOPES summaries of Corbel, Tungu 2010, Malima 2013,
+  Pennetier, Djenontin, Clegban, Oumbouke; Tungu 2026's reprints), 5 outside Africa, 3 with no unwashed LLIN.
+
+BIOASSAYS
+  Main set: 3 of 11 cITN arms (2 sources) have a site bioassay, all by link to Churcher's rows: Malima 2008
+  (permethrin 0.75%, 100% of 164 An. gambiae and 229 An. funestus) and Guillet 2001 (Churcher row 43's bioassay is
+  Nash's pre-2000 placeholder, 50/50 "pyrethroid", although Yaokoffikro An. gambiae carried kdr). The other main
+  trials print none: Badolo (Pissy), Maxwell (Muheza), WHOPES 7th report (cone tests only; Mosquiera's local
+  strain 59% in cones, Traore-Lamizana and Akogbeto "susceptible" without numbers).
+  All 22 trial rows: 15 have a bioassay (12 by link to Churcher rows, 3 own: Clegban M'be alpha-cypermethrin
+  31.7% (Oumbouke 2019, 2014), Djenontin Malanville deltamethrin 40% (14th WHOPES report text, n not printed),
+  Tungu 2026 Muheza permethrin 100% (2006-2010 pooled, n not printed)). Washed-set bioassay mortality ranges
+  10.6% (Yaokoffikro 2009) to 100% (Zeneti 2006, 2008).
+
+SOURCE PROBLEMS (details in each extract file's notes)
+  Nash: A1 lists Corbel 2010's cITNs (washed 3 times to just before exhaustion; Table 2 footnote, Results, Table
+  3) as unwashed, and A1 code 6 attaches a permethrin bioassay (84%) not in the paper; A2 dates Guillet 2001 as
+  2008; A2 trial 56 (Sidick, WHOPES LifeNet) duplicates trial 12 (Djenontin 2018); A2 trial 58 uses the Benin
+  control n (285) for Muheza; A2 gives the Vallee du Kou cITN 3 washes where the 12th WHOPES report says 2.
+  Derived counts: Badolo 2012 (Table 1 swaps PermaNet and Interceptor n relative to Table 2; Table 2 used; the
+  Fendona and K-O TAB % cannot be reproduced exactly from their n), Corbel 2010 (VK untreated 4.9% not
+  reproducible), Clegban 2021 (% with model-based CIs; three cannot be reproduced from any whole count), Malima 2008,
+  Maxwell 2006 (approximate, +-1-2), WHOPES 7th report (Table 6's % may be control-corrected: its title says
+  "relative to control huts"; arms were fixed in huts, not rotated; the Akogbeto untreated arm killed 23%).
+  Guillet 2001: printed treated-arm % are Abbott-corrected (dead counts exact); unreplicated nets in fixed huts;
+  36 vs 42 nights. Malima 2013: the cITN washed 20 times is AT exhaustion (cone mortality fell below 80% after 20
+  washes), not just before; corrected % 44.2 vs 41.9 from counts. Tungu 2026: one dose/wash header per table
+  applied to every year (conflicts with the originals, e.g. 2006 cITN 40 mg/m2 x3 vs Malima's 200 mg/m2 x20);
+  its "2010 Olyset" trial is the 2012 Olyset Plus WHOPES trial. Corbel 2010 Malanville's untreated and cITN arms
+  are identical to those of the WHOPES DawaPlus 2.0 Malanville trial (Chabi 2009): shared arms. Oumbouke 2019b's
+  paper has no cITN arm: it is in the 19th WHOPES report (% only) and Nash A2 (n, dead). Kweka 2019's abstract
+  mentions a CTN that its methods and tables do not have.
+
+WHAT THE DATA COULD SUPPORT (build/describe_citn.R; descriptive only, nothing fitted)
+  Per pair, delta = logit(cITN hut survival) - logit(LLIN hut survival) (positive: the cITN lets more survive).
+  (a) Fixed inferiority of a fresh cITN: 11 pairs in 10 trials. Inverse-variance mean delta +0.08 (SE 0.07);
+      with a between-pair SD of 0.69 (DerSimonian-Laird), mean +0.05 (SE 0.22); median +0.16; range -2.0
+      (Maxwell bifenthrin vs Olyset) to +1.1 (Maxwell permethrin 1.5 mm vs Olyset). So a fixed shift could be
+      included, but the data put it near zero with an SE of about 0.2 logit, and the pairs are heterogeneous (3 of
+      11 compare different pyrethroids; 7 of 11 have derived counts; 3 come from unpublished WHOPES trials).
+  (b) Faster decline with resistance: not supportable from fresh pairs. Only 3 of 11 arms have a site bioassay,
+      both real ones fully susceptible (Zeneti 2005), the third a placeholder; the resistant settings (Guillet,
+      Mosquiera) have no numeric bioassay. The washed set has bioassays for all 16 arms, but those cITNs were
+      washed to a fixed efficacy end point (just before cone mortality falls below 80% on a susceptible strain), so
+      they measure a depleted cITN; their delta vs the unwashed LLIN is about +1.1 and is smaller where resistance
+      is higher (correlation with bioassay survival -0.42), as both arms approach the untreated level; vs the
+      20-wash LLIN, delta about +0.3 with no relation to bioassay (-0.04).
+
+MODELLING QUESTIONS NOTICED (not acted on)
+  1. Pyrethroid mismatch: Guillet (bifenthrin vs deltamethrin), Malima 2008 (alpha-cypermethrin vs permethrin),
+     Maxwell T5 (bifenthrin vs permethrin).
+  2. The WHOPES 7th-report trials and Maxwell 2006 are unpublished-trial summaries or approximate counts; whether
+     to use them is a choice (dropping them leaves 6 arms in 5 trials).
+  3. Overlap: Guillet's and Malima 2008's LLIN arms are Churcher rows (link 43, 14, 16); seven washed-set
+     comparators are pbo trial comparators (pbo_j) and Churcher rows.
