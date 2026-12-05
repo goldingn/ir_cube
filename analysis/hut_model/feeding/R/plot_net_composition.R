@@ -45,7 +45,7 @@ source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 SV <- file.path(HUT, "share_v1")
 FD <- file.path(HUT, "feeding")
 source(file.path(SV, "pyr_hazard.R")); source(file.path(SV, "fit_data.R"))
-fit <- "f3a_splPDENL_v7_feedpw3"; K0 <- 0.699; hE <- 2   # alpha_f[2]: East African huts (Ifakara merged)
+fit <- Sys.getenv("FIT", "f3a_splPDENL_v7_feedpw3"); K0 <- 0.699; hE <- 2   # alpha_f[2]: East African huts (Ifakara merged)
 BW <- as.numeric(Sys.getenv("BW", "0.01"))   # 0.005 (Nick's default for 8000 draws) left visible wiggles in the bounds rows; widened to 0.01
 fd <- fit_data(fit)
 d <- readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws
@@ -60,25 +60,33 @@ W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
 set.seed(11)
 NU <- map(split(wts, wts$tk), \(w) do.call(cbind, lapply(seq_len(nrow(w)), \(q)
   if (w$in_huts[q]) d$sigma_nu[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]] else d$sigma_nu[i] * rnorm(n_i))))
-lam_det <- v(d$lam_det); lam_det_c <- v(d$lam_det_c); lam_fed <- v(d$lam_fed); lam_fed_c <- v(d$lam_fed_c); g <- v(d$gam_fed)
+lam_det <- v(d$lam_det); lam_det_c <- v(d$lam_det_c); lam_fed <- v(d$lam_fed); lam_fed_c <- v(d$lam_fed_c); g <- if (is.null(d$gam_fed)) rep(1, n_i) else v(d$gam_fed)   # no power: zeta = 1
 p_succ_u <- exp(-exp(d$alpha_f[i, hE])) * exp(-exp(v(d$alpha)))
 cs <- d$c_spl[i, ]; lam1 <- exp(cs[, ncol(cs)])
 ell_B <- v(d$ell_B); ell_D <- if (length(d$ell_D)) v(d$ell_D) else rep(1, n_i); eta_chl <- v(d$eta_chl)
 AGE <- Sys.getenv("AGE", "0") == "1"; k_age <- 0.5
+# resistance scaling by outcome and region (reg_res 2: log_rho_or = kill East, feed WC, feed East, enter WC, enter East;
+# killing in West and Central = 1); all 1 for fits without it. R_o = R^rho_o, R = g(k) / g(1)
+lr <- if (is.null(d$log_rho_or)) matrix(0, n_i, 5) else d$log_rho_or[i, , drop = FALSE]
+rho <- list(East = list(kill = exp(lr[, 1]), feed = exp(lr[, 3]), enter = exp(lr[, 5])),
+            WC = list(kill = rep(1, n_i), feed = exp(lr[, 2]), enter = exp(lr[, 4])))
 if (!AGE) {   # x = bioassay mortality k, new nets
   k_grid <- seq(0, 1, by = 0.01)
-  lam <- exp(cs %*% t(spline_basis(k_grid, ncol(cs))))               # draws x k: unused-net pyrethroid hazard
-  Pyr <- lam; Pbo <- lam1 - lam; Chl <- eta_chl + 0 * lam
+  R <- exp(cs %*% t(spline_basis(k_grid, ncol(cs)))) / lam1           # draws x k: fraction of the susceptible hazard left
+  dp <- dpb <- dc <- 1
 } else {      # x = net age t (years), k = k_age; draws x t
   k_grid <- seq(0, 3, by = 0.05)
-  lam <- as.vector(exp(cs %*% t(spline_basis(k_age, ncol(cs)))))
+  R <- as.vector(exp(cs %*% t(spline_basis(k_age, ncol(cs))))) / lam1 + 0 * outer(rep(1, n_i), k_grid)
   dec <- function(Th) 2^(-outer(1 / v(Th), k_grid))
-  Pyr <- lam * dec(d$T_half[, 1]); Pbo <- (lam1 - lam) * dec(d$T_half[, 2]); Chl <- eta_chl * dec(d$T_half[, 3])
+  dp <- dec(d$T_half[, 1]); dpb <- dec(d$T_half[, 2]); dc <- dec(d$T_half[, 3])
 }
-nets <- list(`Pyrethroid-only` = list(tk = "pyr", Hp = Pyr, Hc = 0 * Pyr),
-             PBO = list(tk = "pbo", Hp = ell_B * Pyr + v(d$phi_E) * Pbo, Hc = 0 * Pyr),
-             `PBO, West and Central` = list(tk = "pbo", Hp = ell_B * Pyr + v(d$phi) * Pbo, Hc = 0 * Pyr),
-             `Dual-AI` = list(tk = "dual", Hp = ell_D * Pyr, Hc = Chl))
+Chl <- eta_chl * dc + 0 * R
+# pyrethroid part of each net type for each outcome in region rg (phi: the region's PBO restoration)
+hp <- function(lev, rg, phi = 0) map(rho[[rg]], function(r) { Ro <- R^r; lam1 * (lev * Ro * dp + phi * (1 - Ro) * dpb) })
+nets <- list(`Pyrethroid-only` = list(tk = "pyr", Hp = hp(1, "East"), Hc = 0 * R),
+             PBO = list(tk = "pbo", Hp = hp(ell_B, "East", v(d$phi_E)), Hc = 0 * R),
+             `PBO, West and Central` = list(tk = "pbo", Hp = hp(ell_B, "WC", v(d$phi)), Hc = 0 * R),
+             `Dual-AI` = list(tk = "dual", Hp = hp(ell_D, "East"), Hc = Chl))
 VS <- Sys.getenv("VSNASH", "0") == "1" && !AGE   # comparison with Nash et al.'s own medians (bioassay only)
 MS <- Sys.getenv("VSNASH", "0") == "1" && AGE    # net-age comparison with Nash / MINT in malariasimulation's classes
 NASH <- (Sys.getenv("NASH", "0") == "1" || VS) && !MS   # Nash's classes and construction
@@ -92,8 +100,8 @@ bg_surv <- exp(-exp(v(d$alpha))); fed_u <- exp(-exp(d$alpha_f[i, hE]))   # backg
 probs <- function(n) {
   out <- rep(list(0), np); nu <- NU[[n$tk]]; w <- W[[n$tk]]
   for (q in seq_along(w)) {
-    f <- exp(nu[, q]); Hp <- f * n$Hp; Hc <- f * n$Hc
-    pe <- exp(-(lam_det * Hp + lam_det_c * Hc)); ps <- exp(-(Hp + Hc)); pf <- exp(-(lam_fed * Hp^g + lam_fed_c * Hc^g))
+    f <- exp(nu[, q]); Hk <- f * n$Hp$kill; Hf <- f * n$Hp$feed; He <- f * n$Hp$enter; Hc <- f * n$Hc
+    pe <- exp(-(lam_det * He + lam_det_c * Hc)); ps <- exp(-(Hk + Hc)); pf <- exp(-(lam_fed * Hf^g + lam_fed_c * Hc^g))
     x <- if (MS) list(pe * ps * pf * p_succ_u / K0, 1 - pe * ps * pf * p_succ_u / K0 - pe * (1 - ps), pe * (1 - ps))
          else if (NASH) list(pe * bg_surv * ps * fed_u * pf, pe * bg_surv * ps * (1 - fed_u * pf), 1 - pe, pe * (1 - bg_surv * ps))
          else list(pe * ps * pf * p_succ_u / K0, pe * ps * (1 - pf * p_succ_u / K0), 1 - pe, pe * (1 - ps))
