@@ -106,6 +106,16 @@ in `models/`, `b0_baseline.stan` = the model the baseline job ran; its scripts r
 2 Dec), `time_points/design_history/` (holding-time literature review: `REPORT.md`; scripts run in
 `<HUT_OUT>/time_points/design_history`).
 
+Archived snapshots (copied 5 Dec 2026, not rerun since; files that hold working-folder paths say so in a header comment
+and keep their original paths): the first look at Churcher et al.'s dual-AI data (`early_30nov/`, the loose scripts of
+the working folder's `dual_ai/`), earlier model stages and searches (`joint/`, the rest of `joint_v2/` and `joint_v3/`,
+`joint_v4/background/` and `delayed/`, `joint_v4_greta/` and `joint_v5_nearby/` with their RunPod jobs, `joint_v4_nearby/scratch/`,
+`joint_v5/` runpod and plotting scripts, `nearby_v2/stage2/e_test/`, `nearby_smooth/`, `late_deaths/`, `form_choice/`),
+data and literature work (`durability/`, `citn/`, `hut_genotypes/`, `net_dosing/`, literature search scripts in
+`pbo/lit/search/` and `va/`, `time_points/holding_review/`), checks of published work (`churcher_check/`, `irc_check/`,
+`nash_refit/`) and simulation scoping (`mint_rerun/` benchmarks, `mint_noise/`, `fig5draws_runpod/`, `prevalence/`). Their
+third-party repositories, papers and outputs stay in the working folder.
+
 ## Not in the repository
 
 - Outputs: Stan data, fits, jobs, draws, results, figures (output folder; see above).
