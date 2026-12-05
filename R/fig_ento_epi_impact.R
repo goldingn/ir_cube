@@ -1250,10 +1250,16 @@ effectiveness_panel <- function(model, thresholds = "threshold",
 # ~/ir_cube_checks/2026-11-30_epi_impact/dual_ai/fig5_v2/ratio_panel.R
 # (ratio_quantiles_<draw set>.csv: k, lo95, q10, q25, q75, q90, hi95,
 # prevalence; ratio_crossings_<draw set>.csv: quantity, value for threshold,
-# prevalence, cross_q10, ..., cross_q90). Styled as panel B
+# prevalence, cross_q10, ..., cross_q90). Styled as panel B. With mean_line
+# (the single-map figure, epi_impact_figure()), in place of the quantile
+# lines the posterior mean of the ratio as a solid line, and the drops where
+# it and the 95% band's edges cross the break-even (quantiles' column mean;
+# crossings cross_mean, cross_lo95, cross_hi95)
 ratio_panel <- function(draw_set, results_folder = "malariasimulation_v2",
-                        ratio_quantiles = c(0.75, 0.25)) {
-  columns <- paste0("q", round(100 * ratio_quantiles))
+                        ratio_quantiles = c(0.75, 0.25), mean_line = FALSE) {
+  columns <- if (mean_line) character() else
+    paste0("q", round(100 * ratio_quantiles))
+  drop_columns <- if (mean_line) c("mean", "lo95", "hi95") else columns
   folder <- file.path(sim_dir, results_folder)
   quantiles <- read_csv(file.path(folder, paste0("ratio_quantiles_", draw_set,
                                                  ".csv")),
@@ -1263,9 +1269,12 @@ ratio_panel <- function(draw_set, results_folder = "malariasimulation_v2",
                         show_col_types = FALSE)
   threshold <- crossings$value[crossings$quantity == "threshold"]
   stopifnot(isTRUE(all.equal(threshold, 1 / break_even, tolerance = 1e-6)))
-  stopifnot(all(columns %in% names(quantiles)))
+  stopifnot(all(columns %in% names(quantiles)),
+            !mean_line || ("mean" %in% names(quantiles) &&
+                             all(paste0("cross_", drop_columns) %in%
+                                   crossings$quantity)))
   drops <- crossings %>%
-    filter(quantity %in% paste0("cross_", columns), !is.na(value)) %>%
+    filter(quantity %in% paste0("cross_", drop_columns), !is.na(value)) %>%
     transmute(k = value)
   ggplot(quantiles, aes(x = k)) +
     geom_ribbon(
@@ -1277,6 +1286,8 @@ ratio_panel <- function(draw_set, results_folder = "malariasimulation_v2",
     lapply(columns, function(column) {
       geom_line(aes(y = .data[[column]]), colour = grey(0.4), linetype = 2)
     }) +
+    # or the posterior mean, solid, as panel C's
+    (if (mean_line) geom_line(aes(y = mean), colour = grey(0.2))) +
     geom_hline(yintercept = threshold, colour = grey(0.4), linetype = 3) +
     geom_segment(
       data = drops,
@@ -1581,17 +1592,47 @@ epi_impact_averaged_figure <- function(model) {
 
 # the figure under an effectiveness model: A and B side by side above, each
 # 3.5 by 2.7, and C below, 7 by 7, its legend in the Atlantic; C under
-# model_c (for the simulation models, their draws)
+# model_c (for the simulation models, their draws). For the models with a
+# ratio panel (those of epi_impact_pinned_figure()), three panels above, each
+# 3.5 by 2.7: coverage (A), the ratio with its posterior mean (B,
+# ratio_panel(mean_line = TRUE)) and effectiveness over time (C); and the map
+# (D) below, 10.5 by 10.5, the map scaled up with the figure's width; its
+# legend at the size it has on the 7 by 7 map (in npc of the larger map, two
+# thirds of its extent there), its right edge and vertical centre where they
+# are on that map
+ratio_models <- c(sim_runs$model[sim_runs$pinned], region_runs$model)
 epi_impact_figure <- function(model, model_c = model) {
+  if (!model %in% ratio_models) {
+    return(
+      coverage_panel(model) +
+        effectiveness_panel(model) +
+        better_buy_panel(model_c) +
+        inset_element(better_buy_legend(), left = -0.085, bottom = 0.14,
+                      right = 0.275, top = 0.405, align_to = "panel",
+                      ignore_tag = TRUE) +
+        plot_layout(
+          design = "AB\nCC",
+          heights = c(2.7, 7)
+        ) +
+        plot_annotation(
+          tag_levels = "A"
+        )
+    )
+  }
   coverage_panel(model) +
+    ratio_panel(c(sim_runs$draw_set, region_runs$draw_set)[
+                  c(sim_runs$model, region_runs$model) == model],
+                c(sim_runs$folder, region_runs$folder)[
+                  c(sim_runs$model, region_runs$model) == model],
+                mean_line = TRUE) +
     effectiveness_panel(model) +
     better_buy_panel(model_c) +
-    inset_element(better_buy_legend(), left = -0.085, bottom = 0.14,
-                  right = 0.275, top = 0.405, align_to = "panel",
+    inset_element(better_buy_legend(), left = 0.035, bottom = 0.1842,
+                  right = 0.275, top = 0.3608, align_to = "panel",
                   ignore_tag = TRUE) +
     plot_layout(
-      design = "AB\nCC",
-      heights = c(2.7, 7)
+      design = "ABC\nDDD",
+      heights = c(2.7, 10.5)
     ) +
     plot_annotation(
       tag_levels = "A"
@@ -1619,12 +1660,14 @@ for (model in render(names(figure_files))) {
   } else {
     model
   }
+  # three panels above the map for the models with a ratio panel
+  ratio_layout <- model %in% ratio_models
   ggsave(
     filename = figure_files[[model]],
     plot = epi_impact_figure(model, model_c),
     bg = "white",
-    width = 7,
-    height = 9.7,
+    width = if (ratio_layout) 10.5 else 7,
+    height = if (ratio_layout) 13.2 else 9.7,
     scale = 0.75,
     dpi = 400
   )
