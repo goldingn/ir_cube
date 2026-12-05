@@ -1,6 +1,82 @@
 # Hut-trial model: state and plan (#75), updated 5 Dec 2026 ~13:50 AWST
 
+## LATEST (6 Dec 2026, ~06:30 AWST) — READ FIRST (supersedes the sections below where they conflict)
+
+### Where the hut model stands
+- Model description (doc/supp_hut_trial_model.md, committed 910ffd6; rendered page https://claude.ai/artifact/Q2xhobRSrhDRRRyG2VjQkX,
+  private): joint hazard model; sections preamble, sampling distributions, exposure + outcome hazards, net hazards,
+  insecticide hazards (Chemistry; Resistance R_{w,g}(k) = exp(psi_{w,g} Delta(k)), Delta = monotone spline, psi_kill,WC = 1,
+  five log psi ~ N(0, 0.5^2), regions g = WC / East); notation: lambda = components, H = overall per outcome,
+  probabilities exp(-lambda0) and exp(-E H) only. Republish the page after doc edits (pandoc --katex, publish_files slug
+  ba8842ee-b57a-485b-a96f-8f9feef617c8, latest version 1796478141-9438).
+- Fits (share_v1/fits, code reg_res 2 in analysis/hut_model/share_v1/joint_cond.stan):
+  * feedpw3ro = resistance by outcome x region + feeding power zeta. zeta 0.49 (0.36-0.71) (feedpw3: 0.53, 0.43-0.64).
+    psi all ~1; mortality new-trial failing groups at p ~0.001 (seed-dependent adjusted fails 0/3/3/0/0/0).
+  * feedro = same with zeta = 1. psi_feed ~0.48 WC / 0.38 E takes over the power's role; ell_B 1.14 -> 1.62, phi_W 0.25 ->
+    0.07, phi_E 0.57 -> 0.23, T_PBO 0.99 -> 0.52, g(1) 1.0 -> 1.65 (pyrethroid hazard at k=1), mu_x 1.06 -> 0.69,
+    eta_chl 0.80 -> 0.72 (NOT higher; axes differ in the stack plots). Mortality adjusted fails 0/0/0/1/0/1; feeding
+    worse (All p 0.0009); 30 divergences.
+  * LOO (feeding/R/loo_compare.R, feedro minus feedpw3ro): mortality -9.0 (4.9) but unreliable (66-86/322 Pareto k>0.7);
+    feeding +4.9 (6.1); entering +2.0 (1.8). Residual tests and LOO point opposite ways. => the data can't separate them.
+- NICK'S CONCLUSION (6 Dec): "two mutually exclusive models that both fit the data equally well, but predict different
+  things ... I would rather add flexibility to the model so that the posterior can span both (or pick a better
+  solution). The power term isn't it. It just changes other things that should move independently."
+- NEXT TASK (not started; Nick asked to plan it, not do it): ANALYSIS OF THE MODEL'S STRUCTURE/IDENTIFIABILITY:
+  1. Map which parameters each outcome's likelihood informs and which are shared, and how feedpw3ro vs feedro differ
+     in that map (zeta couples exposure, product effects, age decay and chlorfenapyr in feeding to everything else).
+  2. Find the posterior trade-offs (correlations / joint shifts) behind the two solutions: zeta vs psi_feed (-0.7),
+     ell_B vs phi_g, T_PBO, g(1) (top of the spline), mu_x. Which are weakly identified, and what data would separate them.
+  3. Propose flexibility that lets the posterior span both solutions WITHOUT coupling unrelated parts (i.e. instead of
+     a power on the whole feeding dose): e.g. outcome-specific shape only where a mechanism exists; consistent with the
+     model description's structure (chemistry -> resistance -> nets -> outcome hazards); priors centred on the shared
+     structure. State exact equations before any fit; one change per fit; check with all-residual views.
+  - Nick will diagnose misfit himself; don't propose model changes with undue confidence (he criticised that).
+- Misfit diagnosis done 5-6 Dec (scripts in analysis/hut_model/feeding/R: cross_resid.R, resid_by_site.R,
+  resid_untreated_year.R; figures in FEED_OUT/figures): East African hut mortality shortfall = 3 small Tanzanian sites
+  (Mabogini, Misungwi, Magugu; 5 arms; Mabogini has borrowed bioassays); background lower in later West African trials
+  only (new-trial z -0.51 vs +0.22; East none); pyrethroid-only alpha-cyp vs deltamethrin offset in later trials.
+
+### Figures
+- Fig 5: ALWAYS send BOTH the single-map (averaged; epi_impact_sim_<model>.png) and two-map pinned versions; tornado =
+  three-column only. Single-map layout (sim-curves f40c587): top row A coverage | B ratio panel (posterior mean, dashed
+  mean crossing = C's dashed break-even line style, dotted 95% crossings, label "63% (41-83%)", solid grey break-even) |
+  C effectiveness (dotted 95% break-even lines, y 50-100%); D map (legend 1.5x). Draft v5 = feedpw3ro, per-pixel
+  regions: k* 43-64%; feedpw3 through v5 gives 42-59% (shift from behaviour model + v5 design, not psi). Ratio CSVs for
+  v2-v4 lack the `mean` column: rerun fig5_v2/ratio_panel.R before rendering those single-map figures.
+  Open: panel B regional mixing choice (mixture by PAR / both bands / WC only); retention items missing from v5 tornado.
+- Composition plots (feeding/R/plot_net_composition.R, FIT env): bound rows kink because draws are re-ranked per k;
+  offered fix (not approved yet): rank draws once by mean feeding prevented over k, same draw set at every k.
+  "Entered but killed" can legitimately fall at high hazard (more deterred).
+- Stacked killing-hazard plots: share_v1/plot_net_types_cond.R -> resistance_<fit>.png, age_<fit>.png (use WC killing
+  curve; East killing psi not applied).
+
+### Code and process
+- ALL code lives in the epi-impact worktree ~/Dropbox/github/ir_cube_epi_impact/analysis/hut_model (paths.R: HUT code;
+  SV_OUT / FEED_OUT / MINT_OUT outputs in ~/ir_cube_checks). The working folder holds outputs only (README.txt there).
+  Commit code at milestones (done through e3c02f6 epi-impact, f40c587 sim-curves); never push without Nick.
+- tmux chains: use exact targets (-t '=name', quoted under zsh) or PIDs.
+- Simulations v5: 8000 runs done, pods deleted (~$8.45); emulator_v5 CV RMSE 0.0067.
+- Resistance markers: data_v7/markers.csv (220 rows); review sheet v 1796475267-23b7; 3 'Reviewed' papers have new rows.
+
 ## LATEST (5 Dec 2026, ~20:00 AWST) — READ FIRST; then CURRENT STATE (13:50) below
+
+### 5 Dec ~22:15: feedpw3ro checks: verdicts 0/3/3/0/0/0 (seed order 2026,11..15) vs feedpw3 0/0/2/1/0/0 -- the failing
+  groups sit at p ~0.001 in every seed vs adjusted threshold ~0.00054, so seed counts are Monte Carlo noise (told Nick).
+  psi all ~1 (enter East 0.49, 0.22-1.18); psi_feed correlated with zeta (-0.78). Seed-12 figures: share_v1/figures/
+  pit_covariates_<fit>_s12.png (PIT_TAG env in repo pit_covariates.R). Running: feedro = feedpw3ro with zeta = 1
+  (Nick: drop the power), from repo code. DRAFT Fig 5 v5 (feedpw3ro, per-pixel regions): k* 43-64% (vs v3 main 1-8%);
+  feedpw3 through v5 gives 42-59% -> shift from behaviour model + v5 design, not psi. sim-curves figures/
+  epi_impact_sim_malariasimulation_v5_pinned.png; tornado_pinned_v5.png, tornado3_v5.png (fig5_v2). Open: panel B
+  regional mixing (a mixture / b both bands / c W&C only); retention items not recomputable on v5.
+  TORNADO: Nick needs ONLY the three-column form (tornado3: 10th | averaged | 90th); do not make tornado_pinned.
+
+### 5 Dec ~23:05: feedro (feedpw3ro, zeta = 1) done: mortality verdicts 0/0/0/1/0/1 (best behaviour fit); feeding worse
+  (All p 0.0009, adjusted fail); rho_feed ~0.48 WC / 0.38 E (takes over the power); phi_W 0.07, phi_E 0.23; 30
+  divergences. Misfit diagnosis (feeding/R/cross_resid.R, resid_by_site.R, resid_untreated_year.R): East African hut
+  shortfall = 3 small Tanzanian sites (Mabogini, Misungwi, Magugu; 5 arms); background era signal only in West African
+  huts. Nick: "I'll do it" -- he is diagnosing himself; don't propose model changes unprompted.
+  ALL code migrated to epi-impact (659 working-folder code files deleted; README.txt there); nothing pushed.
+  Single-map Fig 5 now has ratio panel B (sim-curves f40c587). Always send single-map AND two-map Fig 5.
 
 ### CODE RULE (Nick, 5 Dec ~22:00): NO code outside a repo. All code in the epi-impact worktree
   (~/Dropbox/github/ir_cube_epi_impact/analysis/hut_model, paths via paths.R), committed; outputs may stay here.
