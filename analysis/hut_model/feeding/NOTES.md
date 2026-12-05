@@ -484,3 +484,10 @@ feedpw3 code diff 0; reg_res 1 with log_rhoE = 0 relative diff <= 1e-17. Fit 20:
 max Rhat 1.007, min ESS 846 (sigma_ct). (fit_feed.R was edited while it ran for feedpw3ro: only its final print failed,
 after saveRDS.) log rho_E -0.09 (-0.46 to 0.25). Mortality 6 seeds 0/3/2/2/1/0 (feedpw3 0/0/2/1/0/0).
 Scripts: R/region_resid_plot.R, R/region_re.R, R/g_region.R (all by fit).
+
+## Variant feedro (Nick, 5 Dec ~21:40 AWST): feedpw3ro with the feeding power removed (fed_pow 0)
+Data analysis/hut_model/feeding/R/build_ro.R (feedpw3ro data, fed_pow 0); post battery feeding/R/run_post_ro.sh (repo code).
+Fit 22:08-22:47 AWST, 38.2 min; 30 divergences, max Rhat 1.004, min ESS 1278 (sigma_eps0). log rho_or (kill E, feed WC,
+feed E, enter WC, enter E): 0.12 (-0.16 to 0.48), -0.74 (-1.15 to -0.44), -0.98 (-1.58 to -0.46), -0.44 (-1.03 to 0.15),
+-0.62 (-1.39 to 0.18). lam_fed 0.54. Feeding All 0.00088 (fails adjusted); entering All 0.055. Mortality 6 seeds
+0/0/0/1/0/1 (feedpw3 0/0/2/1/0/0, feedpw3ro 0/3/3/0/0/0).
