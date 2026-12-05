@@ -1,0 +1,8 @@
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "review_bias/engine.R"))
+sc0 <- readRDS(file.path(OUT, "sc_base.rds"))
+levels_tab <- levels_tab %>% filter(stratum %in% c(1, 8), prevalence %in% c(0.1, 0.6))
+sc <- curves_from(filter(base_hut, draw %in% unique(base_hut$draw)[1:20]))
+j <- inner_join(sc, sc0, by = c("stratum", "prevalence", "draw", "k"))
+cat("rows", nrow(j), "max |diff| e", max(abs(j$e.x - j$e.y)), "e_d", max(abs(j$e_d.x - j$e_d.y)), "\n")
+print(base_cv$clamped)

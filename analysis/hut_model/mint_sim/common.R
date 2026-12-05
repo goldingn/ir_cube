@@ -257,6 +257,49 @@ sobol_2d_owen <- function(n, seed, bits = 30) {
   })
 }
 
+# The first n points of the 3-D Sobol sequence, each dimension with Owen's
+# nested uniform scrambling as sobol_1d_owen(): n x 3. Dimensions 1 and 2 as
+# sobol_2d_owen(); dimension 3 has direction numbers from the primitive
+# polynomial x^2 + x + 1 (Joe and Kuo: s = 2, a = 1, m_1 = 1, m_2 = 3, then
+# m_c = 2 m_(c-1) XOR 4 m_(c-2) XOR m_(c-2): 1, 3, 3, 15, ...)
+sobol_3d_owen <- function(n, seed, bits = 30) {
+  set.seed(seed)
+  index_bits <- t(sapply(seq_len(n) - 1, function(i) {
+    as.integer(intToBits(i))[seq_len(bits)]
+  }))
+  generator <- function(m) {
+    outer(seq_len(bits), seq_len(bits), function(j, c) {
+      ifelse(c >= j, bitwAnd(bitwShiftR(m[c], pmax(c - j, 0)), 1), 0)
+    })
+  }
+  m2 <- numeric(bits)
+  m2[1] <- 1
+  for (c in seq_len(bits)[-1]) m2[c] <- bitwXor(2 * m2[c - 1], m2[c - 1])
+  m3 <- numeric(bits)
+  m3[1:2] <- c(1, 3)
+  for (c in 3:bits) {
+    m3[c] <- bitwXor(bitwXor(2 * m3[c - 1], 4 * m3[c - 2]), m3[c - 2])
+  }
+  digits <- list(index_bits, (index_bits %*% t(generator(m2))) %% 2,
+                 (index_bits %*% t(generator(m3))) %% 2)
+  sapply(digits, function(d) {
+    flips <- new.env()
+    out <- numeric(n)
+    for (i in seq_len(n)) {
+      x <- 0
+      for (j in seq_len(bits)) {
+        key <- paste0("p", paste(d[i, seq_len(j - 1)], collapse = ""))
+        if (is.null(flips[[key]])) {
+          flips[[key]] <- sample(0:1, 1)
+        }
+        x <- x + bitwXor(d[i, j], flips[[key]]) / 2^j
+      }
+      out[i] <- x
+    }
+    out
+  })
+}
+
 # --- outputs -----------------------------------------------------------------
 # cases: mean clinical cases per person per year, all ages, over days t_dist
 # to t_end. Prevalence (detected by microscopy) in ages 2-10 (our PfPR2-10

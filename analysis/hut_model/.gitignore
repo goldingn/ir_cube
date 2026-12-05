@@ -26,3 +26,8 @@ review_artifact/eht-review.html
 review_artifact/db_backup*.json
 __pycache__/
 va/newer_pyr/txt/
+# RunPod job specs of the simulations are code (job*.sh, queue.txt); the pods' logs and markers stay in the output folder
+!mint_sim/runpod_v2/jobs/
+mint_sim/runpod_v2/jobs/*/*
+!mint_sim/runpod_v2/jobs/*/job*.sh
+!mint_sim/runpod_v2/jobs/*/queue.txt

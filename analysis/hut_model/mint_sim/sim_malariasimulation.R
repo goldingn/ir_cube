@@ -65,7 +65,14 @@ malsim_parameters <- function(stratum, log_eir, dn0 = NA, rn0 = NA,
       list(logistic_half_life = net_logistic_half_life_days,
            logistic_k = net_logistic_k)
     })
+    # malariasimulation 3.0.1's set_bednets() requires rnm < rn, i.e. repelling that falls as the net ages. In the
+    # fifth design a net can repel less when new than when old (dual-AI: its insecticides kill mosquitoes the untreated
+    # net would repel), and prob_repelled_bednets(), (rn - rnm) decay + rnm, is valid either way; so pass a smaller
+    # rnm to the check and set the intended one after it (dn0 + rn <= 1 keeps dn + rn <= 1 at every age)
+    rnm_set <- nets$rnm
+    if (any(nets$rnm >= nets$rn)) nets$rnm <- nets$rn / 2
     p <- do.call(malariasimulation::set_bednets, nets)
+    p$bednet_rnm <- rnm_set
   }
   malariasimulation::set_equilibrium(p, init_EIR = exp(log_eir))
 }
