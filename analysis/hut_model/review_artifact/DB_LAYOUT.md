@@ -3,6 +3,8 @@
 Artifact: https://claude.ai/artifact/7RFjSBmcWa5hz5c41dciXj (private; capability `db` with default rules).
 Page source: `src/page.html` + `src/data.json`, assembled into `eht-review.html` by `build/assemble.py`.
 
+**Latest republish: 5 Dec 2026 20:54 AWST, version `1796475267-23b7` (resistance markers added; see "Resistance markers (5 Dec 2026)" at the end). Before: 14:24 AWST, `1796451899-7da5` (hut outcomes).**
+
 **Data shown (since 4 Dec 2026, republished 14:47 AWST, version `1796366824-328d`):** the hut model's data,
 `bioassay_audit/data_v7/` (see "Model data data_v7" below; from 11:36 AWST to then `joint_v4/data_v6/`)
 (arms.csv incl. untreated and field-aged arms, bioassays.csv, trials.csv). Rows on the page that data_v6 excludes are still
@@ -43,7 +45,7 @@ comment was written.
 
 `src/observations.csv` maps every observation id to its paper and group, with the values the model uses
 (`obs_id, kind, paper_id, group_id, trial, product_or_insecticide, n, dead_24h, dead_72h, bioassay_N,
-bioassay_D, comparator, sources, months, serves_or_reference, excluded_from_model`; the last is the exclusion reason, empty for rows in data_v6). `kind` is `arm`, `bioassay`, `untreated arm` or
+bioassay_D, comparator, sources, months, serves_or_reference, excluded_from_model`; the last is the exclusion reason, empty for rows in data_v6; since 5 Dec also `out_collected, out_hut_nights, out_nights_flag, out_fed, out_fed_denominator, out_fed_flag, out_exited, out_exit_denominator, out_exit_flag`, the hut outcomes below, empty for bioassays and excluded arms). `kind` is `arm`, `bioassay`, `untreated arm` or
 `field-aged arm`; `months` is the field age (field-aged arms only); `serves_or_reference` lists the treated arms an
 untreated arm is the control for, or a field-aged arm's unused reference arm of the same product. For field-aged
 arms `comparator` is as in `untreated/data_aged_arms.csv`. 386 observations at first (1 Dec): 207 hut arms, 66 bioassays, 74 untreated arms and 39 field-aged arms; 433 since the 1 Dec bioassay re-extraction (113 bioassays)
@@ -171,10 +173,76 @@ Local copies are in `review_artifact/pdf/` as `<paper_id>.pdf` / `<paper_id>_sup
 PDFs); `build/pdf_pages.py` reads that folder. Rows changed by the fifth rebuild keep its time (`D4_AT`, 08:47:32 UTC).
 Before publishing, run `node --check` on the page's inline script.
 
+## Hut outcomes and data_v7 (5 Dec 2026)
+
+Republished 5 Dec 2026 14:24 AWST (version `1796451899-7da5`). Backup before: `db_backup_2026-12-05.json` (68 documents:
+57 obs, 2 groups, 9 papers; also in `~/ir_cube_checks/2026-11-30_epi_impact/dual_ai/review_artifact/`); re-listed after
+the publish: the same 68 documents, unchanged (same versions and times). No id added, removed or changed: 450 observations
+(331 arms, 119 bioassays), 117 groups, 60 papers, group memberships unchanged; every marked obs, group and paper id is on
+the page.
+
+**Hut outcomes.** Input: `feeding/data/arms_outcomes.csv` (in this folder's parent, `analysis/hut_model/`; until 5 Dec read from the working folder, same file) (one row per data_v7 arm, 322; `arm_id` = page
+id; definitions and flags in `feeding/NOTES.md`). A block in `build_data.py` ("hut outcomes (5 Dec 2026)") adds `out` to each
+of the 322 arms (display only; model data unchanged): `source` (paper short name), `location`, `species`, `n_collected`,
+`n_match` (vs data_v7 n), `hut_nights`, `nights_flag` (printed / derived_design / not_reported), `entry_pct`,
+`deterrence_pct`, `fed_alive`, `fed_dead`, `fed`, `fed_den`, `fed_pct` (printed), `fed_flag` (count / derived_pct /
+compilation / not_reported), `fed_includes_dead`, `bfi_pct`, `pp_pct`, `exited`, `exit_den`, `exit_pct` (printed),
+`exit_flag` (as fed_flag, plus digitised), `exit_definition`, `d24_printed`, `d72_printed`, `mort_consistency`,
+`quote_fed`, `quote_entry`, `quote_exit`, `notes`, and `any` (some outcome reported). The page shows, under the mortality
+counts, a row "Hut outcomes (5 Dec)": Entered (collected), Hut-nights, Blood-fed (count, % of its denominator), Fed alive /
+dead (where printed: 80 arms) and Exited, each with how it was obtained under it ("counts printed", "printed", "from printed
+%", "from a compilation", "read from figure", "from the design"; the derived ones in orange); and a note "Hut outcomes:
+source and quotes" (location, printed %s, fed-includes-dead, exit definition, quotes, mortality in that table against the
+model, extractor's note). The 29 arms with nothing reported (Churcher 2024 unpublished rows, Nash trial 37) show one line
+saying so. Flags added: "outcomes: n collected differs from model n" (6 arms: B43, Q56, P54, P55, U34, U35) and "outcomes:
+mortality in that table differs" (8: A16, D15, G25, U52, A49, D47, Q48, U75). Dataset tag `hutout`, filter chip "Hut
+outcomes (5 Dec)": 293 arms, 50 sources. Flags over the 322 arms: blood-fed count 245, derived_pct 34, compilation 12,
+not_reported 31; exited count 201, derived_pct 47, compilation 11, digitised 2, not_reported 61; hut-nights printed 68,
+derived_design 206, not_reported 48.
+
+`data.json` has `out_at` / `out_label` (`OUT_AT` in the block, 06:24 UTC = 14:24 AWST, the publish): an arm with outcomes
+whose `obs` mark is older shows "Hut outcomes added ..., after your mark. Tick again once you have checked them; your mark
+is kept" (36 marked arms at the publish). This uses only the mark's `updated`; nothing is written to the database.
+
+**data_v7.** Nothing to change: the page has shown `bioassay_audit/data_v7` since 4 Dec (second rebuild), and data_v7 is
+unchanged since then (last commit 4 Dec 16:55 AWST); share_v1's `_v7` fits read the same folder (`share_v1/fit_data.R`).
+The build's assertions (every data_v7 arm and bioassay on the page, every outcome row an arm in data_v7) pass.
+
+## Resistance markers (5 Dec 2026)
+
+Republished 5 Dec 2026 20:54 AWST (version `1796475267-23b7`, over `1796451899-7da5`). Backup before:
+`db_backup_2026-12-05b.json` (68 documents: 57 obs, 2 groups, 9 papers; identical to `db_backup_2026-12-05.json`);
+re-listed after the publish: the same 68 documents, unchanged (same versions and times).
+
+**Added, nothing changed.** Input: `bioassay_audit/data_v7/markers.csv` (built by `bioassay_audit/build_markers.py`;
+columns and the `sample_selection` values in data_v7/README.txt "Resistance markers (5 Dec 2026)"): allele frequencies of
+resistance markers reported in the papers, random samples and samples selected by exposure or outcome; context only, no
+fit reads it. A block in `build_data.py` ("resistance markers (5 Dec 2026)") adds each row as an observation of kind
+`marker`, id = `marker_id` (`GM-<paper_id>-<k>`, stable; cannot collide with arm, bioassay or group ids), in up to two
+new groups appended after the paper's existing groups and "also" groups: "Resistance markers (5 Dec): random samples"
+(`sample_selection` random_adult / random_larvae) and "Resistance markers (5 Dec): samples selected by exposure or
+outcome"; each takes the next free `<paper_id>-g<k>`. 220 rows, 12 papers, 14 new groups: corbel2010-g3, ketoh2018-g3,
+ngufor2014a-g3 (random) and -g4, ngufor2014b-g3, toe2018-g4, oruni2024-g2, sanou2026-g4, tchouakui2023-g2,
+djokotagne2025-g2 (random) and -g3, adeogun2012-g3, menze2020-g2, menze2018-g2. None of these ids had a database document.
+Counts now: 670 observations (331 arms, 119 bioassays, 220 markers), 131 groups, 60 papers; existing observations and
+groups byte-identical in `data.json` (checked against the 14:24 build). Fields of a marker observation: `marker`,
+`allele`, `marker_class`, `freq`, `freq_printed`, `freq_how`, `n_genotyped`, `genotypes`, `sample_selection`,
+`sample_type`, `exposure`, `arm_id`, `outcome_group`, `exp_n`, `exp_dead`, `exp_pct`, `exp_src`, `in_pooled_row`,
+`species`, `site`, `site_trials`, `year` (collection year as printed), `trial` (the paper's trials), `where`, `quote`,
+`note`, `flags`. The page (`markerCard` in page.html) shows the marker and allele, how the sample was selected, the
+allele frequency (and how obtained), number genotyped, the exposure's total/dead for selected samples, then quote,
+genotypes, sample, exposure, outcome, where the totals come from; same Correct / Incorrect / comment controls. Dataset
+tag `markers`, filter chip "Resistance markers (5 Dec)" (12 papers). `observations.csv` rows of kind `marker`:
+`product_or_insecticide` = marker, `n` = number genotyped, the rest empty. Papers already marked Reviewed that gained
+marker rows: corbel2010, ketoh2018, ngufor2014a (status left as Nick set it). Render check: page loaded in jsdom
+(scratchpad), papers opened, marker cards drawn, no script errors; `node --check` on the inline script passes.
+
 ## Rebuilding
 
+    (cd analysis/hut_model/bioassay_audit && python3 -I build_markers.py)   # data_v7/markers.csv (5 Dec), if the marker extraction changed
     python3 ../untreated/build/build_untreated.py   # untreated/data_untreated_arms.csv, data_aged_arms.csv (if the checks changed)
-    python3 build/build_data.py   # src/data.json, src/observations.csv from joint_v3, untreated/, the extraction files and bioassay_audit/data_v7
+    # build_data.py runs from the repository root (its data paths are relative to it):
+    python3 analysis/hut_model/review_artifact/build/build_data.py   # src/data.json, src/observations.csv from joint_v3, untreated/, the extraction files, bioassay_audit/data_v7 and feeding/data/arms_outcomes.csv
     python3 build/assemble.py     # eht-review.html
 
 Then copy `eht-review.html` (as `index.html`; plus `pdf/` or `digitised/` files only if they changed) into the scratchpad

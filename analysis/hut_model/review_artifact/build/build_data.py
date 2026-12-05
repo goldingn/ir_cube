@@ -796,6 +796,42 @@ print("model data (data_v7):", sum("dropped" in o for o in obs.values()), "exclu
       "with changed values;", sum("pooled" in o for o in obs.values()), "pooled;", sum("imputed" in o for o in obs.values()),
       "N imputed; changed at", REBUILT_AT)
 
+# --------------------------------------------------------------------------- hut outcomes (5 Dec 2026)
+# feeding/data/arms_outcomes.csv (in this repository, HUT_DIR/feeding; NOTES.md there): entering (females collected, hut-nights),
+# blood-fed and exited counts for every data_v7 arm, with how each was obtained (flag) and the quotes. Shown as a second
+# row of counts on the arm (`out`) and a note with the source and quotes; display only (model data unchanged). Dataset
+# tag "hutout" (filter chip) on arms with any outcome reported. A mark made before OUT_AT gets a reminder on the row that
+# the outcomes were added after it (the mark is kept).
+OUT_AT, OUT_LABEL = "2026-12-05T06:24:00Z", "5 Dec 2026 14:24 AWST"
+OUT_FILE = f"{D}/feeding/data/arms_outcomes.csv"
+SHORT = {p["id"]: p.get("short", p["id"]) for p in PAPERS}
+SHORT["churcher2024_unpublished"] = "Churcher 2024 (unpublished rows)"
+OUT_N = 0
+for r in rd(OUT_FILE):
+    o = obs[r["arm_id"]]  # every data_v7 arm is on the page (asserted above)
+    assert o["kind"] == "arm" and not o.get("dropped"), r["arm_id"]
+    v = {k: na(x) for k, x in r.items()}
+    out = dict(source=SHORT.get(r["paper_id"], r["paper_id"]), location=v["location"], species=v["species"],
+               n_collected=num(r["n_collected"]), n_match=v["n_v7_match"],
+               hut_nights=num(r["hut_nights"]), nights_flag=r["nights_flag"],
+               entry_pct=num(r["entry_pct_printed"]), deterrence_pct=num(r["deterrence_pct_printed"]),
+               fed_alive=num(r["fed_alive"]), fed_dead=num(r["fed_dead"]), fed=num(r["fed_total"]),
+               fed_den=num(r["fed_denominator"]), fed_pct=num(r["fed_pct_printed"]), fed_flag=r["fed_flag"],
+               fed_includes_dead=v["fed_includes_dead"], bfi_pct=num(r["bfi_pct_printed"]), pp_pct=num(r["pp_pct_printed"]),
+               exited=num(r["exited"]), exit_den=num(r["exit_denominator"]), exit_pct=num(r["exit_pct_printed"]),
+               exit_flag=r["exit_flag"], exit_definition=v["exit_definition"],
+               d24_printed=num(r["d24_printed"]), d72_printed=num(r["d72_printed"]), mort_consistency=v["mort_consistency"],
+               quote_fed=v["quote_fed"], quote_entry=v["quote_entry"], quote_exit=v["quote_exit"], notes=v["notes"])
+    out["any"] = any(out[k] is not None for k in ("n_collected", "hut_nights", "fed", "exited", "entry_pct", "deterrence_pct"))
+    o["out"] = out
+    if out["any"]:
+        OUT_N += 1
+        o["datasets"] = sorted(set(o["datasets"]) | {"hutout"})
+    if (v["n_v7_match"] or "").startswith("no"): o["flags"].append("outcomes: n collected differs from model n")
+    if (v["mort_consistency"] or "").startswith("diff"): o["flags"].append("outcomes: mortality in that table differs")
+assert sum("out" in o for o in obs.values()) == len(v6_arms)
+print("hut outcomes:", sum("out" in o for o in obs.values()), "arms;", OUT_N, "with an outcome reported")
+
 # --------------------------------------------------------------------------- papers
 def resolve(item):
     if isinstance(item, tuple) and item[0] == "BIO":
@@ -1056,6 +1092,48 @@ if missing: print("NOT LISTED:", missing)
 if multi: print("LISTED TWICE:", multi)
 for i, v in primary.items():
     obs[i]["paper"] = v[0][0]; obs[i]["group"] = v[0][1]
+
+# --------------------------------------------------------------------------- resistance markers (5 Dec 2026)
+# bioassay_audit/data_v7/markers.csv (built by bioassay_audit/build_markers.py; columns in data_v7/README.txt): allele
+# frequencies of resistance markers reported in the papers, context only (no fit uses them). Each row becomes an
+# observation of kind "marker" with its stable id (marker_id, GM-<paper>-<k>), in up to two new groups appended after the
+# paper's existing ones ("Resistance markers (5 Dec): random samples" / "... selected ..."), so existing group ids are
+# unchanged. Dataset tag "markers" (filter chip).
+MK_FILE = f"{D}/bioassay_audit/data_v7/markers.csv"
+RANDOM_SEL = ("random_adult", "random_larvae")
+PBY = {p["id"]: p for p in out_papers}
+mk_groups = {}
+for r in rd(MK_FILE):
+    i = r["marker_id"]
+    assert i not in obs and i.startswith("GM-"), i
+    v = {k: na(x) for k, x in r.items()}
+    obs[i] = dict(id=i, kind="marker", marker=r["marker"], allele=r["allele"], marker_class=r["marker_class"],
+                  freq=num(r["freq"]), freq_printed=v["freq_printed"], freq_how=r["freq_how"], n_genotyped=num(r["n_genotyped"]),
+                  genotypes=v["genotypes"], sample_selection=r["sample_selection"], sample_type=v["sample_type"],
+                  exposure=v["exposure"], arm_id=v["arm_id"], outcome_group=v["outcome_group"],
+                  exp_n=num(r["exposure_n_total"]), exp_dead=num(r["exposure_n_dead"]), exp_pct=num(r["exposure_pct_dead_printed"]),
+                  exp_src=v["exposure_totals_source"], in_pooled_row=v["in_pooled_row"], species=v["species"],
+                  site=r["site"], site_trials=r["site_trials"], year=r["collection_year"], year_imputed=False,
+                  trial=r["paper_trials"], where=r["location"], quote=r["quote"], note=v["note"],
+                  flags=[f.strip().replace("_", " ") for f in r["flags"].split(";") if f.strip()],
+                  datasets=["markers"], sources="bioassay_audit/data_v7/markers.csv", paper=r["paper_id"])
+    kind = "random" if r["sample_selection"] in RANDOM_SEL else "selected"
+    mk_groups.setdefault(r["paper_id"], {}).setdefault(kind, []).append(i)
+for pid, gs in mk_groups.items():
+    p = PBY[pid]
+    used = [int(g["id"].rsplit("-g", 1)[1]) for g in p["groups"] + p.get("also", []) if g["id"].startswith(pid + "-g")]
+    k = max(used, default=0)
+    for kind, title in (("random", "Resistance markers (5 Dec): random samples"),
+                        ("selected", "Resistance markers (5 Dec): samples selected by exposure or outcome")):
+        if kind not in gs: continue
+        k += 1
+        gid = f"{pid}-g{k}"
+        p["groups"].append(dict(id=gid, title=title, obs=gs[kind]))
+        for i in gs[kind]: obs[i]["group"] = gid
+    p["datasets"] = sorted(set(p["datasets"]) | {"markers"})
+print("resistance markers:", sum(o["kind"] == "marker" for o in obs.values()), "rows;", len(mk_groups), "papers;",
+      sum(len(g) for g in mk_groups.values()), "groups")
+
 for o in obs.values():
     o["flags"] = [f for f in dict.fromkeys(o["flags"]) if f]
 
@@ -1086,12 +1164,21 @@ for o in obs.values():
         o["how"] = "Dead derived: % x n."
 
 os.makedirs(f"{ROOT}/src", exist_ok=True)
-data = {"built": "2026-12-04", "model_data": "bioassay_audit/data_v7", "papers": out_papers, "obs": obs}
+data = {"built": "2026-12-05", "model_data": "bioassay_audit/data_v7", "out_at": OUT_AT, "out_label": OUT_LABEL,
+        "papers": out_papers, "obs": obs}
 json.dump(data, open(f"{ROOT}/src/data.json", "w"), indent=None, separators=(",", ":"))
+OUT_COLS = ["n_collected", "hut_nights", "nights_flag", "fed", "fed_den", "fed_flag", "exited", "exit_den", "exit_flag"]
+class OutWriter:  # appends the hut-outcome columns (5 Dec) to every row
+    def __init__(self, f): self.w = csv.writer(f)
+    def writerow(self, row):
+        out = obs[row[0]].get("out") if row[0] in obs else None
+        self.w.writerow(row + ([("" if out.get(k) is None else out[k]) for k in OUT_COLS] if out else [""] * len(OUT_COLS)))
 with open(f"{ROOT}/src/observations.csv", "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["obs_id", "kind", "paper_id", "group_id", "trial", "product_or_insecticide", "n", "dead_24h", "dead_72h",
-                "bioassay_N", "bioassay_D", "comparator", "sources", "months", "serves_or_reference", "excluded_from_model"])
+    csv.writer(f).writerow(["obs_id", "kind", "paper_id", "group_id", "trial", "product_or_insecticide", "n", "dead_24h", "dead_72h",
+                "bioassay_N", "bioassay_D", "comparator", "sources", "months", "serves_or_reference", "excluded_from_model",
+                "out_collected", "out_hut_nights", "out_nights_flag", "out_fed", "out_fed_denominator", "out_fed_flag",
+                "out_exited", "out_exit_denominator", "out_exit_flag"])
+    w = OutWriter(f)
     for o in obs.values():
         if o["kind"] == "arm" and o["type"] == "untreated":
             w.writerow([o["id"], "untreated arm", o.get("paper"), o.get("group"), o["trial"], "untreated", o["n"], o["d24"], o["d72"], "", "", "", o["sources"], "", " ".join(o["serves"]), o.get("dropped", "")])
@@ -1099,6 +1186,8 @@ with open(f"{ROOT}/src/observations.csv", "w", newline="") as f:
             w.writerow([o["id"], "field-aged arm", o.get("paper"), o.get("group"), o["trial"], o["product"], o["n"], o["d24"], o["d72"], "", "", o["model_comparator"], o["sources"], o["months"], o["ref_new"], o.get("dropped", "")])
         elif o["kind"] == "arm":
             w.writerow([o["id"], "arm", o.get("paper"), o.get("group"), o["trial"], o["product"], o["n"], o["d24"], o["d72"], "", "", o["comparator"], o["sources"], "", "", o.get("dropped", "")])
+        elif o["kind"] == "marker":  # 5 Dec: product_or_insecticide = marker, n = number genotyped; not model data
+            w.writerow([o["id"], "marker", o.get("paper"), o.get("group"), o["trial"], o["marker"], o["n_genotyped"], "", "", "", "", "", o["sources"], "", "", ""])
         else:
             mN, mD = (o["imputed"]["N"], o["imputed"]["D"]) if o.get("imputed") else (o["N"], o["D"])  # the model's values
             w.writerow([o["id"], "bioassay", o.get("paper"), o.get("group"), o["trial"], o["insecticide"], "", "", "", mN, mD, "", o["sources"], "", "", o.get("dropped", "")])

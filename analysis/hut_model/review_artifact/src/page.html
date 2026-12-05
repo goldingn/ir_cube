@@ -147,6 +147,9 @@ textarea.cmt:focus { background: var(--sheet); }
 .cnt .v { font: 500 17px/1.3 var(--f-num); font-variant-numeric: tabular-nums; }
 .cnt .v small { font-size: 12.5px; color: var(--ink-2); margin-left: 4px; }
 .cnt.na .v { color: var(--ink-2); font-size: 14px; }
+.cnt .s { font: 500 11.5px/1.3 var(--f-label); color: var(--ink-2); }
+.cnt .s.d { color: var(--warn); }
+.outh { font: 600 11px/1 var(--f-label); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin-top: 2px; }
 .ctx { font-size: 13px; color: var(--ink-2); }
 .ctx b { color: var(--ink); font-weight: 500; }
 .kv { display: grid; grid-template-columns: 68px 1fr; gap: 3px 10px; font-size: 13.5px; }
@@ -235,7 +238,7 @@ details.note p { margin: 6px 0 0; max-width: 90ch; }
 const DATA = JSON.parse(document.getElementById("data").textContent);
 const P = DATA.papers, O = DATA.obs;
 const PBYID = Object.fromEntries(P.map(p => [p.id, p]));
-const DS = [["all", "All"], ["churcher51", "Churcher 51 rows"], ["newpyr", "Newer pyrethroid-only"], ["dual", "Dual-AI"], ["pbo", "PBO"], ["untreated", "Untreated arms"], ["aged", "Field-aged nets"], ["tp", "New 2 Dec (24 h / 72 h)"], ["changed", "Model value changed"], ["nimp", "N not printed (4 Dec)"], ["fulltext", "Full-text check and decisions (4 Dec)"], ["cited", "From a cited or other paper"], ["excluded", "Excluded from the model"], ["compiled", "Context"]];
+const DS = [["all", "All"], ["churcher51", "Churcher 51 rows"], ["newpyr", "Newer pyrethroid-only"], ["dual", "Dual-AI"], ["pbo", "PBO"], ["untreated", "Untreated arms"], ["aged", "Field-aged nets"], ["tp", "New 2 Dec (24 h / 72 h)"], ["changed", "Model value changed"], ["nimp", "N not printed (4 Dec)"], ["fulltext", "Full-text check and decisions (4 Dec)"], ["hutout", "Hut outcomes (5 Dec)"], ["markers", "Resistance markers (5 Dec)"], ["cited", "From a cited or other paper"], ["excluded", "Excluded from the model"], ["compiled", "Context"]];
 const DSNAME = Object.fromEntries(DS);
 const ST = [["all", "All"], ["todo", "To do"], ["open", "Unchecked rows"], ["bad", "Incorrect"], ["cmt", "Comments"], ["done", "Reviewed"]];
 const TYPE = { pyrethroid: "Pyrethroid-only", dual: "Dual-AI", pbo: "PBO", untreated: "Untreated net" };
@@ -455,6 +458,7 @@ function refreshDoc(coll, id) {
   });
   if (coll === "obs") document.querySelectorAll(`.obs[data-oid="${CSS.escape(id)}"]`).forEach(n => n.dataset.v = obsVerdict(id) || "");
   if (coll === "obs") document.querySelectorAll(`[data-stale="${CSS.escape(id)}"]`).forEach(updateStale);
+  if (coll === "obs") document.querySelectorAll(`[data-staleout="${CSS.escape(id)}"]`).forEach(updateOutStale);
   if (coll === "groups") document.querySelectorAll(`[data-cover="${CSS.escape(id)}"]`).forEach(updateCover);
 }
 function updateStale(n) {
@@ -462,6 +466,54 @@ function updateStale(n) {
   const stale = !!(o && o.changed_at && m && m.verdict && (m.updated || "") < o.changed_at);
   n.textContent = stale ? `Changed after your review: you marked this row ${m.verdict} before ${o.changed_label || o.changed_at}. Please re-check the new values; your mark is kept.` : "";
   n.hidden = !stale;
+}
+function updateOutStale(n) {
+  const m = S.obs[n.dataset.staleout];
+  const stale = !!(m && m.verdict && (m.updated || "") < DATA.out_at);
+  n.textContent = stale ? `Hut outcomes added ${DATA.out_label}, after your mark (${m.verdict}). Tick again once you have checked them; your mark is kept.` : "";
+  n.hidden = !stale;
+}
+const OFLAG = { count: "counts printed", derived_pct: "from printed %", compilation: "from a compilation", digitised: "read from figure", printed: "printed", derived_design: "from the design" };
+const ODERIVED = new Set(["derived_pct", "compilation", "digitised", "derived_design"]);
+function outCounts(id, o) {
+  const u = o.out, wrap = el("div");
+  if (!u.any) { wrap.append(el("div", "ctx", "Hut outcomes (5 Dec): entering, blood-fed and exiting not reported in " + u.source + ".")); return wrap; }
+  wrap.append(el("div", "outh", "Hut outcomes (5 Dec)"));
+  const g = el("div", "counts");
+  const cell = (k, v, pc, sub, flag) => {
+    const na = v == null, c = el("div", "cnt" + (na ? " na" : "")); c.append(el("span", "k", k));
+    const vv = el("span", "v num", na ? "not reported" : String(v)); if (!na && pc != null) vv.append(el("small", null, pc + "%"));
+    c.append(vv);
+    const s = [sub, na ? null : OFLAG[flag]].filter(Boolean).join(" · ");
+    if (s) c.append(el("span", "s" + (!na && ODERIVED.has(flag) ? " d" : ""), s));
+    return c;
+  };
+  const pc = (a, b) => (a != null && b) ? Math.round(1000 * a / b) / 10 : null;
+  g.append(cell("Entered (collected)", u.n_collected, null, null, null));
+  g.append(cell("Hut-nights", u.hut_nights, null, null, u.nights_flag));
+  g.append(cell("Blood-fed", u.fed, pc(u.fed, u.fed_den), u.fed != null && u.fed_den != null ? "of " + u.fed_den : null, u.fed_flag));
+  if (u.fed_alive != null || u.fed_dead != null) g.append(cell("Fed alive / dead", `${u.fed_alive ?? "–"} / ${u.fed_dead ?? "–"}`, null, null, u.fed_flag));
+  g.append(cell("Exited", u.exited, pc(u.exited, u.exit_den), u.exited != null && u.exit_den != null ? "of " + u.exit_den : null, u.exit_flag));
+  wrap.append(g);
+  const w = el("div", "stale"); w.dataset.staleout = id; updateOutStale(w); wrap.append(w);
+  return wrap;
+}
+function outNote(o) {
+  const u = o.out, d = el("details", "note");
+  const fmt = (v, unit) => v == null ? "not printed" : v + (unit || "");
+  d.append(el("summary", null, "Hut outcomes: source and quotes"));
+  d.append(el("p", null, `Source: ${u.source}, ${u.location || "location not given"}.` + (u.species ? ` Species: ${u.species}.` : "")));
+  d.append(el("p", null, `Entered: ${fmt(u.n_collected)} collected in ${fmt(u.hut_nights)} hut-nights (hut-nights ${({ printed: "printed", derived_design: "from the design", not_reported: "not reported" })[u.nights_flag] || u.nights_flag}).` +
+    (u.n_match && !u.n_match.startsWith("yes") ? ` Model n ${o.n}: ${u.n_match.replace(/^no: /, "")}.` : "")));
+  const pr = [["entry", u.entry_pct], ["deterrence", u.deterrence_pct], ["blood-fed", u.fed_pct], ["blood-feeding inhibition", u.bfi_pct], ["personal protection", u.pp_pct], ["exited", u.exit_pct]]
+    .filter(x => x[1] != null).map(x => `${x[0]} ${x[1]}%`);
+  if (pr.length) d.append(el("p", null, "Printed: " + pr.join(", ") + "."));
+  if (u.fed != null) d.append(el("p", null, `Blood-fed: ${u.fed} of ${fmt(u.fed_den)} (${OFLAG[u.fed_flag] || u.fed_flag}); includes fed mosquitoes found dead: ${u.fed_includes_dead || "not stated"}.`));
+  if (u.exit_definition) d.append(el("p", null, "Exiting counted as: " + u.exit_definition));
+  [["Quote (blood-fed)", u.quote_fed], ["Quote (entering)", u.quote_entry], ["Quote (exiting)", u.quote_exit]].forEach(([k, q]) => { if (q) d.append(el("p", null, `${k}: ${q}`)); });
+  d.append(el("p", null, `Mortality in this table: 24 h ${fmt(u.d24_printed)}, 72 h ${fmt(u.d72_printed)}` + (u.mort_consistency ? `; against the model: ${u.mort_consistency}.` : ".")));
+  if (u.notes) d.append(el("p", null, "Note: " + u.notes));
+  return d;
 }
 function updateCover(n) {
   const gv = grpVerdict(n.dataset.cover);
@@ -472,6 +524,7 @@ function updateCover(n) {
 // ---------------------------------------------------------------- observation card
 function obsCard(id, paper, foreign) {
   const o = O[id];
+  if (o.kind === "marker") return markerCard(id, paper, foreign);
   const card = el("div", "obs"); card.dataset.oid = id; card.dataset.v = obsVerdict(id) || "";
   const top = el("div", "otop");
   top.append(el("span", "oid", id));
@@ -499,6 +552,7 @@ function obsCard(id, paper, foreign) {
     else counts.append(cnt("Tested", o.N), cnt("Dead", o.D, o.pct));
   }
   card.append(counts);
+  if (o.out) card.append(outCounts(id, o));
   if (o.imputed) {
     const b = el("div", "newbox"); b.append(el("b", null, `Number tested imputed in the model: ${o.imputed.N} tested, ${o.imputed.D} dead. `), document.createTextNode(o.imputed.text));
     card.append(b);
@@ -550,6 +604,7 @@ function obsCard(id, paper, foreign) {
     if (t.notes) d.append(el("p", null, "Note: " + t.notes));
     card.append(d);
   }
+  if (o.out && o.out.any) card.append(outNote(o));
   const ctx = el("div", "ctx");
   const bits = [];
   if (o.species) bits.push(o.species);
@@ -591,6 +646,59 @@ function obsCard(id, paper, foreign) {
     im.loading = "lazy"; im.style.cssText = "display:block;max-width:100%;margin-top:6px;border:1px solid var(--rule);background:#fff";
     d.append(el("summary", null, o.img_label || "Digitised figure (reading marked)"), im); card.append(d);
   }
+  if (foreign) {
+    const hp = PBYID[o.paper];
+    const x = el("div", "xref"); x.append(document.createTextNode("Main entry: "));
+    const a = el("a", null, hp.short); a.href = "#"; a.addEventListener("click", e => { e.preventDefault(); openPaper(hp.id); });
+    x.append(a, document.createTextNode(". Marks here and there are the same."));
+    card.append(x);
+  }
+  const rev = el("div", "orev");
+  const v = el("div", "verdict"); v.append(verdictBox("obs", id, "correct", "Correct"), verdictBox("obs", id, "incorrect", "Incorrect"));
+  rev.append(v, commentBox("obs", id, "Comment on " + id));
+  card.append(rev);
+  const cover = el("div", "cover"); cover.dataset.cover = o.group; updateCover(cover); card.append(cover);
+  return card;
+}
+// resistance-marker rows (5 Dec 2026): context only, not model data
+const SELNAME = { random_larvae: "Random sample: larvae reared", random_adult: "Random sample: adults", bioassay_unsplit: "Bioassay mosquitoes, alive and dead together",
+  bioassay_alive: "Selected: bioassay survivors", bioassay_dead: "Selected: killed in bioassay", hut_alive: "Selected: alive in hut arm", hut_dead: "Selected: dead in hut arm",
+  hut_unsplit_treated: "Treated-net hut, not split", hut_pooled_arms: "Hut collections pooled over arms", offspring_selected: "Offspring of selected mosquitoes", other: "Other" };
+const FHOW = { printed: "printed", from_genotype_counts: "from genotype counts", "from_genotype_percent (printed in figure cells)": "from genotype % in figure cells", "read_from_figure (genotype % bars)": "read from figure bars" };
+function markerCard(id, paper, foreign) {
+  const o = O[id];
+  const card = el("div", "obs"); card.dataset.oid = id; card.dataset.v = obsVerdict(id) || "";
+  const top = el("div", "otop");
+  top.append(el("span", "oid", id), el("span", "oname", "Marker: " + o.marker + " (" + o.allele + ")"), el("span", "otype", SELNAME[o.sample_selection] || o.sample_selection));
+  card.append(top);
+  const counts = el("div", "counts");
+  const cnt = (k, v, sub, na) => {
+    const c = el("div", "cnt" + (na ? " na" : "")); c.append(el("span", "k", k)); c.append(el("span", "v num", String(v)));
+    if (sub) c.append(el("span", "s" + (/figure/.test(sub) ? " d" : ""), sub)); return c;
+  };
+  counts.append(o.freq != null ? cnt("Allele frequency", o.freq, (FHOW[o.freq_how] || o.freq_how) + (o.freq_printed ? " · printed: " + o.freq_printed : ""))
+    : cnt("Allele frequency", "not a number", "printed: " + (o.freq_printed || "–"), true));
+  counts.append(o.n_genotyped != null ? cnt("Genotyped", o.n_genotyped) : cnt("Genotyped", "not printed", null, true));
+  if (o.sample_selection !== "random_adult" && o.sample_selection !== "random_larvae")
+    counts.append(cnt("Exposure total / dead", (o.exp_n ?? "–") + " / " + (o.exp_dead ?? "–"), o.exp_pct != null ? o.exp_pct + "% dead printed" : null, o.exp_n == null && o.exp_dead == null));
+  card.append(counts);
+  const ctx = el("div", "ctx");
+  ctx.append(document.createTextNode([o.species, SITE(o.site), o.year].filter(Boolean).join(" · ") + " · paper's trials "), el("b", null, o.trial));
+  ctx.append(document.createElement("br"), document.createTextNode("Trials at this site: " + o.site_trials));
+  card.append(ctx);
+  const kv = el("dl", "kv");
+  const row = (k, v, extra) => { if (!v) return; kv.append(el("dt", null, k)); const dd = el("dd", null, v); if (extra) dd.append(extra); kv.append(dd); };
+  row("Where", o.where, pageButton(o.where, paper));
+  row("Quote", o.quote);
+  row("Genotypes", o.genotypes);
+  row("Sample", o.sample_type);
+  row("Exposure", o.exposure + (o.arm_id ? " (arm " + o.arm_id + ")" : ""));
+  row("Outcome", o.outcome_group);
+  row("Totals from", o.exp_src);
+  if (o.in_pooled_row) row("Pooled in", o.in_pooled_row + " (random sample; do not add both)");
+  card.append(kv);
+  if (o.flags && o.flags.length) { const f = el("div", "flags"); o.flags.forEach(x => f.append(el("span", "flag", x))); card.append(f); }
+  if (o.note) { const d = el("details", "note"); d.append(el("summary", null, "Extraction note"), el("p", null, o.note)); card.append(d); }
   if (foreign) {
     const hp = PBYID[o.paper];
     const x = el("div", "xref"); x.append(document.createTextNode("Main entry: "));
@@ -868,6 +976,7 @@ function openHelp() {
     "Pooled rounds: some papers pool the untreated and new-net arms over several rounds or years (Agbevo 2024, Sanou 2026), while field-aged nets were tested in one round each; the pooled control then serves every round. Check that the control matches the treated arms' rounds and species.",
     "Field-aged nets are holed from use (mean hole index up to 500-800 after 2-3 years in Agbevo 2024 and Syme 2025, against 138 for new nets with six 4 × 4 cm holes), so their hut mortality mixes insecticide loss with physical damage; some papers print no hole index. Many Martin 2024 arms, new and field-aged, are small (n under 50, some under 20), so check those denominators carefully.",
     "New 2 Dec (filter 'New 2 Dec (24 h / 72 h)'): a re-extraction of 24 h and 72 h counts from the papers and their datasets. Rows whose model values changed show a blue box (earlier value → model value, with the source); every re-checked row has a '24 h / 72 h re-extraction' note giving the 24 h status (printed, derived from a dataset, read from a figure, or not reported, with where it was checked).",
+    "Hut outcomes (5 Dec; filter 'Hut outcomes (5 Dec)'): every hut arm in the model also shows, under its mortality, the other outcomes extracted from its source: Entered (females collected in the arm, all compartments), Hut-nights (huts × nights the arm was tested), Blood-fed and Exited, each with its denominator and %, and the fed split into alive and dead where printed. Under each value is how it was obtained: 'counts printed' or 'printed' (as in the source), 'from printed %' (count = printed % × denominator, rounded), 'from a compilation' (Nash 2021 or Churcher 2024 database), 'read from figure', or 'from the design' (hut-nights worked out from the huts and nights described); the last four are in orange. 'Hut outcomes: source and quotes' gives the table used, the printed % (deterrence, blood-feeding inhibition, personal protection), what the paper counts as exiting, the quotes and the extractor's note. Your Correct / Incorrect mark on a row covers these values too; a row you marked before they were added says so.",
     "Churcher 51 rows come from Nash et al. 2021's database; the Context entries explain those compilations. Some sources without an open licence are hosted for Nick's private review (their 'Access' line says so); do not share this page.",
   ].forEach(t => b.append(el("p", null, t)));
   col.append(b);
