@@ -1,7 +1,8 @@
 # Supplementary methods: hut-trial model of net killing, blood feeding and entry (draft text)
 
-<!-- 5 Dec 2026: the joint model of hut killing, feeding and entry with bioassays, as fitted in
-f3a_splPDENL_v7_feedpw3ro: resistance scaled by outcome and region; feeding power link; linear deterrence. No-net
+<!-- 6 Dec 2026: the final joint model of hut killing, feeding and entry with bioassays, as fitted in
+f3a_splPDENL_v7_feedfin: resistance scaled by outcome, region and dominant species (additive); separate powers on the
+pyrethroid and chlorfenapyr terms of feeding and entry; East PBO share as a deviation from a shared share. No-net
 reference: Lines et al. 1987 via malariasimulation (0.699). Data text for the outcome extraction still to be written.
 The k-form comparison ("Choice of functional form") uses the mortality data only. -->
 
@@ -17,7 +18,7 @@ The model is described in that order: the sampling distributions of the data; th
 
 ### Notation
 
-Each hut arm $a$ belongs to trial $j = j(a)$, a set of arms tested together at one site $s = s(j)$ and time, and has net type $t(a)$: untreated ($U$); pyrethroid-only ($P$); pyrethroid-PBO ($B$); or pyrethroid-chlorfenapyr, hereafter dual-AI ($D$). Treated nets are product $p(a)$, carry pyrethroid $i(a)$ and had been used in households for $A_a$ years ($A_a = 0$ for unused nets). Each trial used West African or East African huts, design $h(j)$; the three trials in Ifakara huts were classed as East African, because all three were at one site (Lupiro, Tanzania), where an Ifakara-hut effect could not be separated from the site effect. Each site is in region $g$: West and Central Africa (Benin, Burkina Faso, Cameroon, Côte d'Ivoire, Nigeria, Togo) or East Africa (Ethiopia, Tanzania, Uganda). Trials conducted before 2015 have $e_j = 1$, later trials $e_j = 0$. The outcomes are indexed by $\omega$: killing, feeding or entry.
+Each hut arm $a$ belongs to trial $j = j(a)$, a set of arms tested together at one site $s = s(j)$ and time, and has net type $t(a)$: untreated ($U$); pyrethroid-only ($P$); pyrethroid-PBO ($B$); or pyrethroid-chlorfenapyr, hereafter dual-AI ($D$). Treated nets are product $p(a)$, carry pyrethroid $i(a)$ and had been used in households for $A_a$ years ($A_a = 0$ for unused nets). Each trial used West African or East African huts, design $h(j)$; the three trials in Ifakara huts were classed as East African, because all three were at one site (Lupiro, Tanzania), where an Ifakara-hut effect could not be separated from the site effect. Each site is in region $g$: West and Central Africa (Benin, Burkina Faso, Cameroon, Côte d'Ivoire, Nigeria, Togo) or East Africa (Ethiopia, Tanzania, Uganda). Thirteen unpublished trials compiled by Churcher et al. (2024) have no recorded location; two of them used East African huts (their appendix, Fig. S7B) and are placed in East Africa, the others in West and Central Africa. Each trial has a dominant vector species $v(j)$: the *An. funestus* group, or otherwise the *An. gambiae* complex, to which trials with mixed or unrecorded species are assigned. Trials conducted before 2015 have $e_j = 1$, later trials $e_j = 0$. The outcomes are indexed by $\omega$: killing, feeding or entry.
 
 ### Sampling distributions
 
@@ -70,10 +71,10 @@ $$
 The exposure $E_a$ of the mosquitoes in a treated arm to its net multiplies the overall insecticide hazard of every outcome. It represents variation in the contact of mosquitoes with the net, for example from vector species and behaviour, hut design or sleepers:
 
 $$
-E_{a} = \exp\left(\mu_{x}\, e_{j} + r^{x}_{s} + \varepsilon^{x}_{j} + \xi_{a}\right)
+E_{a} = \exp\left(\mu_{x}\, e_{j} + r^{x}_{s} + \varepsilon^{x}_{j}\right)
 $$
 
-where $\mu_x$ is the difference in trials conducted before 2015, $r^x_s$ is the effect of site $s$, shared by all trials at that site, $\varepsilon^x_j$ the effect of trial $j$, and $\xi_a$ an effect specific to the arm, included for dual-AI arms only ($\xi_a = 0$ for pyrethroid-only and PBO arms). Untreated nets have no insecticide hazard ($H = 0$).
+where $\mu_x$ is the difference in trials conducted before 2015, $r^x_s$ is the effect of site $s$, shared by all trials at that site, and $\varepsilon^x_j$ the effect of trial $j$. Untreated nets have no insecticide hazard ($H = 0$).
 
 #### Death
 
@@ -108,7 +109,7 @@ where $\beta_t$ is the logit share for an unused net of type $t$ (untreated incl
 A mosquito fails to feed because of the hut and the untreated net, or because of the insecticides, independently, so the probability of feeding is
 
 $$
-\pi_{a} = \exp\left(-\lambda^{0}_{\mathrm{feed},\, j}\right) \exp\left(-E_{a}^{\zeta} H_{\mathrm{feed},\, a}\right)
+\pi_{a} = \exp\left(-\lambda^{0}_{\mathrm{feed},\, j}\right) \exp\left(-H_{\mathrm{feed},\, a}\right)
 $$
 
 $\lambda^{0}_{\mathrm{feed},\, j}$ is the baseline hazard of failing to feed under an untreated net. It varies by hut design and has its own site and trial effects, as the background hazard of death does:
@@ -120,23 +121,23 @@ $$
 $H_{\mathrm{feed},\, a}$ is the hazard of failing to feed caused by the insecticides on the net:
 
 $$
-H_{\mathrm{feed},\, a} = \theta_{f} \left(\lambda^{\mathrm{pyr}}_{\mathrm{feed},\, a}\right)^{\zeta} + \theta_{fc} \left(\lambda^{\mathrm{chl}}_{a}\right)^{\zeta}
+H_{\mathrm{feed},\, a} = \theta_{f} \left(E_{a}\, \lambda^{\mathrm{pyr}}_{\mathrm{feed},\, a}\right)^{\zeta_{f}} + \theta_{fc} \left(E_{a}\, \lambda^{\mathrm{chl}}_{a}\right)^{\zeta_{fc}}
 $$
 
-The components are scaled to feeding by $\theta_f$ for the pyrethroid and $\theta_{fc}$ for chlorfenapyr, through a power $\zeta$ shared by both. The power applies to the dose a mosquito receives, exposure times hazard, so exposure enters as $E_a^{\zeta}$: with $\zeta < 1$, small doses, from low exposure, resistant populations or aged nets, inhibit feeding relatively more than they kill.
+Each insecticide's dose, exposure times hazard, is scaled to feeding by $\theta_f$ for the pyrethroid and $\theta_{fc}$ for chlorfenapyr, through its own power, $\zeta_f$ and $\zeta_{fc}$, so that the log hazard of failing to feed is linear in the log dose. With $\zeta < 1$, small doses, from low exposure, resistant populations or aged nets, inhibit feeding relatively more than they kill. The two insecticides have their own powers because they act differently: pyrethroids act fast and irritate, chlorfenapyr acts slowly and does not repel.
 
 #### Entry
 
 A mosquito that would enter a hut with an untreated net is not deterred by the insecticides with probability
 
 $$
-p^{\mathrm{enter}}_{a} = \exp\left(-E_{a} H_{\mathrm{enter},\, a}\right)
+p^{\mathrm{enter}}_{a} = \exp\left(-H_{\mathrm{enter},\, a}\right)
 $$
 
-where $H_{\mathrm{enter},\, a}$ is the hazard of deterrence by the insecticides on the net, their components scaled to deterrence by $\theta_d$ and $\theta_{dc}$:
+where $H_{\mathrm{enter},\, a}$ is the hazard of deterrence by the insecticides on the net, each insecticide's dose scaled to deterrence by $\theta_d$ or $\theta_{dc}$ through its own power, $\zeta_d$ or $\zeta_{dc}$, as for feeding:
 
 $$
-H_{\mathrm{enter},\, a} = \theta_{d}\, \lambda^{\mathrm{pyr}}_{\mathrm{enter},\, a} + \theta_{dc}\, \lambda^{\mathrm{chl}}_{a}
+H_{\mathrm{enter},\, a} = \theta_{d} \left(E_{a}\, \lambda^{\mathrm{pyr}}_{\mathrm{enter},\, a}\right)^{\zeta_{d}} + \theta_{dc} \left(E_{a}\, \lambda^{\mathrm{chl}}_{a}\right)^{\zeta_{dc}}
 $$
 
 The expected number collected is the number that would enter a hut with an untreated net, times this probability:
@@ -155,14 +156,14 @@ The number of mosquitoes that attempted to enter is not observed, so there is no
 
 ### Net hazards
 
-For arm $a$, with product $p = p(a)$, years of household use $A = A_a$, bioassay mortality $k = k_{j\, i(a)}$ and region $g$ of its site, the pyrethroid component of the net's hazard for outcome $\omega$ is
+For arm $a$, with product $p = p(a)$, years of household use $A = A_a$, bioassay mortality $k = k_{j\, i(a)}$, region $g$ of its site and dominant species $v = v(j)$, the pyrethroid component of the net's hazard for outcome $\omega$ is
 
 $$
 \lambda^{\mathrm{pyr}}_{\omega,\, a} = \lambda^{\mathrm{pyr}}\, e^{\nu_{p}} \times
 \begin{cases}
-R_{\omega, g}(k)\, 2^{-A / T_{\mathrm{pyr}}} & \text{pyrethroid-only} \\
-R_{\omega, g}(k)\, 2^{-A / T_{\mathrm{pyr}}} & \text{dual-AI} \\
-\ell_{B}\, R_{\omega, g}(k)\, 2^{-A / T_{\mathrm{pyr}}} + \phi_{g} \left(1 - R_{\omega, g}(k)\right) 2^{-A / T_{\mathrm{PBO}}} & \text{PBO}
+R_{\omega, g, v}(k)\, 2^{-A / T_{\mathrm{pyr}}} & \text{pyrethroid-only} \\
+R_{\omega, g, v}(k)\, 2^{-A / T_{\mathrm{pyr}}} & \text{dual-AI} \\
+\ell_{B}\, R_{\omega, g, v}(k)\, 2^{-A / T_{\mathrm{pyr}}} + \phi_{g} \left(1 - R_{\omega, g, v}(k)\right) 2^{-A / T_{\mathrm{PBO}}} & \text{PBO}
 \end{cases}
 $$
 
@@ -172,11 +173,15 @@ $$
 \lambda^{\mathrm{chl}}_{a} = \lambda^{\mathrm{chl}}\, e^{\nu_{p}}\, 2^{-A / T_{\mathrm{chl}}} \quad \text{for dual-AI nets, } 0 \text{ otherwise}
 $$
 
-where $\lambda^{\mathrm{pyr}}$ and $\lambda^{\mathrm{chl}}$, without subscripts, are the hazards of the insecticides on an unused net against fully susceptible mosquitoes and $R_{\omega, g}(k)$ the fraction of the pyrethroid hazard left by resistance (Insecticide hazards, below).
+where $\lambda^{\mathrm{pyr}}$ and $\lambda^{\mathrm{chl}}$, without subscripts, are the hazards of the insecticides on an unused net against fully susceptible mosquitoes and $R_{\omega, g, v}(k)$ the fraction of the pyrethroid hazard left by resistance (Insecticide hazards, below).
 
 The pyrethroid hazard halves every $T_{\mathrm{pyr}}$ years of use, and chlorfenapyr's every $T_{\mathrm{chl}}$ years. Each half-life describes the decline of that chemical's effect in huts, including any decline common to all chemicals, such as from physical damage to the net, soiling or reduced contact with it. The hut data cannot separate a common decline from the loss of each chemical; doing so would require measurements of the chemical degradation of aged nets.
 
-PBO is not an insecticide: it inhibits the enzymes that detoxify pyrethroids, and so partially undoes resistance. On PBO nets it restores a fraction $\phi_g$ of the pyrethroid hazard lost to resistance, $1 - R_{\omega, g}(k)$, and its effect halves every $T_{\mathrm{PBO}}$ years. For an unused net with $\ell_B = 1$ the term in brackets is $(1 - \phi_g)\, R_{\omega, g}(k) + \phi_g$: PBO moves the pyrethroid hazard a fraction $\phi_g$ of the way from that against the local population to that against a fully susceptible one. $0 \le \phi_g \le 1$ may differ between the regions, because PBO counters metabolic resistance but not target-site resistance. The pyrethroid on PBO nets is applied at higher concentrations than on pyrethroid-only nets, so its hazard is scaled by a factor $\ell_B > 0$. The pyrethroid on dual-AI nets has the hazard of the pyrethroid on pyrethroid-only nets: products differ in both directions (Interceptor G2 carries half the alpha-cypermethrin of Interceptor, PermaNet Dual more deltamethrin than PermaNet 2.0), and the hut data cannot estimate a separate level.
+PBO is not an insecticide: it inhibits the enzymes that detoxify pyrethroids, and so partially undoes resistance. On PBO nets it restores a fraction $\phi_g$ of the pyrethroid hazard lost to resistance, $1 - R_{\omega, g, v}(k)$, and its effect halves every $T_{\mathrm{PBO}}$ years. For an unused net with $\ell_B = 1$ the term in brackets is $(1 - \phi_g)\, R_{\omega, g, v}(k) + \phi_g$: PBO moves the pyrethroid hazard a fraction $\phi_g$ of the way from that against the local population to that against a fully susceptible one. PBO counters metabolic resistance but not target-site resistance, so its share may differ between the regions. The share in West and Central Africa is $\phi$, and the East's deviates from it on the logit scale, with a prior centred on no difference:
+
+$$
+\phi_{\mathrm{WC}} = \phi, \qquad \mathrm{logit}\, \phi_{\mathrm{E}} = \mathrm{logit}\, \phi + \delta_{\mathrm{E}}
+$$ The pyrethroid on PBO nets is applied at higher concentrations than on pyrethroid-only nets, so its hazard is scaled by a factor $\ell_B > 0$. The pyrethroid on dual-AI nets has the hazard of the pyrethroid on pyrethroid-only nets: products differ in both directions (Interceptor G2 carries half the alpha-cypermethrin of Interceptor, PermaNet Dual more deltamethrin than PermaNet 2.0), and the hut data cannot estimate a separate level.
 
 $\nu_p$ is the log effectiveness of product $p$ relative to its net type, a property of the net that applies to all of its chemicals. Predictions for a net type average over its products, weighted by their shares among nets of that type in the Demographic and Health Surveys and Malaria Indicator Surveys of 2017–2022; products not in the hut data take $\nu$ from its distribution.
 
@@ -190,10 +195,10 @@ Against fully susceptible mosquitoes, the pyrethroid on an unused pyrethroid-onl
 
 #### Resistance
 
-Resistance leaves a fraction $R_{\omega, g}(k)$ of the pyrethroid hazard against mosquitoes whose bioassay mortality to the pyrethroid is $k$, for outcome $\omega$ in region $g$:
+Resistance leaves a fraction $R_{\omega, g, v}(k)$ of the pyrethroid hazard against mosquitoes whose bioassay mortality to the pyrethroid is $k$, for outcome $\omega$ in region $g$ with dominant species $v$:
 
 $$
-R_{\omega, g}(k) = \exp\left(\psi_{\omega, g}\, \Delta(k)\right)
+R_{\omega, g, v}(k) = \exp\left(\psi_{\omega, g, v}\, \Delta(k)\right)
 $$
 
 $\Delta(k)$ is the change in the log pyrethroid hazard caused by resistance. It is non-decreasing in $k$, with $\Delta(1) = 0$, so $R_{\omega, g}$ rises from near 0 to 1 as $k$ goes from 0 to 1. $\Delta$ is a monotone cubic spline. The log pyrethroid hazard for killing in West and Central Africa, $\log \lambda^{\mathrm{pyr}} + \Delta(k)$, is a sum of 12 cubic B-spline basis functions $\mathcal{B}_l(k)$ on $[0, 1]$, with clamped knots and 8 equally spaced interior knots, whose coefficients $\eta_l$ do not decrease:
@@ -202,9 +207,15 @@ $$
 \log \lambda^{\mathrm{pyr}} + \Delta(k) = \sum_{l=1}^{12} \mathcal{B}_{l}(k)\, \eta_{l}, \qquad \eta_{l} = \eta_{l-1} + \tau\, \delta_{l}, \qquad \delta_{l} \ge 0
 $$
 
-The basis functions sum to 1 and only the last is non-zero at $k = 1$, so $\lambda^{\mathrm{pyr}} = e^{\eta_{12}}$ and $\Delta(k) = \sum_{l} \mathcal{B}_l(k) (\eta_l - \eta_{12})$. The increments $\tau \delta_l$ have half-normal priors with a common scale $\tau$, which shrinks the curve towards a flat one (a penalised spline). $\psi_{\omega, g} > 0$ scales the effect of resistance on outcome $\omega$ in region $g$: with $\psi_{\omega, g} > 1$ resistance removes more of the pyrethroid's effect, and with $\psi_{\omega, g} < 1$ less. Killing in West and Central Africa is the reference, $\psi_{\mathrm{kill}, \mathrm{WC}} = 1$.
+The basis functions sum to 1 and only the last is non-zero at $k = 1$, so $\lambda^{\mathrm{pyr}} = e^{\eta_{12}}$ and $\Delta(k) = \sum_{l} \mathcal{B}_l(k) (\eta_l - \eta_{12})$. The increments $\tau \delta_l$ have half-normal priors with a common scale $\tau$, which shrinks the curve towards a flat one (a penalised spline). $\psi_{\omega, g, v} > 0$ scales the effect of resistance on outcome $\omega$ in region $g$ for dominant species $v$: with $\psi > 1$ resistance removes more of the pyrethroid's effect, and with $\psi < 1$ less. Its logarithm is the sum of effects of the outcome, the region and the species:
 
-At $k = 1$, $R_{\omega, g} = 1$ for every outcome and region: fully susceptible mosquitoes respond in the same way everywhere. The scalings allow for differences between the regions in the vector species and in the resistance mechanisms that dominate (target-site (kdr) resistance in the West and Central African trial sites, more metabolic resistance elsewhere), which need not reduce killing, feeding and entry equally. Region stands in for species and resistance mechanism, both of which are too sparsely recorded in the data to model directly. We keep all five scalings in the model whatever their estimates, as each measures how resistance in a region affects one of the net's effects.
+$$
+\log \psi_{\omega, g, v} = \chi_{\omega} + \chi_{g} + \chi_{v}
+$$
+
+with killing, West and Central Africa and the *An. gambiae* complex as the references ($\chi_{\mathrm{kill}} = \chi_{\mathrm{WC}} = \chi_{\mathrm{gambiae}} = 0$), so that $\psi = 1$ for killing of *An. gambiae* complex mosquitoes in West and Central Africa.
+
+At $k = 1$, $R_{\omega, g, v} = 1$ for every outcome, region and species: fully susceptible mosquitoes respond in the same way everywhere. The scalings allow for differences between the regions in the resistance mechanisms that dominate (target-site (kdr) resistance in the West and Central African trial sites, more metabolic resistance elsewhere), which need not reduce killing, feeding and entry equally, and for the *An. funestus* group, whose resistance is mainly metabolic. The bioassays measure *An. gambiae* complex mosquitoes almost everywhere, so $\chi_{\mathrm{funestus}}$ also absorbs any difference between the bioassay mortality of the *An. gambiae* complex and the resistance of an *An. funestus* population.
 
 ### Bioassay mortality
 
@@ -243,7 +254,7 @@ c_{j} \sim \mathrm{N}(0, \sigma_{c}^{2}), \qquad a_{s} \sim \mathrm{N}(0, \sigma
 $$
 
 $$
-r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), \qquad \xi_{a} \sim \mathrm{N}(0, \sigma_{\xi}^{2}), \qquad v_{j} \sim \mathrm{N}(0, \sigma_{v}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
+r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), , \qquad v_{j} \sim \mathrm{N}(0, \sigma_{v}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
 $$
 
 $$
@@ -260,28 +271,43 @@ $$
 | $\eta_1$ | $\mathrm{N}(-2.30, 1.5^2)$ | log pyrethroid hazard at $k = 0$, centred on the log hazard at $k = 0.1$ of a simpler log-linear fit; 95% prior interval of the hazard 0.005–1.9 |
 | $\delta_l$, $l = 2, \dots, 12$ | $\mathrm{N}^{+}(0, 1)$ | standardised increments of the spline coefficients, so the curve does not decrease |
 | $\tau$ | $\mathrm{N}^{+}(0, 1)$ | scale of the increments; shrinks the curve towards a flat one. $\lambda^{\mathrm{pyr}} = e^{\eta_{12}}$ has no prior of its own |
-| $\psi_{\omega, g}$, except $\psi_{\mathrm{kill}, \mathrm{WC}} = 1$ | $\log \psi_{\omega, g} \sim \mathrm{N}(0, 0.5^2)$, each outcome and region | centred on the effect of resistance on killing in West and Central Africa; 95% prior interval 0.38–2.7 |
+| $\chi_{\mathrm{feed}}$, $\chi_{\mathrm{enter}}$, $\chi_{\mathrm{E}}$, $\chi_{\mathrm{funestus}}$ | $\mathrm{N}(0, 0.5^2)$ | effects on $\log \psi$, centred on the effect of resistance on killing of the *An. gambiae* complex in West and Central Africa; each alone gives $\psi$ a 95% prior interval of 0.38–2.7 |
 | $\lambda^{\mathrm{chl}}$ | $\mathrm{N}^{+}(0, 1.5^2)$ | 95% prior upper bound 2.9, a hazard that alone kills 95% of mosquitoes |
-| $\phi_{g}$ | $\mathrm{U}(0, 1)$, each region | a share of the hazard lost to resistance |
+| $\phi$ | $\mathrm{U}(0, 1)$ | a share of the hazard lost to resistance |
+| $\delta_{\mathrm{E}}$ | $\mathrm{N}(0, 0.5^2)$ | the East's deviation in the logit PBO share; centred on no difference |
 | $\ell_B$ | $\mathrm{LogNormal}(0, 0.5^2)$ | centred on the pyrethroid level of pyrethroid-only nets; 95% prior interval 0.38–2.7 times |
-| $T_{\mathrm{pyr}}$, $T_{\mathrm{PBO}}$, $T_{\mathrm{chl}}$ | $\mathrm{LogNormal}(\log 2, 1)$ | median half-life 2 years; 95% prior interval 0.3–14 years |
+| $T_{\mathrm{pyr}}$, $T_{\mathrm{PBO}}$, $T_{\mathrm{chl}}$ | $\mathrm{LogNormal}(\log 3, 1.5^2)$ | median 3 years, the life WHO expects of a net's insecticide; wide on the log scale, 95% prior interval 0.16–57 years |
 | $\mu_r$ | $\mathrm{N}(0, 2^2)$, each region | 95% prior interval of bioassay survival 2–98% |
 | $m_i$, $i \ne$ deltamethrin | $\mathrm{N}(0, 1)$ | differences between pyrethroids on the logit scale |
 | $\beta_r$ | $\mathrm{N}(0, 2^2)$, each region | change in logit bioassay survival per decade |
-| $\sigma_c$, $\sigma_a$, $\sigma_g$, $\sigma_d$, $\sigma_0$, $\sigma_{\varepsilon 0}$, $\sigma_x$, $\sigma_{\varepsilon x}$, $\sigma_\xi$, $\sigma_v$ | $\mathrm{N}^{+}(0, 1)$ | standard deviations on the logit or log scale |
+| $\sigma_c$, $\sigma_a$, $\sigma_d$, $\sigma_0$, $\sigma_{\varepsilon 0}$, $\sigma_x$, $\sigma_{\varepsilon x}$, $\sigma_v$ | $\mathrm{N}^{+}(0, 1)$ | standard deviations on the logit or log scale |
+| $\sigma_g$ | $\mathrm{N}^{+}(0, 2^2)$ | standard deviation of the sites' changes in logit bioassay survival per decade |
 | $\mu_x$, $\mu_f$ | $\mathrm{N}(0, 1)$ | difference of trials before 2015 in log exposure and logit share |
 | $\sigma_\nu$ | $\mathrm{N}^{+}(0, 0.5^2)$ | standard deviation of the products' log effectiveness |
 | $\rho_h$ | $\mathrm{logit}\, \rho \sim \mathrm{N}(\mathrm{logit}\, 0.15, 1)$ | the prior of the mean intra-class correlation in the model of replicate bioassays |
 | $\rho_{f,h}$ | $\mathrm{logit}\, \rho \sim \mathrm{N}(\mathrm{logit}\, 0.15, 1)$, each hut design | as $\rho_h$ |
 | $\alpha_{f,h}$ | $\mathrm{N}(\log 0.7, 1)$, each hut design | log baseline hazard of failing to feed under an untreated net; median hazard 0.7, i.e. 50% fed; 95% prior interval 1–91% fed |
 | $\theta_f$, $\theta_{fc}$, $\theta_d$, $\theta_{dc}$ | $\mathrm{LogNormal}(0, 1)$ | scaling of the insecticide hazards to feeding and entry; median 1 (the scale of killing) |
-| $\zeta$ | $\mathrm{LogNormal}(0, 0.5^2)$ | power of the insecticide hazards on feeding; median 1 (proportional) |
+| $\zeta_f$, $\zeta_{fc}$, $\zeta_d$, $\zeta_{dc}$ | $\mathrm{LogNormal}(0, 0.5^2)$ | powers of the insecticide doses on feeding and entry; median 1 (proportional) |
 | $\mu_c$ | $\mathrm{N}(1.5, 2^2)$ | log mosquitoes per hut-night with an untreated net |
 | $\sigma_{f0}$, $\sigma_{\varepsilon f}$ | $\mathrm{N}^{+}(0, 1)$ | standard deviations on the log hazard scale |
 | $\sigma_{cs}$, $\sigma_{ct}$, $\sigma_{cb}$ | $\mathrm{N}^{+}(0, 2^2)$ | standard deviations of log mosquito density |
 | $\varphi_e^{-1/2}$ | $\mathrm{N}^{+}(0, 1)$ | inverse square root of the negative binomial overdispersion |
 
 $\mathrm{N}^{+}$ denotes a normal distribution truncated at zero.
+
+### Model checks
+
+We checked the fitted model against the hut data with posterior predictive checks at the level of a new trial: for each of 2000 posterior draws, new site, trial and experiment effects were drawn from their fitted distributions, and every count of every arm simulated. The same statistics were computed from the observed data and from each replicate dataset, on the hazard scale of the model:
+
+- arm: each arm's killing hazard, minus the log of the share surviving to 72 hours (24 hours where only that was reported), its hazard of failing to feed, and its log number of mosquitoes entering per hut-night;
+- against control: each treated arm's statistic minus that of its experiment's untreated arm;
+- between nets: for two unused treated arms of different types in the same trial, the log ratio of their insecticide hazards (each the arm's hazard minus its control's, floored at 0.02); exposure multiplies both and cancels;
+- aged against new: the same log ratio, for an aged arm over an unused arm of the same product in the same trial.
+
+Statistics from one site share its effects, so each test averages them within sites and takes one probability integral transform (PIT) per site, uniform if the model is right. The observation model was checked separately, with each count against its leave-one-out predictive distribution: by Pareto-smoothed importance sampling (Vehtari et al. 2017) where the Pareto shape is at most 0.7, and otherwise by integrated leave-one-out, in which the count's trial and experiment effects are redrawn and weighted by the likelihood of the site's other counts.
+
+Each family of PITs was tested for uniformity (Kolmogorov–Smirnov), for each outcome, overall and within every grouping of the arms: net type or pair, region, hut design, era, dominant species, data source, pyrethroid, net age, timepoints reported and bioassay mortality in thirds. The tests overlap and the PITs of one dataset are not independent, so the thresholds came from 500 datasets simulated from the model. Each test has its own 5% threshold, the 5% quantile of its p-values over these datasets. A primary set of 51 tests covers each part of the model (observation model, baseline, exposure and net structure); for these, the 5% quantile of the smallest p-value over the set holds the familywise error rate at 5%. The final model passes all 51 primary tests at the familywise threshold and at their own 5% thresholds; 7 of the 355 exploratory tests fall below their 5% thresholds, against about 18 expected by chance.
 
 ### Probabilities that a net kills, repels or allows feeding
 
@@ -305,7 +331,7 @@ $$
 p^{\text{feed-insecticide}}_{t} = \exp\left(-H_{\mathrm{feed},\, t}\right)
 $$
 
-where $H_{\omega,\, t}$ is the overall insecticide hazard of that net for outcome $\omega$ (zero for an untreated net) [in region: to decide], and its exposure is $E = 1$. These cover the insecticides only. Separately, under an untreated net a mosquito succeeds, meaning it feeds and survives the background causes of death and the hut and net themselves, with probability
+where $H_{\omega,\, t}$ is the overall insecticide hazard of that net for outcome $\omega$ (zero for an untreated net), with the resistance scalings of the setting's region and of the *An. gambiae* complex, and its exposure is $E = 1$. These cover the insecticides only. Separately, under an untreated net a mosquito succeeds, meaning it feeds and survives the background causes of death and the hut and net themselves, with probability
 
 $$
 p^{\text{succeed-untreated-net}} = \exp\left(-\lambda^{0}_{\mathrm{feed}}\right) \exp\left(-\lambda^{0}_{\mathrm{kill}}\right)
