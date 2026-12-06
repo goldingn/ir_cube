@@ -114,7 +114,9 @@ one_draw <- function(s) {
   list(Yr = Yr, ess = ess, zm = zm)
 }
 set.seed(2026); draws <- sample(sim$ndraw, S)
-t0 <- Sys.time(); out <- mclapply(draws, one_draw, mc.cores = CORES, mc.set.seed = TRUE)
+t0 <- Sys.time(); out <- mclapply(draws, function(s) tryCatch(one_draw(s), error = function(e) conditionMessage(e)), mc.cores = CORES, mc.preschedule = FALSE, mc.set.seed = TRUE)
+bad <- which(!vapply(out, is.list, logical(1)))
+if (length(bad)) { cat("failed draws:", draws[bad], "\n"); print(unique(unlist(out[bad]))); stop("draws failed") }
 cat("draws:", S, "in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n")
 pit_of <- function(y, yr) (sum(yr < y) + runif(1) * sum(yr == y)) / length(yr)
 res <- map_dfr(1:2, function(mi) {
