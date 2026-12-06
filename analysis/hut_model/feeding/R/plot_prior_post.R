@@ -38,7 +38,7 @@ add("Exposure and products", "mu_x (early era)", "mu_x[1]", rnorm(N)); add("Expo
 signu <- hn(0.5)
 for (q in seq_len(sd$NP)) add("Exposure and products", sprintf("nu: %s", str_trunc(prod$product[q], 40)), NA, signu * rnorm(N), as.vector(D$sigma_nu) * D$z_nu[, q])
 for (j in seq_len(sd$NBS)) add("Pyrethroid curve and decay", sprintf("c_spl[%d] (log hazard, spline)", j), sprintf("c_spl[%d]", j), csp[, j])
-for (t in 1:3) add("Pyrethroid curve and decay", sprintf("T_half, %s (years)", c("pyrethroid", "PBO", "chlorfenapyr")[t]), sprintf("T_half[%d]", t), ln(log(2), sd$T_half_sd[t]))
+for (t in 1:3) add("Pyrethroid curve and decay", sprintf("T_half, %s (years)", c("pyrethroid", "PBO", "chlorfenapyr")[t]), sprintf("T_half[%d]", t), ln(sd$T_half_mu, sd$T_half_sd[t]))
 add("Net types", "eta_chl (chlorfenapyr hazard)", "eta_chl", hn(1.5)); add("Net types", "ell_B (PBO net pyrethroid level)", "ell_B", ln(0, 0.5))
 phi_pr <- runif(N); dE <- rnorm(N, 0, 0.5)
 add("Net types", if (sd$phi_dev) "phi (PBO share, shared)" else "phi (PBO share, West and Central)", "phi", phi_pr)

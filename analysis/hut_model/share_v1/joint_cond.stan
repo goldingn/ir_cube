@@ -71,8 +71,9 @@
 //            lr_int = 0 drops the interactions (additive cells; z_lr, tau_lr absent).
 // Final-model options (Nick, 6 Dec 2026): phi_dev = 1 (with phi_region): logit phi_E = logit phi + delta_E,
 //            delta_E ~ N(0, 0.5^2) (a shared PBO share and the East's deviation from it; phi ~ U(0, 1) as before).
-//            T_half_sd: prior SDs of log T_half (pyrethroid, PBO, chlorfenapyr; T_half ~ lognormal(log 2, T_half_sd)).
-//            sg_sd: prior scale of sigma_g (N+(0, sg_sd^2)). Defaults (lr_int 1, phi_dev 0, T_half_sd 1, sg_sd 1): as before.
+//            T_half_mu, T_half_sd: prior median (log) and SDs of log T_half (pyrethroid, PBO, chlorfenapyr; T_half ~
+//            lognormal(T_half_mu, T_half_sd)).
+//            sg_sd: prior scale of sigma_g (N+(0, sg_sd^2)). Defaults (lr_int 1, phi_dev 0, T_half_sd 1, sg_sd 1, T_half_mu log 2): as before.
 // nn 1 (Nick 5 Dec 2026): arms with no net at all (net_a 0; type code 0, so zero insecticide hazard and the untreated
 //            24 h share) and a physical-barrier term shared by all nets (net_a 1, untreated included): feeding
 //            F_a = exp(alpha_f[h] + site + trial) + bn_fed N_a + insecticide term (alpha_f is the NO-NET baseline),
@@ -335,6 +336,7 @@ data {
   array[reg_res == 3 ? T : 0] int<lower = 0, upper = 1> fun_t;   // reg_res 3: An. funestus group dominant at trial j
   int<lower = 0, upper = 1> lr_int;         // reg_res 3: 1 two-way interactions (ridge), 0 additive only
   int<lower = 0, upper = 1> phi_dev;        // phi_region: 1 phi_E = inv_logit(logit phi + delta_E)
+  real T_half_mu;                           // prior median of log T_half
   vector<lower = 0>[3] T_half_sd;           // prior SDs of log T_half
   real<lower = 0> sg_sd;                    // prior scale of sigma_g
   int<lower = 0, upper = 1> re_t;           // 1: Student-t random effects (all families), one shared nu
@@ -737,7 +739,7 @@ model {
     target += normal_lpdf(dz_s | 0, 1) + (NBS - 1) * log(2);
     target += normal_lpdf(tau_s[1] | 0, 1) + log(2);
   }
-  target += lognormal_lpdf(T_half | log(2), T_half_sd);
+  target += lognormal_lpdf(T_half | T_half_mu, T_half_sd);
   if (net_decay) target += lognormal_lpdf(T_net[1] | log(2), 1);
   target += normal_lpdf(beta_f | 1.5, 1);
   target += normal_lpdf(gamma_f | 0, 1);
