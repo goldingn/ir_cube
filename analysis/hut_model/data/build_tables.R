@@ -1,6 +1,8 @@
 # The hut-trial data tables: one table of trials, one of hut arms (each physical arm once, with its 24 h and/or 72 h
 # dead) and one of the trials' own bioassays (each test once), from the extraction tables in extraction/ and the
-# decisions in decisions/. Writes <HUT_OUT>/stan_data/tables/{trials,arms,bioassays}.csv, which build_stan_data.R reads.
+# decisions in decisions/; with each arm's feeding and entering counts and experiment block, each treated arm's product,
+# and each trial's hut design and dominant species. Writes <HUT_OUT>/stan_data/tables/: trials.csv, arms.csv,
+# bioassays.csv, product_key.csv, product_index.csv, which build_stan_data.R, the checks and the figures read.
 #   Rscript analysis/hut_model/data/build_tables.R   (from the repository root)
 # Needs R/functions.R (infer_sample_size()) and outputs/bioassay_rho_hierarchical.csv (the IR cube's bioassay
 # overdispersion rho per insecticide, written by R/fig_illustrate_bioassay_variability.R; not in git) under the IR cube
@@ -288,10 +290,53 @@ rho <- read_csv(file.path(Sys.getenv("IRC_ROOT", "."), "outputs/bioassay_rho_hie
 bioassays <- bio %>% left_join(rho, by = "insecticide") %>%
   transmute(trial, insecticide, N = as.integer(N), D = as.integer(D), rho, paper_id, source_rows = from)
 
+# ------------------------------------------------------------------------------------------------ feeding and entering
+# per arm, from the hut-outcome extraction (extraction/feeding/group_<k>_arms.csv; arms of unpublished trials have
+# none): mosquitoes collected and hut-nights (entering), blood-fed (alive + dead) and its denominator (feeding).
+# Fagbohoun 2026 S2: A29 and A30 swapped, as their mortality (the full-text check). Not used for feeding or entering
+# (kept in mortality): U12 (Mosha 2008's control is an untreated bed sheet, not a net, so not the untreated-net
+# reference); B44, Q57 (Yewhalaw 2022: the per-hut fed % may be human-blood-fed only, 19 fed against 26 in the text).
+# Experiment block: the trial, except trials pooling separate experiments with their own untreated controls, nights
+# and seasons (decisions/experiment_blocks.csv); the block carries the untreated feeding and entry.
+beh_cols <- c("n_collected", "hut_nights", "fed_total", "fed_denominator")
+beh <- map_dfr(list.files(file.path(EX, "feeding"), "^group_[1-7]_arms\\.csv$", full.names = TRUE),
+               ~ read_csv(.x, col_types = cols(.default = "c"))) %>%
+  select(arm_id, all_of(beh_cols)) %>% mutate(across(all_of(beh_cols), as.numeric))
+stopifnot(!anyDuplicated(beh$arm_id), all(beh$arm_id %in% arms$arm_id), beh$n_collected[beh$arm_id == "A29"] == 166)
+beh[match(c("A29", "A30"), beh$arm_id), beh_cols] <- beh[match(c("A30", "A29"), beh$arm_id), beh_cols]
+beh[beh$arm_id %in% c("U12", "B44", "Q57"), beh_cols] <- NA
+blocks <- rd(DE, "experiment_blocks.csv")
+stopifnot(all(blocks$arm_id %in% arms$arm_id))
+arms <- arms %>% left_join(beh, by = "arm_id") %>%
+  mutate(block = coalesce(blocks$block[match(arm_id, blocks$arm_id)], trial))
+
+# ------------------------------------------------------------------------------------------------ products
+# each treated arm's product name mapped to one product: manufacturer and arm notes stripped (text in brackets after
+# the name, ", unwashed", " unwashed", ", new, ...", " alone (no IRS)", " LN", " LLIN"); "Interceptor (G1)" and
+# "Interceptor (assumed)" are Interceptor; "Olyset" is Olyset Net; "Veeralin"/"VEERALIN" one product. Brand versions
+# stay separate (PermaNet vs PermaNet 2.0, Royal Sentry vs Royal Sentry 2.0, DawaPlus 2.0 / 3.0 / 4.0): different
+# formulations. product_index.csv numbers the products (the order of the fit's product effects).
+key <- arms %>% filter(type != "untreated") %>%
+  transmute(arm_id, type, product_raw = product,
+            product = product_raw %>%
+              str_replace("^Interceptor \\((G1|assumed)\\)$", "Interceptor") %>%
+              str_replace("^Interceptor G2 \\(assumed\\)$", "Interceptor G2") %>%
+              str_remove(" alone \\(no IRS\\)$") %>%
+              str_remove(",.*$") %>%
+              str_remove(" unwashed$") %>%
+              str_remove(" \\(.*$") %>%
+              str_remove(" (LN|LLIN)$") %>%
+              str_replace("^VEERALIN$", "Veeralin") %>%
+              str_replace("^Olyset$", "Olyset Net"))
+idx <- rd(HUT, "data/product_index.csv")
+stopifnot(all(key$product %in% idx$product), key %>% distinct(product, type) %>% count(product) %>% pull(n) == 1)
+
 # ------------------------------------------------------------------------------------------------ trials and checks
 trials <- bind_rows(trials %>% mutate(population = unname(pop[trial])),
                     rd(DE, "fulltext_new_trials.csv") %>% select(trial, site, year, year_imputed, population)) %>%
-  filter(trial %in% c(arms$trial, bioassays$trial))
+  filter(trial %in% c(arms$trial, bioassays$trial)) %>%
+  left_join(rd(DE, "hut_design.csv") %>% select(trial, hut_design), by = "trial") %>%
+  left_join(rd(EX, "trial_species.csv") %>% select(trial, dominant_species), by = "trial")
 stopifnot(
   all(bioassays$trial %in% trials$trial), all(arms$trial %in% trials$trial), !anyNA(bioassays$rho),
   all(bioassays$D <= bioassays$N), all(bioassays$D >= 0),
@@ -303,6 +348,8 @@ stopifnot(
 write_csv(trials, file.path(OUT, "trials.csv"))
 write_csv(arms, file.path(OUT, "arms.csv"))
 write_csv(bioassays, file.path(OUT, "bioassays.csv"))
+write_csv(key, file.path(OUT, "product_key.csv"))
+write_csv(idx, file.path(OUT, "product_index.csv"))
 cat("trials", nrow(trials), "populations", n_distinct(trials$population), "sites", n_distinct(trials$site),
     "| arms", nrow(arms), "| bioassays", nrow(bioassays), "\n")
 print(count(arms, type, aged = age_years > 0))
