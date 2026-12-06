@@ -1,0 +1,54 @@
+# Supplementary methods: form of the relationship between pyrethroid killing and bioassay mortality (draft text)
+
+Draft text and caption for a supplementary section comparing forms of the relationship between the pyrethroid hazard and bioassay mortality. Figure: `kform_panels.png`, made in `analysis/hut_model/checks/` from the four k-form fits; evidence table from `analysis/hut_model/model/kform_evidence.R`.
+
+## Forms compared
+
+The pyrethroid hazard of an unused net, $g(k)$, sets how hut killing depends on the bioassay mortality $k$ of the local population (Section Sx, "Hazard of each chemical"). We compared the monotone penalised spline of the main model with a linear form, and with the relationship of Churcher et al. (2024), both at their published values and refitted to our data.
+
+Spline, as in the main model (Section Sx):
+
+$$
+\log g(k) = \sum_{b=1}^{12} B_{b}(k)\, c_{b}, \qquad c_{b} = c_{b-1} + \delta_{b}, \quad b = 2, \ldots, 12
+$$
+
+Linear:
+
+$$
+g(k) = \eta_{0} + \eta_{1}\, k
+$$
+
+where $\eta_0 \ge 0$ is the hazard against a fully resistant population ($k = 0$) and $\eta_1 \ge 0$ the gain in hazard from $k = 0$ to $k = 1$, each with prior $\mathrm{N}^{+}(0, 1.5^2)$, whose 95% upper bound, 2.9, is a hazard that alone kills 95% of mosquitoes. In both forms the PBO hazard restores a fraction $\phi$ of $g(1) - g(k)$, and the resistance scaling by region and dominant species acts on $\log g(k) - \log g(1)$ as in the main model.
+
+Churcher et al. (2024) relate pyrethroid-only hut mortality $P$ to bioassay mortality by a log-logistic curve (Nash et al. 2021), and dual-AI hut mortality $D$ to $P$ by a logistic curve:
+
+$$
+P(k) = \frac{1}{1 + (k / b)^{-a}}, \qquad D(k) = \mathrm{logit}^{-1}\!\left(\alpha_{1} + \alpha_{2}\, P(k)\right)
+$$
+
+We used these curves exactly, as hazards:
+
+$$
+H_{P}(k) = -\log\left(1 - P(k)\right), \qquad H_{D}(k) = -\log\left(1 - D(k)\right)
+$$
+
+where $a > 0$ and $b > 0$ are the shape and location of the log-logistic curve, and $\alpha_1$ and $\alpha_2$ the intercept and slope of the logistic curve. A pyrethroid-only net has hazard $H_P$. A dual-AI net's hazard splits into a pyrethroid part, $\min(H_P, H_D)$, which decays with the pyrethroid half-life, and the rest, $H_D - \min(H_P, H_D)$, which decays with the chlorfenapyr half-life. Their curves describe total hut mortality, so treated arms have no background hazard in these models; untreated arms keep it. In the fixed model, $a$, $b$, $\alpha_1$ and $\alpha_2$ are their posterior medians (0.536, 0.696, −0.869 and 5.62). In the refitted model they are estimated with Churcher et al.'s priors: $a \sim \mathrm{N}^{+}(0, 2^2)$, $b \sim \mathrm{Cauchy}^{+}(0, 1)$, $\alpha_1, \alpha_2 \sim \mathrm{N}(0, 10^2)$. Neither Churcher model has the resistance scaling or the product effects, which belong to our model rather than theirs. Exposure, the share of deaths within 24 hours, the half-lives and the site and trial terms are estimated as in the other models.
+
+## Comparison
+
+We compared the four models by their marginal likelihoods for the hut mortality counts of the untreated, pyrethroid-only and dual-AI arms, given the bioassays, all fitted to the same data. PBO arms carry no likelihood in any of the four, because Churcher et al. (2024) give no PBO relationship to test; feeding and entering are left out. The marginal likelihoods were estimated by stepping-stone sampling (Xie et al. 2011) over 20 power posteriors, in which the likelihood of these hut arms was raised to the powers $(n/20)^3$, $n = 0, \ldots, 19$, each sampled with 4 chains of 600 draws after 500 warm-up iterations.
+
+| Model | Log marginal likelihood | Monte Carlo SE | Difference from spline | Posterior probability |
+|---|---|---|---|---|
+| Spline | −1445.9 | 0.6 | 0 | 99.1% |
+| Linear | −1450.6 | 0.6 | −4.7 | 0.88% |
+| Churcher et al., refitted | −1465.6 | 0.4 | −19.7 | < 0.1% |
+| Churcher et al., fixed | −1468.4 | 0.3 | −22.5 | < 0.1% |
+
+Log marginal likelihoods and their differences are in natural-log units; posterior probabilities assume equal prior odds over the four models.
+
+Figure Sx shows the fitted forms. The curves are 72 h mortality of unused nets at a typical trial (site, trial and arm effects at zero), including background mortality in the spline and linear models. The relationship between dual-AI and pyrethroid-only hut mortality was traced by interpolating each posterior draw's dual-AI mortality at fixed pyrethroid-only mortality, and is shown where at least half the draws reach that pyrethroid-only mortality. The data shown are the unused-net arms, each at the posterior mean bioassay mortality of its population under that model; dual-AI arms are paired with the same trial's pyrethroid-only arms of the same pyrethroid (or all its pyrethroid-only arms where none has that pyrethroid), pooled.
+
+## Figure caption
+
+**Figure Sx (`kform_panels.png`).** Hut mortality of dual-AI and pyrethroid-only nets under three forms of the relationship between pyrethroid killing and bioassay mortality: spline, linear, and that of Churcher et al. (2024), refitted to our data (solid) and at their published medians (dashed). Percentages are posterior model probabilities with equal prior odds over the four models. Rows: ratio of dual-AI to pyrethroid-only hut mortality against bioassay mortality; dual-AI against pyrethroid-only hut mortality, paired within trials; dual-AI hut mortality; pyrethroid-only hut mortality. Lines and ribbons: posterior mean and 95% credible interval. Points: unused-net arms, sized by the number of mosquitoes, with 95% intervals; circles: 72 h mortality; squares: arms reporting 24 h mortality only; open points: populations without their own bioassays. Dotted: equal effect of the two net types.
