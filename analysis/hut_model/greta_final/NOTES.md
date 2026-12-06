@@ -84,7 +84,36 @@ larger by the parameter-free sum of lchoose(N, X) + lgamma(phi_n) − lgamma(N +
 (above) add their own log prior. Tempered: Stan's temper_untr, temper_pyr, temper_dual (and temper_pbo for feedfin) and
 greta's weight both 0.3, then both 0.02.
 
-EXACTNESS
+Largest absolute differences over the 200 posterior points (log density in nats; Stan's log densities there are
+about +3.0e5, almost all of it the nearby-bioassay kernel's lgamma terms, so the differences are about 5e-15 relative):
+
+| model | weight | log density, greta − Stan | gradient, greta − Stan | largest gradient |
+|---|---|---|---|---|
+| feedfin | 1 / 0.3 / 0.02 | 1.6e-9 / 1.6e-9 / 1.6e-9 | 1.2e-11 / 1.2e-11 / 1.2e-11 | 158 |
+| kf_spl_fin | 1 / 0.3 / 0.02 | 1.1e-9 / 9.3e-10 / 8.5e-10 | 7.2e-12 / 2.4e-12 / 2.7e-13 | 105 |
+| kf_lin_fin | 1 / 0.3 / 0.02 | 9.3e-10 / 1.0e-9 / 1.0e-9 | 7.1e-12 / 3.3e-12 / 1.7e-13 | 82 |
+| kf_cfix_fin | 1 / 0.3 / 0.02 | 1.0e-9 / 8.9e-10 / 1.0e-9 | 7.0e-12 / 2.2e-12 / 2.6e-13 | 93 |
+| kf_cfree_fin | 1 / 0.3 / 0.02 | 1.0e-9 / 1.2e-9 / 1.2e-9 | 7.8e-12 / 2.3e-12 / 1.5e-13 | 84 |
+
+Off the posterior (`outputs/check_density_<fit>.csv`): rho_h = 0.9 and very large and small exposures agree to
+2e-9 (gradients up to 8e6 at the large exposure, agreeing to 4e-9); rho_h = 1e-7 and 5e-9 (either side of the
+binomial switch) differ by up to 4e-6, as joint_v4_greta found (greta's lgamma-difference lbeta against Stan's).
+
+The check was run on feedfin before and after the fix below (feeding and entering powers from log x): the same
+maxima both times.
+
+The stepping stones' hut log-likelihood in R (`hut_loglik()`, `check_hut_loglik.R`) equals Stan's generated
+ll_untr + ll_pyr + ll_dual to 2.5e-12 at 1,000 draws of each saved k-form fit.
+
+**A numerical problem found and fixed.** feedfin's first greta fit rejected 25-28% of proposals in sampling (the
+progress bar; the fit was stopped). `check_rejections.R` (Stan's posterior points moved by 0.5-3 posterior SDs per
+coordinate): at 2 SDs, 49 of 200 points had a finite log density but a NaN gradient in every variable feeding the
+insecticide hazard. The cause: x^g in the feeding and entering terms (Stan's `powz`), with x the pyrethroid part of
+the net hazard computed as Stan does, H − Hc, which can cancel or underflow to 0 for a treated arm, where the gradient
+of x^g is infinite (Stan's `powz` returns 0 with gradient 0 there). Now x^g = exp(g log x), log x computed from its
+factors (log exposure, log product effect, log g_r(k), log decay; PBO nets as the log of their hazard, masked to log 1
+at other arms): the same values to rounding, finite gradients. After the fix: 0 of 200 points non-finite at 0.5, 1 and
+2 SDs.
 
 ## Posteriors against Stan
 
