@@ -92,9 +92,9 @@ treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 # mean lifetime gamman (days) of its insecticidal effect: malariasimulation decays killing as dn0 exp(-t / gamman) and
 # repelling as (rn0 - rnm) exp(-t / gamman) + rnm.
 #   rnm        the repelling of a net with no insecticide left, for every net: the hut model's untreated net,
-#              1 - p_succeed_untreated_net / 0.699, 0.619 (the posterior median in a fit of the hut model with feeding
-#              and entry without the resistance scalings by region; the final fit's is 0.640, 95% interval
-#              0.439-0.809, net_draws.R)
+#              1 - p_succeed_untreated_net / 0.699. The simulations used 0.619, the posterior median of a fit of the
+#              hut model without the resistance scalings by region. Pending: the final fit gives 0.640
+#              (95% interval 0.439-0.809, net_draws.R); using it needs the simulations rerun.
 #   retention  the share of nets still held, malariasimulation's logistic retention (Bhatt et al. 2015's compact
 #              sigmoid) with half-life 2.5 years and k 20: the all-cause median of the PMI durability-monitoring
 #              campaign cohorts (retention.R), whose pooled fit is steeper still; k 20 fits the cohorts' shares held at
