@@ -515,16 +515,17 @@ sim_runs <- tribble(
   "curves_f3a_splPDENL_v7_r35.rds", "sim_malariasimulation_v4", TRUE,
   # the fifth design (net retention as the third; nets by feeding success s,
   # killed share q and decay; design_v5.R, emulator_v5.R, curves_v5.R), the
-  # hut model with the resistance scaling by outcome and region
-  # (f3a_splPDENL_v7_feedpw3ro): pyrethroid-only and dual-AI nets with the
+  # final hut model (f3a_splPDENL_v7_feedfin, 6 Dec: resistance scaling by
+  # outcome, region and An. funestus, the An. gambiae complex cells used here;
+  # separate feeding and entering powers): pyrethroid-only and dual-AI nets with the
   # East's scalings (_E) or West and Central's (_WC), PBO nets each with
   # their own region's in both. Components of the regions model
   # sim_malariasimulation_v5 (region_runs)
-  "malariasimulation_v5", "f3a_splPDENL_v7_feedpw3ro_E",
-  "curves_f3a_splPDENL_v7_feedpw3ro_E.rds", "sim_malariasimulation_v5_E",
+  "malariasimulation_v5", "f3a_splPDENL_v7_feedfin_E",
+  "curves_f3a_splPDENL_v7_feedfin_E.rds", "sim_malariasimulation_v5_E",
   TRUE,
-  "malariasimulation_v5", "f3a_splPDENL_v7_feedpw3ro_WC",
-  "curves_f3a_splPDENL_v7_feedpw3ro_WC.rds", "sim_malariasimulation_v5_WC",
+  "malariasimulation_v5", "f3a_splPDENL_v7_feedfin_WC",
+  "curves_f3a_splPDENL_v7_feedfin_WC.rds", "sim_malariasimulation_v5_WC",
   TRUE
 )
 # models whose nets differ by region: each cell's map (panel C) takes its own
@@ -537,7 +538,7 @@ region_runs <- tribble(
   ~model, ~east, ~west, ~folder, ~draw_set,
   "sim_malariasimulation_v5", "sim_malariasimulation_v5_E",
   "sim_malariasimulation_v5_WC", "malariasimulation_v5",
-  "f3a_splPDENL_v7_feedpw3ro_regions"
+  "f3a_splPDENL_v7_feedfin_regions"
 )
 # the main design (Nick, 5 Dec): the third. Its figure with the maps pinned at
 # the 10th and 90th percentiles is the paper's Fig. 5 (figures/epi_impact.png)
