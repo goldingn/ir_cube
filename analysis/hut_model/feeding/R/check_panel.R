@@ -1,0 +1,161 @@
+# Panel of posterior predictive checks of a hut-model fit at the new-trial level, with every replicate simulated from
+# the full model at once (#75, Nick 6 Dec 2026). For each of R posterior draws: new site effects (shared by the trials
+# of a site), trial, dual-AI arm and experiment-block effects drawn from their fitted distributions (product, k, net
+# age and era as fitted), then every count of every arm (model_sim.R). Statistics are raw-data estimates, computed in
+# the same way from the observed and from each replicate dataset:
+#   arm hazards: mortality -log((survivors + 0.5) / (n + 1)) at 72 h (24 h if 72 h not reported); feeding
+#     -log((fed + 0.5) / (n + 1)); entering log((entered + 0.5) / hut-nights); feeding success (fed and alive per
+#     hut-night, as the model treats them: entering rate x P(fed) x P(survive)) log rate = entering - feeding - mortality.
+#   Families of statistics:
+#     Arm: each arm's statistic (level: site, trial and exposure effects and the net together)
+#     Against control: each treated arm minus its experiment's untreated arm (block; one block per trial for arms
+#       with no behavioural counts): killing hazard, feeding hazard, deterrence (minus the log entering ratio) and
+#       log feeding-success ratio; mortality at the timepoint both arms report (72 h preferred)
+#     Between nets: two treated arms of different types in the same trial and of the same net age, first minus second:
+#       PBO - pyrethroid-only, dual-AI - pyrethroid-only, dual-AI - PBO
+#     Aged vs new: an aged arm minus a new arm of the same type and product in the same trial
+# Tests: Kolmogorov-Smirnov of the PITs of a family x outcome, overall and by every grouping variable (net type or pair, region, hut design, era, dominant species,
+# data source, pyrethroid, net age, mortality timepoints reported, bioassay mortality k in thirds). Statistics of one
+# site share its effects, so each test averages its statistics within site, in the observed data and in every
+# replicate alike, and takes one PIT per site (randomised for ties) against the replicates: one conditionally
+# independent value per site; tests need >= 3 sites.
+# Null distribution: RN null datasets, each simulated from one posterior draw with new effects, its site PITs taken
+# against M further datasets from the same draw (new effects each), then the same tests: it carries the overlap of
+# groups and any dependence left, but not the parameter uncertainty, which every statistic of a dataset shares (against
+# the posterior predictive, PITs of a dataset simulated from one draw all lean the same way).
+# Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
+# the 5% quantile of the smallest null p-value over all tests of the panel.
+#   Rscript analysis/hut_model/feeding/R/check_panel.R <fit> [R] [RN] [M]   writes FEED_OUT/results/check_panel_<fit>.csv, _units.csv
+suppressMessages({library(tidyverse); library(parallel)})
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "share_v1", "fit_data.R")); source(file.path(HUT, "feeding/R/model_sim.R"))
+source(file.path(HUT, "share_v1", "resid_tests.R"))   # ks_p
+args <- commandArgs(TRUE); fit <- args[1]; R <- if (length(args) > 1) as.integer(args[2]) else 2000
+RN <- if (length(args) > 2) as.integer(args[3]) else 500; M <- if (length(args) > 3) as.integer(args[4]) else 300
+CORES <- as.integer(Sys.getenv("CORES", "4"))
+sim <- model_sim(fit); sd <- sim$sd; A <- sd$A
+sim$check(c(1, 4000))
+
+# arm and trial attributes
+fd <- fit_data(fit)
+arms <- read_csv(file.path(fd$dir, "arms.csv"), show_col_types = FALSE)
+stopifnot(nrow(arms) == A)
+trials <- read_csv(file.path(fd$dir, "trials.csv"), show_col_types = FALSE)
+sp <- read_csv(fd$species, show_col_types = FALSE) %>% select(trial, dominant_species)
+region <- function(site) if_else(str_detect(site, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$"), "East", "West and Central")
+kbar <- rep(NA_real_, A); kbar[sd$type_a > 0] <- colMeans(sim$D$k)[sd$lat_a[sd$type_a > 0]]
+kcut <- quantile(kbar, c(1, 2) / 3, na.rm = TRUE)
+att <- arms %>% transmute(a = row_number(), arm_id, trial, product, pyrethroid = coalesce(pyrethroid, "none"),
+                          type = c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")[sd$type_a + 1], age = if_else(sd$age_a > 0, "Aged", "New"),
+                          reported = case_when(sd$has24 == 1 & sd$has72 == 1 ~ "24 and 72 h", sd$has72 == 1 ~ "72 h only", TRUE ~ "24 h only"),
+                          kband = case_when(is.na(kbar) ~ "untreated", kbar < kcut[1] ~ "k lowest third", kbar < kcut[2] ~ "k middle third", TRUE ~ "k highest third")) %>%
+  left_join(trials %>% select(trial, site, year), by = "trial") %>% left_join(fd$hut, by = "trial") %>% left_join(sp, by = "trial") %>%
+  mutate(region = region(site), hut = coalesce(hut_design, "Not known"), era = if_else(year < 2015, "Before 2015", "2015 on"),
+         species = coalesce(dominant_species, "Not known"), source = if_else(str_detect(trial, "^Nash"), "Nash et al.", "Later"))
+blk <- rep(NA_integer_, A); blk[sd$a_f] <- sd$blk_f; blk[sd$a_d] <- sd$blk_d
+blk <- ifelse(is.na(blk), 10000L + sd$trial_a, blk)   # arms with no behavioural counts: one block per trial
+fi <- rep(NA_integer_, A); fi[sd$a_f] <- seq_len(sd$NF)   # arm -> feeding observation
+di <- rep(NA_integer_, A); di[sd$a_d] <- seq_len(sd$ND)   # arm -> entering observation
+
+# arm-level raw statistics from counts (d24, d72 deaths; fed; entered), NA where not reported
+arm_stats <- function(d24, d72, fed, ent) {
+  n <- sd$n_a
+  H72 <- ifelse(sd$has72 == 1, -log((n - d72 + 0.5) / (n + 1)), NA)
+  H24 <- ifelse(sd$has24 == 1, -log((n - d24 + 0.5) / (n + 1)), NA)
+  Fh <- rep(NA, A); Fh[sd$a_f] <- -log((fed + 0.5) / (sd$n_f + 1))
+  Er <- rep(NA, A); Er[sd$a_d] <- log(ent + 0.5) - sd$off_d
+  list(H72 = H72, H24 = H24, Fh = Fh, Er = Er)
+}
+obs <- arm_stats(sd$n_a - sd$x24, sd$n_a - sd$x72, sd$y_f, sd$y_d)
+
+# statistic units: family, outcome, the arms (a1 minus a2 for contrasts), the mortality timepoint
+units <- list()
+add <- function(fam, a1, a2 = NA_integer_) {
+  tp <- if (is.na(a2)) if_else(sd$has72[a1] == 1, "72", "24") else
+    case_when(sd$has72[a1] == 1 & sd$has72[a2] == 1 ~ "72", sd$has24[a1] == 1 & sd$has24[a2] == 1 ~ "24", TRUE ~ NA_character_)
+  hasF <- !is.na(fi[a1]) & (is.na(a2) | !is.na(fi[a2])); hasD <- !is.na(di[a1]) & (is.na(a2) | !is.na(di[a2]))
+  u <- tibble(family = fam, a1, a2, tp)
+  bind_rows(if (!is.na(tp)) mutate(u, outcome = "Mortality"), if (hasF) mutate(u, outcome = "Feeding"),
+            if (hasD) mutate(u, outcome = "Entering"), if (!is.na(tp) && hasF && hasD) mutate(u, outcome = "Feeding success"))
+}
+for (a in seq_len(A)) units[[length(units) + 1]] <- add("Arm", a)
+for (a in which(sd$type_a > 0)) {
+  c0 <- which(blk == blk[a] & sd$type_a == 0)
+  if (length(c0) == 1) units[[length(units) + 1]] <- add("Against control", a, c0)
+}
+pairs <- list(c(2, 1), c(3, 1), c(3, 2))
+for (j in unique(sd$trial_a)) for (pp in pairs) {
+  a1s <- which(sd$trial_a == j & sd$type_a == pp[1]); a2s <- which(sd$trial_a == j & sd$type_a == pp[2])
+  for (a1 in a1s) for (a2 in a2s) if (sd$age_a[a1] == sd$age_a[a2]) units[[length(units) + 1]] <- add("Between nets", a1, a2)
+}
+for (a1 in which(sd$type_a > 0 & sd$age_a > 0)) {
+  a2s <- which(sd$trial_a == sd$trial_a[a1] & sd$type_a == sd$type_a[a1] & sd$age_a == 0 & arms$product == arms$product[a1])
+  for (a2 in a2s) units[[length(units) + 1]] <- add("Aged vs new", a1, a2)
+}
+U <- bind_rows(units) %>% mutate(u = row_number())
+cat("statistics:", nrow(U), "\n"); print(count(U, family, outcome) %>% pivot_wider(names_from = outcome, values_from = n))
+
+# statistic of every unit from arm statistics (sign: contrasts as effects, larger = stronger net effect for killing,
+# feeding and deterrence; feeding success as the log ratio, more negative = more protection)
+ustat <- function(st) {
+  H <- ifelse(U$tp == "72", st$H72[U$a1], st$H24[U$a1]); H2 <- ifelse(U$tp == "72", st$H72[U$a2], st$H24[U$a2])
+  S1 <- st$Er[U$a1] - st$Fh[U$a1] - H; S2 <- st$Er[U$a2] - st$Fh[U$a2] - H2
+  lvl <- U$family == "Arm"
+  case_when(U$outcome == "Mortality" ~ if_else(lvl, H, H - H2), U$outcome == "Feeding" ~ if_else(lvl, st$Fh[U$a1], st$Fh[U$a1] - st$Fh[U$a2]),
+            U$outcome == "Entering" ~ if_else(lvl, st$Er[U$a1], -(st$Er[U$a1] - st$Er[U$a2])), TRUE ~ if_else(lvl, S1, S1 - S2))
+}
+y_obs <- ustat(obs)
+stopifnot(all(is.finite(y_obs)))
+
+# replicates: new sites, trials, arms and blocks for each of R posterior draws, all counts simulated together
+set.seed(2026); draws <- sample(sim$ndraw, R)
+rep_one <- function(s) { q <- sim$dist(s, sim$re_new(s)); x <- sim$simulate(q); ustat(arm_stats(x$d24, x$d24 + x$d2472, x$fed, x$ent)) }
+t0 <- Sys.time()
+Y <- do.call(cbind, mclapply(draws, rep_one, mc.cores = CORES, mc.set.seed = TRUE))   # units x R
+cat("replicates:", R, "in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n")
+
+# tests: a family x outcome, overall and by each grouping variable. Statistics of one site share its effects, so each
+# test averages its statistics within site (the same in every replicate) and takes one PIT per site: conditionally
+# independent values, one per site
+vars <- c("type", "region", "hut", "era", "species", "source", "pyrethroid", "age", "reported", "kband")
+U <- U %>% left_join(att %>% rename_with(~ paste0(.x, "1"), -a), by = c(a1 = "a")) %>%
+  mutate(pair = if_else(family == "Between nets", paste(type1, "-", att$type[a2]), type1),
+         type = if_else(family == "Between nets", pair, type1))
+for (v in setdiff(vars, "type")) U[[v]] <- U[[paste0(v, "1")]]
+tests <- U %>% group_by(family, outcome) %>% group_modify(function(g, k) {
+  out <- list(tibble(var = "All", level = "All", idx = list(g$u)))
+  for (v in vars) out <- c(out, list(g %>% group_by(level = .data[[v]]) %>% summarise(idx = list(u), .groups = "drop") %>% mutate(var = v)))
+  bind_rows(out)
+}) %>% ungroup() %>% mutate(key = map_chr(idx, ~ paste(sort(.x), collapse = ","))) %>%
+  distinct(family, outcome, key, .keep_all = TRUE) %>% select(-key) %>%   # a grouping that repeats a group already tested adds nothing
+  mutate(site = map(idx, ~ factor(U$site1[.x])), n_units = lengths(idx), n = map_int(site, nlevels)) %>% filter(n >= 3)
+cat("tests:", nrow(tests), "\n")
+agg <- function(v, t) { i <- tests$idx[[t]]; g <- tests$site[[t]]; rowsum(v[i, , drop = FALSE], g) / as.vector(table(g)) }
+pit_of <- function(y, Yref) (rowSums(Yref < y) + runif(length(y)) * rowSums(Yref == y)) / ncol(Yref)
+set.seed(7)
+tests$pit <- lapply(seq_len(nrow(tests)), function(t) pit_of(agg(matrix(y_obs), t)[, 1], agg(Y, t)))
+tests$p <- vapply(tests$pit, ks_p, numeric(1))
+# null: RN datasets, each from one posterior draw with new effects, its site PITs against M datasets from the same draw
+null_one <- function(s) {
+  Yr <- vapply(seq_len(M + 1), function(i) rep_one(s), numeric(nrow(U)))
+  vapply(seq_len(nrow(tests)), function(t) { a <- agg(Yr, t); ks_p(pit_of(a[, 1], a[, -1, drop = FALSE])) }, numeric(1))
+}
+t0 <- Sys.time()
+Pnull <- do.call(cbind, mclapply(sample(sim$ndraw, RN), null_one, mc.cores = CORES, mc.set.seed = TRUE))   # tests x RN
+cat("null datasets:", RN, "x", M + 1, "in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n")
+tests$thr05 <- apply(Pnull, 1, quantile, 0.05)
+thr_adj <- unname(quantile(apply(Pnull, 2, min), 0.05))
+tests <- tests %>% mutate(fail = factor(case_when(p < thr_adj ~ "Fails (adjusted)", p < thr05 ~ "Fails (0.05, calibrated)", TRUE ~ "Passes"),
+                                        c("Passes", "Fails (0.05, calibrated)", "Fails (adjusted)")),
+                          mean_z = vapply(pit, \(u) mean(qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))), numeric(1)), fit = fit)
+pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
+write_csv(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), file.path(FEED_OUT, "results", paste0("check_panel_", fit, ".csv")))
+write_csv(U %>% select(family, outcome, a1, a2, tp, type, region, hut, era, species, source, pyrethroid, age, reported, kband) %>%
+            mutate(arm1 = arms$arm_id[a1], arm2 = arms$arm_id[a2], trial = arms$trial[a1], y = y_obs, pit = pit_obs, fit = fit),
+          file.path(FEED_OUT, "results", paste0("check_panel_units_", fit, ".csv")))
+cat("\n==", fit, ": familywise threshold", signif(thr_adj, 3), "over", nrow(tests), "tests\n")
+options(width = 200)
+print(tests %>% filter(var == "All") %>% transmute(family, outcome, sites = n, units = n_units, p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())
+cat("\nfailing groups (calibrated 0.05 or adjusted):\n")
+print(tests %>% filter(fail != "Passes", var != "All") %>% arrange(p) %>%
+        transmute(family, outcome, var, level, sites = n, units = n_units, mean_z = round(mean_z, 2), p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())
