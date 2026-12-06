@@ -124,11 +124,12 @@ t0 <- Sys.time(); out <- mclapply(draws, function(s) tryCatch(one_draw(s), error
 bad <- which(!vapply(out, is.list, logical(1)))
 if (length(bad)) { cat("failed draws:", draws[bad], "\n"); print(unique(unlist(out[bad]))); stop("draws failed") }
 cat("draws:", S, "in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n")
+saveRDS(list(out = out, draws = draws, K = K), file.path(FEED_OUT, "results", paste0("loo_err_", fit, "_raw.rds")))   # before any summary
 pit_of <- function(y, yr) (sum(yr < y) + runif(1) * sum(yr == y)) / length(yr)
 res <- map_dfr(1:2, function(mi) {
   Y <- do.call(cbind, lapply(out, function(o) o$Yr[, , mi])); E <- sapply(out, function(o) o$ess[, mi])
   K %>% mutate(mode = c("loo", "full")[mi], pit = vapply(seq_len(nrow(K)), function(i) if (K$need[i]) pit_of(yobs[i], Y[i, ]) else NA_real_, numeric(1)),
-               ess_med = apply(E, 1, median), ess_p05 = apply(E, 1, quantile, 0.05))
+               ess_med = apply(E, 1, median, na.rm = TRUE), ess_p05 = apply(E, 1, quantile, 0.05, na.rm = TRUE))
 }) %>% filter(need) %>% select(-need) %>% mutate(fit = fit)
 write_csv(res, file.path(FEED_OUT, "results", paste0("loo_err_", fit, ".csv")))
 z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))
