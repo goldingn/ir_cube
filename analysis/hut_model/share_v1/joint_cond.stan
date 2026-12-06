@@ -68,6 +68,11 @@
 //            log rho_orf = b_o + g E_r + d F_f + tau (z1 [o feed] E_r + z2 [o enter] E_r + z3 [o feed] F_f + z4 [o enter] F_f + z5 E_r F_f),
 //            b_kill = 0 (killing, West and Central, An. gambiae complex: rho = 1), (b_feed, b_enter, g, d) = lr_main
 //            ~ N(0, 0.5^2), z_lr ~ N(0, 1), tau_lr ~ N+(0, 0.5^2). lrc holds the 12 cells, index 1 + 4 (o - 1) + 2 E + F.
+//            lr_int = 0 drops the interactions (additive cells; z_lr, tau_lr absent).
+// Final-model options (Nick, 6 Dec 2026): phi_dev = 1 (with phi_region): logit phi_E = logit phi + delta_E,
+//            delta_E ~ N(0, 0.5^2) (a shared PBO share and the East's deviation from it; phi ~ U(0, 1) as before).
+//            T_half_sd: prior SDs of log T_half (pyrethroid, PBO, chlorfenapyr; T_half ~ lognormal(log 2, T_half_sd)).
+//            sg_sd: prior scale of sigma_g (N+(0, sg_sd^2)). Defaults (lr_int 1, phi_dev 0, T_half_sd 1, sg_sd 1): as before.
 // nn 1 (Nick 5 Dec 2026): arms with no net at all (net_a 0; type code 0, so zero insecticide hazard and the untreated
 //            24 h share) and a physical-barrier term shared by all nets (net_a 1, untreated included): feeding
 //            F_a = exp(alpha_f[h] + site + trial) + bn_fed N_a + insecticide term (alpha_f is the NO-NET baseline),
@@ -328,6 +333,10 @@ data {
   int<lower = 0, upper = 2> det_pow;        // deter: power link on the entering insecticide term (1 one power; 2 one per insecticide)
   int<lower = 0, upper = 3> reg_res;        // pyr_form 5: 1 East African slope of log g(k) on resistance, rho_E; 2 by outcome and region; 3 outcome, region and species
   array[reg_res == 3 ? T : 0] int<lower = 0, upper = 1> fun_t;   // reg_res 3: An. funestus group dominant at trial j
+  int<lower = 0, upper = 1> lr_int;         // reg_res 3: 1 two-way interactions (ridge), 0 additive only
+  int<lower = 0, upper = 1> phi_dev;        // phi_region: 1 phi_E = inv_logit(logit phi + delta_E)
+  vector<lower = 0>[3] T_half_sd;           // prior SDs of log T_half
+  real<lower = 0> sg_sd;                    // prior scale of sigma_g
   int<lower = 0, upper = 1> re_t;           // 1: Student-t random effects (all families), one shared nu
   int<lower = 0, upper = 1> nn;             // 1: arms without any net (net_a 0) and a net barrier term in each outcome
   array[nn ? A : 0] int<lower = 0, upper = 1> net_a;   // nn: 1 arm with a net (untreated included), 0 no net   // feed 2: hut design of feeding observation i
@@ -397,7 +406,8 @@ parameters {
   vector[pyr_eff ? 2 : 0] beta_py;          // log multipliers of deltamethrin and permethrin nets against alpha-cypermethrin
   array[era_eff] real mu_x;                 // early-era shift of the trial exposure effect (log)
   array[era_eff] real mu_f;                 // early-era shift of the trial share effect (logit)
-  array[phi_region] real<lower = 0, upper = 1> phi_E;   // PBO share at East African sites
+  array[phi_region && !phi_dev] real<lower = 0, upper = 1> phi_E_p;   // PBO share at East African sites (phi_dev 0)
+  array[phi_region && phi_dev] real delta_E;   // phi_dev 1: East deviation of logit PBO share
   array[pyr_form == 3] real a_probit;       // log-hazard form: log pyrethroid hazard of an unused net at k = 50%
   array[pyr_form == 3] real<lower = 0> b_probit;
   array[pyr_form == 5] real c_anc_s;         // sampler: spline coefficient m_anc, c1_s + tau_s sum(dz_s[1:(m_anc - 1)])
@@ -439,8 +449,8 @@ parameters {
   array[reg_res == 1] real log_rhoE;        // reg_res 1: log of the East African scaling of log g(k) - log g(1)
   vector[reg_res == 2 ? 5 : 0] log_rho_or;  // reg_res 2: log rho for kill East, feed WC, feed East, enter WC, enter East
   vector[reg_res == 3 ? 4 : 0] lr_main;     // reg_res 3: b_feed, b_enter, g (East), d (An. funestus)
-  vector[reg_res == 3 ? 5 : 0] z_lr;        // reg_res 3: interactions feed x E, enter x E, feed x F, enter x F, E x F (standardised)
-  array[reg_res == 3] real<lower = 0> tau_lr;   // reg_res 3: SD of the interactions
+  vector[reg_res == 3 && lr_int ? 5 : 0] z_lr;        // reg_res 3: interactions feed x E, enter x E, feed x F, enter x F, E x F (standardised)
+  array[reg_res == 3 && lr_int] real<lower = 0> tau_lr;   // reg_res 3: SD of the interactions
   array[deter > 0] real mu_c0;
   array[deter > 0] real<lower = 0> sigma_c0;
   vector[deter ? NBK : 0] z_c0;
@@ -460,7 +470,9 @@ transformed parameters {
   vector[reg_res == 3 ? 12 : 0] lrc;        // reg_res 3: log rho by outcome (kill, feed, enter), East, An. funestus
   if (reg_res == 3) for (o in 1:3) for (e in 0:1) for (f in 0:1)
     lrc[1 + 4 * (o - 1) + 2 * e + f] = (o == 2 ? lr_main[1] : (o == 3 ? lr_main[2] : 0)) + lr_main[3] * e + lr_main[4] * f
-      + tau_lr[1] * (z_lr[1] * (o == 2) * e + z_lr[2] * (o == 3) * e + z_lr[3] * (o == 2) * f + z_lr[4] * (o == 3) * f + z_lr[5] * e * f);
+      + (lr_int ? tau_lr[1] * (z_lr[1] * (o == 2) * e + z_lr[2] * (o == 3) * e + z_lr[3] * (o == 2) * f + z_lr[4] * (o == 3) * f + z_lr[5] * e * f) : 0);
+  array[phi_region] real<lower = 0, upper = 1> phi_E;   // PBO share at East African sites
+  if (phi_region) phi_E[1] = phi_dev ? inv_logit(logit(phi) + delta_E[1]) : phi_E_p[1];
   // sampler: two N+(0, 1) SDs as total variance V ~ Gamma(1, 1/2) and share s ~ Beta(1/2, 1/2) (sigma^2 ~ chi^2_1,
   // gamma-Dirichlet identity: the same prior)
   real sigma_0 = sqrt(V_0 * s_0);
@@ -669,7 +681,7 @@ model {
   target += normal_lpdf(beta | 0, 2);
   target += normal_lpdf(m_free | 0, 1);
   target += normal_lpdf(sigma_a | 0, 1) + log(2);
-  target += normal_lpdf(sigma_g | 0, 1) + log(2);
+  target += normal_lpdf(sigma_g | 0, sg_sd) + log(2);
   target += normal_lpdf(sigma_d | 0, 1) + log(2);
   target += re_lp(z_a, re_t, nu_re);           // z_a, z_b of masked sites keep their prior, unused
   target += re_lp(z_b, re_t, nu_re);
@@ -695,8 +707,10 @@ model {
   if (reg_res == 2) target += normal_lpdf(log_rho_or | 0, 0.5);
   if (reg_res == 3) {
     target += normal_lpdf(lr_main | 0, 0.5);
-    target += std_normal_lpdf(z_lr);
-    target += normal_lpdf(tau_lr[1] | 0, 0.5);
+    if (lr_int) {
+      target += std_normal_lpdf(z_lr);
+      target += normal_lpdf(tau_lr[1] | 0, 0.5);
+    }
   }
   if (ell_dual_free) {
     target += lognormal_lpdf(ell_D_p[1] | 0, 0.5);
@@ -723,7 +737,7 @@ model {
     target += normal_lpdf(dz_s | 0, 1) + (NBS - 1) * log(2);
     target += normal_lpdf(tau_s[1] | 0, 1) + log(2);
   }
-  target += lognormal_lpdf(T_half | log(2), 1);
+  target += lognormal_lpdf(T_half | log(2), T_half_sd);
   if (net_decay) target += lognormal_lpdf(T_net[1] | log(2), 1);
   target += normal_lpdf(beta_f | 1.5, 1);
   target += normal_lpdf(gamma_f | 0, 1);
@@ -738,7 +752,8 @@ model {
   // rho_h: logit-normal, as the mean of the bioassay rho model (with the Jacobian of the logit)
   target += normal_lpdf(logit(rho_h) | logit(0.15), 1) - log(rho_h) - log1m(rho_h);
   target += normal_lpdf(logit(rho_f) | logit(0.15), 1) - log(rho_f) - log1m(rho_f);   // rho_f: as rho_h
-  // phi, phi_E: uniform(0, 1), density 1
+  // phi, phi_E_p: uniform(0, 1), density 1
+  if (phi_dev) target += normal_lpdf(delta_E | 0, 0.5);
   // behavioural outcomes (header): likelihoods and priors
   if (feed) {
     for (i in 1:NF) target += bb_lpmf(y_f[i] | n_f[i], pf_f[i], rho_fed[fed_rho_hut ? hut_f[i] : 1]);

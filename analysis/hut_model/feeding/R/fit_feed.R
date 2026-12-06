@@ -19,7 +19,7 @@ for (name in commandArgs(TRUE)) {
   main <- c("mu", "beta", "m", "sigma_a", "sigma_g", "sigma_d", "sigma_c", "alpha", "sigma_0", "sigma_eps0", "sigma_x",
             "sigma_epsx", "sigma_xi", "eta0", "eta1", "eta_chl", "phi", "ell_B", "ell_D", "T_half", "rho_h", "phi_E",
             "c1_s", "tau_s", "c_spl", "beta_f", "gamma_f", "sigma_f", "sigma_nu", "z_nu", "mu_x", "mu_f", "rho_f",
-            if (isTRUE(d$re_t == 1)) "nu_re", if (isTRUE(d$reg_res == 1)) "log_rhoE", if (isTRUE(d$reg_res == 2)) "log_rho_or", if (isTRUE(d$reg_res == 3)) c("lr_main", "tau_lr", "z_lr", "lrc"), if (isTRUE(d$nn == 1)) c(if (d$feed == 2) "bn_fed", "bn_mort", if (d$deter) "bn_det"), beh)
+            if (isTRUE(d$re_t == 1)) "nu_re", if (isTRUE(d$reg_res == 1)) "log_rhoE", if (isTRUE(d$reg_res == 2)) "log_rho_or", if (isTRUE(d$reg_res == 3)) c("lr_main", if (isTRUE(d$lr_int == 1)) c("tau_lr", "z_lr"), "lrc"), if (isTRUE(d$phi_dev == 1)) "delta_E", if (isTRUE(d$nn == 1)) c(if (d$feed == 2) "bn_fed", "bn_mort", if (d$deter) "bn_det"), beh)
   summ <- summary(fit)$summary
   summ <- summ[!grepl("^(L72|lf|k|u_lat|lev_s|slope_s|Hn|Hc|Hf|Hd|Xf|Cf|pf_f|lc_d|ll_fed_i|ll_det_i|ll_exit_i)\\[", rownames(summ)), ]
   summ <- summ[!(summ[, "sd"] == 0 & is.na(summ[, "Rhat"])), , drop = FALSE]
