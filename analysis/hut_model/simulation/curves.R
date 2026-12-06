@@ -13,25 +13,19 @@
 # on k = 0, 0.01, ..., 1; then, with the 8 strata averaged with equal weight as in Fig. 5, the break-even k* of each
 # draw, where e(k) = e* e_d(k) (break_even and break_even_susceptibility() of R/net_effectiveness.R: 1 = none,
 # dual-AI nets more cost-effective at every k).
-# Writes <HUT_OUT>/fig5/curves_<region>.rds (stratum_curves: every stratum, prevalence, draw and k, which Fig. 5
-# reads), k_star_<region>.csv and curves_<region>.png.
+# Writes <HUT_OUT>/fig5/curves_<region>.rds (stratum_curves: every stratum, prevalence, draw and k; levels: each
+# stratum's log EIR at each prevalence level; break_even), k_star_<region>.csv and curves_<region>.png.
 #   Rscript analysis/hut_model/simulation/curves.R <east | west>
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages({
   library(tidyverse)
   library(mgcv)
 })
+source(file.path(HUT, "simulation/emulator_curves.R"))
+source("R/net_effectiveness.R")
 region <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(region %in% c("east", "west"))
 emulator <- readRDS(file.path(sim_dir, "emulator.rds"))
-effectiveness <- local({
-  owd <- setwd(repo_root)
-  on.exit(setwd(owd))
-  env <- new.env()
-  sys.source("R/net_effectiveness.R", envir = env)
-  env
-})
-break_even <- effectiveness$break_even
 
 # the draws, clamped to the design
 types <- c("pyr", "pbo_east", "pbo_west", "dual")
@@ -42,32 +36,17 @@ stopifnot(all(c("draw", "k", paste0(c("s_", "q_", "gamman_"), rep(types, each = 
 s_range <- emulator[[1]]$s_range
 q_range <- emulator[[1]]$q_range
 log_g_range <- emulator[[1]]$log_g_range
-hut_long <- map_dfr(types, function(tp) {
-  tibble(draw = hut$draw, k = hut$k, type = tp,
-         s_n0 = hut[[paste0("s_", tp)]],
-         q_kill = hut[[paste0("q_", tp)]],
-         log_g = log(hut[[paste0("gamman_", tp)]]))
-})
+hut_long <- net_draws_long(hut, types)
 clamped <- hut_long %>%
   group_by(type) %>%
   summarise(s_above = mean(s_n0 > s_range[2]),
             q_above = mean(q_kill > q_range[2]),
             half_life_below = mean(log_g < log_g_range[1]),
             half_life_above = mean(log_g > log_g_range[2]), .groups = "drop")
-hut_long <- hut_long %>%
-  mutate(s_n0 = pmin(pmax(s_n0, s_range[1]), s_range[2]),
-         q_kill = pmin(pmax(q_kill, q_range[1]), q_range[2]),
-         log_g = pmin(pmax(log_g, log_g_range[1]), log_g_range[2]))
+hut_long <- clamp_to_design(hut_long, emulator)
 n_draws_used <- n_distinct(hut_long$draw)
 
 # each stratum's log EIR at each prevalence level
-inverse_prevalence <- function(fit, range, p) {
-  f <- function(x) predict(fit, data.frame(log_eir = x)) - qlogis(p)
-  if (f(range[1]) > 0 || f(range[2]) < 0) {
-    return(NA_real_)
-  }
-  uniroot(f, range, tol = 1e-8)$root
-}
 levels <- expand_grid(stratum = strata$stratum, prevalence = prevalence_levels) %>%
   mutate(log_eir = map2_dbl(stratum, prevalence, function(s, p) {
     inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, p)
@@ -77,18 +56,9 @@ stopifnot(!anyNA(levels$log_eir))
 # A at every draw, k and type, per stratum and level; relative to the draw's pyrethroid-only net at k = 1
 stratum_curves <- levels %>%
   pmap_dfr(function(stratum, prevalence, log_eir) {
-    a <- 1 - exp(as.vector(predict(emulator[[stratum]]$effect, mutate(hut_long, log_eir = log_eir))))
-    hut_long %>%
-      select(draw, k, type) %>%
-      mutate(a = a) %>%
-      pivot_wider(names_from = type, values_from = a) %>%
-      group_by(draw) %>%
-      mutate(reference = pyr[near(k, 1)]) %>%
-      ungroup() %>%
-      transmute(stratum = stratum, prevalence = prevalence, draw, k,
-                e = pyr / reference, e_d = dual / reference,
-                e_pbo_east = pbo_east / reference,
-                e_pbo_west = pbo_west / reference)
+    relative_averted(hut_long, emulated_y(emulator, stratum, hut_long, log_eir)) %>%
+      transmute(stratum = stratum, prevalence = prevalence, draw, k, e = pyr, e_d = dual,
+                e_pbo_east = pbo_east, e_pbo_west = pbo_west)
   })
 
 curves <- stratum_curves %>%
@@ -97,10 +67,9 @@ curves <- stratum_curves %>%
   mutate(threshold = break_even * e_d)
 k_star <- curves %>%
   group_by(draw, prevalence) %>%
-  summarise(k_star = effectiveness$break_even_susceptibility(k, e - threshold), .groups = "drop")
+  summarise(k_star = break_even_susceptibility(k, e - threshold), .groups = "drop")
 
-saveRDS(list(region = region, draw_file = draw_file, levels = levels, clamped = clamped,
-             stratum_curves = stratum_curves, curves = curves, k_star = k_star, break_even = break_even),
+saveRDS(list(region = region, levels = levels, stratum_curves = stratum_curves, break_even = break_even),
         file.path(fig5_dir, paste0("curves_", region, ".rds")))
 
 pct <- function(x) if_else(x >= 1, "none", sprintf("%.1f", 100 * x))

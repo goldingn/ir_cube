@@ -15,6 +15,8 @@
 #   Rscript analysis/hut_model/simulation/ratio_panel.R   (from the repository root: reads the rasters in data/clean)
 suppressMessages({ library(tidyverse); library(terra); library(mgcv) })
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
+source(file.path(HUT, "simulation/emulator_curves.R"))
+source("R/net_effectiveness.R")
 
 # --- the mean pre-intervention prevalence over the population at risk, and the East's share of it ---------------
 ir <- rast(file.path("outputs/two_stage/ir_maps/llin_effective", "ir_2025_susceptibility.tif"))
@@ -26,9 +28,9 @@ w <- values(par_2025, mat = FALSE); p <- values(pr2000, mat = FALSE)
 ok <- !is.na(w) & !is.na(p) & w > 0
 prev <- sum(w[ok] * p[ok]) / sum(w[ok])
 cat(sprintf("mean PfPR2-10 in 2000 over the population at risk in 2025: %.4f\n", prev))
-fn <- new.env(); sys.source("R/functions.R", envir = fn)
 cr <- rast("data/clean/country_raster.tif")
 cname <- as.character(terra::extract(cr, which(ok))$country_name)
+fn <- new.env(); sys.source("R/functions.R", envir = fn)
 regions <- fn$country_region_lookup()
 east <- regions$region[match(cname, regions$country_name)] %in% c("Eastern Africa", "Southern Africa") |
   cname %in% "Sudan"
@@ -37,33 +39,16 @@ cat(sprintf("East share of the population at risk in 2025: %.4f\n", east_share))
 rm(ir, pr2000, pop, par_2025, w, p, ok)
 
 # --- curves at that prevalence (as curves.R) --------------------------------------------------------------------
-effectiveness <- new.env(); sys.source("R/net_effectiveness.R", envir = effectiveness)
-e_star <- effectiveness$break_even
+e_star <- break_even
 emulator <- readRDS(file.path(sim_dir, "emulator.rds"))
-types <- c("pyr", "dual")
-hut_of <- function(region) {
-  hut <- read_csv(file.path(fig5_dir, paste0("net_draws_", region, ".csv")), show_col_types = FALSE)
-  em <- emulator[[1]]
-  map_dfr(types, function(tp) tibble(draw = hut$draw, k = hut$k, type = tp, s_n0 = hut[[paste0("s_", tp)]],
-                                     q_kill = hut[[paste0("q_", tp)]], log_g = log(hut[[paste0("gamman_", tp)]]))) %>%
-    mutate(s_n0 = pmin(pmax(s_n0, em$s_range[1]), em$s_range[2]),
-           q_kill = pmin(pmax(q_kill, em$q_range[1]), em$q_range[2]),
-           log_g = pmin(pmax(log_g, em$log_g_range[1]), em$log_g_range[2]))
-}
-inverse_prevalence <- function(fit, range, p) {
-  f <- function(x) predict(fit, data.frame(log_eir = x)) - qlogis(p)
-  if (f(range[1]) > 0 || f(range[2]) < 0) return(NA_real_)
-  uniroot(f, range, tol = 1e-8)$root
-}
 region_curves <- function(region) {
-  hut_long <- hut_of(region)
+  hut <- read_csv(file.path(fig5_dir, paste0("net_draws_", region, ".csv")), show_col_types = FALSE)
+  hut_long <- clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator)
   map_dfr(strata$stratum, function(s) {
     le <- inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, prev)
     stopifnot(!is.na(le))
-    a <- 1 - exp(as.vector(predict(emulator[[s]]$effect, mutate(hut_long, log_eir = le))))
-    hut_long %>% select(draw, k, type) %>% mutate(a = a) %>% pivot_wider(names_from = type, values_from = a) %>%
-      group_by(draw) %>% mutate(reference = pyr[near(k, 1)]) %>% ungroup() %>%
-      transmute(stratum = s, draw, k, e = pyr / reference, e_d = dual / reference)
+    relative_averted(hut_long, emulated_y(emulator, s, hut_long, le)) %>%
+      transmute(stratum = s, draw, k, e = pyr, e_d = dual)
   }) %>%
     group_by(draw, k) %>% summarise(e = mean(e), e_d = mean(e_d), .groups = "drop")
 }

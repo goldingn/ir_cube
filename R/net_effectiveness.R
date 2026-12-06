@@ -1,7 +1,8 @@
 # The break-even effectiveness and susceptibility at which pyrethroid-only and
-# dual-AI nets give the same effective coverage for the same budget (#75).
-# Used by R/fig_ento_epi_impact.R and the effectiveness curves of
-# analysis/hut_model/simulation/curves.R; needs the tidyverse (R/packages.R)
+# dual-AI nets give the same effective coverage for the same budget, and the
+# maps' classes of the more cost-effective net (#75). Used by
+# R/fig_ento_epi_impact.R and analysis/hut_model/simulation/ (curves.R,
+# ratio_panel.R, tornado.R); needs the tidyverse (R/packages.R)
 
 # The break-even effectiveness of a pyrethroid-only net (#75). For a fixed
 # budget, a net of price P with delivery cost D (the cost of delivering a net,
@@ -75,4 +76,46 @@ break_even_susceptibility <- function(susceptibility, difference) {
   }
   susceptibility[i] + diff(susceptibility[i + 0:1]) *
     -difference[i] / diff(difference[i + 0:1])
+}
+
+# The maps' classes of the more cost-effective net in a cell, from the
+# posterior probability p that pyrethroid-only nets are: pyrethroid-only where
+# p is at least `confidence`, or else at least `probable`; dual-AI likewise
+# where 1 - p is; uncertain between (1 to 5, in the order of class_names)
+confidence <- 0.9
+probable <- 0.75
+class_names <- c("pyrethroid", "pyrethroid_probable", "uncertain",
+                 "dual_ai_probable", "dual_ai")
+cost_effective_class <- function(p) {
+  case_when(p >= confidence ~ 1,
+            p >= probable ~ 2,
+            1 - p >= confidence ~ 5,
+            1 - p >= probable ~ 4,
+            .default = 3)
+}
+
+# the classes' colours: those of Fig. 5's pyrethroid-only (blue) and dual-AI
+# (maroon) nets where they are more cost-effective at probability 0.9; lighter
+# at 0.75: the maroon halfway to white, the blue (already light) less, at L* 78
+# rather than 70, so that both stand out alike from the uncertain class, a
+# colour halfway between them lightened three quarters of the way to white
+pyrethroid_colour <- "#56B1F7"
+dual_ai_colour <- "#AE017E"
+class_colours <- c(
+  pyrethroid = pyrethroid_colour,
+  pyrethroid_probable = "#98C5F4",
+  uncertain = colorRampPalette(
+    c(colorRampPalette(c(pyrethroid_colour, dual_ai_colour))(3)[2], "white")
+  )(5)[4],
+  dual_ai_probable = colorRampPalette(c(dual_ai_colour, "white"))(3)[2],
+  dual_ai = dual_ai_colour
+)
+
+# the share of each interval between two points of k where a difference
+# between effectiveness and break-even, linear across it from e0 to e1, is
+# above e_star
+above_share <- function(e0, e1, e_star) {
+  share <- (pmax(e0, e1) - e_star) / abs(e1 - e0)
+  share[e0 == e1] <- (e0 > e_star)[e0 == e1]
+  pmin(pmax(share, 0), 1)
 }

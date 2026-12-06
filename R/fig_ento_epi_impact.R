@@ -623,11 +623,6 @@ cat("\n")
 interval_probability <- (draws$below[, -1] -
                            draws$below[, -length(draws$knots)]) /
   draws$n_draws
-above_share <- function(e0, e1, e_star) {
-  share <- (pmax(e0, e1) - e_star) / abs(e1 - e0)
-  share[e0 == e1] <- (e0 > e_star)[e0 == e1]
-  pmin(pmax(share, 0), 1)
-}
 region_probability <- function(set) {
   differences <- map2(band_curves(set, draws$knots),
                       band_curves(set, draws$knots, "threshold"), `-`)
@@ -642,27 +637,16 @@ cost_effective_probability <- function(variant) {
   if_else(region_shares$east, region_probability(paste0("east", variant)),
           region_probability(paste0("west", variant)))
 }
-# the classes: pyrethroid-only where p is at least `confidence`, or else at
-# least `probable`; dual-AI likewise where 1 - p is; uncertain between. The
-# map, and the numbers for the text, are within the limits of transmission
-# (in_limits)
-confidence <- 0.9
-probable <- 0.75
-class_names <- c("pyrethroid", "pyrethroid_probable", "uncertain",
-                 "dual_ai_probable", "dual_ai")
-cost_effective_class <- function(variant) {
-  p <- cost_effective_probability(variant)
-  case_when(p >= confidence ~ 1,
-            p >= probable ~ 2,
-            1 - p >= confidence ~ 5,
-            1 - p >= probable ~ 4,
-            .default = 3)
+# the classes (cost_effective_class(), R/net_effectiveness.R); the map, and the
+# numbers for the text, are within the limits of transmission (in_limits)
+variant_class <- function(variant) {
+  cost_effective_class(cost_effective_probability(variant))
 }
 limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 in_limits <- !is.na(terra::values(limits_mask, mat = FALSE)[draws$cells$cell])
 cost_effective_map <- function(variant) {
   classes <- rast(rast("data/clean/raster_mask.tif"))
-  classes[draws$cells$cell] <- cost_effective_class(variant)
+  classes[draws$cells$cell] <- variant_class(variant)
   levels(classes) <- data.frame(id = seq_along(class_names),
                                 band = class_names)
   terra::mask(classes, limits_mask)
@@ -730,7 +714,7 @@ cat(sprintf(paste0("Mean of the two sites, D: %.2f (2026 USD); break-even",
 # (analysis/hut_model/simulation/tornado.R)
 class_shares <- map_dfr(names(map_variants), function(map) {
   tibble(map = map,
-         class = factor(class_names[cost_effective_class(map_variants[[map]])],
+         class = factor(class_names[variant_class(map_variants[[map]])],
                         levels = class_names),
          people = draws$cells$people_2025)[in_limits, ]
 }) %>%
@@ -969,13 +953,13 @@ ratio_panel <- function(ratio_quantiles = 1 - pinned_quantiles,
 net_type_labels <- c(pyrethroid = "Pyrethroid-only",
                      pbo = "PBO",
                      dual_ai = "Dual-AI")
-# pyrethroid-only nets blue, dual-AI nets maroon, and PBO nets violet, at the
-# lightness halfway between them (L* 54). None is close to the insecticide
-# colours of the other figures (insecticide_colours(), R/functions.R)
-dual_ai_col <- "#AE017E"
-net_type_cols <- c(pyrethroid = "#56B1F7",
+# pyrethroid-only nets blue, dual-AI nets maroon (as the maps' classes,
+# R/net_effectiveness.R), and PBO nets violet, at the lightness halfway between
+# them (L* 54). None is close to the insecticide colours of the other figures
+# (insecticide_colours(), R/functions.R)
+net_type_cols <- c(pyrethroid = pyrethroid_colour,
                    pbo = "#8279BE",
-                   dual_ai = dual_ai_col)
+                   dual_ai = dual_ai_colour)
 
 # panel A
 coverage_panel <- function(y_max = 0.55) {
@@ -1092,22 +1076,6 @@ africa_bg <- geom_sf(data = borders,
 
 border_col <- grey(0.4)
 
-# the colours of panel A's pyrethroid-only and dual-AI nets for the classes
-# where they are more cost-effective at probability 0.9; lighter at 0.75: the
-# maroon halfway to white, the blue (already light) less, at L* 78 rather
-# than 70, so that both stand out alike from the uncertain class, a colour
-# halfway between them lightened three quarters of the way to white
-pyrethroid_col <- net_type_cols[["pyrethroid"]]
-uncertain_col <- colorRampPalette(
-  c(colorRampPalette(c(pyrethroid_col, dual_ai_col))(3)[2], "white")
-)(5)[4]
-band_cols <- c(pyrethroid = pyrethroid_col,
-               pyrethroid_probable = "#98C5F4",
-               uncertain = uncertain_col,
-               dual_ai_probable = colorRampPalette(c(dual_ai_col,
-                                                     "white"))(3)[2],
-               dual_ai = dual_ai_col)
-
 cost_effective_panel <- function(variant) {
   ggplot() +
     africa_bg +
@@ -1119,7 +1087,7 @@ cost_effective_panel <- function(variant) {
             linewidth = 0.1,
             fill = "transparent") +
     scale_fill_manual(
-      values = band_cols,
+      values = class_colours,
       na.value = "transparent",
       guide = "none"
     ) +
@@ -1136,8 +1104,8 @@ cost_effective_panel <- function(variant) {
 # legends' (theme_ir_maps(), 0.7 and 0.8 of 11 pt), in npc of the inset
 cost_effective_legend <- function(text_scale = 1) {
   rows <- tibble(
-    class = factor(names(band_cols), levels = names(band_cols)),
-    y = rev(seq_along(band_cols)),
+    class = factor(names(class_colours), levels = names(class_colours)),
+    y = rev(seq_along(class_colours)),
     type = c("Pyrethroid-only", "", "Uncertain", "", "Dual-AI"),
     probability = c("\u226590%", "\u226575%", "<75%", "\u226575%",
                     "\u226590%")
@@ -1150,7 +1118,7 @@ cost_effective_legend <- function(text_scale = 1) {
               size = text_scale * 0.62 * 11 / .pt, colour = grey(0.4)) +
     annotate("text", x = 1, y = 5.7, label = "Most cost-effective",
              hjust = 1, vjust = 0, size = text_scale * 0.8 * 11 / .pt) +
-    scale_fill_manual(values = band_cols, guide = "none") +
+    scale_fill_manual(values = class_colours, guide = "none") +
     scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
     scale_y_continuous(limits = c(0.5, 6.4), expand = c(0, 0)) +
     coord_cartesian(clip = "off") +
