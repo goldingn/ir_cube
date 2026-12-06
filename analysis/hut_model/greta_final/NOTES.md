@@ -10,7 +10,24 @@ edited. Everything ran on the Linux box (no RunPod). Times are AWST. Outputs (da
 
 ## Result in brief
 
-RESULTS
+- **Exact.** greta's log density equals Stan's to 1.6e-9 nats (totals about 3e5) and its gradient to 1.2e-11, at 200
+  Stan posterior points per model, untempered and at stepping-stone weights 0.3 and 0.02, for feedfin and the four
+  k-form models, with the final sampler parameterisation; also at 200 draws of a greta fit.
+- **Posteriors agree.** z-scores of means and 2.5%/97.5% quantiles, greta against Stan: feedfin (final model) 4 of 234
+  beyond 2, none beyond 3; k-form models 4-11 of 108-159 beyond 2, at most 2 beyond 3 (a scale's 2.5% quantile near 0,
+  a prior-only element). Region 5's mu[5] and beta[5] came out higher in early greta runs (by under 0.1 posterior SD),
+  not in the final runs; read as Monte Carlo variation.
+- **Log marginal likelihoods agree** (stepping stones, 20 rungs): spline −1445.69 (greta) / −1445.90 (Stan), linear
+  −1451.46 / −1450.63, Churcher fixed −1468.11 / −1468.37, Churcher refitted −1465.83 / −1465.62; |z| at most 1.1. Same
+  ranking: spline best by about 5-6 nats over linear and about 20 over the Churcher forms.
+- **Tuning (feedfin).** Two exact reparameterisations: the feeding and entering site/trial SDs as total variance and
+  share with single-trial sites rotated (as Stan does for mortality), and six free coordinates shifted to near the
+  posterior, which greta's warmup needs because it estimates the mass matrix from all warmup draws, including the walk
+  in from initial values. Min bulk ESS per second of the whole run 0.126 to 0.259 on the loaded box (min ESS per 1000
+  leapfrog steps 5.1 to 11.4); with warmup 1000, 0.564 against Stan's 0.438 run at the same time. With Stan's
+  parameterisation one greta chain in four can stay stuck at its initial values. No prior changes.
+- The k-form models were not tuned; there Stan is 3-4 times faster than greta except the spline model (greta 0.51, Stan
+  0.42 min ESS/s).
 
 ## Files
 
@@ -153,7 +170,8 @@ largest 1.8) and is used as Stan's run with chains kept. greta: 4 chains x (2000
 | kf_cfree_fin | b0_kf_cfree | 40 | 120 | 5 | 1 | 3.3 (mu[4], 97.5%) |
 | feedfin | b1_feedfin | 78 | 234 | 5 | 0 | 2.9 (beta[5], mean) |
 | feedfin | b2_feedfin | 78 | 234 | 8 | 2 | 3.3 (mu_c0, 97.5%) |
-| feedfin | b5_feedfin (final) | 78 | 234 | 9 | 1 | 3.2 (beta_f[2], 2.5%) |
+| feedfin | b5_feedfin | 78 | 234 | 9 | 1 | 3.2 (beta_f[2], 2.5%) |
+| feedfin | h2h_final (final model and settings) | 78 | 234 | 4 | 0 | 2.6 (mu[3]) |
 
 Columns: elements, parameter elements compared (every Stan parameter with a greta counterpart, scalar and vector
 elements; m without its fixed reference; derived ones such as sigma_0 and c_spl included); z-scores, 3 per element;
@@ -169,21 +187,24 @@ mean (MCSE), every feedfin run with chains kept:
 |---|---|---|
 | Stan, seed 2026 | 0.678 (0.008) | 0.821 (0.008) |
 | Stan, seed 7, adapt_delta 0.95 | 0.684 (0.005) | 0.837 (0.006) |
+| Stan, seed 11 | 0.687 (0.007) | 0.844 (0.008) |
 | greta b1 | 0.712 (0.010) | 0.865 (0.013) |
 | greta b2 | 0.720 (0.012) | 0.873 (0.014) |
 | greta b3 | 0.696 (0.012) | 0.864 (0.015) |
 | greta b4 (warmup 4000) | 0.684 (0.009) | 0.833 (0.012) |
 | greta b5 | 0.696 (0.008) | 0.855 (0.010) |
+| greta L15_30_b5 | 0.705 (0.014) | 0.874 (0.016) |
+| greta W1000_b5 | 0.681 (0.008) | 0.832 (0.010) |
+| greta h2h_final | 0.685 (0.008) | 0.838 (0.010) |
 
-Posterior SDs (Stan): mu[5] 0.46, beta[5] 0.70. The gap between the samplers' averages (about 0.02 for mu[5], 0.03
-for beta[5]) is about 0.05 posterior SD. The greta runs spread (0.684-0.720) more than their MCSEs allow, so those
-MCSEs (and likely Stan's) are optimistic for this direction, and the gap is within that spread: b4, the run with the
-longest warmup, matches Stan. Both samplers pass the score identity (the mean gradient of the log density over the
+Posterior SDs (Stan): mu[5] 0.46, beta[5] 0.70. The early greta runs were higher by up to 0.04 (mu[5]) and 0.05
+(beta[5]), under 0.1 posterior SD. The greta runs spread (0.681-0.720) more than their MCSEs allow, so those MCSEs
+(and likely Stan's) are optimistic for this direction; the runs with the final model and settings (W1000_b5,
+h2h_final), and b4 (the longest warmup), match Stan. Both samplers pass the score identity (the mean gradient of the log density over the
 draws, which is 0 under the target, `check_score.R`, `stan_score.R`): mu[5] z = 0.04 (b1), 0.98 (b5), 0.34 (Stan);
 beta[5] −0.50, −1.63, 1.09; over all coordinates 0 (b1), 0 (b5) and 0 (Stan) beyond |z| = 4. The log density is exact
 at both samplers' draws (above). I read it as Monte Carlo variation in a slowly mixing direction (mu[5] and beta[5]
-are correlated, r 0.58 within chains), not a difference in target; at 0.05 posterior SD it does not matter for any
-summary.
+are correlated, r 0.58 within chains), not a difference in target.
 
 ## Log marginal likelihoods against Stan
 
@@ -259,7 +280,23 @@ in warmup, 19-42% of early warmup proposals rejected, R-hat up to 1.04), 15-30 g
 The shift constants are the Stan fit's posterior means of the six free coordinates (`shift_constants.R`). Used without
 Stan, they would come from a short pilot fit; any value near the posterior does.
 
-H2H
+**Head to head** (04:14-05:02 AWST, box otherwise quiet, load 1-5): the final model (warmup 1000, L 30-60, seed 2)
+and Stan (`stan_reference.R`, seed 11, 4 cores) at the same time, then Stan's parameterisation in greta (b1's
+model.R with the final x^g; warmup 2000, L 30-60, seed 2).
+
+| run | warmup s | sampling s | min bulk ESS | min ESS/s | R-hat max | numerical rejections / divergences |
+|---|---|---|---|---|---|---|
+| greta, final (h2h_final) | 840 | 1009 | 1043 (lr_feed) | 0.564 | 1.004 | 0 |
+| Stan (seed 11; wall) | | | 870 (sigma_ct) | 0.438 (1985 s) | | 2 divergent |
+| greta, Stan's parameterisation (h2h_before2) | 884 | 646 | | | 1.075 | 2000: one chain stuck |
+
+min bulk ESS: over the parameters `compare.R` compares (Stan's: over the parameters its reference run keeps). In
+h2h_before2 one chain never left its initial values (mean log density −2.3e8: all 2000 sampling proposals rejected);
+a first attempt with b1's model.R as it was (h2h_before) had 28% of proposals rejected in sampling and was stopped. So
+with Stan's parameterisation greta's warmup can fail outright; b1 (seed 1, 4 chains fine) is the before case: 0.126
+min ESS/s on the loaded box, 5.1 per 1000 steps, against 11.6 per 1000 steps for the final model here. The final
+model's posterior against Stan (h2h_final against Stan seed 2026, `compare.R`): 4 of 234 z-scores beyond 2, none
+beyond 3, largest 2.6.
 
 **Efficiency against Stan** (Stan: `stan_reference.R`, 4 chains x (1000 warmup + 2000 draws), 4 cores; greta 2
 threads), min ESS per second of the whole run, from `compare.R` (`outputs/efficiency.csv`):
@@ -271,5 +308,10 @@ threads), min ESS per second of the whole run, from `compare.R` (`outputs/effici
 | kf_cfix_fin | 0.75 | 3.03 |
 | kf_cfree_fin | 0.65 | 2.23 |
 
-The k-form runs were made at different times of the night with different load; greta's are warmup 2000, L 30-60 and
-were not tuned further.
+| feedfin, Stan's parameterisation (b1) | 0.126 | 0.228 |
+| feedfin, final (b5; h2h_final, head to head) | 0.259; 0.564 | 0.228; 0.438 |
+
+Runs at different times of the night under different load, except the head-to-head pair. The k-form models in
+greta are warmup 2000, L 30-60, Stan's parameterisation, not tuned further; Stan is 3-4 times faster on three of them
+(the shifts that helped feedfin could be added to their data: their alpha and logit rho_h had tuned scales 1.5 and 2.5
+times their posterior SDs).
