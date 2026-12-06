@@ -14,23 +14,27 @@
 # with its pyrethroid-only arms of the same pyrethroid (else all), pooled; row 1 at the dual-AI arm's k, vertical 95%
 # Monte Carlo interval of the ratio (independent Jeffreys Beta draws of both proportions, 10^4), row 2 with Jeffreys intervals on both axes from the pooled counts.
 #   Rscript plot_kform_panels.R      writes figures/kform_panels_v7.png (columns: the four k-form evidence fits, data_v7, PBO arms excluded)
+# KF_TAG (env, default v7): the set of k-form fits, kf_<form>_<tag>, and results/kform_evidence_<tag>.csv; fin: the
+# final model's mortality terms (feeding/R/build_kf_fin.R; spline and linear curves for killing of the An. gambiae
+# complex in West and Central Africa, psi = 1). Churcher columns: their curves as the model uses them (chf 1 at
+# chf_v, chf 2 at each draw's a, b, alpha_1, alpha_2), treated arms without background.
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "pyr_hazard.R"))   # spline_basis()
-source(file.path(SV, "fit_data.R")); fd <- fit_data("kf_spl_v7"); DATA <- fd$dir   # data_v7 (4 Dec: k-form evidence fits)
+source(file.path(SV, "fit_data.R")); fd <- fit_data("kf_spl_v7"); DATA <- fd$dir; KT <- Sys.getenv("KF_TAG", "v7")   # data_v7 (4 Dec: k-form evidence fits)
 ch <- read_csv(file.path(D, "joint_v4/churcher_scenario.csv"), show_col_types = FALSE)
-cols <- c(spline = "kf_spl_v7", linear = "kf_lin_v7", cfix = "kf_cfix_v7", cfree = "kf_cfree_v7")   # Nick 4 Dec: power dropped
-ev <- read_csv(file.path(SV_OUT, "results/kform_evidence_v7.csv"), show_col_types = FALSE)
+cols <- c(spline = "kf_spl", linear = "kf_lin", cfix = "kf_cfix", cfree = "kf_cfree"); cols[] <- paste0(cols, "_", KT)   # Nick 4 Dec: power dropped
+ev <- read_csv(file.path(SV_OUT, paste0("results/kform_evidence_", KT, ".csv")), show_col_types = FALSE)
 wlab <- function(f) { w <- ev$w[ev$model == f]; if (w < 0.001) "w < 0.1%" else sprintf("w = %s%%", trimws(formatC(100 * w, format = "fg", digits = 2))) }
-labels <- c(power = "Power", spline = "Spline", linear = "Linear", churcher = "Churcher et al.'s chain")
+labels <- c(spline = "Spline", linear = "Linear", cfix = "Churcher et al., fixed", cfree = "Churcher et al., refitted")
 labels <- setNames(paste0(labels, "\n", sapply(cols[names(labels)], wlab)), names(labels))
 # all rows in the muted green of the earlier scenario panels (joint_v4/plot_scenario_panels.R)
 green_line <- "#3D5A3A"; green_pale <- "#B7CDB0"
 dual_col <- green_line; pyr_col <- green_line
 a_top <- 0.7
 top_col <- function(cl) { t <- 0.75 + 0.25 * col2rgb(cl)[, 1] / 255; rgb(t(pmin(pmax((t - (1 - a_top)) / a_top, 0), 1))) }
-sd <- readRDS(file.path(SV_OUT, "runpod/data/kf_spl_v7.rds"))   # arm order and latents (identical in all four kf_*_v7)
+sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(cols[["spline"]], ".rds")))   # arm order and latents (identical in all four kf_*_v7)
 wts <- read_csv(file.path(D, "procurement/survey_product_weights.csv"), show_col_types = FALSE)
 pidx <- read_csv(fd$index, show_col_types = FALSE)
 k_grid <- seq(0.005, 1, by = 0.005); u_grid <- seq(0.005, 1, by = 0.005)
@@ -43,14 +47,19 @@ curves <- map_dfr(names(cols), function(m) {
   fit_k[[m]] <<- d$k
   sdf <- readRDS(file.path(SV_OUT, "runpod/data", paste0(cols[[m]], ".rds"))); set.seed(11)
   i <- round(seq(1, length(d$alpha), length.out = 2000))
-  bg <- if (length(d$delta0)) (1 + d$delta0[i]) * exp(d$alpha[i]) else exp(d$alpha[i])
+  chf <- m %in% c("cfix", "cfree")
+  bg <- if (chf) 0 else if (length(d$delta0)) (1 + d$delta0[i]) * exp(d$alpha[i]) else exp(d$alpha[i])   # chf: no background on treated arms
+  cf <- if (m == "cfree") cbind(as.vector(d$chf_a)[i], as.vector(d$chf_b)[i], as.vector(d$chf_al1)[i], as.vector(d$chf_al2)[i]) else
+    matrix(sdf$chf_v, length(i), 4, byrow = TRUE)
+  Pk <- plogis(cf[, 1] * outer(-log(cf[, 2]), log(k_grid), "+"))       # 1 / (1 + (k / b)^-a)
   s_bg[[m]] <<- mean(exp(-bg))
   hp <- switch(m, spline = exp(d$c_spl[i, ] %*% t(spline_basis(k_grid, ncol(d$c_spl)))),
                power = d$eta0[i] + d$eta1[i] * outer(as.vector(d$gamma_k)[i], k_grid, function(g, k) k^g),
                linear = d$eta0[i] + outer(d$eta1[i], k_grid),
-               churcher = matrix(sdf$chain_v[1] + sdf$chain_v[2] * k_grid^sdf$chain_v[3], length(i), length(k_grid), byrow = TRUE))
+               cfix = , cfree = -log1p(-Pk))
   # fix_chain: dual-AI hazard b_C lambda_pyr + a_C (chain_v[5], chain_v[4]); else ell_D (1 where not a parameter) and eta_chl
-  hd <- if (isTRUE(sdf$fix_chain == 1)) sdf$chain_v[5] * hp + sdf$chain_v[4] else (if (length(d$ell_D)) d$ell_D[i] else 1) * hp + d$eta_chl[i]
+  hd <- if (chf) -log1p(-plogis(cf[, 3] + cf[, 4] * Pk)) else if (isTRUE(sdf$fix_chain == 1)) sdf$chain_v[5] * hp + sdf$chain_v[4] else
+    (if (length(d$ell_D)) d$ell_D[i] else 1) * hp + d$eta_chl[i]
   # product effect (product_eff): survey-weighted average over each type's products (as plot_ratio.R); else nu = 0
   nu_of <- function(type) {
     w <- filter(wts, type == .env$type)
@@ -148,6 +157,6 @@ fig <- panel_row("ratio", "Relative killing effect\n(dual-AI / pyrethroid-only)"
   plot_layout(guides = "collect") +
   plot_annotation(caption = "Dashed: Churcher et al.'s published curves at their medians (no background added). w: posterior model probability (equal prior weights).") &
   theme(legend.position = "bottom")
-ggsave(file.path(SV_OUT, "figures", "kform_panels_v7.png"), fig, width = 11, height = 11.5, dpi = 220, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0("kform_panels_", KT, ".png")), fig, width = 11, height = 11.5, dpi = 220, bg = "white")
 cat("background survival by column:", paste(names(s_bg), round(unlist(s_bg), 3)), "\n")
 cat("ratio points above 6:", sum(points$row == "ratio" & points$model == "spline" & points$y > 6, na.rm = TRUE), "\n")
