@@ -10,7 +10,7 @@
 #   p_feed = exp(-(lam_fed Hp^a_f + lam_fed_c Hc^b_f)),   (a_f, b_f) = zeta_fc, (a_d, b_d) = zeta_dc
 #   p_succeed_untreated_net = exp(-exp(alpha_f[East])) exp(-exp(alpha)),
 #   s_n0 = p_enter p_survive p_feed p_succeed_untreated_net / K0, dn0 = p_enter (1 - p_survive), rn0 = 1 - s_n0 - dn0.
-# Each type's probabilities are the survey-weighted averages over its products (procurement/survey_product_weights.csv),
+# Each type's probabilities are the survey-weighted averages over its products (data/survey_product_weights.csv),
 # each product's whole net hazard times exp(nu_p), nu_p fitted for products in the hut data, else one new draw
 # N(0, sigma_nu^2) per posterior draw (seed 11).
 #
@@ -64,8 +64,8 @@ knots <- readRDS(file.path(HUT_OUT, "stan_data", paste0(FIT, ".rds")))$knots_s
 pyr_h <- function(k) exp(d$c_spl %*% t(splines::splineDesign(knots, k, ord = 4, outer.ok = TRUE)))
 
 # product nu per draw (draws x products) and weights within each net type
-wts <- read_csv(file.path(HUT, "procurement/survey_product_weights.csv"), show_col_types = FALSE)
-pidx <- read_csv(file.path(HUT, "products/product_index.csv"), show_col_types = FALSE)
+wts <- read_csv(file.path(HUT, "data/survey_product_weights.csv"), show_col_types = FALSE)
+pidx <- read_csv(file.path(HUT, "data/product_index.csv"), show_col_types = FALSE)
 nu_product <- function(product) d$sigma_nu * d$z_nu[, pidx$p[match(product, pidx$product)]]
 set.seed(11)
 nu_of <- function(type) {
