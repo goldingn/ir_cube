@@ -1,7 +1,7 @@
 # Tornado screen of Fig. 5's maps (supplement), one input at a time, on the fifth design (malariasimulation_v5;
-# emulator_v5.R) with the hut model f3a_splPDENL_v7_feedpw3ro: the baseline is Fig. 5's regions model
+# emulator_v5.R) with the final hut model f3a_splPDENL_v7_feedfin: the baseline is Fig. 5's regions model
 # (R/fig_ento_epi_impact.R, sim_malariasimulation_v5): each cell's map from its own region's net draws, the East's
-# resistance scalings (draw set f3a_splPDENL_v7_feedpw3ro_E) in Eastern and Southern Africa and Sudan, West and Central's
+# resistance scalings (draw set f3a_splPDENL_v7_feedfin_E) in Eastern and Southern Africa and Sudan, West and Central's
 # (_WC) elsewhere. From the saved emulator and draws only: no new simulations, no refit. As tornado.R (third design;
 # dual_ai/fig5_v2/tornado.R with dual_ai/review_bias/engine.R) otherwise: panel C's classes from each cell's interval
 # probabilities between k knots (review_bias/panelC_cells.rds, extracted from Fig. 5's draws cache), the cell's band of
@@ -24,7 +24,7 @@ suppressMessages({ library(tidyverse); library(mgcv) })
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "mint_sim/common.R"))
 OUT2 <- file.path(HUT_OUT, "fig5_v2")
-sim <- "malariasimulation_v5"; fit <- "f3a_splPDENL_v7_feedpw3ro"
+sim <- "malariasimulation_v5"; fit <- "f3a_splPDENL_v7_feedfin"
 emulator <- readRDS(file.path(results_dir(sim), "emulator.rds"))
 base <- lapply(c(E = "E", WC = "WC"), function(r) readRDS(file.path(results_dir(sim), paste0("curves_", fit, "_", r, ".rds"))))
 stopifnot(isTRUE(all.equal(base$E$levels, base$WC$levels)), base$E$break_even == base$WC$break_even)
