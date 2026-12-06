@@ -62,6 +62,12 @@
 //            uses its own pyrethroid term g(1) R_or(k): pyrethroid-only g(1) R_or 2^(-A/T_pyr), dual-AI ell_D g(1) R_or
 //            2^(-A/T_pyr), PBO g(1) [ell_B R_or 2^(-A/T_pyr) + phi_r (1 - R_or) 2^(-A/T_PBO)]; chlorfenapyr unchanged.
 //            Killing uses Hn (as L72), feeding Hf, entering Hd (Hc, the chlorfenapyr part, common).
+// reg_res 3 (as reg_res 2, Nick 6 Dec 2026): log rho by outcome o, region r (East: east_s) and dominant species f
+//            (An. funestus group: fun_t, by trial; unknown or mixed counted as An. gambiae complex), additive main
+//            effects plus their two-way interactions as random effects with a shared SD (ridge):
+//            log rho_orf = b_o + g E_r + d F_f + tau (z1 [o feed] E_r + z2 [o enter] E_r + z3 [o feed] F_f + z4 [o enter] F_f + z5 E_r F_f),
+//            b_kill = 0 (killing, West and Central, An. gambiae complex: rho = 1), (b_feed, b_enter, g, d) = lr_main
+//            ~ N(0, 0.5^2), z_lr ~ N(0, 1), tau_lr ~ N+(0, 0.5^2). lrc holds the 12 cells, index 1 + 4 (o - 1) + 2 E + F.
 // nn 1 (Nick 5 Dec 2026): arms with no net at all (net_a 0; type code 0, so zero insecticide hazard and the untreated
 //            24 h share) and a physical-barrier term shared by all nets (net_a 1, untreated included): feeding
 //            F_a = exp(alpha_f[h] + site + trial) + bn_fed N_a + insecticide term (alpha_f is the NO-NET baseline),
@@ -320,7 +326,8 @@ data {
   int<lower = 0, upper = 3> fed_pow;        // feed 2: power link on the feeding insecticide term (1 one power; 2 split; 3 one per insecticide)
   int<lower = 0, upper = 1> fed_rho_hut;    // feed 2: feeding overdispersion by hut design
   int<lower = 0, upper = 2> det_pow;        // deter: power link on the entering insecticide term (1 one power; 2 one per insecticide)
-  int<lower = 0, upper = 2> reg_res;        // pyr_form 5: 1 East African slope of log g(k) on resistance, rho_E; 2 by outcome and region
+  int<lower = 0, upper = 3> reg_res;        // pyr_form 5: 1 East African slope of log g(k) on resistance, rho_E; 2 by outcome and region; 3 outcome, region and species
+  array[reg_res == 3 ? T : 0] int<lower = 0, upper = 1> fun_t;   // reg_res 3: An. funestus group dominant at trial j
   int<lower = 0, upper = 1> re_t;           // 1: Student-t random effects (all families), one shared nu
   int<lower = 0, upper = 1> nn;             // 1: arms without any net (net_a 0) and a net barrier term in each outcome
   array[nn ? A : 0] int<lower = 0, upper = 1> net_a;   // nn: 1 arm with a net (untreated included), 0 no net   // feed 2: hut design of feeding observation i
@@ -431,6 +438,9 @@ parameters {
   array[deter > 0 && det_pow == 1] real<lower = 0> zeta_d;   // det_pow: exponent of the entering insecticide term
   array[reg_res == 1] real log_rhoE;        // reg_res 1: log of the East African scaling of log g(k) - log g(1)
   vector[reg_res == 2 ? 5 : 0] log_rho_or;  // reg_res 2: log rho for kill East, feed WC, feed East, enter WC, enter East
+  vector[reg_res == 3 ? 4 : 0] lr_main;     // reg_res 3: b_feed, b_enter, g (East), d (An. funestus)
+  vector[reg_res == 3 ? 5 : 0] z_lr;        // reg_res 3: interactions feed x E, enter x E, feed x F, enter x F, E x F (standardised)
+  array[reg_res == 3] real<lower = 0> tau_lr;   // reg_res 3: SD of the interactions
   array[deter > 0] real mu_c0;
   array[deter > 0] real<lower = 0> sigma_c0;
   vector[deter ? NBK : 0] z_c0;
@@ -447,6 +457,10 @@ parameters {
   array[exitl] real<lower = 0, upper = 1> rho_exit;
 }
 transformed parameters {
+  vector[reg_res == 3 ? 12 : 0] lrc;        // reg_res 3: log rho by outcome (kill, feed, enter), East, An. funestus
+  if (reg_res == 3) for (o in 1:3) for (e in 0:1) for (f in 0:1)
+    lrc[1 + 4 * (o - 1) + 2 * e + f] = (o == 2 ? lr_main[1] : (o == 3 ? lr_main[2] : 0)) + lr_main[3] * e + lr_main[4] * f
+      + tau_lr[1] * (z_lr[1] * (o == 2) * e + z_lr[2] * (o == 3) * e + z_lr[3] * (o == 2) * f + z_lr[4] * (o == 3) * f + z_lr[5] * e * f);
   // sampler: two N+(0, 1) SDs as total variance V ~ Gamma(1, 1/2) and share s ~ Beta(1/2, 1/2) (sigma^2 ~ chi^2_1,
   // gamma-Dirichlet identity: the same prior)
   real sigma_0 = sqrt(V_0 * s_0);
@@ -496,10 +510,10 @@ transformed parameters {
   vector[A] lf;                             // logit share dead by 24 h
   vector[beh ? A : 0] Hn;                   // behavioural outcomes: the net hazard H_a (L72 minus background)
   vector[beh ? A : 0] Hc;                   // its chlorfenapyr part
-  vector[beh && reg_res == 2 ? A : 0] Hf;   // reg_res 2: the net hazard with the feeding pyrethroid term
-  vector[beh && reg_res == 2 ? A : 0] Hd;   // reg_res 2: the net hazard with the entering pyrethroid term
+  vector[beh && reg_res >= 2 ? A : 0] Hf;   // reg_res 2: the net hazard with the feeding pyrethroid term
+  vector[beh && reg_res >= 2 ? A : 0] Hd;   // reg_res 2: the net hazard with the entering pyrethroid term
   if (beh) { Hn = rep_vector(0, A); Hc = rep_vector(0, A); }
-  if (beh && reg_res == 2) { Hf = rep_vector(0, A); Hd = rep_vector(0, A); }
+  if (beh && reg_res >= 2) { Hf = rep_vector(0, A); Hd = rep_vector(0, A); }
   vector[fed_pow == 2 ? A : 0] Xf;          // fed_pow 2: feeding pyrethroid term X_a (lam_fed X_a)
   vector[fed_pow == 2 ? A : 0] Cf;          // fed_pow 2: feeding chlorfenapyr term C_a (lam_fed_c C_a)
   if (fed_pow == 2) { Xf = rep_vector(0, A); Cf = rep_vector(0, A); }
@@ -523,9 +537,10 @@ transformed parameters {
       real chl = (fix_chain ? chain_v[4] : eta_chl) * exp2(-age_a[a] / T_half[3]);
       real phi_a = (phi_region && east_s[site_t[j]]) ? phi_E[1] : phi;
       int ea = east_s[site_t[j]];
-      real rho_m1 = (reg_res == 1 && ea) ? expm1(log_rhoE[1]) : (reg_res == 2 && ea) ? expm1(log_rho_or[1]) : 0;   // reg_res: rho - 1 for killing (0 West and Central)
-      real rho_m1_f = reg_res == 2 ? expm1(log_rho_or[ea ? 3 : 2]) : rho_m1;   // reg_res 2: feeding
-      real rho_m1_d = reg_res == 2 ? expm1(log_rho_or[ea ? 5 : 4]) : rho_m1;   // reg_res 2: entering
+      int ce = reg_res == 3 ? 2 * ea + fun_t[j] : 0;   // reg_res 3: the arm's region and species cell
+      real rho_m1 = (reg_res == 1 && ea) ? expm1(log_rhoE[1]) : (reg_res == 2 && ea) ? expm1(log_rho_or[1]) : reg_res == 3 ? expm1(lrc[1 + ce]) : 0;   // reg_res: rho - 1 for killing (0 West and Central)
+      real rho_m1_f = reg_res == 2 ? expm1(log_rho_or[ea ? 3 : 2]) : reg_res == 3 ? expm1(lrc[5 + ce]) : rho_m1;   // reg_res 2, 3: feeding
+      real rho_m1_d = reg_res == 2 ? expm1(log_rho_or[ea ? 5 : 4]) : reg_res == 3 ? expm1(lrc[9 + ce]) : rho_m1;   // reg_res 2, 3: entering
       real pyr_f = 0;
       real pyr_d = 0;
       real log_E = sigma_x * z_rx[site_t[j]] + sigma_epsx * z_epsx[j] + (era_eff ? mu_x[1] * era_t[j] : 0);
@@ -544,7 +559,7 @@ transformed parameters {
       } else if (pyr_form == 5) {
         real lg = dot_product(bspline3(ka, knots_s, NBS), c_spl);   // log g(k)
         pyr = exp(lg + rho_m1 * (lg - c_spl[NBS])) * d_pyr;   // g_r(k): log g(1) + rho_r (log g(k) - log g(1)); g(k) when rho_r = 1
-        if (reg_res == 2) {
+        if (reg_res >= 2) {
           pyr_f = exp(lg + rho_m1_f * (lg - c_spl[NBS])) * d_pyr;
           pyr_d = exp(lg + rho_m1_d * (lg - c_spl[NBS])) * d_pyr;
         }
@@ -552,8 +567,8 @@ transformed parameters {
         pyr = exp(a_probit[1] + b_probit[1] * inv_Phi(ka)) * d_pyr;
       }
       real pbo = pyr_form == 5 ? phi_a * (exp(c_spl[NBS]) - pyr / d_pyr) * d_pbo : phi_a * eta1 * (1 - kg) * d_pbo;
-      real pbo_f = reg_res == 2 ? phi_a * (exp(c_spl[NBS]) - pyr_f / d_pyr) * d_pbo : 0;
-      real pbo_d = reg_res == 2 ? phi_a * (exp(c_spl[NBS]) - pyr_d / d_pyr) * d_pbo : 0;
+      real pbo_f = reg_res >= 2 ? phi_a * (exp(c_spl[NBS]) - pyr_f / d_pyr) * d_pbo : 0;
+      real pbo_d = reg_res >= 2 ? phi_a * (exp(c_spl[NBS]) - pyr_d / d_pyr) * d_pbo : 0;
       if (product_eff && !prod_net) {         // product p: pyrethroid and PBO-restored hazards times exp(nu_p)
         real f_nu = exp(sigma_nu[1] * z_nu[prod_a[a]]);
         pyr *= f_nu;
@@ -581,7 +596,7 @@ transformed parameters {
       if (beh) {
         Hn[a] = exp(log_E) * f_net * d_net * net_hazard(t, pyr, pbo, chl, ell_B, ell_D);
         if (t == 3) Hc[a] = exp(log_E) * f_net * d_net * chl;
-        if (reg_res == 2) {
+        if (reg_res >= 2) {
           Hf[a] = exp(log_E) * f_net * d_net * net_hazard(t, pyr_f, pbo_f, chl, ell_B, ell_D);
           Hd[a] = exp(log_E) * f_net * d_net * net_hazard(t, pyr_d, pbo_d, chl, ell_B, ell_D);
         }
@@ -615,7 +630,7 @@ transformed parameters {
   vector[feed ? NF : 0] pf_f;               // behavioural outcomes: P(fed) of feeding observation i
   for (i in 1:(feed ? NF : 0)) {
     int a = a_f[i];
-    real hn = reg_res == 2 ? Hf[a] : Hn[a];   // reg_res 2: the feeding pyrethroid term
+    real hn = reg_res >= 2 ? Hf[a] : Hn[a];   // reg_res 2: the feeding pyrethroid term
     real ex = beh_split ? lam_fed[1] * (hn - Hc[a]) + lam_fed_c[1] * Hc[a] : lam_fed[1] * hn;
     if (feed == 2 && fed_pow == 2) ex = lam_fed[1] * Xf[a] + lam_fed_c[1] * Cf[a];
     else if (feed == 2 && fed_pow == 3) ex = lam_fed[1] * powz(hn - Hc[a], zeta_fc[1]) + lam_fed_c[1] * powz(Hc[a], zeta_fc[2]);
@@ -678,6 +693,11 @@ model {
   target += lognormal_lpdf(ell_B | 0, 0.5);
   if (reg_res == 1) target += normal_lpdf(log_rhoE[1] | 0, 0.5);
   if (reg_res == 2) target += normal_lpdf(log_rho_or | 0, 0.5);
+  if (reg_res == 3) {
+    target += normal_lpdf(lr_main | 0, 0.5);
+    target += std_normal_lpdf(z_lr);
+    target += normal_lpdf(tau_lr[1] | 0, 0.5);
+  }
   if (ell_dual_free) {
     target += lognormal_lpdf(ell_D_p[1] | 0, 0.5);
   }
@@ -739,7 +759,7 @@ model {
     real phi_d = inv_square(isp_det[1]);
     for (i in 1:ND) {
       int a = a_d[i];
-      real hn = reg_res == 2 ? Hd[a] : Hn[a];   // reg_res 2: the entering pyrethroid term
+      real hn = reg_res >= 2 ? Hd[a] : Hn[a];   // reg_res 2: the entering pyrethroid term
       real ex = det_pow == 2 ? lam_det[1] * powz(hn - Hc[a], zeta_dc[1]) + lam_det_c[1] * powz(Hc[a], zeta_dc[2])
               : det_pow ? (beh_split ? lam_det[1] * powz(hn - Hc[a], zeta_d[1]) + lam_det_c[1] * powz(Hc[a], zeta_d[1])
                                      : lam_det[1] * powz(hn, zeta_d[1]))
@@ -780,7 +800,7 @@ generated quantities {
   if (feed) for (i in 1:NF) ll_fed_i[i] = bb_lpmf(y_f[i] | n_f[i], pf_f[i], rho_fed[fed_rho_hut ? hut_f[i] : 1]);
   if (deter) for (i in 1:ND) {
     int a = a_d[i];
-    real hn = reg_res == 2 ? Hd[a] : Hn[a];   // reg_res 2: the entering pyrethroid term
+    real hn = reg_res >= 2 ? Hd[a] : Hn[a];   // reg_res 2: the entering pyrethroid term
     real ex = det_pow == 2 ? lam_det[1] * powz(hn - Hc[a], zeta_dc[1]) + lam_det_c[1] * powz(Hc[a], zeta_dc[2])
             : det_pow ? (beh_split ? lam_det[1] * powz(hn - Hc[a], zeta_d[1]) + lam_det_c[1] * powz(Hc[a], zeta_d[1])
                                    : lam_det[1] * powz(hn, zeta_d[1]))

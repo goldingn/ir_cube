@@ -1,4 +1,4 @@
-# The joint hut model (joint_cond.stan; reg_res 2, pyr_form 5, feed 2, deter 2, beh_split 1, prod_net 1, dm 1, marg24 0,
+# The joint hut model (joint_cond.stan; reg_res 2 or 3, pyr_form 5, feed 2, deter 2, beh_split 1, prod_net 1, dm 1, marg24 0,
 # era_eff 1, age_lin 1, gamma_by_type 1, trial_f 1, nn 0, re_t 0; fed_pow 0-3, det_pow 0-2) in R, for posterior
 # predictive simulation (#75, 6 Dec 2026). For one posterior draw: the distribution of every count given a set of
 # random effects, either the draw's fitted ones or new ones (new sites, trials, dual-AI arms and experiment blocks drawn
@@ -11,7 +11,7 @@ source(file.path(HUT, "share_v1", "pyr_hazard.R"))
 model_sim <- function(fit) {
   D <- readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws
   sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
-  stopifnot(sd$reg_res == 2, sd$feed == 2, sd$deter == 2, sd$beh_split == 1, sd$prod_net == 1, sd$product_eff == 1, sd$dm == 1,
+  stopifnot(sd$reg_res %in% 2:3, sd$feed == 2, sd$deter == 2, sd$beh_split == 1, sd$prod_net == 1, sd$product_eff == 1, sd$dm == 1,
             sd$marg24 == 0, sd$era_eff == 1, sd$age_lin == 1, sd$gamma_by_type == 1, sd$trial_f == 1, sd$nn == 0, sd$pyr_eff == 0,
             sd$net_decay == 0, sd$ell_dual_free == 0, sd$re_t == 0, sd$fed_rho_hut == 1, sd$pyr_form == 5, sd$exitl == 0)
   dr <- function(nm, s) { x <- D[[nm]]; if (is.null(dim(x)) || length(dim(x)) == 1) as.vector(x)[s] else x[s, ] }
@@ -35,7 +35,7 @@ model_sim <- function(fit) {
   dist <- function(s, re) {
     ka <- rep(1, A); ka[ty > 0] <- dr("k", s)[sd$lat_a[ty > 0]]
     cs <- dr("c_spl", s); lg <- as.vector(spline_basis(ka, length(cs)) %*% cs); cN <- cs[length(cs)]; g1 <- exp(cN); sa <- lg - cN
-    lro <- dr("log_rho_or", s); Th <- dr("T_half", s)
+    Th <- dr("T_half", s)
     dpy <- 2^(-age / Th[1]); dpb <- 2^(-age / Th[2]); dch <- 2^(-age / Th[3])
     phia <- ifelse(ea == 1, dr("phi_E", s), dr("phi", s)); ellB <- dr("ell_B", s); eta <- dr("eta_chl", s)
     lera <- dr("mu_x", s) * era
@@ -43,7 +43,11 @@ model_sim <- function(fit) {
     Rof <- function(lpsi) exp(exp(lpsi) * sa)
     pyrpart <- function(R) { pyr <- g1 * R * dpy; pbo <- phia * g1 * (1 - R) * dpb
       EN * case_when(ty == 1 ~ pyr, ty == 2 ~ ellB * pyr + pbo, ty == 3 ~ pyr, TRUE ~ 0) }   # ell_D = 1
-    Rk <- Rof(ifelse(ea == 1, lro[1], 0)); Rf <- Rof(ifelse(ea == 1, lro[3], lro[2])); Rd <- Rof(ifelse(ea == 1, lro[5], lro[4]))
+    if (sd$reg_res == 3) {   # cells 1 + 4 (o - 1) + 2 East + An. funestus
+      l <- dr("lrc", s); ce <- 2 * ea + sd$fun_t[tr]; Rk <- Rof(l[1 + ce]); Rf <- Rof(l[5 + ce]); Rd <- Rof(l[9 + ce])
+    } else {
+      lro <- dr("log_rho_or", s); Rk <- Rof(ifelse(ea == 1, lro[1], 0)); Rf <- Rof(ifelse(ea == 1, lro[3], lro[2])); Rd <- Rof(ifelse(ea == 1, lro[5], lro[4]))
+    }
     Hc <- EN * eta * dch * (ty == 3)
     Pk <- pyrpart(Rk); Pf <- pyrpart(Rf); Pd <- pyrpart(Rd)
     L72 <- exp(dr("alpha", s) + re$re0) + Pk + Hc
