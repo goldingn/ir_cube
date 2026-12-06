@@ -120,8 +120,9 @@ panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
     geom_line(aes(y = mean), colour = green_line, linewidth = 0.7) +
     facet_wrap(~ model, nrow = 1) +
     scale_shape_manual(values = c(`72 h TRUE` = 16, `72 h FALSE` = 21, `24 h only TRUE` = 15, `24 h only FALSE` = 22),
-                       breaks = c("72 h TRUE", "24 h only TRUE"), labels = c("72 h", "24 h only"), name = NULL) +
-    scale_size_area(max_size = 3, name = "Mosquitoes", breaks = c(250, 1000, 4000), limits = c(0, max(points$n))) +
+                       breaks = c("72 h TRUE", "24 h only TRUE"), labels = c("72 h", "24 h only"), name = NULL, guide = guide_legend(order = 1)) +
+    scale_size_area(max_size = 3, name = "Mosquitoes", breaks = c(250, 1000, 4000), limits = c(0, max(points$n)),
+                    guide = guide_legend(order = 2)) +
     scale_x_continuous(labels = scales::percent, breaks = c(0, 0.5, 1)) +
     coord_cartesian(xlim = c(0, 1), ylim = ylim, expand = FALSE) +
     labs(x = xlab, y = ylab) + theme_classic(base_size = 10) +
