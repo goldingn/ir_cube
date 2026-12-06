@@ -2,8 +2,9 @@
 # An. funestus) with (1) the two anonymous Churcher sites whose huts Churcher 2024 Fig S7B plots as East African
 # (churcher_dual_20, _22: dual_w14, dual_w16) in the East (east_s as joint_v5/common.R east_sites()); (2) the
 # resistance-scaling interactions dropped (lr_int 0: additive cells); (3) the East PBO share as a deviation from the
-# shared share, logit phi_E = logit phi + delta_E, delta_E ~ N(0, 0.5^2) (phi_dev 1); (4) the prior of the pyrethroid
-# half-life widened, lognormal(log 2, 1.5^2) (PBO and chlorfenapyr unchanged, SD 1); (5) sigma_g ~ N+(0, 2^2) (was 1).
+# shared share, logit phi_E = logit phi + delta_E, delta_E ~ N(0, 0.5^2) (phi_dev 1); (4) the prior of every
+# insecticide half-life (pyrethroid, PBO, chlorfenapyr) widened to lognormal(log 2, 1.5^2) (was SD 1; Nick: the same
+# prior for all insecticides); (5) sigma_g ~ N+(0, 2^2) (was 1).
 #   Rscript analysis/hut_model/feeding/R/build_fin.R   (from the repository root)
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "share_v1", "fit_data.R"))
@@ -15,5 +16,5 @@ stopifnot(length(sites) == d$S)
 east <- as.integer(str_detect(sites, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$") | sites %in% c("churcher_dual_20", "churcher_dual_22"))
 cat("sites changed to East:", sites[east != d$east_s], "\n"); stopifnot(all(east >= d$east_s), sum(east != d$east_s) == 2)
 d$east_s <- east
-d$lr_int <- 0L; d$phi_dev <- 1L; d$T_half_sd <- c(1.5, 1, 1); d$sg_sd <- 2
+d$lr_int <- 0L; d$phi_dev <- 1L; d$T_half_sd <- c(1.5, 1.5, 1.5); d$sg_sd <- 2
 saveRDS(d, file.path(SV_OUT, "runpod/data/f3a_splPDENL_v7_feedfin.rds"))
