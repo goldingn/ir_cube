@@ -292,6 +292,10 @@ $$
 
 $\mathrm{N}^{+}$ denotes a normal distribution truncated at zero.
 
+### Fitting
+
+The model was fitted in greta 0.6 (Golding 2019), with TensorFlow, by Hamiltonian Monte Carlo (greta's `hmc()`: the number of leapfrog steps drawn uniformly from 30 to 60, step size and diagonal mass matrix tuned during warm-up): 4 chains of 1000 warm-up iterations and 2000 draws each. The sampler works with reparameterisations that leave the model unchanged: each pair of site and trial standard deviations as their total variance and the site's share of it, with the same prior, and at sites with a single trial the two effects rotated so that one coordinate carries their sum, the only part the data identify; the spline coefficients through their fourth coefficient; and a few parameters centred on constants near their posterior means, so that warm-up starts close to the posterior. Convergence was judged by the rank-normalised $\hat{R}$ and bulk effective sample size of every parameter (Vehtari et al. 2021).
+
 ### Model checks
 
 We checked the fitted model against the hut data with posterior predictive checks at the level of a new trial: for each of 2000 posterior draws, new site, trial and experiment effects were drawn from their fitted distributions, and every count of every arm simulated. The same statistics were computed from the observed data and from each replicate dataset, on the hazard scale of the model:

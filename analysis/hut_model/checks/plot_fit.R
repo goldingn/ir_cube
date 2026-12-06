@@ -38,7 +38,7 @@ suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
 tb <- hut_tables()
-sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(FIT, ".rds")))
+sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(FIT, ".rds")))
 hl_arms <- tb$key %>% filter(product == "PermaNet Dual") %>% pull(arm_id)
 nets <- c(pyrethroid = "Pyrethroid-only", pbo_west = "PBO, West and Central", pbo_east = "PBO, East",
           dual = "Dual-AI")

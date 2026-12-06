@@ -1,8 +1,8 @@
-# Stan data fields
+# Model data fields
 
-The fields of `HUT_OUT/stan_data/<fit>.rds`, for the final fit (`final`) and the five k-form fits (`KFORM_FITS`),
-written by `build_stan_data.R`. Every fit has every field; the k-form fits have empty feeding and entering arrays
-(`NF = ND = 0`, `NBK = NH = 0`). The data tables behind them are in `HUT_OUT/stan_data/tables/`: `trials.csv` (with
+The fields of `HUT_OUT/model_data/<fit>.rds`, for the final fit (`final`) and the five k-form fits (`KFORM_FITS`),
+written by `build_model_data.R` and read by `model/hut_model.R`. Every fit has every field; the k-form fits have empty feeding and entering arrays
+(`NF = ND = 0`, `NBK = NH = 0`). The data tables behind them are in `HUT_OUT/model_data/tables/`: `trials.csv` (with
 each trial's hut design and dominant species), `arms.csv` (with each arm's feeding and entering counts and experiment
 block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`.
 
@@ -65,8 +65,7 @@ block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`
 - `c1_mean` prior mean of c_1, the log pyrethroid hazard at k = 0 of the spline (final -0.99 + 1.02 qnorm(0.1) =
   -2.297; k-form fits log 0.1; read only by the spline form)
 - `chf_v[4]` Churcher et al.'s medians: a, b (pyrethroid-only log-logistic), alpha_1, alpha_2 (dual-AI)
-- `temper_pbo` 1: PBO arms in the likelihood (final); 0: PBO arms carry no likelihood (k-form fits)
-- `temper`: power on every hut-trial log-likelihood; 1 in fits, set per rung by the stepping stones
+- `pbo_likelihood` 1: PBO arms in the likelihood (final); 0: PBO arms carry no likelihood (k-form fits)
 
 ## Feeding and entering (final fit; empty in the k-form fits)
 - `NBK` number of experiment blocks

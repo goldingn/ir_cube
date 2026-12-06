@@ -14,7 +14,7 @@ suppressMessages(library(tidyverse))
 source(file.path(HUT, "R/spline.R"))
 model_sim <- function(fit = FIT) {
   D <- readRDS(file.path(HUT_OUT, "fits", paste0(fit, ".rds")))$draws
-  sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(fit, ".rds")))
+  sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(fit, ".rds")))
   dr <- function(nm, s) { x <- D[[nm]]; if (is.null(dim(x)) || length(dim(x)) == 1) as.vector(x)[s] else x[s, ] }
   A <- sd$A; ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; ea <- sd$east_s[si]; era <- sd$era_t[tr]; age <- sd$age_a
   af <- sd$a_f; ad <- sd$a_d

@@ -1,6 +1,6 @@
 # Nearby IR cube bioassays of the located hut sites: the pyrethroid WHO tube tests of the IR cube's modelled bioassay
 # set within 25 km of a hut site and within 3 years of a hut population at that site. Writes
-# <HUT_OUT>/stan_data/tables/nearby.csv (one row per bioassay, with its site group), which build_stan_data.R reads.
+# <HUT_OUT>/model_data/tables/nearby.csv (one row per bioassay, with its site group), which build_model_data.R reads.
 #   Rscript analysis/hut_model/data/build_nearby.R   (from the repository root, after build_tables.R)
 # Source: the IR cube's prepared bioassay data (data/clean/all_gambiae_complex_data.RDS, written by
 # R/prep_bioassays.R from the licensed MTM, IR Mapper and Vector Atlas data, and data/clean/raster_mask.tif; not in
@@ -19,7 +19,7 @@ source("R/functions.R"); source("R/bioassay_subset.R")
 IRC <- "data/clean"
 EX <- file.path(HUT, "data/extraction")
 DE <- file.path(HUT, "data/decisions")
-TAB <- file.path(HUT_OUT, "stan_data", "tables")
+TAB <- file.path(HUT_OUT, "model_data", "tables")
 KM <- 25; WINDOW <- 3
 pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")
 

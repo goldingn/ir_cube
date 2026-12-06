@@ -2,7 +2,7 @@
 # background included) and lf (logit 24 h share), with the Dirichlet-multinomial factorisation of the model. x24, x72
 # are survivor counts: survivors to 72 h ~ BB(n, 1 - m); deaths by 24 h among the deaths by 72 h ~ BB(n - x72, f,
 # 1 / (1 + kappa m)); 24 h-only arms: survivors to 24 h ~ BB(n, 1 - f m).
-#   mort_ll(d, sd)   d: the fit's draws, sd: its Stan data; returns draws x arms
+#   mort_ll(d, sd)   d: the fit's draws, sd: its model data; returns draws x arms
 lbb_m <- function(x, n, p, phi) {   # beta-binomial log pmf, draws x arms matrices p, phi; x, n vectors over arms
   p <- pmin(pmax(p, 1e-12), 1 - 1e-12); a <- p * phi; b <- (1 - p) * phi
   sweep(lbeta(sweep(a, 2, x, "+"), sweep(b, 2, n - x, "+")) - lbeta(a, b), 2, lchoose(n, x), "+")

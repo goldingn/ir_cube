@@ -1,8 +1,8 @@
 # The hut-trial data tables: one table of trials, one of hut arms (each physical arm once, with its 24 h and/or 72 h
 # dead) and one of the trials' own bioassays (each test once), from the extraction tables in extraction/ and the
 # decisions in decisions/; with each arm's feeding and entering counts and experiment block, each treated arm's product,
-# and each trial's hut design and dominant species. Writes <HUT_OUT>/stan_data/tables/: trials.csv, arms.csv,
-# bioassays.csv, product_key.csv, product_index.csv, which build_stan_data.R, the checks and the figures read.
+# and each trial's hut design and dominant species. Writes <HUT_OUT>/model_data/tables/: trials.csv, arms.csv,
+# bioassays.csv, product_key.csv, product_index.csv, which build_model_data.R, the checks and the figures read.
 #   Rscript analysis/hut_model/data/build_tables.R   (from the repository root)
 # Needs R/functions.R (infer_sample_size()) and outputs/bioassay_rho_hierarchical.csv (the IR cube's bioassay
 # overdispersion rho per insecticide, written by R/fig_illustrate_bioassay_variability.R; not in git).
@@ -59,7 +59,7 @@ suppressMessages(library(tidyverse))
 source("R/functions.R")   # infer_sample_size()
 EX <- file.path(HUT, "data/extraction")
 DE <- file.path(HUT, "data/decisions")
-OUT <- out_dir("stan_data", "tables")
+OUT <- out_dir("model_data", "tables")
 rd <- function(dir, f) read_csv(file.path(dir, f), show_col_types = FALSE)
 round_half_up <- function(x) floor(x + 0.5 + 1e-9)
 

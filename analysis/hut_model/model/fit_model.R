@@ -1,41 +1,67 @@
-# Fit the hut model and collect what is saved of the fit: 4 chains in parallel, 1000 warm-up + 2000 draws, seed 2026,
-# adapt_delta 0.8, max treedepth 12. Used by fit.R.
-#   fit <- fit_hut_model(mod, d, name)   mod the compiled model, d its Stan data; saveRDS(fit, ...)
-# The saved fit: draws (rstan::extract of the parameters, the bioassay mortality k and site trajectories, the random
-# effects, the 72 h hazard L72 and logit 24 h share lf of every arm, the log-likelihoods, and, with feeding and entry
-# data, the net hazards Hn, Hc, Hf, Hd and their random effects), minutes, divergent, max_rhat, min_ess, diag (one row of
-# diagnostics) and summary (rstan summary without the per-arm and per-population quantities).
-suppressMessages(library(rstan))
-fit_hut_model <- function(mod, d, name) {
+# Sampling the hut model (hut_model.R) with greta's hmc(): 4 chains, 1000 warm-up iterations, the number of leapfrog
+# steps drawn from 30-60 afresh for each batch of 10 iterations, greta's default initial values. Used by fit.R and
+# stepping_stones.R, after start_greta() (the repository's R/greta_setup.R).
+#   draws <- sample_hut_model(m, n_samples, seed)   m from hut_model(); greta draws of m's parameters
+#   q <- draws_of(arrays, draws)                    named greta arrays at every draw: draws first, scalars as vectors
+#   fit <- fit_hut_model(d, name)                   2000 draws, seed 2026: the saved fit, below
+# The saved fit: draws (hut_model()'s m$draws: the parameters, the bioassay mortality k and site trajectories, the
+# random effects, the 72 h hazard L72 and logit 24 h share lf of every arm and the net hazards Hn, Hc, Hf, Hd; and the
+# log-likelihoods of R/loglik.R: mortality summed by net type, ll_untr, ll_pyr, ll_pbo, ll_dual, and, with feeding and
+# entry, ll_fed_i, ll_det_i pointwise), minutes, rejections (numerical rejections while sampling), max_rhat, min_ess,
+# diag (one row of these) and summary (mean, sd, 2.5% and 97.5% quantiles, bulk ESS and R-hat of each parameter
+# element, rows "name" or "name[i]").
+source(file.path(HUT, "model/hut_model.R")); source(file.path(HUT, "R/loglik.R"))
+
+sample_hut_model <- function(m, n_samples, seed) {
+  set.seed(seed)
+  mcmc(m$model, sampler = hmc(Lmin = 30, Lmax = 60), chains = 4, warmup = 1000, n_samples = n_samples,
+       pb_update = 10, verbose = FALSE)
+}
+
+# proposals rejected while sampling for a non-finite log density or gradient
+numerical_rejections <- function(draws) attr(draws, "model_info")$samplers[[1]]$numerical_rejections
+
+draws_of <- function(arrays, draws) {
+  lapply(arrays, function(a) {
+    x <- unname(as.matrix(calculate(a, values = draws)))
+    if (ncol(x) == 1) as.vector(x) else x
+  })
+}
+
+# a 3-d array of the elements of named greta arrays at every draw: iterations x chains x elements ("name", "name[i]")
+chains_of <- function(arrays, draws) {
+  per_array <- lapply(names(arrays), function(name) {
+    x <- simplify2array(lapply(calculate(arrays[[name]], values = draws), as.matrix))   # iterations x elements x chains
+    dimnames(x)[[2]] <- if (dim(x)[2] == 1) name else sprintf("%s[%d]", name, seq_len(dim(x)[2]))
+    aperm(x, c(1, 3, 2))
+  })
+  abind <- function(a, b) array(c(a, b), dim(a) + c(0, 0, dim(b)[3]),
+                                list(NULL, NULL, c(dimnames(a)[[3]], dimnames(b)[[3]])))
+  Reduce(abind, per_array)
+}
+
+fit_hut_model <- function(d, name) {
   t0 <- Sys.time()
-  fit <- sampling(mod, data = d, chains = 4, cores = 4, warmup = 1000, iter = 3000, seed = 2026,
-                  control = list(adapt_delta = 0.8, max_treedepth = 12), refresh = 200)
+  m <- hut_model(d)
+  draws <- sample_hut_model(m, n_samples = 2000, seed = 2026)
   minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
-  main <- c("mu", "beta", "m", "sigma_a", "sigma_g", "sigma_d", "sigma_c", "alpha", "sigma_0", "sigma_eps0", "sigma_x",
-            "sigma_epsx", "eta0", "eta1", "eta_chl", "phi", "ell_B", "T_half", "rho_h", "phi_E", "c1_s", "tau_s", "c_spl",
-            "beta_f", "gamma_f", "sigma_f", "sigma_nu", "z_nu", "mu_x", "mu_f", "chf_a", "chf_b", "chf_al1", "chf_al2", "nash_beta", "nash_alpha",
-            "lr_main", "lrc", "delta_E",
-            "lam_fed", "lam_fed_c", "alpha_f", "sigma_0f", "sigma_eps0f", "zeta_fc", "rho_fed",
-            "lam_det", "lam_det_c", "zeta_dc", "mu_c0", "sigma_c0", "sigma_cs", "sigma_ct", "isp_det")
-  other <- c("k", "lev_s", "slope_s", "z_c", "z_r0", "z_rx", "z_eps0", "z_epsx", "z_f", "L72", "lf",
-             "ll_pyr", "ll_pbo", "ll_dual", "ll_untr",
-             if (d$NF > 0 || d$ND > 0) c("Hn", "Hc", "Hf", "Hd"), "z_r0f", "z_eps0f", "z_c0", "z_cs", "z_ct",
-             "ll_fed_i", "ll_det_i")
-  present <- fit@model_pars[sapply(fit@par_dims, prod) > 0]   # parameters this k form and these data have
-  main <- intersect(main, present); other <- intersect(other, present)
-  summ <- summary(fit)$summary
-  summ <- summ[!grepl("^(L72|lf|k|u_lat|lev_s|slope_s|Hn|Hc|Hf|Hd|pf_f|lc_d|ll_fed_i|ll_det_i)\\[", rownames(summ)), ]
-  summ <- summ[!(summ[, "sd"] == 0 & is.na(summ[, "Rhat"])), , drop = FALSE]   # constants: m of the reference pyrethroid
-  sp <- get_sampler_params(fit, inc_warmup = FALSE)
-  diag <- data.frame(name = name, minutes = minutes, adapt_delta = 0.8,
-                     divergent = sum(get_divergent_iterations(fit)),
-                     treedepth_hits = sum(sapply(sp, function(x) sum(x[, "treedepth__"] >= 12))),
-                     max_rhat = max(summ[, "Rhat"], na.rm = TRUE), min_ess = min(summ[, "n_eff"], na.rm = TRUE),
-                     worst = rownames(summ)[which.min(summ[, "n_eff"])])
-  draws <- rstan::extract(fit, pars = c(main, other))
+  # the parameters: what is saved but the arrays by population, arm, product and random effect
+  per_unit <- c("k", "lev_s", "slope_s", "L72", "lf", "Hn", "Hc", "Hf", "Hd", grep("^z_", names(m$draws), value = TRUE))
+  chains <- chains_of(m$draws[setdiff(names(m$draws), per_unit)], draws)
+  chains <- chains[, , apply(chains, 3, sd) > 0, drop = FALSE]   # constants: m of the reference pyrethroid
+  summ <- posterior::summarise_draws(posterior::as_draws_array(chains), mean, sd, ~quantile(.x, c(0.025, 0.975)),
+                                     posterior::ess_bulk, posterior::rhat)
+  summary <- `dimnames<-`(as.matrix(summ[, -1]), list(summ$variable, c("mean", "sd", "2.5%", "97.5%", "ess_bulk", "rhat")))
+  diag <- data.frame(name = name, minutes = minutes, rejections = numerical_rejections(draws),
+                     max_rhat = max(summary[, "rhat"]), min_ess = min(summary[, "ess_bulk"]),
+                     worst = rownames(summary)[which.min(summary[, "ess_bulk"])])
+  q <- draws_of(c(m$draws, m$likelihood[setdiff(names(m$likelihood), names(m$draws))]), draws)
+  ll <- mort_ll(q, d)
+  by_type <- function(t) rowSums(ll[, d$type_a == t, drop = FALSE])
+  q <- c(q[names(m$draws)], list(ll_untr = by_type(0), ll_pyr = by_type(1), ll_pbo = by_type(2), ll_dual = by_type(3)),
+         if (d$NF > 0) list(ll_fed_i = fed_ll(q, d), ll_det_i = entry_ll(q, d)))
   print(diag)
-  print(round(summ[grepl(paste0("^(", paste(main, collapse = "|"), ")(\\[|$)"), rownames(summ)),
-                   c("mean", "2.5%", "97.5%", "n_eff", "Rhat")], 3))
-  list(draws = draws, minutes = minutes, divergent = diag$divergent, max_rhat = diag$max_rhat, min_ess = diag$min_ess,
-       diag = diag, summary = summ)
+  print(round(summary[, c("mean", "2.5%", "97.5%", "ess_bulk", "rhat")], 3))
+  list(draws = q, minutes = minutes, rejections = diag$rejections, max_rhat = diag$max_rhat, min_ess = diag$min_ess,
+       diag = diag, summary = summary)
 }

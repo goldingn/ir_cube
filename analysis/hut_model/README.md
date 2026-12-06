@@ -15,28 +15,32 @@ MemoryMax=...`).
 
 Inputs: the tables extracted from the trial reports (`extraction/`, with the feeding and entry counts in
 `extraction/feeding/`), the decisions taken on them (`decisions/`), the product index, survey weights of products
-within net types, and Churcher et al.'s (2024) medians (`churcher_scenario.csv`). `FIELDS.md` lists the Stan data
+within net types, and Churcher et al.'s (2024) medians (`churcher_scenario.csv`). `FIELDS.md` lists the model data
 fields.
 
-1. `build_tables.R`: trials, arms, bioassays, products, and feeding and entry counts -> `HUT_OUT/stan_data/tables/`.
+1. `build_tables.R`: trials, arms, bioassays, products, and feeding and entry counts -> `HUT_OUT/model_data/tables/`.
 2. `build_nearby.R`: the nearby IR cube bioassays (within 25 km and 3 years of each hut site) -> `tables/nearby.csv`.
-3. `build_stan_data.R`: the Stan data of the final fit and the k-form fits -> `HUT_OUT/stan_data/<fit>.rds`.
+3. `build_model_data.R`: the model data of the final fit and the k-form fits -> `HUT_OUT/model_data/<fit>.rds`.
 
 `survey_product_weights.R` writes `survey_product_weights.csv` from the DHS/MIS survey nets.
 
 ## 2. Model (`model/`)
 
-`hut_model.stan` is the final model. Its one choice is the k form (`k_form`: spline, linear, Churcher et al. fixed or
-refitted), for the k-form comparison; feeding and entry drop out of fits whose data have no such counts.
+The model is in greta: `hut_model.R` (`hut_model(d)`), with `greta_extensions.R` (the beta-binomial with an
+intra-class correlation, the negative binomial on the log scale and the B-spline basis as greta operations). Its one
+choice is the k form (`k_form`: spline, linear, Churcher et al. fixed or refitted, Nash et al. logistic), for the
+k-form comparison; feeding and entry drop out of fits whose data have no such counts. `fit_model.R` samples it with
+greta's `hmc()` (4 chains, 1000 warm-up iterations, 30-60 leapfrog steps) and collects the saved fit. The scripts start
+greta through the repository's `R/greta_setup.R` (`start_greta()`).
 
-- On the box: `Rscript analysis/hut_model/model/fit.R <fit>` (4 chains, 1000 warm-up and 2000 draws) ->
-  `HUT_OUT/fits/<fit>.rds`.
-- Stepping-stone marginal likelihood: `Rscript analysis/hut_model/model/stepping_stones.R <fit>` (20 power posteriors
-  at t = (n/20)^3) -> `HUT_OUT/ml/<fit>.csv`.
+- `Rscript analysis/hut_model/model/fit.R <fit>` (2000 draws per chain) -> `HUT_OUT/fits/<fit>.rds`.
+- Stepping-stone marginal likelihood: `Rscript analysis/hut_model/model/stepping_stones.R <fit> <k>` for each of the
+  20 power posteriors at t = ((k - 1)/20)^3 (600 draws per chain), then `stepping_stones.R <fit>` to sum them ->
+  `HUT_OUT/ml/<fit>.csv`.
 - On RunPod: `RUNPOD_VOLUME=<volume id> analysis/hut_model/model/launch_runpod.sh <job> <fit> ...` packages a job of
-  fits (with `ML=1`, each with its stepping stones) on the network volume; the pod's start command is
+  fits (with `ML=1`, each with its stepping-stone rungs) on the network volume; the pod's start command is
   `bash /workspace/hut_model/pod_run.sh /workspace/hut_model/jobs/<job>` (`runpod/pod_run.sh`), and `runpod/s3.sh`
-  fetches the results.
+  fetches the results. A fit or rung needs about 2.4 cores; the pod runs one per 3 vCPUs at a time.
 - `kform_evidence.R`: the k-form evidence table (log marginal likelihoods, differences, posterior model
   probabilities) -> `HUT_OUT/results/kform_evidence.csv`.
 
@@ -70,18 +74,19 @@ the pointwise mortality log-likelihood (`mort_ll.R`).
 
 ## Shared helpers (`R/`)
 
-`tables.R` (`hut_tables()`: the data tables of the final fit), `spline.R` (the spline basis of the k form) and
-`draws.R` (`read_draws()`: a fit's posterior draws; `product_nu()`: the product effects of a net type's products).
+`tables.R` (`hut_tables()`: the data tables of the final fit), `spline.R` (the spline basis of the k form),
+`draws.R` (`read_draws()`: a fit's posterior draws; `product_nu()`: the product effects of a net type's products) and
+`loglik.R` (the hut-trial log-likelihoods of a fit's draws, for the fits and the stepping stones).
 `runpod/` holds a pod's start command (`pod_run.sh`) and the S3 access to the network volume (`s3.sh`).
 
 ## Not in the repository
 
-- Outputs: Stan data, fits, marginal likelihoods, results, figures and simulations (`HUT_OUT`).
+- Outputs: model data, fits, marginal likelihoods, results, figures and simulations (`HUT_OUT`).
 - Licensed or third-party data, read from the repository root's `data/` and `outputs/` (run from a checkout that
   holds the IR cube's data and outputs): the IR cube bioassay records and raster mask behind the nearby
   bioassays (`data/clean/`), the bioassay overdispersion estimates (`outputs/bioassay_rho_hierarchical.csv`), the
   DHS/MIS net survey (`data/raw/nets_by_ingredients_20240625.csv`) and the PMI durability-monitoring cohorts
-  (`data/raw/durability`). `HUT_OUT/stan_data/tables/nearby.csv` holds licensed records.
+  (`data/raw/durability`). `HUT_OUT/model_data/tables/nearby.csv` holds licensed records.
 - The trial reports and papers the extraction tables were read from.
 - RunPod credentials: `runpod/s3.sh` uses the AWS CLI profile `runpod` in `~/.aws`; the network volume is
   `RUNPOD_VOLUME`.

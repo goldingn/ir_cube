@@ -1,12 +1,12 @@
-# Stan data of the final fit (FIT) and of the five k-form comparison fits (KFORM_FITS), from the tables of
-# build_tables.R and build_nearby.R. Writes <HUT_OUT>/stan_data/<fit>.rds (fields: FIELDS.md).
-#   Rscript analysis/hut_model/data/build_stan_data.R   (from the repository root)
-# The k-form fits are mortality only: PBO arms carry no likelihood (temper_pbo 0) and the feeding and entering arrays
+# Model data of the final fit (FIT) and of the five k-form comparison fits (KFORM_FITS), from the tables of
+# build_tables.R and build_nearby.R. Writes <HUT_OUT>/model_data/<fit>.rds (fields: FIELDS.md).
+#   Rscript analysis/hut_model/data/build_model_data.R   (from the repository root)
+# The k-form fits are mortality only: PBO arms carry no likelihood (pbo_likelihood 0) and the feeding and entering arrays
 # are empty; their k form is k_form, and the prior mean of the spline's c_1 is log 0.1.
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/spline.R"))
 suppressMessages(library(tidyverse))
-TAB <- file.path(HUT_OUT, "stan_data", "tables")
+TAB <- file.path(HUT_OUT, "model_data", "tables")
 rd <- function(f) read_csv(file.path(TAB, f), show_col_types = FALSE)
 trials <- rd("trials.csv"); arms <- rd("arms.csv"); bio <- rd("bioassays.csv"); nb <- rd("nearby.csv")
 key <- rd("product_key.csv"); idx <- rd("product_index.csv")
@@ -109,9 +109,9 @@ no_beh <- list(NBK = 0L, NF = 0L, a_f = integer(0), blk_f = integer(0), n_f = in
 # of KFORM_FITS)
 fit_data <- function(k_form, final) {
   c(d, list(k_form = k_form, c1_mean = if (final) -0.99 + 1.02 * qnorm(0.1) else log(0.1),
-            temper_pbo = if (final) 1 else 0, temper = 1), if (final) beh else no_beh)
+            pbo_likelihood = if (final) 1 else 0), if (final) beh else no_beh)
 }
-save <- function(x, fit) { f <- file.path(out_dir("stan_data"), paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through
+save <- function(x, fit) { f <- file.path(out_dir("model_data"), paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through
 save(fit_data(1L, TRUE), FIT)
 for (k in seq_along(KFORM_FITS)) save(fit_data(k, FALSE), KFORM_FITS[[k]])
 cat("T", d$T, "S", d$S, "P", d$P, "L", d$L, "NB", d$NB, "NN", d$NN, "A", d$A, "| feeding", nrow(fe), "entering", nrow(de),

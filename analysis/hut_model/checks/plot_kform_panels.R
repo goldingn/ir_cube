@@ -35,7 +35,7 @@ labels <- c(spline = sprintf("Hazard model (%s)", pct(w(cols[["spline"]]))),
                             if (max(w_ch) < 0.001) "all <0.1%" else paste(sapply(w_ch, pct), collapse = ", ")))
 green_line <- "#3D5A3A"; green_pale <- "#B7CDB0"     # all rows in one muted green
 orange_line <- "#B0703A"; orange_pale <- "#E9CBAA"   # Nash et al.'s logistic, behind
-sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(cols[["spline"]], ".rds")))   # arm order and latents (identical in all k-form fits)
+sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(cols[["spline"]], ".rds")))   # arm order and latents (identical in all k-form fits)
 wts <- tb$weights; pidx <- tb$index
 k_grid <- seq(0.005, 1, by = 0.005); u_grid <- seq(0.005, 1, by = 0.005)
 

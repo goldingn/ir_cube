@@ -44,7 +44,7 @@ where $\beta_N > 0$ is the slope and $\alpha_N$ the bioassay mortality at which 
 
 ## Comparison
 
-We compared the five models by their marginal likelihoods for the hut mortality counts of the untreated, pyrethroid-only and dual-AI arms, given the bioassays, all fitted to the same data. PBO arms carry no likelihood in any of the five, because Churcher et al. (2024) give no PBO relationship to test; feeding and entering are left out. The marginal likelihoods were estimated by stepping-stone sampling (Xie et al. 2011) over 20 power posteriors, in which the likelihood of these hut arms was raised to the powers $(n/20)^3$, $n = 0, \ldots, 19$, each sampled with 4 chains of 600 draws after 500 warm-up iterations.
+We compared the five models by their marginal likelihoods for the hut mortality counts of the untreated, pyrethroid-only and dual-AI arms, given the bioassays, all fitted to the same data. PBO arms carry no likelihood in any of the five, because Churcher et al. (2024) give no PBO relationship to test; feeding and entering are left out. The marginal likelihoods were estimated by stepping-stone sampling (Xie et al. 2011) over 20 power posteriors, in which the likelihood of these hut arms was raised to the powers $(n/20)^3$, $n = 0, \ldots, 19$, each sampled with 4 chains of 600 draws after 1000 warm-up iterations, in greta as the main model.
 
 | Model | Log marginal likelihood | Monte Carlo SE | Difference from spline | Posterior probability |
 |---|---|---|---|---|
