@@ -1,0 +1,149 @@
+# Is each greta model the Stan model? The log density the samplers target (on the free state, with the log
+# Jacobians of the transforms) and its gradient, from Stan (rstan log_prob, grad_log_prob, adjust_transform = TRUE,
+# on the compiled joint_cond model) and from greta (model.R), at the 200 posterior points of stan_points.R and at
+# points off the posterior, for the model (weight 1) and tempered (the hut arms' likelihood to the power 0.3 and
+# 0.02 in both: Stan's temper_untr, temper_pyr, temper_dual, and temper_pbo for feedfin; greta's weight).
+# Both include every normalising constant except two known, parameter-free or separable differences:
+#   - Stan's nearby-bioassay term is the beta-binomial kernel (q-free constants dropped); greta's is the full
+#     beta-binomial, larger by sum(lchoose(N, X) + lgamma(phi_n) - lgamma(N + phi_n)), phi_n = (1 - rho_n) / rho_n;
+#   - Stan's prior-only parameters, which the greta model leaves out (model.R's header), add their own normalised
+#     prior (with Jacobian) at their values; greta has no such coordinates.
+# So greta - (Stan - prior-only terms + nearby constant) should be rounding, and so should the gradient on the
+# shared coordinates. 2 TensorFlow threads, < 3 GB.
+#   Rscript analysis/hut_model/greta_final/check_density.R [fit ...]   (from the repository root)
+# Writes outputs/check_density_<fit>.csv (one row per point and weight).
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "..", "..", "R", "greta_setup.R"))
+start_greta(threads = 2)
+suppressMessages(library(rstan))
+source(file.path(HUT, "greta_final", "model.R"))
+GF <- file.path(HUT_OUT, "greta_final")
+fits <- read.csv(file.path(GF, "data", "fits.csv"))
+which_fits <- if (length(commandArgs(TRUE))) commandArgs(TRUE) else fits$fit
+sm <- readRDS(file.path(SV_OUT, "jobs/box_kform_fin/joint_cond.rds"))
+tf <- tensorflow::tf
+`%as%` <- tensorflow::`%as%`
+
+# greta variable -> Stan parameter and elements (NULL: all), and the free-scale transform
+stan_of <- list(lr_east = list("lr_main", 3), lr_funestus = list("lr_main", 4), lr_feed = list("lr_main", 1),
+                lr_enter = list("lr_main", 2), logit_rho_h = list("rho_h", NULL),
+                logit_rho_fed = list("rho_fed", NULL))
+log_scale <- c("sigma_a", "sigma_g", "sigma_d", "sigma_c", "V_0", "V_x", "T_half", "eta_chl", "sigma_nu", "tau_s", "dz_s",
+               "eta0", "eta1", "ell_B", "chf_a", "chf_b", "sigma_f", "sigma_0f", "sigma_eps0f", "lam_fed", "lam_fed_c",
+               "zeta_fc", "sigma_c0", "sigma_cs", "sigma_ct", "lam_det", "lam_det_c", "zeta_dc", "isp_det")
+logit_scale <- c("s_0", "s_x", "phi", "logit_rho_h", "logit_rho_fed")
+# Stan's prior-only parameters (left out of the greta models): their log prior on Stan's unconstrained scale
+prior_only <- list(
+  z_e = function(x) dnorm(x, log = TRUE), z_a = function(x) dnorm(x, log = TRUE), z_b = function(x) dnorm(x, log = TRUE),
+  sigma_xi = function(x) dnorm(x, 0, 1, log = TRUE) + log(2) + log(x),
+  rho_f = function(x) dnorm(qlogis(x), qlogis(0.15), 1, log = TRUE),
+  eta0 = function(x) dnorm(x, 0, 1.5, log = TRUE) + log(2) + log(x),
+  eta1 = function(x) dnorm(x, 0, 1.5, log = TRUE) + log(2) + log(x),
+  eta_chl = function(x) dnorm(x, 0, 1.5, log = TRUE) + log(2) + log(x),
+  phi = function(x) log(x) + log1p(-x), delta_E = function(x) dnorm(x, 0, 0.5, log = TRUE),
+  ell_B = function(x) dlnorm(x, 0, 0.5, log = TRUE) + log(x), lr_main = function(x) dnorm(x, 0, 0.5, log = TRUE))
+
+check_fit <- function(fit_name) {
+  form <- fits$k_form[fits$fit == fit_name]
+  d_stan <- readRDS(file.path(GF, "data", paste0("stan_", fit_name, ".rds")))
+  d <- readRDS(file.path(GF, "data", paste0(fit_name, ".rds")))
+  points <- readRDS(file.path(GF, "outputs", paste0("stan_points_", fit_name, ".rds")))
+  points <- lapply(points, function(p) p[seq_len(match("rho_exit", names(p)))])   # the parameters block
+  # off the posterior: rho_h near and below the binomial switch, and large and small exposures
+  p0 <- points[[1]]
+  off <- list("rho_h_1e-7" = modifyList(p0, list(rho_h = 1e-7)), "rho_h_5e-9" = modifyList(p0, list(rho_h = 5e-9)),
+              "rho_h_0.9" = modifyList(p0, list(rho_h = 0.9)),
+              exposure_high = modifyList(p0, list(V_x = 9, z_rx_raw = rep(2, d$S))),
+              exposure_low = modifyList(p0, list(V_x = 9, z_rx_raw = rep(-4, d$S))))
+  points <- c(setNames(points, paste0("draw_", seq_along(points))), off)
+
+  # Stan's unconstrained layout: parameters in declaration order, each column-major
+  sizes <- vapply(p0, length, 1L)
+  ends <- cumsum(sizes)
+  stan_index <- function(name, elements = NULL) {
+    i <- (ends[[name]] - sizes[[name]] + 1):ends[[name]]
+    if (is.null(elements)) i else i[elements]
+  }
+  nearby_constant <- with(d_stan, {
+    phi_n <- (1 - rho_n) / rho_n
+    sum(lchoose(N_n, X_n) + lgamma(phi_n) - lgamma(N_n + phi_n))
+  })
+
+  out <- list()
+  for (weight in c(1, 0.3, 0.02)) {
+    built <- build_hut_model(d, form, weight = weight)
+    dag <- built$model$dag
+    free_blocks <- dag$example_parameters(free = TRUE)
+    block_size <- vapply(free_blocks, length, 1L)
+    block_end <- cumsum(block_size)
+    vars <- built$variables
+    map <- lapply(names(vars), function(name) {
+      b <- match(dag$tf_name(greta:::get_node(vars[[name]])), names(free_blocks))
+      s <- stan_of[[name]] %||% list(name, NULL)
+      if (name == "z_a") s <- list("z_a", which(d$free_a == 1))
+      if (name == "z_b") s <- list("z_b", which(d$free_b == 1))
+      list(name = name, greta = (block_end[b] - block_size[b] + 1):block_end[b], stan_name = s[[1]],
+           stan = stan_index(s[[1]], s[[2]]), elements = s[[2]])
+    })
+    stopifnot(sum(block_size) == sum(lengths(lapply(map, `[[`, "greta"))))
+    shared_stan <- unlist(lapply(map, `[[`, "stan"))
+    greta_order <- unlist(lapply(map, `[[`, "greta"))
+    unmapped <- setdiff(seq_len(sum(sizes)), shared_stan)
+    unmapped_names <- unique(rep(names(sizes), sizes)[unmapped])
+    stopifnot(all(unmapped_names %in% names(prior_only)))
+    greta_free <- function(p) {
+      state <- numeric(sum(block_size))
+      for (m in map) {
+        x <- as.vector(p[[m$stan_name]])
+        if (!is.null(m$elements)) x <- x[m$elements]
+        if (m$name %in% log_scale) x <- log(x)
+        if (m$name %in% logit_scale) x <- qlogis(x)
+        state[m$greta] <- x
+      }
+      state
+    }
+    prior_only_lp <- function(p) {
+      in_unmapped <- rep(names(sizes), sizes)
+      sum(vapply(unmapped_names, function(n) {
+        idx <- unmapped[in_unmapped[unmapped] == n] - (ends[[n]] - sizes[[n]])
+        sum(prior_only[[n]](as.vector(p[[n]])[idx]))
+      }, 1))
+    }
+    # Stan: tempered data, an empty fit for log_prob
+    ds <- d_stan
+    for (v in c("temper_untr", "temper_pyr", "temper_dual", if (d_stan$temper_pbo > 0) "temper_pbo")) ds[[v]] <- weight
+    sf <- sampling(sm, data = ds, chains = 0)
+    stan <- lapply(points, function(p) {
+      u <- unconstrain_pars(sf, p)
+      list(lp = log_prob(sf, u, adjust_transform = TRUE),
+           grad = as.numeric(grad_log_prob(sf, u, adjust_transform = TRUE)), u = u)
+    })
+    # greta, all points as one batch
+    state <- do.call(rbind, lapply(points, greta_free))
+    for (i in seq_along(points)) stopifnot(isTRUE(all.equal(state[i, greta_order], stan[[i]]$u[shared_stan])))
+    x <- tf$Variable(state, dtype = tf$float64)
+    with(tf$GradientTape() %as% tape, {
+      lp <- dag$tf_log_prob_function(x)$adjusted
+    })
+    greta_lp <- as.numeric(lp)
+    greta_grad <- as.matrix(tape$gradient(lp, x))
+    out[[length(out) + 1]] <- do.call(rbind, lapply(seq_along(points), function(i) {
+      expected <- stan[[i]]$lp - prior_only_lp(points[[i]]) + nearby_constant
+      data.frame(fit = fit_name, weight = weight, point = names(points)[i], stan_lp = stan[[i]]$lp,
+                 prior_only = prior_only_lp(points[[i]]), greta_lp = greta_lp[i], diff = greta_lp[i] - expected,
+                 max_abs_grad_diff = max(abs(greta_grad[i, greta_order] - stan[[i]]$grad[shared_stan])),
+                 max_abs_grad = max(abs(stan[[i]]$grad[shared_stan])))
+    }))
+  }
+  out <- do.call(rbind, out)
+  write.csv(out, file.path(GF, "outputs", paste0("check_density_", fit_name, ".csv")), row.names = FALSE)
+  draws <- grepl("^draw_", out$point)
+  for (w in unique(out$weight)) {
+    s <- out[draws & out$weight == w, ]
+    cat(sprintf("%s, weight %g: %d posterior points, log density difference %.2g to %.2g, largest gradient difference %.2g (largest gradient %.3g)\n",
+                fit_name, w, nrow(s), min(s$diff), max(s$diff), max(s$max_abs_grad_diff), max(s$max_abs_grad)))
+  }
+  options(width = 160)
+  print(out[!draws, c("weight", "point", "stan_lp", "greta_lp", "diff", "max_abs_grad_diff", "max_abs_grad")], digits = 10)
+}
+for (fit_name in which_fits) check_fit(fit_name)
