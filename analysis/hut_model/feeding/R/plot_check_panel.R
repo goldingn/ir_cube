@@ -79,14 +79,18 @@ for (ft in fits) {
          width = 15, height = 4.2, dpi = 200, bg = "white")
   gt <- gt %>% filter(!primary)
   rows <- gt %>% distinct(var, row) %>% mutate(var = factor(var, c("All", names(vlab)))) %>% arrange(var, row) %>% pull(row) %>% unique()
+  # exploratory cells failing the calibrated 0.05: orange at that threshold deepening to red at the familywise
+  # threshold of the primary tests (log scale), shown for scale only
+  hot <- colorRampPalette(c("#E8952F", "#C03A2B"))(101)
   gt <- gt %>% mutate(row = factor(row, rev(rows)),
-                      fillc = case_when(cls == "adj" ~ "#C03A2B", cls == "c05" ~ "#E8952F",
+                      heat = pmin(pmax((log(p) - log(thr05)) / (log(thr_adj) - log(thr05)), 0), 1),
+                      fillc = case_when(cls != "pass" ~ hot[round(100 * heat) + 1],
                                         TRUE ~ colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101)[round(100 * shade) + 1]))
   g <- ggplot(gt, aes(outcome, row)) + geom_tile(aes(fill = fillc), colour = "white", linewidth = 0.6) + scale_fill_identity() +
     geom_text(aes(label = if_else(p < 0.01, formatC(p, format = "e", digits = 0), sprintf("%.2f", p)),
                   colour = if_else(cls != "pass" | shade > 0.6, "white", "grey25")), size = 2.6) + scale_colour_identity() +
     facet_wrap(~ family, nrow = 1, drop = FALSE) + scale_x_discrete(position = "top", drop = FALSE) +
-    labs(x = NULL, y = NULL, title = sprintf("%s, exploratory tests: KS p. Orange: fails calibrated 0.05 (no familywise claim); blue deepens towards 0.05; blank: primary test or < 3 sites",
+    labs(x = NULL, y = NULL, title = sprintf("%s, exploratory tests: KS p. Orange to red: fails calibrated 0.05, red at the primary familywise threshold (no familywise claim here); blue deepens towards 0.05; blank: primary test or < 3 sites",
                                              str_remove(ft, "f3a_splPDENL_v7_"))) +
     theme_minimal(base_size = 9) + theme(panel.grid = element_blank(), strip.text = element_text(size = 10, face = "bold"),
                                          axis.text.x = element_text(size = 8), panel.spacing.x = unit(1.2, "lines"))
