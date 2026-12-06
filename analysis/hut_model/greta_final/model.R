@@ -352,9 +352,15 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
       v$chf_al2 <- normal(0, 10)
       ca <- v$chf_a; cb <- v$chf_b; al1 <- v$chf_al1; al2 <- v$chf_al2
     }
-    Pk <- 1 / (1 + (ka / cb)^(-ca))
-    HP <- -log1p(-Pk)
-    HD <- -log1p(-ilogit(al1 + al2 * Pk))
+    # P(k) = 1 / (1 + (k / b)^-a) = inv_logit(a (log k - log b)); the hazards -log(1 - P) = log1p(exp(a (log k - log b)))
+    # and -log(1 - inv_logit(alpha_1 + alpha_2 P)) = log1p(exp(alpha_1 + alpha_2 P)) as softplus (greta's log1pe()):
+    # Stan's form (-log1m of a probability) overflows to Inf when the probability rounds to 1 (alpha_1 + alpha_2 P
+    # above about 37, reached under Churcher's N(0, 10^2) priors at small stepping-stone weights), and then
+    # min(HP, HD) below is NaN; elsewhere the two agree to rounding
+    log_odds_P <- ca * (log(ka) - log(cb))
+    Pk <- ilogit(log_odds_P)
+    HP <- log1pe(log_odds_P)
+    HD <- log1pe(al1 + al2 * Pk)
     HPD <- (HP + HD - abs(HP - HD)) / 2                          # min(HP, HD)
     # dual-AI: min(HP, HD) decays as the pyrethroid, the rest as chlorfenapyr
     net <- t1 * HP * d_pyr + t3 * (HPD * d_pyr + (HD - HPD) * half(3))

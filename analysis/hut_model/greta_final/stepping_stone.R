@@ -34,6 +34,8 @@ for (k in seq_len(K)) {
     hut_loglik(d, x[, seq_len(d$A), drop = FALSE], x[, d$A + seq_len(d$A), drop = FALSE], x[, 2 * d$A + 1])
   })
   ll <- as.vector(ll_chains)
+  saveRDS(ll_chains, sprintf("ll_step%02d.rds", k))
+  if (anyNA(ll)) saveRDS(hut, sprintf("hut_step%02d_with_NA.rds", k))   # to trace a non-finite log-likelihood
   ess <- posterior::ess_bulk(ll_chains)
   lw <- (powers[k + 1] - t_k) * ll
   m <- max(lw); w <- exp(lw - m)
