@@ -2,7 +2,7 @@
 # no-net branch has dn0 NA). Writes to <HUT_OUT>/sim/:
 #   runs/<run>.rds           one row per branch: the design row, cases, timing
 #   burn_ins/<burn_in>.rds   the burn-in's prevalence and timing
-#   state/<burn_in>.rds      the burn-in's saved state, deleted once every branch is done (MINT_STATE_DIR if set,
+#   state/<burn_in>.rds      the burn-in's saved state, deleted once every branch is done (SIM_STATE_DIR if set,
 #                            e.g. a pod's local disk)
 # Finished branches are skipped, and the burn-in is not rerun while its state file exists, so a killed job resumes
 # where it stopped.
@@ -14,7 +14,7 @@ design <- read.csv(file.path(sim_dir, "design.csv"))
 group <- design[design$burn_in == burn_in, ]
 stopifnot(nrow(group) > 0, length(unique(group$log_eir)) == 1)
 
-state_dir <- Sys.getenv("MINT_STATE_DIR", file.path(sim_dir, "state"))
+state_dir <- Sys.getenv("SIM_STATE_DIR", file.path(sim_dir, "state"))
 for (d in c(file.path(sim_dir, c("runs", "burn_ins")), state_dir)) {
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }

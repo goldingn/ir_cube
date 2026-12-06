@@ -9,7 +9,7 @@
 # retries failures; finished branches are skipped), then fails if any of its runs is missing.
 set -u
 JOB=$(pwd); export JOB
-export HUT_DIR=/workspace/sim/code/hut_model HUT_OUT=/workspace/sim/out MINT_STATE_DIR=/root/state
+export HUT_DIR=/workspace/sim/code/hut_model HUT_OUT=/workspace/sim/out SIM_STATE_DIR=/root/state
 mkdir -p /root/lib /root/state logs
 tar xzf /workspace/sim/lib.tar.gz -C /root/lib || exit 1
 export R_LIBS=/root/lib
