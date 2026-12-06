@@ -1,12 +1,17 @@
-# The simulations on RunPod CPU pods (32 vCPU, image ghcr.io/goldingn/ir_cube-runpod:latest, network volume
-# ir-cube-greta at /workspace), one job per pod; 3 pods ran the 320 burn-ins in about 3 hours. Staged on the volume by
-# hand: this repository's analysis/hut_model folder as /workspace/sim/code/hut_model; the design (design.R) as
-# /workspace/sim/out/sim/design.csv; the R library tarball /workspace/sim/lib.tar.gz (malariasimulation 3.0.1 and its
-# dependencies, the Linux box's installed builds, R 4.6.1, Ubuntu noble); and each job's folder
-# /workspace/sim/jobs/<name>/ with this file and its queue.txt (queues/pod_<n>.txt: the burn-ins each pod ran). The
-# pod's start command is pod_run.sh <name>; fetch.sh copies the results back.
-# This job runs the burn-ins in queue.txt, WORKERS at a time (Rscript run_burn_in.R <burn_in>); two passes (the second
-# retries failures; finished branches are skipped), then fails if any of its runs is missing.
+# The simulations on RunPod CPU pods (32 vCPU, image ghcr.io/goldingn/ir_cube-runpod:latest, network volume at
+# /workspace): pod POD of N_PODS runs the burn-ins whose position in the design (design.csv, in its order) is POD
+# modulo N_PODS, WORKERS at a time (Rscript run_burn_in.R <burn_in>); two passes (the second retries failures; finished
+# branches are skipped), then it fails if any of its runs is missing. Each burn-in has its own seeds, so the results do
+# not depend on how the burn-ins are split between pods. Staged on the volume:
+#   /workspace/sim/code/hut_model   this repository's analysis/hut_model folder
+#   /workspace/sim/out/sim/design.csv   the design (design.R)
+#   /workspace/sim/lib.tar.gz   an R library for the pod's R (4.6.1, Ubuntu noble) holding malariasimulation 3.0.1 at
+#       commit d315a6c85e7a1805a63cde38b4b2f626ac923b2d and its dependencies, built with
+#       remotes::install_github("mrc-ide/malariasimulation@d315a6c85e7a1805a63cde38b4b2f626ac923b2d", lib = <folder>)
+#       and packed with tar czf from inside <folder>
+#   /workspace/sim/jobs/<name>/job.sh   this file, one folder per pod
+# Pod start command: POD=<p> N_PODS=<n> bash /workspace/sim/code/hut_model/runpod/pod_run.sh /workspace/sim/jobs/<name>
+# (3 pods ran the 320 burn-ins in about 3 hours). simulation/runpod/fetch.sh copies the results back.
 set -u
 JOB=$(pwd); export JOB
 export HUT_DIR=/workspace/sim/code/hut_model HUT_OUT=/workspace/sim/out SIM_STATE_DIR=/root/state
@@ -16,6 +21,9 @@ export R_LIBS=/root/lib
 Rscript -e 'v <- as.character(packageVersion("malariasimulation")); s <- packageDescription("malariasimulation")$RemoteSha;
   cat("malariasimulation", v, s, "from", find.package("malariasimulation"), "; R", R.version.string, "\n");
   stopifnot(v == "3.0.1", s == "d315a6c85e7a1805a63cde38b4b2f626ac923b2d")' || exit 1
+Rscript -e 'b <- unique(read.csv(file.path(Sys.getenv("HUT_OUT"), "sim/design.csv"))$burn_in);
+  writeLines(b[seq_along(b) %% as.integer(Sys.getenv("N_PODS")) == as.integer(Sys.getenv("POD")) %% as.integer(Sys.getenv("N_PODS"))],
+             file.path(Sys.getenv("JOB"), "queue.txt"))' || exit 1
 WORKERS=${WORKERS:-${RUNPOD_CPU_COUNT:-$(nproc)}}   # nproc is 1 in the pod container
 for pass in 1 2; do
   echo "$(date -u '+%F %T UTC') pass $pass, $WORKERS workers, $(wc -l < "$JOB/queue.txt") burn-ins"
