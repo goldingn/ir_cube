@@ -5,13 +5,14 @@
 # c_spl = c1 + tau cumsum(dz); product effects nu_p = sigma_nu z_p). Posteriors from the fit's summary (nu_p from its
 # draws). Left out: standardised random effects (z), and parameters the model does not use in this configuration (they
 # keep their prior): eta0, eta1 (other k forms), sigma_xi (no dual-AI arm effects), rho_f (Dirichlet-multinomial
-# mortality). For reg_res 3 fits (resistance scaling by outcome, region and species).
+# mortality). For reg_res 3 fits (resistance scaling by outcome, region and species), with or without the
+# interactions (lr_int), the East PBO share free or as a deviation (phi_dev); priors of T_half and sigma_g from the data.
 #   Rscript analysis/hut_model/feeding/R/plot_prior_post.R <fit>   writes FEED_OUT/figures/prior_post_<group>_<fit>.png
 suppressMessages(library(tidyverse))
-source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "share_v1", "fit_data.R"))
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "share_v1", "fit_data.R")); source(file.path(HUT, "feeding/R/beh_defaults.R"))
 fit <- commandArgs(TRUE)[1]; tag <- str_remove(fit, "f3a_splPDENL_v7_")
 F <- readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds"))); s <- F$summary; D <- F$draws
-sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds"))); stopifnot(sd$reg_res == 3, sd$pyr_form == 5, sd$fed_pow == 3, sd$det_pow == 2)
+sd <- beh_defaults(readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))); stopifnot(sd$reg_res == 3, sd$pyr_form == 5, sd$fed_pow == 3, sd$det_pow == 2)
 set.seed(1); N <- 40000
 hn <- function(sc) abs(rnorm(N, 0, sc)); lgn <- function(m, s) plogis(rnorm(N, m, s)); ln <- function(m, s) rlnorm(N, m, s)
 V0 <- rexp(N, 0.5); s0 <- rbeta(N, 0.5, 0.5); Vx <- rexp(N, 0.5); sx <- rbeta(N, 0.5, 0.5)
@@ -25,7 +26,7 @@ add <- function(group, label, row, prior, post = NULL) P[[length(P) + 1]] <<- li
 for (r in seq_len(sd$R)) add("Bioassay model", sprintf("mu[%d] (region level)", r), sprintf("mu[%d]", r), rnorm(N, 0, 2))
 for (r in seq_len(sd$R)) add("Bioassay model", sprintf("beta[%d] (region trend)", r), sprintf("beta[%d]", r), rnorm(N, 0, 2))
 for (i in setdiff(seq_len(sd$I), sd$ref_i)) add("Bioassay model", sprintf("m, %s vs deltamethrin", pyr[i]), sprintf("m[%d]", i), rnorm(N, 0, 1))
-for (v in c("sigma_a", "sigma_g", "sigma_d", "sigma_c")) add("Bioassay model", v, v, hn(1))
+for (v in c("sigma_a", "sigma_g", "sigma_d", "sigma_c")) add("Bioassay model", v, v, hn(if (v == "sigma_g") sd$sg_sd else 1))
 add("Mortality baseline and error", "alpha (log background hazard)", "alpha", rnorm(N, -2.8, 1.5))
 add("Mortality baseline and error", "sigma_0 (site)", "sigma_0", sqrt(V0 * s0)); add("Mortality baseline and error", "sigma_eps0 (trial)", "sigma_eps0", sqrt(V0 * (1 - s0)))
 add("Mortality baseline and error", "rho_h (beta-binomial ICC)", "rho_h", lgn(qlogis(0.15), 1))
@@ -37,12 +38,15 @@ add("Exposure and products", "mu_x (early era)", "mu_x[1]", rnorm(N)); add("Expo
 signu <- hn(0.5)
 for (q in seq_len(sd$NP)) add("Exposure and products", sprintf("nu: %s", str_trunc(prod$product[q], 40)), NA, signu * rnorm(N), as.vector(D$sigma_nu) * D$z_nu[, q])
 for (j in seq_len(sd$NBS)) add("Pyrethroid curve and decay", sprintf("c_spl[%d] (log hazard, spline)", j), sprintf("c_spl[%d]", j), csp[, j])
-for (t in 1:3) add("Pyrethroid curve and decay", sprintf("T_half, %s (years)", c("pyrethroid", "PBO", "chlorfenapyr")[t]), sprintf("T_half[%d]", t), ln(log(2), 1))
+for (t in 1:3) add("Pyrethroid curve and decay", sprintf("T_half, %s (years)", c("pyrethroid", "PBO", "chlorfenapyr")[t]), sprintf("T_half[%d]", t), ln(log(2), sd$T_half_sd[t]))
 add("Net types", "eta_chl (chlorfenapyr hazard)", "eta_chl", hn(1.5)); add("Net types", "ell_B (PBO net pyrethroid level)", "ell_B", ln(0, 0.5))
-add("Net types", "phi (PBO share, West and Central)", "phi", runif(N)); add("Net types", "phi_E (PBO share, East)", "phi_E[1]", runif(N))
+phi_pr <- runif(N); dE <- rnorm(N, 0, 0.5)
+add("Net types", if (sd$phi_dev) "phi (PBO share, shared)" else "phi (PBO share, West and Central)", "phi", phi_pr)
+if (sd$phi_dev) add("Net types", "delta_E (East deviation, logit PBO share)", "delta_E[1]", dE)
+add("Net types", "phi_E (PBO share, East)", "phi_E[1]", if (sd$phi_dev) plogis(qlogis(phi_pr) + dE) else runif(N))
 for (j in 1:4) add("Resistance scaling", sprintf("lr_main: %s", c("feeding", "entering", "East", "An. funestus")[j]), sprintf("lr_main[%d]", j), rnorm(N, 0, 0.5))
-add("Resistance scaling", "tau_lr (interaction SD)", "tau_lr[1]", hn(0.5))
-for (j in 1:5) add("Resistance scaling", sprintf("z_lr: %s", c("feeding x East", "entering x East", "feeding x funestus", "entering x funestus", "East x funestus")[j]), sprintf("z_lr[%d]", j), rnorm(N))
+if (sd$lr_int) add("Resistance scaling", "tau_lr (interaction SD)", "tau_lr[1]", hn(0.5))
+if (sd$lr_int) for (j in 1:5) add("Resistance scaling", sprintf("z_lr: %s", c("feeding x East", "entering x East", "feeding x funestus", "entering x funestus", "East x funestus")[j]), sprintf("z_lr[%d]", j), rnorm(N))
 add("Feeding", "lam_fed (pyrethroid)", "lam_fed[1]", ln(0, 1)); add("Feeding", "lam_fed_c (chlorfenapyr)", "lam_fed_c[1]", ln(0, 1))
 add("Feeding", "zeta_fc, pyrethroid power", "zeta_fc[1]", ln(0, 0.5)); add("Feeding", "zeta_fc, chlorfenapyr power", "zeta_fc[2]", ln(0, 0.5))
 for (h in seq_len(sd$NH)) add("Feeding", sprintf("alpha_f[%d] (log baseline, hut design)", h), sprintf("alpha_f[%d]", h), rnorm(N, log(0.7), 1))
