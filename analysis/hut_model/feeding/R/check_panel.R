@@ -25,7 +25,7 @@
 # the posterior predictive, PITs of a dataset simulated from one draw all lean the same way).
 # Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
 # the 5% quantile of the smallest null p-value over all tests of the panel.
-#   Rscript analysis/hut_model/feeding/R/check_panel.R <fit> [R] [RN] [M]   writes FEED_OUT/results/check_panel_<fit>.csv, _units.csv
+#   Rscript analysis/hut_model/feeding/R/check_panel.R <fit> [R] [RN] [M]   writes FEED_OUT/results/check_panel_<fit>.csv, .rds (site PITs), _units.csv
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "share_v1", "fit_data.R")); source(file.path(HUT, "feeding/R/model_sim.R"))
@@ -150,6 +150,7 @@ tests <- tests %>% mutate(fail = factor(case_when(p < thr_adj ~ "Fails (adjusted
                           mean_z = vapply(pit, \(u) mean(qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))), numeric(1)), fit = fit)
 pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
 write_csv(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), file.path(FEED_OUT, "results", paste0("check_panel_", fit, ".csv")))
+saveRDS(tests %>% mutate(site = map(site, levels), thr_adj = thr_adj) %>% select(-idx), file.path(FEED_OUT, "results", paste0("check_panel_", fit, ".rds")))   # with each test's site PITs
 write_csv(U %>% select(family, outcome, a1, a2, tp, type, region, hut, era, species, source, pyrethroid, age, reported, kband) %>%
             mutate(arm1 = arms$arm_id[a1], arm2 = arms$arm_id[a2], trial = arms$trial[a1], y = y_obs, pit = pit_obs, fit = fit),
           file.path(FEED_OUT, "results", paste0("check_panel_units_", fit, ".csv")))
