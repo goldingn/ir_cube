@@ -454,7 +454,9 @@ hut_loglik <- function(d, L72, lf, rho_h) {
   rho_c <- 1 / (1 + (1 - rho) / rho * m72)
   both <- rep_arm(d$has24 == 1 & d$has72 == 1)
   only24 <- rep_arm(d$has24 == 1 & d$has72 == 0)
-  ll <- ifelse(only24, bb_lpmf_r(x24, n, 1 - f * m72, rho), bb_lpmf_r(x72, n, exp(-L72), rho))
-  ll <- ll + ifelse(both, bb_lpmf_r(n - x24, n - x72, f, rho_c), 0)
+  # (each ifelse() evaluates every arm in both branches; the unused branch's NaNs, at arms without those counts,
+  # are dropped)
+  ll <- suppressWarnings(ifelse(only24, bb_lpmf_r(x24, n, 1 - f * m72, rho), bb_lpmf_r(x72, n, exp(-L72), rho)))
+  ll <- ll + suppressWarnings(ifelse(both, bb_lpmf_r(n - x24, n - x72, f, rho_c), 0))
   rowSums(ll)
 }
