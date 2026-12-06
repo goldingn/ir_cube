@@ -7,7 +7,8 @@
   chlorfenapyr terms in feeding (zeta_fc) and entering (zeta_dc), det_pow 2 / fed_pow 3) WITHOUT the dual-AI arm
   exposure effect xi (K = 0). 20 min on the box, 0 divergences. Nick: feedpow4 family "the one to beat" (plausible,
   interpretable log-linear scaling of behaviour on killing hazards).
-- Running: feedsp (reg_res 3, joint_cond.stan; build_sp.R, check_sp.R passes): log psi by outcome + East + An. funestus
+- DONE 6 Dec 19:05: FINAL fit feedfin (build_fin.R, check_fin.R): feedsp + East region for dual_w14/16, additive resistance scaling (lr_int 0), logit phi_E = logit phi + delta_E ~ N(0, 0.5^2), all half-lives ~ lognormal(log 3, 1.5^2), sigma_g ~ N+(0, 2^2). 0 divergences; all 51 primary checks pass (none at calibrated 0.05). NEXT: plan steps 3-5 below.
+- Earlier: feedsp (reg_res 3, joint_cond.stan; build_sp.R, check_sp.R passes): log psi by outcome + East + An. funestus
   group (fun_t, 9 trials; unknown/mixed = gambiae), two-way interactions as ridge random effects (shared tau_lr).
   Reason: at funestus sites pyrethroid-only nets kill less than predicted vs control (mean z -0.64), PBO less so
   (-0.19), dual-AI as predicted; ratios over pyrethroid-only high (+0.45); k shifts cannot reach it (funestus_kstar).
