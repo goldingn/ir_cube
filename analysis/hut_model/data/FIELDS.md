@@ -68,6 +68,7 @@ or entering observation of the final fit: quantity `feeding` or `deterrence`, ar
   -2.297; k-form fits log 0.1; read only by the spline form)
 - `chf_v[4]` Churcher et al.'s medians: a, b (pyrethroid-only log-logistic), alpha_1, alpha_2 (dual-AI)
 - `temper_pbo` 1: PBO arms in the likelihood (final); 0: PBO arms carry no likelihood (k-form fits)
+- `temper`: power on every hut-trial log-likelihood; 1 in fits, set per rung by the stepping stones
 
 ## Feeding and entering (final fit; empty in the k-form fits)
 - `NBK` number of experiment blocks

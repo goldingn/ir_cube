@@ -109,7 +109,7 @@ no_beh <- list(NBK = 0L, NF = 0L, a_f = integer(0), blk_f = integer(0), n_f = in
 # k_form: 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted (the order of KFORM_FITS)
 fit_data <- function(k_form, final) {
   c(d, list(k_form = k_form, c1_mean = if (final) -0.99 + 1.02 * qnorm(0.1) else log(0.1),
-            temper_pbo = if (final) 1 else 0), if (final) beh else no_beh)
+            temper_pbo = if (final) 1 else 0, temper = 1), if (final) beh else no_beh)
 }
 save <- function(x, fit) { f <- file.path(out_dir("stan_data"), paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through
 save(fit_data(1L, TRUE), FIT)
