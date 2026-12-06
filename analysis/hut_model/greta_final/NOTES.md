@@ -78,7 +78,11 @@ prior-only in the mortality-only models, as in Stan.
 Numerically equivalent forms: k = inv_logit(−u) for Stan's 1 − inv_logit(u); min(HP, HD) as (HP + HD − |HP − HD|) / 2;
 the cubic B-spline basis by Cox-de Boor in TensorFlow (`tf_bspline3()`, a greta operation, with Stan's clamp of k); x^g
 with 0 at x = 0 (Stan's `powz`) as exp(g log x) with log x from its factors, and log x replaced by −1e4 where the data
-indicator `positive` is 0 (the power underflows to 0); see the rejections below.
+indicator `positive` is 0 (the power underflows to 0); see the rejections below. Churcher et al.'s curves as hazards
+with softplus, HP = log(1 + exp(a (log k − log b))) for Stan's −log(1 − P(k)) and HD = log(1 + exp(alpha_1 + alpha_2
+P(k))) for −log(1 − dual-AI mortality): the same values, but Stan's form overflowed to Inf (and min(HP, HD) to NaN)
+at the Churcher priors' extremes, which the stepping stones' smallest weights reach (the first Churcher refitted
+stepping-stone run failed at its second rung; rerun).
 
 feedfin's sampler parameterisation goes further than Stan's (the tuning below; exact, the same posterior): the
 feeding and entering site and trial SD pairs are sampled as V and s with single-trial sites rotated, as background and
