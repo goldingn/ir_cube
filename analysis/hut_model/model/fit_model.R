@@ -1,5 +1,5 @@
 # Fit the hut model and collect what is saved of the fit: 4 chains in parallel, 1000 warm-up + 2000 draws, seed 2026,
-# adapt_delta 0.8, max treedepth 12. Used by fit.R (on the box) and runpod/pod_fit.R (on a pod).
+# adapt_delta 0.8, max treedepth 12. Used by fit.R.
 #   fit <- fit_hut_model(mod, d, name)   mod the compiled model, d its Stan data; saveRDS(fit, ...)
 # The saved fit: draws (rstan::extract of the parameters, the bioassay mortality k and site trajectories, the random
 # effects, the 72 h hazard L72 and logit 24 h share lf of every arm, the log-likelihoods, and, with feeding and entry
@@ -19,7 +19,7 @@ fit_hut_model <- function(mod, d, name) {
             "lam_det", "lam_det_c", "zeta_dc", "mu_c0", "sigma_c0", "sigma_cs", "sigma_ct", "isp_det")
   other <- c("k", "lev_s", "slope_s", "z_c", "z_r0", "z_rx", "z_eps0", "z_epsx", "z_f", "L72", "lf",
              "ll_pyr", "ll_pbo", "ll_dual", "ll_untr",
-             if (d$NF > 0 || d$ND > 0) c("Hn", "Hc", "Hf", "Hd"), "z_r0f", "z_eps0f", "z_c0", "lc_d", "z_cs", "z_ct",
+             if (d$NF > 0 || d$ND > 0) c("Hn", "Hc", "Hf", "Hd"), "z_r0f", "z_eps0f", "z_c0", "z_cs", "z_ct",
              "ll_fed_i", "ll_det_i")
   present <- fit@model_pars[sapply(fit@par_dims, prod) > 0]   # parameters this k form and these data have
   main <- intersect(main, present); other <- intersect(other, present)
@@ -33,8 +33,6 @@ fit_hut_model <- function(mod, d, name) {
                      max_rhat = max(summ[, "Rhat"], na.rm = TRUE), min_ess = min(summ[, "n_eff"], na.rm = TRUE),
                      worst = rownames(summ)[which.min(summ[, "n_eff"])])
   draws <- rstan::extract(fit, pars = c(main, other))
-  # log psi of the An. gambiae complex: kill East, feed West and Central, feed East, enter West and Central, enter East
-  if (!is.null(draws$lrc)) draws$log_rho_or <- draws$lrc[, c(3, 5, 7, 9, 11)]
   print(diag)
   print(round(summ[grepl(paste0("^(", paste(main, collapse = "|"), ")(\\[|$)"), rownames(summ)),
                    c("mean", "2.5%", "97.5%", "n_eff", "Rhat")], 3))

@@ -1,71 +1,64 @@
-# Panels of the k-form comparison with the Nash et al. (2021) logistic added: hut mortality of unused dual-AI and
-# pyrethroid-only nets under the k forms, from the mortality-only k-form fits (KFORM_FITS). Columns: spline, linear, and
-# Churcher et al. refitted, with their published curves (at their medians, the fixed model) dashed in that column, and
-# behind them, in orange, the Nash et al. logistic fit (k_form 5: Churcher et al.'s model with Nash et al.'s logistic
-# pyrethroid-only curve), with its stepping-stone log marginal likelihood in the column title. Posterior model
-# probabilities (w) in the column titles are over the four models without the Nash et al. logistic (equal prior
-# weights; ml/<fit>.csv), as in the figure without it; the Churcher column is labelled with both. Rows,
+# Panels of the k-form comparison: hut mortality of unused dual-AI and pyrethroid-only nets under the k forms, from the
+# mortality-only k-form fits (KFORM_FITS). Columns: spline, linear, and Churcher et al. refitted, with their published
+# curves (at their medians, the fixed model) dashed and, behind, Nash et al.'s logistic in Churcher et al.'s model
+# (orange) in that column; posterior model probabilities (equal prior weights over the five models; kform_evidence.R)
+# in the column titles. Caption: doc/supp_k_form_comparison.md. Rows,
 # unused nets at a typical trial (all trial, site and arm effects 0), 72 h: (1) dual-AI / pyrethroid-only hut mortality
 # against bioassay mortality k; (2) dual-AI against pyrethroid-only hut mortality (each draw's dual-AI mortality
 # interpolated at fixed pyrethroid-only mortality over the draws covering it, shown where at least half do); (3) dual-AI
 # and (4) pyrethroid-only hut mortality against k. Posterior mean and pointwise 95% interval (2000 draws). Spline and
 # linear: killing of the An. gambiae complex in West and Central Africa (resistance scaling 1), background e^alpha
 # included, each net type's killing the survey-weighted average over its products (as plot_fit.R). Churcher columns:
-# their curves as the model uses them (each draw's a, b, alpha_1, alpha_2; Nash et al.: beta_N, alpha_N, alpha_1,
-# alpha_2), treated arms without background, no product effects; dashed, their curves at their medians, as they define
-# them: hut mortality, no background added.
+# their curves as the model uses them (each draw's a, b or beta_N, alpha_N, and alpha_1, alpha_2), treated arms without background, no product
+# effects; dashed, their curves at their medians, as they define them: hut mortality, no background added.
 # Data: unused arms with 72 h counts (24 h-only arms, squares, their 24 h counts); points at the posterior mean k of the
 # arm's population (of the column's fit) with its 95% interval, vertical Jeffreys 95% interval of the raw proportion,
 # size by mosquitoes, open = population without own bioassays; data under the ribbon, mean line on top. Pairs: a
 # trial's dual-AI arm with its pyrethroid-only arms of the same pyrethroid (else all), pooled; row 1 at the dual-AI
 # arm's k, vertical 95% Monte Carlo interval of the ratio (independent Jeffreys Beta draws of both proportions, 10^4),
 # row 2 with Jeffreys intervals on both axes from the pooled counts.
-#   Rscript analysis/hut_model/checks/plot_kform_panels_nash.R   writes figures/kform_panels_nash.png
+#   Rscript analysis/hut_model/checks/plot_kform_panels.R   writes figures/kform_panels.png
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "R/pyr_hazard.R"))   # spline_basis(), churcher_h(), nash_h()
-rd <- function(...) read_csv(file.path(...), show_col_types = FALSE)
-ch <- rd(HUT, "data/churcher_scenario.csv")
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
+tb <- hut_tables(); ch <- tb$churcher
 cols <- c(spline = KFORM_FITS[["spline"]], linear = KFORM_FITS[["linear"]], cfree = KFORM_FITS[["churcher_refit"]],
           nash = KFORM_FITS[["nash_logistic"]])
-ml <- map_dfr(KFORM_FITS, ~ rd(HUT_OUT, "ml", paste0(.x, ".csv")) %>% mutate(model = .x))
-ev <- filter(ml, model != KFORM_FITS[["nash_logistic"]]) %>% mutate(w = exp(log_ml - max(log_ml)) / sum(exp(log_ml - max(log_ml))))
-wlab <- function(f) { w <- ev$w[ev$model == f]; if (w < 0.001) "w < 0.1%" else sprintf("w = %s%%", trimws(formatC(100 * w, format = "fg", digits = 2))) }
-mllab <- function(f) sprintf("log ML %.1f", ml$log_ml[ml$model == f])
-labels <- c(spline = paste0("Spline\n", wlab(cols[["spline"]])), linear = paste0("Linear\n", wlab(cols[["linear"]])),
-            cfree = paste0("Churcher et al.\nrefitted: ", wlab(cols[["cfree"]]), "\nfixed (dashed): ", wlab(KFORM_FITS[["churcher_fixed"]]),
-                           "\nNash et al. logistic (orange):\n", mllab(cols[["nash"]])))
-green_line <- "#3D5A3A"; green_pale <- "#B7CDB0"   # all rows in one muted green
-orange_line <- "#B0703A"; orange_pale <- "#E9CBAA"   # the Nash et al. logistic, behind
+# column titles: posterior model probabilities, the Churcher column's the largest of its three models
+ev <- read_csv(file.path(HUT_OUT, "results", "kform_evidence.csv"), show_col_types = FALSE)
+w <- function(f) ev$w[match(f, ev$model)]
+pct <- function(w) if (w < 0.001) "<0.1%" else if (w < 0.01) "<1%" else sprintf("%.0f%%", 100 * w)
+w_ch <- w(KFORM_FITS[c("churcher_fixed", "churcher_refit", "nash_logistic")])
+labels <- c(spline = sprintf("Hazard model (%s)", pct(w(cols[["spline"]]))),
+            linear = sprintf("Linear hazard model (%s)", pct(w(cols[["linear"]]))),
+            cfree = sprintf("Nash/Churcher models (%s)",
+                            if (max(w_ch) < 0.001) "all <0.1%" else paste(sapply(w_ch, pct), collapse = ", ")))
+green_line <- "#3D5A3A"; green_pale <- "#B7CDB0"     # all rows in one muted green
+orange_line <- "#B0703A"; orange_pale <- "#E9CBAA"   # Nash et al.'s logistic, behind
 sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(cols[["spline"]], ".rds")))   # arm order and latents (identical in all k-form fits)
-wts <- rd(HUT, "data/survey_product_weights.csv"); pidx <- rd(HUT, "data/product_index.csv")
+wts <- tb$weights; pidx <- tb$index
 k_grid <- seq(0.005, 1, by = 0.005); u_grid <- seq(0.005, 1, by = 0.005)
 
 # model curves and each fit's k draws
 fit_k <- list()
 curves <- map_dfr(names(cols), function(m) {
-  d <- readRDS(file.path(HUT_OUT, "fits", paste0(cols[[m]], ".rds")))$draws
-  d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
+  d <- read_draws(cols[[m]])
   fit_k[[m]] <<- d$k
   set.seed(11)
   i <- round(seq(1, length(d$alpha), length.out = 2000))
   chf <- m %in% c("cfree", "nash")
   bg <- if (chf) 0 else exp(d$alpha[i])   # Churcher et al., Nash et al.: no background on treated arms
-  if (chf) {
-    v <- function(x) as.vector(x)[i]
-    h <- if (m == "cfree") churcher_h(cbind(v(d$chf_a), v(d$chf_b), v(d$chf_al1), v(d$chf_al2)), k_grid) else
-      nash_h(cbind(v(d$nash_beta), v(d$nash_alpha), v(d$chf_al1), v(d$chf_al2)), k_grid)
-  }
+  # pyrethroid-only hut mortality: Churcher et al.'s 1 / (1 + (k / b)^-a), Nash et al.'s inv_logit(beta_N (k - alpha_N))
+  Pk <- switch(m, cfree = plogis(d$chf_a[i] * outer(-log(d$chf_b[i]), log(k_grid), "+")),
+               nash = plogis(d$nash_beta[i] * outer(-d$nash_alpha[i], k_grid, "+")))
   hp <- switch(m, spline = exp(d$c_spl[i, ] %*% t(spline_basis(k_grid, ncol(d$c_spl)))),
                linear = d$eta0[i] + outer(d$eta1[i], k_grid),
-               cfree = , nash = h$HP)
-  hd <- if (chf) h$HD else hp + d$eta_chl[i]
+               -log1p(-Pk))
+  hd <- if (chf) -log1p(-plogis(d$chf_al1[i] + d$chf_al2[i] * Pk)) else hp + d$eta_chl[i]
   # product effects (spline, linear): survey-weighted average over each type's products; Churcher et al.: none
   nu_of <- function(type) {
     w <- filter(wts, type == .env$type)
-    nu <- sapply(seq_len(nrow(w)), \(q) if (chf) rep(0, length(i)) else if (w$in_huts[q])
-      as.vector(d$sigma_nu)[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]] else as.vector(d$sigma_nu)[i] * rnorm(length(i)))
-    list(nu = matrix(nu, nrow = length(i)), w = w$weight / sum(w$weight))
+    list(nu = if (chf) matrix(0, length(i), nrow(w)) else product_nu(d, i, w, pidx), w = w$weight / sum(w$weight))
   }
   wk <- function(H, x) Reduce(`+`, lapply(seq_along(x$w), \(q) x$w[q] * -expm1(-(bg + H + expm1(x$nu[, q]) * H))))
   mp <- wk(hp, nu_of("Pyrethroid-only")); md <- wk(hd, nu_of("Dual-AI"))
@@ -83,7 +76,7 @@ churcher <- bind_rows(tibble(row = "ratio", x = k_grid, y = m_D / P), tibble(row
                       tibble(row = "dual", x = k_grid, y = m_D), tibble(row = "pyr", x = k_grid, y = P)) %>% mutate(model = "cfree")
 
 # data
-arms <- rd(HUT_OUT, "stan_data/tables/arms.csv")
+arms <- tb$arms
 stopifnot(nrow(arms) == sd$A)
 # arms with 72 h counts use them; 24 h-only arms (squares) their 24 h counts, on the same axes (scales differ)
 new <- arms %>% mutate(lat = sd$lat_a, has_bio = lat %in% sd$lat_b) %>%
@@ -134,27 +127,22 @@ panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
     geom_line(aes(y = mean), colour = green_line, linewidth = 0.7) +
     facet_wrap(~ model, nrow = 1) +
     scale_shape_manual(values = c(`72 h TRUE` = 16, `72 h FALSE` = 21, `24 h only TRUE` = 15, `24 h only FALSE` = 22),
-                       breaks = c("72 h TRUE", "24 h only TRUE"), labels = c("72 h", "24 h only"), name = NULL) +
-    scale_size_area(max_size = 3, name = "Mosquitoes", breaks = c(250, 1000, 4000), limits = c(0, max(points$n))) +
+                       guide = "none") +
+    scale_size_area(max_size = 3, limits = c(0, max(points$n)), guide = "none") +
     scale_x_continuous(labels = scales::percent, breaks = c(0, 0.5, 1)) +
     coord_cartesian(xlim = c(0, 1), ylim = ylim, expand = FALSE) +
     labs(x = xlab, y = ylab) + theme_classic(base_size = 10) +
     theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 9),
-          panel.spacing.x = unit(1.4, "lines"))
+          panel.spacing.x = unit(1.4, "lines"), axis.title.y = element_text(vjust = 0))   # titles against the axis
   if (!top) p <- p + theme(strip.text = element_blank())
   p
 }
 pct_y <- scale_y_continuous(labels = scales::percent)
-fig <- panel_row("ratio", "Relative killing effect\n(dual-AI / pyrethroid-only)", "Bioassay mortality", c(0, 6),
+fig <- panel_row("ratio", "Dual AI/pyrethroid-only\nmortality ratio", "Bioassay mortality", c(0, 6),
                  geom_hline(yintercept = 1, linetype = "11", colour = grey(0.65)), top = TRUE) /
   (panel_row("paired", "Dual-AI hut mortality", "Pyrethroid-only hut mortality", c(0, 1),
              geom_abline(slope = 1, intercept = 0, linetype = "11", colour = grey(0.65))) + pct_y) /
   (panel_row("dual", "Dual-AI hut mortality", "Bioassay mortality", c(0, 1)) + pct_y) /
-  (panel_row("pyr", "Pyrethroid-only hut mortality", "Bioassay mortality", c(0, 1)) + pct_y) +
-  plot_layout(guides = "collect") +
-  plot_annotation(caption = paste0("Dashed: Churcher et al.'s published curves at their medians (no background added), the fixed model.\n",
-                                   "Orange, behind: Nash et al.'s logistic pyrethroid-only curve in Churcher et al.'s model, refitted; log ML: its log marginal likelihood.\n",
-                                   "w: posterior model probability (equal prior weights over the four models without the Nash et al. logistic).")) &
-  theme(legend.position = "bottom")
-ggsave(file.path(out_dir("figures"), "kform_panels_nash.png"), fig, width = 8.6, height = 11.8, dpi = 220, bg = "white")
+  (panel_row("pyr", "Pyrethroid-only hut mortality", "Bioassay mortality", c(0, 1)) + pct_y)
+ggsave(file.path(out_dir("figures"), "kform_panels.png"), fig, width = 8.6, height = 11, dpi = 220, bg = "white")
 cat("ratio points above 6:", sum(points$row == "ratio" & points$model == "spline" & points$y > 6, na.rm = TRUE), "\n")

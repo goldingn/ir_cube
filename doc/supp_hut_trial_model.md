@@ -1,11 +1,5 @@
 # Supplementary methods: hut-trial model of net killing, blood feeding and entry (draft text)
 
-<!-- 6 Dec 2026: the final joint model of hut killing, feeding and entry with bioassays, as fitted in
-f3a_splPDENL_v7_feedfin: resistance scaled by outcome, region and dominant species (additive); separate powers on the
-pyrethroid and chlorfenapyr terms of feeding and entry; East PBO share as a deviation from a shared share. No-net
-reference: Lines et al. 1987 via malariasimulation (0.699). Data text for the outcome extraction still to be written.
-The k-form comparison ("Choice of functional form") uses the mortality data only. -->
-
 Draft text for `doc/supp.qmd`, for the section on the relationship between bioassay mortality and the effects of nets in experimental hut trials.
 
 ## Joint model of hut trials and bioassays
@@ -181,7 +175,9 @@ PBO is not an insecticide: it inhibits the enzymes that detoxify pyrethroids, an
 
 $$
 \phi_{\mathrm{WC}} = \phi, \qquad \mathrm{logit}\, \phi_{\mathrm{E}} = \mathrm{logit}\, \phi + \delta_{\mathrm{E}}
-$$ The pyrethroid on PBO nets is applied at higher concentrations than on pyrethroid-only nets, so its hazard is scaled by a factor $\ell_B > 0$. The pyrethroid on dual-AI nets has the hazard of the pyrethroid on pyrethroid-only nets: products differ in both directions (Interceptor G2 carries half the alpha-cypermethrin of Interceptor, PermaNet Dual more deltamethrin than PermaNet 2.0), and the hut data cannot estimate a separate level.
+$$
+
+The pyrethroid on PBO nets is applied at higher concentrations than on pyrethroid-only nets, so its hazard is scaled by a factor $\ell_B > 0$. The pyrethroid on dual-AI nets has the hazard of the pyrethroid on pyrethroid-only nets: products differ in both directions (Interceptor G2 carries half the alpha-cypermethrin of Interceptor, PermaNet Dual more deltamethrin than PermaNet 2.0), and the hut data cannot estimate a separate level.
 
 $\nu_p$ is the log effectiveness of product $p$ relative to its net type, a property of the net that applies to all of its chemicals. Predictions for a net type average over its products, weighted by their shares among nets of that type in the Demographic and Health Surveys and Malaria Indicator Surveys of 2017–2022; products not in the hut data take $\nu$ from its distribution.
 
@@ -239,10 +235,10 @@ $$
 \mathrm{logit}\, q_{o} = u_{j(o)\, i(o)}
 $$
 
-Bioassays from the IR cube data within 25 km of a hut site $s(o)$, in a year $y_o$ within 3 years of a trial there, measure the mosquitoes around the site rather than the trial population. Their logit mean is the site's latent survival in that year plus an effect $d_l$ of their location $l(o)$, a cell of the IR cube grid, which adds extra variation to these bioassays only:
+Bioassays from the IR cube data within 25 km of a hut site, in a year $y_o$ within 3 years of a trial there, measure the mosquitoes around the site rather than the trial population. Each goes to its nearest hut site; where several sites are equally near, to the group $G(o)$ of those sites. Their logit mean is the group's latent survival in that year, the mean of its sites' trajectories, plus an effect $d_l$ of their location $l(o)$, a cell of the IR cube grid, which adds extra variation to these bioassays only:
 
 $$
-\mathrm{logit}\, q_{o} = u_{s(o)\, i(o)}(y_{o}) + d_{l(o)}, \qquad d_{l} \sim \mathrm{N}\left(0, \sigma_{d}^{2}\right)
+\mathrm{logit}\, q_{o} = \frac{1}{|G(o)|} \sum_{s \in G(o)} u_{s\, i(o)}(y_{o}) + d_{l(o)}, \qquad d_{l} \sim \mathrm{N}\left(0, \sigma_{d}^{2}\right)
 $$
 
 Trial bioassays were excluded where the tested mosquitoes had been selected by another exposure, such as survivors of the hut trial. This removed 2 tests at one site (Mosha et al. 2008, Mabogini).
@@ -254,7 +250,7 @@ c_{j} \sim \mathrm{N}(0, \sigma_{c}^{2}), \qquad a_{s} \sim \mathrm{N}(0, \sigma
 $$
 
 $$
-r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), , \qquad v_{j} \sim \mathrm{N}(0, \sigma_{v}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
+r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), \qquad v_{j} \sim \mathrm{N}(0, \sigma_{v}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
 $$
 
 $$
@@ -268,7 +264,7 @@ $$
 | $\alpha$ | $\mathrm{N}(-2.8, 1.5^2)$ | median 72-hour background mortality 6%; 95% prior interval 0.3–68% |
 | $\beta_t$ | $\mathrm{N}(1.5, 1)$, each net type | median share of 72-hour deaths within 24 hours 82%; 95% prior interval 39–97% |
 | $\gamma_t$ | $\mathrm{N}(0, 1)$, each treated net type | change in the logit share per year of use |
-| $\eta_1$ | $\mathrm{N}(-2.30, 1.5^2)$ | log pyrethroid hazard at $k = 0$, centred on the log hazard at $k = 0.1$ of a simpler log-linear fit; 95% prior interval of the hazard 0.005–1.9 |
+| $\eta_1$ | $\mathrm{N}(-2.30, 1.5^2)$ | log pyrethroid hazard at $k = 0$, centred on a hazard of 0.10, which alone kills 10% of mosquitoes; 95% prior interval of the hazard 0.005–1.9 |
 | $\delta_l$, $l = 2, \dots, 12$ | $\mathrm{N}^{+}(0, 1)$ | standardised increments of the spline coefficients, so the curve does not decrease |
 | $\tau$ | $\mathrm{N}^{+}(0, 1)$ | scale of the increments; shrinks the curve towards a flat one. $\lambda^{\mathrm{pyr}} = e^{\eta_{12}}$ has no prior of its own |
 | $\chi_{\mathrm{feed}}$, $\chi_{\mathrm{enter}}$, $\chi_{\mathrm{E}}$, $\chi_{\mathrm{funestus}}$ | $\mathrm{N}(0, 0.5^2)$ | effects on $\log \psi$, centred on the effect of resistance on killing of the *An. gambiae* complex in West and Central Africa; each alone gives $\psi$ a 95% prior interval of 0.38–2.7 |
@@ -354,7 +350,5 @@ In the posterior samples $s_{n0}$ never exceeds 0.8.
 Churcher et al. divide the blocked attempts, $1 - s_{n0}$, between killed and repelled in proportion to all the mosquitoes that died in the hut, from any cause, and those that left alive without feeding. That counts background deaths, which also occur without a net, as killing by the net: an untreated net gets $d_{n0} = 0.07$, although malariasimulation's nets lose all their killing as the insecticide decays. An untreated net would therefore begin with a killing effect and lose it as it aged. We count as killed only mosquitoes killed by the insecticides; background deaths and failures to feed are part of the no-net reference. An untreated net therefore only repels, and its $r_{n0}$ is the minimum repelling of an old net. Deterrence is measured against an untreated net, because entry without a net was not observed.
 
 ## Choice of functional form
-
-<!-- Preceded by a short paragraph reporting our test of whether the pyrethroid hazard vanishes at zero bioassay mortality (eta_0 = 0), to be written from the results. -->
 
 Sherrard-Smith et al. (2022) preferred the log-logistic form, which MINT and malariasimulation use, because it fitted slightly better when both of Nash et al.'s (2021) forms were run through a transmission model and compared with prevalence in 13 cluster-randomised trials (adjusted R² 0.95 against 0.93). However, that comparison could not test how the forms behave at high resistance: no trial site had bioassay mortality below 12%, and the authors noted no statistical reason to prefer either form. The hut-trial data, which extend to near-complete resistance, give a more direct test.

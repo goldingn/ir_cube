@@ -1,4 +1,4 @@
-# k-form evidence table: the stepping-stone log marginal likelihoods (runpod/pod_ss.R, ml/<fit>.csv) of the five
+# k-form evidence table: the stepping-stone log marginal likelihoods (stepping_stones.R, ml/<fit>.csv) of the five
 # k-form fits (KFORM_FITS), their differences from the best (d, nats) and posterior model probabilities with equal
 # prior weights (w).
 #   Rscript analysis/hut_model/model/kform_evidence.R [ml folder]   (default HUT_OUT/ml); writes HUT_OUT/results/kform_evidence.csv

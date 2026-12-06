@@ -1,8 +1,7 @@
 # Net product weights within each net type, from the DHS/MIS household survey nets of 2017-2022 (the window and data
 # of R/calculate_ingredient_fractions.R), pooled over countries and years. Writes data/survey_product_weights.csv.
 #   Rscript analysis/hut_model/data/survey_product_weights.R   (from the repository root)
-# Reads data/raw/nets_by_ingredients_20240625.csv (not in git) under the checkout that holds it: environment variable
-# IRC_ROOT, default the repository root.
+# Reads data/raw/nets_by_ingredients_20240625.csv (not in git).
 # Rules, in order:
 #   1. brand -> family (regex on the brand name); unknown or generic brands are dropped (missing at random);
 #   2. net type from the recorded active ingredient(s), unless the family has a single type (then that type);
@@ -18,7 +17,7 @@ suppressMessages(library(tidyverse))
 OUT <- file.path(HUT, "data")
 IDX <- file.path(OUT, "product_index.csv")
 
-nets <- read_csv(file.path(Sys.getenv("IRC_ROOT", "."), "data/raw/nets_by_ingredients_20240625.csv"), show_col_types = FALSE) %>%
+nets <- read_csv("data/raw/nets_by_ingredients_20240625.csv", show_col_types = FALSE) %>%
   filter(between(year, 2017, 2022), net_type %in% c("ITN", "LLIN", "contradiction")) %>%
   group_by(brand = brand_reclass, ai = active_ingredient) %>% summarise(n = sum(count), .groups = "drop")
 

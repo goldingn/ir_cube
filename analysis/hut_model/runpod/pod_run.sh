@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# On a RunPod pod (image ghcr.io/goldingn/ir_cube-runpod:latest, network volume at /workspace): run
-# /workspace/hut_model/jobs/<job>/job.sh once. Writes job.started, job.log, then job.DONE or job.FAILED; never reruns a
-# started job; then sleeps until the pod is deleted. Pod start command: bash /workspace/hut_model/pod_run.sh <job>
+# A RunPod pod's start command (image ghcr.io/goldingn/ir_cube-runpod:latest, network volume at /workspace): run the job
+# folder's job.sh once. Writes job.started, job.log, then job.DONE or job.FAILED; never reruns a started job; then
+# sleeps until the pod is deleted.
+#   bash /workspace/<copy of this folder>/pod_run.sh <job folder on the volume>
 set -u
-job=/workspace/hut_model/jobs/${1:?job name}
-cd "$job" || { echo "no job directory $job"; exec sleep infinity; }
+job=${1:?job folder}
+cd "$job" || { echo "no job folder $job"; exec sleep infinity; }
 if [ -e job.started ]; then
-  echo "job $1 already started; not run again"
+  echo "job $job already started; not run again"
   exec sleep infinity
 fi
 printf 'started: %s\nhost: %s %s, %s vCPU\n' "$(date -u '+%F %T UTC')" "$(hostname)" "${RUNPOD_POD_ID:-}" \

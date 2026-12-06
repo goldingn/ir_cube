@@ -1,10 +1,10 @@
 # Stan data of the final fit (FIT) and of the five k-form comparison fits (KFORM_FITS), from the tables of
-# build_tables.R and build_nearby.R. Writes <HUT_OUT>/stan_data/<fit>.rds (fields: FIELDS.md) and
-# <HUT_OUT>/stan_data/tables/behaviour.csv (one row per feeding or entering observation of the final fit).
+# build_tables.R and build_nearby.R. Writes <HUT_OUT>/stan_data/<fit>.rds (fields: FIELDS.md).
 #   Rscript analysis/hut_model/data/build_stan_data.R   (from the repository root)
 # The k-form fits are mortality only: PBO arms carry no likelihood (temper_pbo 0) and the feeding and entering arrays
 # are empty; their k form is k_form, and the prior mean of the spline's c_1 is log 0.1.
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(HUT, "R/spline.R"))
 suppressMessages(library(tidyverse))
 TAB <- file.path(HUT_OUT, "stan_data", "tables")
 rd <- function(f) read_csv(file.path(TAB, f), show_col_types = FALSE)
@@ -72,13 +72,13 @@ d <- c(d, list(
 stopifnot(!anyNA(d$lat_a), !anyNA(d$lat_b), all(d$x24[d$has24 & d$has72] >= d$x72[d$has24 & d$has72]))
 
 # ------------------------------------------------------------------------------------------------ k form
-# spline k form: 12 cubic B-splines on clamped knots over [0, 1]; prior mean of c_1 (log pyrethroid hazard at k = 0):
-# final fit -0.99 + 1.02 qnorm(0.1), the log hazard at k = 0.1 of the log-hazard (probit) k form fitted to the hut
-# data (posterior means a = -0.99, b = 1.02); k-form fits log 0.1. Churcher et al. 2024's curves (k_form 3, 4): their medians of the pyrethroid-only
-# log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
+# spline k form: 12 cubic B-splines on clamped knots over [0, 1]; prior mean of c_1 (log pyrethroid hazard at k = 0): a
+# hazard of about 0.1, which alone kills about 10% of mosquitoes: -2.297 (-0.99 + 1.02 qnorm(0.1), the value taken from
+# an early exploratory fit) in the final fit, log 0.1 = -2.303 in the k-form fits. Churcher et al. 2024's curves
+# (k_form 3, 4): their medians of the pyrethroid-only log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
 NBS <- 12L
 ch <- read_csv(file.path(HUT, "data/churcher_scenario.csv"), show_col_types = FALSE)
-d <- c(d, list(NBS = NBS, knots_s = c(rep(0, 4), seq(0, 1, length.out = NBS - 2)[-c(1, NBS - 2)], rep(1, 4)),
+d <- c(d, list(NBS = NBS, knots_s = spline_knots(NBS),
                chf_v = unname(unlist(ch[1, c("churcher_a", "churcher_b", "alpha_1", "alpha_2")]))))
 
 # ------------------------------------------------------------------------------------------------ feeding and entering
@@ -98,7 +98,6 @@ stopifnot(all(fe$y <= fe$n))
 hut_lv <- c("West African", "East African")
 hut_f <- match(str_replace(trials$hut_design[match(fe$trial, trials$trial)], "^Ifakara$", "East African"), hut_lv)
 stopifnot(!anyNA(hut_f))
-write_csv(bind_rows(fe, de), file.path(TAB, "behaviour.csv"))
 beh <- list(NBK = max(x$b), NF = nrow(fe), a_f = fe$a, blk_f = fe$b, n_f = fe$n, y_f = fe$y,
             NH = length(hut_lv), hut_f = hut_f, ND = nrow(de), a_d = de$a, blk_d = de$b, y_d = de$y, off_d = de$off)
 no_beh <- list(NBK = 0L, NF = 0L, a_f = integer(0), blk_f = integer(0), n_f = integer(0), y_f = integer(0),
