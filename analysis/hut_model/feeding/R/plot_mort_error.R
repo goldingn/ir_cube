@@ -48,3 +48,25 @@ g2 <- ggplot(u, aes(trial, z)) + geom_hline(yintercept = 0, colour = grey(0.6), 
 ggsave(file.path(FEED_OUT, "figures", paste0("mort_error_trials_", tag, ".png")), g2, width = 15, height = 5.5, dpi = 200, bg = "white")
 print(cells %>% arrange(p) %>% select(region, era, age, species, n, p, mz, sdz) %>% mutate(across(c(p, mz, sdz), ~ signif(.x, 2))) %>% as.data.frame())
 cat("SD of z, all arms:", round(sd(u$z), 2), "\n")
+
+# against arm size: each arm's z (mortality and the 24 h share, given its fitted effects) against the mosquitoes in the
+# arm (log axis), with the SD of z in five size bands (dashed: 1, the error model's spread; dotted: z = +-1.96)
+sdat <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
+w <- read_csv(file.path(FEED_OUT, "results", paste0("check_panel_units_", fit, ".csv")), show_col_types = FALSE) %>%
+  filter(family == "Counts given fitted effects", outcome %in% c("Mortality", "24 h share")) %>%
+  mutate(z = qnorm(pmin(pmax(pit, 5e-4), 1 - 5e-4)), n = sdat$n_a[a1], outcome = factor(outcome, c("Mortality", "24 h share")),
+         band = cut(n, c(0, 50, 100, 200, 400, 1e5), labels = c("<50", "50-99", "100-199", "200-399", "400+")))
+bands <- w %>% group_by(outcome, band) %>% summarise(n_mid = exp(mean(log(n))), sdz = sd(z), arms = n(), .groups = "drop")
+g3 <- ggplot(w, aes(n, z)) + geom_hline(yintercept = 0, colour = grey(0.6), linewidth = 0.3) +
+  geom_hline(yintercept = c(-1.96, 1.96), colour = grey(0.6), linewidth = 0.3, linetype = "dotted") +
+  geom_point(aes(colour = type), size = 1.2, alpha = 0.7) +
+  geom_line(data = bands, aes(n_mid, sdz), colour = "black", linewidth = 0.6) + geom_point(data = bands, aes(n_mid, sdz), colour = "black", size = 1.8) +
+  geom_line(data = bands, aes(n_mid, -sdz), colour = "black", linewidth = 0.6) + geom_point(data = bands, aes(n_mid, -sdz), colour = "black", size = 1.8) +
+  geom_hline(yintercept = c(-1, 1), colour = "black", linewidth = 0.3, linetype = "dashed") +
+  geom_text(data = bands, aes(n_mid, 3.2, label = sprintf("SD %.2f\n%d arms", sdz, arms)), size = 2.3, lineheight = 0.85) +
+  facet_wrap(~ outcome) + scale_x_log10() + coord_cartesian(ylim = c(-3.4, 3.6)) +
+  scale_colour_manual(values = c(Untreated = grey(0.5), `Pyrethroid-only` = "#5B8DB8", PBO = "#7A9A5B", `Dual-AI` = "#C0703A"), name = NULL) +
+  labs(x = "Mosquitoes in the arm (log scale)", y = "z given the arm's fitted effects",
+       title = sprintf("%s: residual spread against arm size; black: +-SD of z in each size band (dashed: 1, the error model's spread)", tag)) +
+  theme_minimal(base_size = 9) + theme(legend.position = "top", panel.grid.minor = element_blank())
+ggsave(file.path(FEED_OUT, "figures", paste0("mort_error_size_", tag, ".png")), g3, width = 10, height = 4.8, dpi = 200, bg = "white")
