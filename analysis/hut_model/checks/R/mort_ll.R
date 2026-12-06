@@ -1,5 +1,6 @@
-# Pointwise mortality log likelihood per arm of the final hut model, from the saved L72 (cumulative 72 h hazard,
-# background included) and lf (logit 24 h share), with the Dirichlet-multinomial factorisation of the model. x24, x72
+# Pointwise mortality log likelihood per arm of a hut-model fit (any k form), from the saved L72 (cumulative 72 h
+# hazard, background included where the k form has it) and lf (logit 24 h share), with the Dirichlet-multinomial
+# factorisation of the model; the arms whose mortality carries no likelihood in the fit are the caller's to drop. x24, x72
 # are survivor counts: survivors to 72 h ~ BB(n, 1 - m); deaths by 24 h among the deaths by 72 h ~ BB(n - x72, f,
 # 1 / (1 + kappa m)); 24 h-only arms: survivors to 24 h ~ BB(n, 1 - f m).
 #   mort_ll(d, sd)   d: the fit's draws, sd: its Stan data; returns draws x arms

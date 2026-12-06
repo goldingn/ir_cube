@@ -1,5 +1,5 @@
-# Posterior predictive checks of the final hut model at the level of a new trial, with every replicate simulated from
-# the full model at once. For each of R posterior draws: new site effects (shared by the trials of a site), trial and
+# Posterior predictive checks of a hut-model fit (the final model, or a k-form fit) at the level of a new trial, with
+# every replicate simulated from the full model at once. For each of R posterior draws: new site effects (shared by the trials of a site), trial and
 # experiment-block effects drawn from their fitted distributions (product, k, net age and era as fitted), then every
 # count of every arm (model_sim.R). Statistics are raw-data estimates, computed in the same way from the observed and
 # from each replicate dataset:
@@ -35,24 +35,29 @@
 # the posterior predictive, PITs of a dataset simulated from one draw all lean the same way).
 # Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
 # the 5% quantile of the smallest null p-value over the primary tests (below), the others being exploratory.
-#   Rscript analysis/hut_model/checks/check_panel.R [R=2000] [RN=500] [M=300]
-#   writes results/check_panel_<FIT>.csv, .rds (with each test's site PITs) and check_panel_units_<FIT>.csv
+# Units are those of the fit's outcomes and of the arms that carry likelihood in it: a k-form fit, with mortality only
+# and no likelihood on its PBO arms, keeps the mortality and 24 h share statistics of its other arms, and its
+# familywise threshold is calibrated over the primary tests it keeps.
+#   FIT=<fit> Rscript analysis/hut_model/checks/check_panel.R [R=2000] [RN=500] [M=300]
+#   writes results/check_panel_<fit>.csv, .rds (with each test's site PITs) and check_panel_units_<fit>.csv (FIT:
+#   default the final model)
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "checks/R/model_sim.R"))
 args <- commandArgs(TRUE); R <- if (length(args) > 0) as.integer(args[1]) else 2000
 RN <- if (length(args) > 1) as.integer(args[2]) else 500; M <- if (length(args) > 2) as.integer(args[3]) else 300
+fit <- Sys.getenv("FIT", FIT)                   # the fit checked: the final model or a k-form fit
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
 ks_p <- function(u) suppressWarnings(ks.test(u, "punif")$p.value)
-sim <- model_sim(); sd <- sim$sd; A <- sd$A
+sim <- model_sim(fit); sd <- sim$sd; A <- sd$A; lik <- sim$lik
 sim$check(c(1, 4000))
 
 # arm and trial attributes
 tb <- hut_tables(); arms <- tb$arms
 stopifnot(nrow(arms) == A)
 kbar <- rep(NA_real_, A); kbar[sd$type_a > 0] <- colMeans(sim$D$k)[sd$lat_a[sd$type_a > 0]]
-kcut <- quantile(kbar, c(1, 2) / 3, na.rm = TRUE)
+kcut <- quantile(kbar[lik], c(1, 2) / 3, na.rm = TRUE)   # thirds of the arms that carry likelihood
 att <- arms %>% transmute(a = row_number(), arm_id, trial, product, pyrethroid = coalesce(pyrethroid, "none"),
                           type = c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")[sd$type_a + 1], age = if_else(sd$age_a > 0, "Aged", "New"),
                           reported = case_when(sd$has24 == 1 & sd$has72 == 1 ~ "24 and 72 h", sd$has72 == 1 ~ "72 h only", TRUE ~ "24 h only"),
@@ -60,7 +65,11 @@ att <- arms %>% transmute(a = row_number(), arm_id, trial, product, pyrethroid =
   left_join(tb$trials %>% select(trial, site, year), by = "trial") %>% left_join(tb$hut, by = "trial") %>% left_join(tb$species, by = "trial") %>%
   mutate(region = if_else(sd$east_s[sd$site_t[sd$trial_a]] == 1, "East", "West and Central"), hut = coalesce(hut_design, "Not known"), era = if_else(year < 2015, "Before 2015", "2015 on"),
          species = coalesce(dominant_species, "Not known"), source = if_else(str_detect(trial, "^Nash"), "Nash et al.", "Later"))
-blk <- rep(NA_integer_, A); blk[sd$a_f] <- sd$blk_f; blk[sd$a_d] <- sd$blk_d
+# experiment blocks: those of the arms' feeding and entering counts, from the final fit's data, which hold every such
+# count (the k-form fits' data have none; every fit has the same arms)
+bk <- readRDS(file.path(HUT_OUT, "stan_data", paste0(FIT, ".rds")))
+stopifnot(identical(bk$trial_a, sd$trial_a), identical(bk$type_a, sd$type_a), identical(bk$n_a, sd$n_a))
+blk <- rep(NA_integer_, A); blk[bk$a_f] <- bk$blk_f; blk[bk$a_d] <- bk$blk_d
 blk <- ifelse(is.na(blk), 10000L + sd$trial_a, blk)   # arms with no behavioural counts: one block per trial
 fi <- rep(NA_integer_, A); fi[sd$a_f] <- seq_len(sd$NF)   # arm -> feeding observation
 di <- rep(NA_integer_, A); di[sd$a_d] <- seq_len(sd$ND)   # arm -> entering observation
@@ -112,7 +121,9 @@ U <- bind_rows(units) %>% mutate(c1 = map_int(a1, ctl), c2 = map_int(a2, \(a) if
 rat <- c("Between nets", "Aged vs new")
 okc <- function(c, outcome, tp) !is.na(c) & case_when(outcome == "Mortality" ~ if_else(tp == "72", sd$has72[c] == 1, sd$has24[c] == 1),
                                                       outcome == "Feeding" ~ !is.na(fi[c]), outcome == "Entering" ~ !is.na(di[c]), TRUE ~ FALSE)
-U <- U %>% filter(!family %in% rat | (okc(c1, outcome, tp) & okc(c2, outcome, tp))) %>% mutate(u = row_number())
+# units whose arms (and, for the ratio families, their controls) carry likelihood in the fit
+U <- U %>% filter(!family %in% rat | (okc(c1, outcome, tp) & okc(c2, outcome, tp))) %>%
+  filter(lik[a1], is.na(a2) | lik[a2], !family %in% rat | (lik[c1] & lik[c2])) %>% mutate(u = row_number())
 FL <- 0.02
 cat("statistics:", nrow(U), "\n"); print(count(U, family, outcome) %>% pivot_wider(names_from = outcome, values_from = n))
 
@@ -157,9 +168,7 @@ tests <- U %>% group_by(family, outcome) %>% group_modify(function(g, k) {
   out <- list(tibble(var = "All", level = "All", idx = list(g$u)))
   for (v in vars) out <- c(out, list(g %>% group_by(level = .data[[v]]) %>% summarise(idx = list(u), .groups = "drop") %>% filter(!is.na(level)) %>% mutate(var = v)))
   bind_rows(out)
-}) %>% ungroup() %>% mutate(key = map_chr(idx, ~ paste(sort(.x), collapse = ","))) %>%
-  distinct(family, outcome, key, .keep_all = TRUE) %>% select(-key) %>%   # a grouping that repeats a group already tested adds nothing
-  mutate(site = map(idx, ~ factor(if_else(U$family[.x] == GF, paste("arm", U$a1[.x]), U$site1[.x]))), n_units = lengths(idx), n = map_int(site, nlevels)) %>% filter(n >= 3)
+}) %>% ungroup()
 # primary tests, one set per model component, which carry the familywise threshold; the rest are
 # exploratory (calibrated 0.05 only):
 #   error model: counts given fitted effects, each outcome (mortality, 24 h share, feeding, entering) by net type
@@ -173,13 +182,19 @@ tests <- tests %>% mutate(component = case_when(
   family == "Against control" & var %in% c("type", "era") & outcome %in% o3 ~ "Exposure",
   family == "Between nets" & var == "type" & outcome %in% o3 ~ "Net structure",
   family == "Aged vs new" & var == "All" & outcome %in% o3 ~ "Net structure"), primary = !is.na(component))
+# a grouping that repeats a group already tested adds nothing: one test per group of units, the primary one where the
+# group is a primary test's (as the one pair of a fit with two net types, whose pair is all its between-net units)
+tests <- tests %>% mutate(key = map_chr(idx, ~ paste(sort(.x), collapse = ","))) %>% group_by(family, outcome, key) %>%
+  filter(row_number() == if (any(primary)) which(primary)[1] else 1L) %>% ungroup() %>% select(-key) %>%
+  mutate(site = map(idx, ~ factor(if_else(U$family[.x] == GF, paste("arm", U$a1[.x]), U$site1[.x]))), n_units = lengths(idx), n = map_int(site, nlevels)) %>% filter(n >= 3) %>%
+  relocate(component, primary, .after = n)
 cat("tests:", nrow(tests), "; primary:", sum(tests$primary), "\n")
 agg <- function(v, t) { i <- tests$idx[[t]]; g <- tests$site[[t]]; rowsum(v[i, , drop = FALSE], g) / as.vector(table(g)) }
 pit_of <- function(y, Yref) (rowSums(Yref < y) + runif(length(y)) * rowSums(Yref == y)) / ncol(Yref)
 set.seed(7)
 # leave-one-out PITs of the error-model units: PSIS where Pareto k <= 0.7, else integrated
-lp <- read_csv(file.path(HUT_OUT, "results", paste0("psis_pit_", FIT, ".csv")), show_col_types = FALSE)
-li <- read_csv(file.path(HUT_OUT, "results", paste0("loo_integrated_", FIT, ".csv")), show_col_types = FALSE) %>% filter(mode == "loo")
+lp <- read_csv(file.path(HUT_OUT, "results", paste0("psis_pit_", fit, ".csv")), show_col_types = FALSE)
+li <- read_csv(file.path(HUT_OUT, "results", paste0("loo_integrated_", fit, ".csv")), show_col_types = FALSE) %>% filter(mode == "loo")
 lk <- lp %>% left_join(li %>% select(outcome, a, pit_i = pit), by = c("outcome", "a")) %>%
   mutate(pit_loo = if_else(k <= 0.7, pit, pit_i), method = if_else(k <= 0.7, "PSIS", "integrated"))
 stopifnot(!anyNA(lk$pit_loo))
@@ -206,13 +221,13 @@ tests <- tests %>% mutate(fail = factor(case_when(primary & p < thr_adj ~ "Fails
 pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
 pit_obs[U$family == GF] <- lpit[U$family == GF]   # error-model units: leave-one-out
 res <- out_dir("results")
-write_csv(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), file.path(res, paste0("check_panel_", FIT, ".csv")))
-saveRDS(tests %>% mutate(site = map(site, levels), thr_adj = thr_adj) %>% select(-idx), file.path(res, paste0("check_panel_", FIT, ".rds")))   # with each test's site PITs
+write_csv(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), file.path(res, paste0("check_panel_", fit, ".csv")))
+saveRDS(tests %>% mutate(site = map(site, levels), thr_adj = thr_adj) %>% select(-idx), file.path(res, paste0("check_panel_", fit, ".rds")))   # with each test's site PITs
 write_csv(U %>% select(family, outcome, a1, a2, tp, type, region, hut, era, species, source, pyrethroid, age, reported, kband) %>%
             mutate(arm1 = arms$arm_id[a1], arm2 = arms$arm_id[a2], trial = arms$trial[a1], y = y_obs, pit = pit_obs,
                    pred = apply(Y, 1, median), pred_lo = apply(Y, 1, quantile, 0.025), pred_hi = apply(Y, 1, quantile, 0.975)),
-          file.path(res, paste0("check_panel_units_", FIT, ".csv")))
-cat("\n==", FIT, ": familywise threshold", signif(thr_adj, 3), "over", sum(tests$primary), "primary tests\n")
+          file.path(res, paste0("check_panel_units_", fit, ".csv")))
+cat("\n==", fit, ": familywise threshold", signif(thr_adj, 3), "over", sum(tests$primary), "primary tests\n")
 options(width = 200)
 print(tests %>% filter(primary) %>% transmute(component, family, outcome, var, level, sites = n, p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())
 print(tests %>% filter(var == "All") %>% transmute(family, outcome, sites = n, units = n_units, p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())

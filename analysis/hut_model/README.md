@@ -42,15 +42,23 @@ refitted), for the k-form comparison; feeding and entry drop out of fits whose d
 
 ## 3. Checks and supplement figures (`checks/`)
 
-`bash analysis/hut_model/checks/run_checks.sh` runs, in order (about 45 minutes):
+`bash analysis/hut_model/checks/run_checks.sh` runs, in order, for the final model and each k-form fit (environment
+variable `FIT` of each script, default `final`; `FITS` of `run_checks.sh`):
 
-1. `psis_pit.R`, then `loo_integrated.R`: leave-one-out PITs of every count, by PSIS where Pareto k <= 0.7 and by
+1. `check_sim.R`: the simulator and the pointwise mortality log-likelihood against the fit's saved quantities, and the
+   simulated counts against their distributions.
+2. `psis_pit.R`, then `loo_integrated.R`: leave-one-out PITs of every count, by PSIS where Pareto k <= 0.7 and by
    integrated leave-one-out elsewhere.
-2. `check_panel.R`: new-trial posterior predictive checks: 51 primary tests with a familywise min-p threshold and 355
-   exploratory tests, with thresholds calibrated on 500 simulated datasets. Figures: `plot_check_panel.R`.
-3. `plot_prior_post.R` (prior against posterior), `plot_fit.R` (fit, population deviation, resistance and age
+3. `check_panel.R`: new-trial posterior predictive checks: for the final model, 51 primary tests with a familywise
+   min-p threshold and 355 exploratory tests, with thresholds calibrated on 500 simulated datasets. A k-form fit keeps
+   the tests of its outcomes (mortality and the 24 h share) and of the arms that carry likelihood in it (not the PBO
+   arms), and its familywise threshold is calibrated over the primary tests it keeps. Figures: `plot_check_panel.R`.
+
+Then, for the final model:
+
+4. `plot_prior_post.R` (prior against posterior), `plot_fit.R` (fit, population deviation, resistance and age
    figures), `plot_net_composition.R` (composition of feeding attempts against k and net age).
-4. `model/kform_evidence.R` and `plot_kform_panels.R`: the k-form comparison.
+5. `model/kform_evidence.R` and `plot_kform_panels.R`: the k-form comparison.
 
 Outputs: `HUT_OUT/results` and `HUT_OUT/figures`. `checks/R/` holds the model in R for simulation (`model_sim.R`) and
 the pointwise mortality log-likelihood (`mort_ll.R`).

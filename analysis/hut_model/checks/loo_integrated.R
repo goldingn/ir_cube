@@ -8,30 +8,33 @@
 #   entering: z_cs[g], z_ct[t], z_c0[b] (entering baseline; site, trial, the block b of the left-out count), z_rx[g], z_epsx[t]
 # from a defensive mixture 0.5 N(0, 1) + 0.5 N(fitted z, 0.5^2) per coordinate, with importance weights prior x
 # likelihood of all the site's data except the left-out count / proposal (every mortality, feeding and entering count at
-# the site); the other effects and all other parameters stay at the draw's values (one count moves those little). RR
+# the site that carries likelihood in the fit); the other effects and all other parameters stay at the draw's values
+# (one count moves those little). Feeding and entering drop out of fits with no such counts. RR
 # proposals are resampled by the weights and the left-out count simulated (Dirichlet-multinomial mortality,
 # beta-binomial feeding, negative binomial entering, as model_sim.R). Statistics as check_panel.R; randomised PITs
 # against the S x RR replicates. Proposals whose weight is not finite get weight 0.
 # Check (mode "full"): the same weights with the left-out count included target the fitted-effects posterior, so they
 # should reproduce the fitted-effects PITs, and their weighted mean z_eps0[t], z_epsx[t] the MCMC posterior means.
-#   Rscript analysis/hut_model/checks/loo_integrated.R [S=400] [M=4000] [RR=5]   writes results/loo_integrated_<FIT>.csv
+#   FIT=<fit> Rscript analysis/hut_model/checks/loo_integrated.R [S=400] [M=4000] [RR=5]
+#   writes results/loo_integrated_<fit>.csv (FIT: default the final model)
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "checks/R/model_sim.R"))
 args <- commandArgs(TRUE); num <- function(i, d) if (length(args) >= i) as.integer(args[i]) else d
 S <- num(1, 400); M <- num(2, 4000); RR <- num(3, 5)
+fit <- Sys.getenv("FIT", FIT)                   # the fit checked: the final model or a k-form fit
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
-sim <- model_sim(); sd <- sim$sd; dr <- sim$dr; A <- sd$A
+sim <- model_sim(fit); sd <- sim$sd; dr <- sim$dr; A <- sd$A
 ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
+lik <- sim$lik; bg <- sim$bg
 o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1; bd <- both & n - sd$x72 > 0
 powz <- function(x, g) ifelse(x > 0, pmax(x, 0)^g, 0)
 lbb <- sim$lbb
 row <- function(v, M) matrix(v, M, length(v), byrow = TRUE)
 # units scored: mortality (arms), 24 h share (arms reporting both), feeding and entering observations
 sha <- which(both)
-K <- bind_rows(tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)), tibble(outcome = "24 h share", a = sha, j = sha),
-               tibble(outcome = "Feeding", a = af, j = seq_len(sd$NF)), tibble(outcome = "Entering", a = ad, j = seq_len(sd$ND))) %>% mutate(k = row_number())
-need <- read_csv(file.path(HUT_OUT, "results", paste0("psis_pit_", FIT, ".csv")), show_col_types = FALSE) %>%
+K <- sim$counts %>% select(outcome, a, j) %>% mutate(k = row_number())
+need <- read_csv(file.path(HUT_OUT, "results", paste0("psis_pit_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(k > 0.7) %>% mutate(key = paste(outcome, a))   # counts to score
 K <- K %>% mutate(need = paste(outcome, a) %in% need$key | (outcome == "Mortality" & paste("24 h share", a) %in% need$key))
 cat("counts to score:", sum(K$need), "of", nrow(K), "\n")
@@ -43,26 +46,29 @@ one_draw <- function(s) {
   ref <- sim$re_fit(s); re0 <- ref; re0$lx[] <- 0; re0$re0[] <- 0; re0$ref[] <- 0
   q0 <- sim$dist(s, re0); qf <- sim$dist(s, ref)
   Hn0 <- q0$Hn; Hc0 <- q0$Hc; Pf0 <- q0$Hf - q0$Hc; Pd0 <- q0$Hd - q0$Hc; lf0 <- q0$lf
-  zfc <- dr("zeta_fc", s); zdc <- dr("zeta_dc", s); lam <- dr("lam_fed", s); lamc <- dr("lam_fed_c", s)
-  lamd <- dr("lam_det", s); lamdc <- dr("lam_det_c", s); al <- dr("alpha", s); rh <- dr("rho_h", s)
-  aF <- dr("alpha_f", s)[sd$hut_f]; rf <- dr("rho_fed", s)[sd$hut_f]; mc0 <- dr("mu_c0", s); phid <- 1 / dr("isp_det", s)^2
-  sg <- c(r0 = dr("sigma_0", s), e0 = dr("sigma_eps0", s), rx = dr("sigma_x", s), ex = dr("sigma_epsx", s), f = dr("sigma_f", s),
-          r0f = dr("sigma_0f", s), e0f = dr("sigma_eps0f", s), c0 = dr("sigma_c0", s), cs = dr("sigma_cs", s), ct = dr("sigma_ct", s))
-  zv <- list(r0 = dr("z_r0", s), e0 = dr("z_eps0", s), rx = dr("z_rx", s), ex = dr("z_epsx", s), f = dr("z_f", s), r0f = dr("z_r0f", s),
-             e0f = dr("z_eps0f", s), c0 = dr("z_c0", s), cs = dr("z_cs", s), ct = dr("z_ct", s))
+  al <- dr("alpha", s); rh <- dr("rho_h", s)
+  if (sim$feed) { zfc <- dr("zeta_fc", s); lam <- dr("lam_fed", s); lamc <- dr("lam_fed_c", s); aF <- dr("alpha_f", s)[sd$hut_f]; rf <- dr("rho_fed", s)[sd$hut_f] }
+  if (sim$enter) { zdc <- dr("zeta_dc", s); lamd <- dr("lam_det", s); lamdc <- dr("lam_det_c", s); mc0 <- dr("mu_c0", s); phid <- 1 / dr("isp_det", s)^2 }
+  # the SDs and fitted standardised values of the effects the fit has
+  ef <- rbind(c("r0", "sigma_0", "z_r0"), c("e0", "sigma_eps0", "z_eps0"), c("rx", "sigma_x", "z_rx"), c("ex", "sigma_epsx", "z_epsx"),
+              c("f", "sigma_f", "z_f"), if (sim$feed) rbind(c("r0f", "sigma_0f", "z_r0f"), c("e0f", "sigma_eps0f", "z_eps0f")),
+              if (sim$enter) rbind(c("c0", "sigma_c0", "z_c0"), c("cs", "sigma_cs", "z_cs"), c("ct", "sigma_ct", "z_ct")))
+  sg <- setNames(vapply(ef[, 2], dr, numeric(1), s = s), ef[, 1]); zv <- setNames(lapply(ef[, 3], dr, s = s), ef[, 1])
   # one effect for units with group ids `ids` (site, trial or block): fitted, except the group `gid` takes proposal column nm
   eff <- function(Z, nm, ids, gid) { x <- row(sg[nm] * zv[[nm]][ids], M); if (nm %in% colnames(Z)) { i <- ids == gid; x[, i] <- sg[nm] * Z[, nm] }; x }
-  # log-likelihood of every count at site g under proposals Z (columns named by effect) for trial t, block b
+  # log-likelihood of every count at site g under proposals Z (columns named by effect) for trial t, block b (mortality
+  # of arms that carry no likelihood in the fit: 0)
   site_ll <- function(Z, g, t, b) {
     ag <- which(si == g); jf <- which(si[af] == g); jd <- which(si[ad] == g)
     E <- exp(eff(Z, "rx", si[ag], g) + eff(Z, "ex", tr[ag], t))
-    m72 <- -expm1(-(exp(al + eff(Z, "r0", si[ag], g) + eff(Z, "e0", tr[ag], t)) + E * row(Hn0[ag], M)))
+    m72 <- -expm1(-(exp(al + eff(Z, "r0", si[ag], g) + eff(Z, "e0", tr[ag], t)) * row(bg[ag], M) + E * row(Hn0[ag], M)))
     f <- plogis(row(lf0[ag], M) + eff(Z, "f", tr[ag], t))
     nn <- row(n[ag], M); X72 <- row(sd$x72[ag], M); X24 <- row(sd$x24[ag], M)
     llm <- matrix(0, M, length(ag)); k1 <- !o24[ag]; k2 <- bd[ag]; k3 <- o24[ag]
     if (any(k1)) llm[, k1] <- lbb(X72[, k1], nn[, k1], 1 - m72[, k1], rh)
     if (any(k2)) llm[, k2] <- llm[, k2] + lbb(nn[, k2] - X24[, k2], nn[, k2] - X72[, k2], f[, k2], 1 / (1 + (1 - rh) / rh * m72[, k2]))
     if (any(k3)) llm[, k3] <- lbb(X24[, k3], nn[, k3], 1 - f[, k3] * m72[, k3], rh)
+    llm[, !lik[ag]] <- 0
     pf <- llf <- matrix(0, M, length(jf)); mud <- lld <- matrix(0, M, length(jd))
     if (length(jf)) { Ej <- E[, match(af[jf], ag), drop = FALSE]
       B <- exp(row(aF[jf], M) + eff(Z, "r0f", si[af[jf]], g) + eff(Z, "e0f", tr[af[jf]], t))
@@ -127,7 +133,7 @@ res <- map_dfr(1:2, function(mi) {
   K %>% mutate(mode = c("loo", "full")[mi], pit = vapply(seq_len(nrow(K)), function(i) if (K$need[i]) pit_of(yobs[i], Y[i, ]) else NA_real_, numeric(1)),
                ess_med = apply(E, 1, median, na.rm = TRUE), ess_p05 = apply(E, 1, quantile, 0.05, na.rm = TRUE))
 }) %>% filter(need) %>% select(-need)
-write_csv(res, file.path(out_dir("results"), paste0("loo_integrated_", FIT, ".csv")))
+write_csv(res, file.path(out_dir("results"), paste0("loo_integrated_", fit, ".csv")))
 z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))
 options(width = 200)
 print(res %>% group_by(outcome, mode) %>% summarise(units = n(), sd_z = round(sd(z(pit)), 2), ks_p = signif(suppressWarnings(ks.test(pit, "punif")$p.value), 2),

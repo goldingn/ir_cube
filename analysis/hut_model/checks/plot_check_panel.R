@@ -1,5 +1,6 @@
-# Figures of the check panel (check_panel.R) of the final model. Each test's values are its site PITs (the
-# test's statistics averaged within site, one PIT per site against the replicates).
+# Figures of the check panel (check_panel.R) of a fit (the final model, or a k-form fit). Each test's values are its
+# site PITs (the test's statistics averaged within site, one PIT per site against the replicates); outcomes the fit
+# has no tests of are left out.
 #   check_panel_all_<fit>.png: each family x outcome, all sites: histogram of the site PITs (uniform if the model is
 #     right; dashed line), filled by the test's result, with its KS p, the calibrated 0.05 threshold and the familywise
 #     threshold.
@@ -7,14 +8,14 @@
 #     level, coloured by the level's test result, with its p (dashed: z = +-1.96).
 #   check_panel_primary_<fit>.png: the primary tests, one grid per model component, cells coloured by the result.
 #   check_panel_grid_<fit>.png: the exploratory tests, one grid per family.
-#   Rscript analysis/hut_model/checks/plot_check_panel.R
+#   FIT=<fit> Rscript analysis/hut_model/checks/plot_check_panel.R   (FIT: default the final model)
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-tag <- FIT; figs <- out_dir("figures")
-tests <- readRDS(file.path(HUT_OUT, "results", paste0("check_panel_", FIT, ".rds")))
+tag <- Sys.getenv("FIT", FIT); figs <- out_dir("figures")
+tests <- readRDS(file.path(HUT_OUT, "results", paste0("check_panel_", tag, ".rds")))
 thr_adj <- tests$thr_adj[1]
 cols <- c(Passes = grey(0.6), `Fails (0.05, calibrated)` = "#E0A040", `Fails (adjusted)` = "#C03A2B")
-fams <- c("Counts left out", "Arm", "Against control", "Between nets", "Aged vs new"); outs <- c("Mortality", "24 h share", "Feeding", "Entering", "Feeding success")
+fams <- c("Counts left out", "Arm", "Against control", "Between nets", "Aged vs new"); outs <- intersect(c("Mortality", "24 h share", "Feeding", "Entering", "Feeding success"), tests$outcome)
 lab_p <- function(p) if_else(p < 0.001, formatC(p, format = "e", digits = 1), formatC(p, format = "f", digits = 3))
 long <- tests %>% mutate(t = row_number()) %>% select(t, family, outcome, var, level, n, p, thr05, fail, pit, site) %>% unnest(c(pit, site)) %>%
   mutate(z = qnorm(pmin(pmax(pit, 5e-4), 1 - 5e-4)), family = factor(family, fams), outcome = factor(outcome, outs))
