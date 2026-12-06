@@ -416,17 +416,13 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     sigma_0f <- sqrt(v$V_0f * v$s_0f)
     sigma_eps0f <- sqrt(v$V_0f * (1 - v$s_0f))
     z0f <- rotate(v$z_r0f_raw, v$z_eps0f_raw, v$s_0f)
+    v$lam_fed <- lognormal(0, 1)
+    v$lam_fed_c <- lognormal(0, 1)
     v$zeta_fc <- lognormal(0, 0.5, dim = 2)
-    # each insecticide term lam x^zeta sampled as lam' (x / c)^zeta, log lam' = log lam + zeta log c, log c a centre of
-    # log x (centring_constants.R: a + exp(lr) b for the pyrethroid terms, rho = exp(lr) scaling D = log g(k) - log g(1)
-    # in log x); lam ~ LogNormal(0, 1) becomes log lam' | zeta, lr ~ N(zeta log c, 1): the same prior, factorised
-    centre_fed <- d$centre[["fed_a"]] + exp(v$lr_feed) * d$centre[["fed_b"]]
-    v$lam_fed_cen <- lognormal(v$zeta_fc[1] * centre_fed, 1)
-    v$lam_fed_c_cen <- lognormal(v$zeta_fc[2] * d$centre[["fed_c"]], 1)
     v$logit_rho_fed <- normal(qlogis(0.15), 1, dim = d$NH)
     af <- d$a_f
-    ex_f <- v$lam_fed_cen * powz_log(log_pyr_part(v$lr_feed)[af] - centre_fed, v$zeta_fc[1], treated[af]) +
-      v$lam_fed_c_cen * powz_log(log_Hc[af] - d$centre[["fed_c"]], v$zeta_fc[2], t3[af])
+    ex_f <- v$lam_fed * powz_log(log_pyr_part(v$lr_feed)[af], v$zeta_fc[1], treated[af]) +
+      v$lam_fed_c * powz_log(log_Hc[af], v$zeta_fc[2], t3[af])
     jf <- trial[af]
     base_f <- exp(v$alpha_f[d$hut_f] + sigma_0f * z0f$site[d$site_t[jf]] + sigma_eps0f * z0f$trial[jf])
     distribution(d$y_f) <- betabinomial_p_rho_limit(d$n_f, exp(-(base_f + ex_f)), ilogit(v$logit_rho_fed[d$hut_f]))
@@ -443,15 +439,14 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     sigma_cs <- sqrt(v$V_c * v$s_c)
     sigma_ct <- sqrt(v$V_c * (1 - v$s_c))
     zc <- rotate(v$z_cs_raw, v$z_ct_raw, v$s_c)
+    v$lam_det <- lognormal(0, 1)
+    v$lam_det_c <- lognormal(0, 1)
     v$zeta_dc <- lognormal(0, 0.5, dim = 2)
-    centre_det <- d$centre[["det_a"]] + exp(v$lr_enter) * d$centre[["det_b"]]   # as feeding
-    v$lam_det_cen <- lognormal(v$zeta_dc[1] * centre_det, 1)
-    v$lam_det_c_cen <- lognormal(v$zeta_dc[2] * d$centre[["det_c"]], 1)
     v$isp_det <- half_normal(1)                                  # 1 / sqrt(phi_det)
     ad <- d$a_d
     jd <- trial[ad]
-    ex_d <- v$lam_det_cen * powz_log(log_pyr_part(v$lr_enter)[ad] - centre_det, v$zeta_dc[1], treated[ad]) +
-      v$lam_det_c_cen * powz_log(log_Hc[ad] - d$centre[["det_c"]], v$zeta_dc[2], t3[ad])
+    ex_d <- v$lam_det * powz_log(log_pyr_part(v$lr_enter)[ad], v$zeta_dc[1], treated[ad]) +
+      v$lam_det_c * powz_log(log_Hc[ad], v$zeta_dc[2], t3[ad])
     lc_d <- v$mu_c0 + v$sigma_c0 * v$z_c0[d$blk_d] + d$off_d + sigma_cs * zc$site[d$site_t[jd]] +
       sigma_ct * zc$trial[jd]
     distribution(d$y_d) <- negbinomial2_log(lc_d - ex_d, 1 / v$isp_det^2)
@@ -462,11 +457,7 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   if (k_form == "spline") derived$c_spl <- c_spl
   if (pbo_arms) derived$phi_E <- phi_E
   if (joint) derived <- c(derived, list(rho_fed = ilogit(v$logit_rho_fed), sigma_0f = sigma_0f, sigma_eps0f = sigma_eps0f,
-                                         sigma_cs = sigma_cs, sigma_ct = sigma_ct,
-                                         lam_fed = v$lam_fed_cen * exp(-v$zeta_fc[1] * centre_fed),
-                                         lam_fed_c = v$lam_fed_c_cen * exp(-v$zeta_fc[2] * d$centre[["fed_c"]]),
-                                         lam_det = v$lam_det_cen * exp(-v$zeta_dc[1] * centre_det),
-                                         lam_det_c = v$lam_det_c_cen * exp(-v$zeta_dc[2] * d$centre[["det_c"]])))
+                                         sigma_cs = sigma_cs, sigma_ct = sigma_ct))
   traced <- c(v, derived)
   target_env <- list2env(traced, parent = environment())
   greta_model <- do.call("model", lapply(names(traced), as.name), envir = target_env)
