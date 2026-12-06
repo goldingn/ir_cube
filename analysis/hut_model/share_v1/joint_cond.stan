@@ -56,7 +56,7 @@
 //            (g(1) = exp(c_NBS)) g_r is the same spline with coefficients c_NBS + rho_r (c_j - c_NBS): non-decreasing,
 //            positive, g_r(1) = g(1). g_r replaces g in every outcome: pyrethroid-only and the dual-AI pyrethroid part
 //            g_r(k) 2^(-A/T_pyr); PBO ell_B g_r(k) 2^(-A/T_pyr) + phi_r (g(1) - g_r(k)) 2^(-A/T_PBO).
-// reg_res 2 (pyr_form 5, chf 0; Nick 5 Dec 2026): the resistance scaling varies by outcome o (killing, feeding, entering)
+// reg_res 2 (pyr_form 5 or 0, chf 0; Nick 5 Dec 2026; linear form 6 Dec): the resistance scaling varies by outcome o (killing, feeding, entering)
 //            and region r: s(k) = log g(k) - log g(1), R_or(k) = exp(rho_or s(k)), rho_kill,WC = 1, the other five
 //            log rho_or ~ N(0, 0.5^2) (log_rho_or: kill East, feed WC, feed East, enter WC, enter East). Each outcome
 //            uses its own pyrethroid term g(1) R_or(k): pyrethroid-only g(1) R_or 2^(-A/T_pyr), dual-AI ell_D g(1) R_or
@@ -565,7 +565,15 @@ transformed parameters {
       if (fix_chain) {
         pyr = (chain_v[1] + chain_v[2] * pow(ka, chain_v[3])) * d_pyr;
       } else if (pyr_form == 0) {
-        pyr = (eta0 + eta1 * ka) * d_pyr;
+        if (reg_res >= 2) {                   // reg_res on the linear form: log g_r(k) = log g(1) + rho_r (log g(k) - log g(1)), g(k) = eta0 + eta1 k
+          real lg = log(eta0 + eta1 * ka);
+          real l1 = log(eta0 + eta1);
+          pyr = exp(lg + rho_m1 * (lg - l1)) * d_pyr;
+          pyr_f = exp(lg + rho_m1_f * (lg - l1)) * d_pyr;
+          pyr_d = exp(lg + rho_m1_d * (lg - l1)) * d_pyr;
+        } else {
+          pyr = (eta0 + eta1 * ka) * d_pyr;
+        }
       } else if (pyr_form == 2) {
         pyr = (eta0 + eta1 * log1p_exp(-u_lat[lat_a[a]])) * d_pyr;   // bioassay hazard -log(1 - k)
       } else if (pyr_form == 4) {
@@ -580,9 +588,11 @@ transformed parameters {
       } else {
         pyr = exp(a_probit[1] + b_probit[1] * inv_Phi(ka)) * d_pyr;
       }
-      real pbo = pyr_form == 5 ? phi_a * (exp(c_spl[NBS]) - pyr / d_pyr) * d_pbo : phi_a * eta1 * (1 - kg) * d_pbo;
-      real pbo_f = reg_res >= 2 ? phi_a * (exp(c_spl[NBS]) - pyr_f / d_pyr) * d_pbo : 0;
-      real pbo_d = reg_res >= 2 ? phi_a * (exp(c_spl[NBS]) - pyr_d / d_pyr) * d_pbo : 0;
+      real pbo = pyr_form == 5 ? phi_a * (exp(c_spl[NBS]) - pyr / d_pyr) * d_pbo
+               : (pyr_form == 0 && reg_res >= 2) ? phi_a * (eta0 + eta1 - pyr / d_pyr) * d_pbo : phi_a * eta1 * (1 - kg) * d_pbo;
+      real g1v = pyr_form == 5 ? exp(c_spl[NBS]) : eta0 + eta1;   // g(1): spline or linear form
+      real pbo_f = reg_res >= 2 ? phi_a * (g1v - pyr_f / d_pyr) * d_pbo : 0;
+      real pbo_d = reg_res >= 2 ? phi_a * (g1v - pyr_d / d_pyr) * d_pbo : 0;
       if (product_eff && !prod_net) {         // product p: pyrethroid and PBO-restored hazards times exp(nu_p)
         real f_nu = exp(sigma_nu[1] * z_nu[prod_a[a]]);
         pyr *= f_nu;
