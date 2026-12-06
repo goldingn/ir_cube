@@ -5,8 +5,7 @@
 # bioassays.csv, product_key.csv, product_index.csv, which build_stan_data.R, the checks and the figures read.
 #   Rscript analysis/hut_model/data/build_tables.R   (from the repository root)
 # Needs R/functions.R (infer_sample_size()) and outputs/bioassay_rho_hierarchical.csv (the IR cube's bioassay
-# overdispersion rho per insecticide, written by R/fig_illustrate_bioassay_variability.R; not in git) under the IR cube
-# checkout that holds the IR cube's outputs: environment variable IRC_ROOT, default the repository root.
+# overdispersion rho per insecticide, written by R/fig_illustrate_bioassay_variability.R; not in git).
 #
 # Sources (extraction/):
 #   data_pyr.csv                pyrethroid-only arms and their trial bioassays: Churcher et al. 2024's 51 rows of the
@@ -285,7 +284,7 @@ for (r in seq_len(nrow(nb))) {
     bio[i, names(new)] <- new
   }
 }
-rho <- read_csv(file.path(Sys.getenv("IRC_ROOT", "."), "outputs/bioassay_rho_hierarchical.csv"), show_col_types = FALSE) %>%
+rho <- read_csv("outputs/bioassay_rho_hierarchical.csv", show_col_types = FALSE) %>%
   transmute(insecticide = tolower(insecticide_type), rho)
 bioassays <- bio %>% left_join(rho, by = "insecticide") %>%
   transmute(trial, insecticide, N = as.integer(N), D = as.integer(D), rho, paper_id, source_rows = from)

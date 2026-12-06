@@ -6,7 +6,6 @@
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 sim_dir <- out_dir("sim")     # design, simulation runs and burn-ins, emulator
 fig5_dir <- out_dir("fig5")   # net draws, effectiveness curves, ratio panel, tornado
-repo_root <- normalizePath(file.path(HUT, "../.."))
 
 year <- 365
 
@@ -125,32 +124,9 @@ s_max <- 0.5
 q_max <- 0.8
 half_life_range <- c(0.5, 25)
 
-# The first n points of the 1-D Sobol sequence (the base-2 van der Corput sequence), with Owen's nested uniform
-# scrambling: each binary digit flipped by a random bit drawn once for each prefix of the digits before it
-sobol_1d_owen <- function(n, seed, bits = 30) {
-  set.seed(seed)
-  digits <- t(sapply(seq_len(n) - 1, function(i) {
-    as.integer(intToBits(i))[seq_len(bits)]
-  }))
-  # van der Corput: bit j of i is binary digit j of the point
-  flips <- new.env()
-  out <- numeric(n)
-  for (i in seq_len(n)) {
-    x <- 0
-    for (j in seq_len(bits)) {
-      key <- paste0("p", paste(digits[i, seq_len(j - 1)], collapse = ""))
-      if (is.null(flips[[key]])) {
-        flips[[key]] <- sample(0:1, 1)
-      }
-      x <- x + bitwXor(digits[i, j], flips[[key]]) / 2^j
-    }
-    out[i] <- x
-  }
-  out
-}
-
-# The first n points of the 3-D Sobol sequence, each dimension with Owen's nested uniform scrambling as
-# sobol_1d_owen(): n x 3. Dimension 1 is the van der Corput sequence; dimensions 2 and 3 have direction numbers
+# The first n points of the 3-D Sobol sequence, each dimension with Owen's nested uniform scrambling (each binary digit
+# flipped by a random bit drawn once for each prefix of the digits before it): n x 3. Dimension 1 is the van der
+# Corput sequence (the 1-D Sobol sequence); dimensions 2 and 3 have direction numbers
 # v_c = m_c / 2^c from the primitive polynomials x + 1 (m_1 = 1, m_c = 2 m_(c-1) XOR m_(c-1): 1, 3, 5, 15, ...) and
 # x^2 + x + 1 (Joe and Kuo: s = 2, a = 1, m_1 = 1, m_2 = 3, then m_c = 2 m_(c-1) XOR 4 m_(c-2) XOR m_(c-2): 1, 3, 3,
 # 15, ...), so binary digit j of point i is the XOR over the bits c >= j of i of bit c - j of m_c

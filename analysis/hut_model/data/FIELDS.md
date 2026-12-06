@@ -4,8 +4,7 @@ The fields of `HUT_OUT/stan_data/<fit>.rds`, for the final fit (`final`) and the
 written by `build_stan_data.R`. Every fit has every field; the k-form fits have empty feeding and entering arrays
 (`NF = ND = 0`, `NBK = NH = 0`). The data tables behind them are in `HUT_OUT/stan_data/tables/`: `trials.csv` (with
 each trial's hut design and dominant species), `arms.csv` (with each arm's feeding and entering counts and experiment
-block), `bioassays.csv`, `nearby.csv`, `product_key.csv`, `product_index.csv`, and `behaviour.csv` (one row per feeding
-or entering observation of the final fit: quantity `feeding` or `deterrence`, arm `a`, block `b`, `y`, `n`, `off`).
+block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`.
 
 ## Trials, sites and populations
 - `T` number of trials

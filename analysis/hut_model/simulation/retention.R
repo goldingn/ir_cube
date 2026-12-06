@@ -53,12 +53,8 @@ net_intervals <- function(d) {
     L <- if (length(pres)) max(pres) else 0
     l <- if (L > 0) Tm[i, L] else 0
     after <- if (L < length(R)) (L + 1):length(R) else integer(0)
-    lost <- after[!is.na(a[after]) & a[after] %in% c(1, 2, 3, 5)]
-    if (length(lost)) {
-      j <- lost[1]
-      if (a[j] %in% fail_codes) return(c(l, Tm[i, j], a[j]))
-      return(c(l, Inf, a[j]))
-    }
+    lost <- after[!is.na(a[after]) & a[after] %in% fail_codes]
+    if (length(lost)) return(c(l, Tm[i, lost[1]], a[lost[1]]))
     c(l, Inf, if (L > 0) 0 else NA)
   }))
   data.frame(l = out[, 1] / 12, r = out[, 2] / 12, code = out[, 3])

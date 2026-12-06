@@ -8,7 +8,7 @@ source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settin
 
 burn_ins <- do.call(rbind, lapply(strata$stratum, function(s) {
   range <- log_eir_ranges[[strata$seasonality[s]]]
-  u_eir <- sobol_1d_owen(n_burn_ins, seed = 1000 + s)
+  u_eir <- sobol_3d_owen(n_burn_ins, seed = 1000 + s)[, 1]
   data.frame(stratum = s,
              burn_in_index = seq_len(n_burn_ins),
              burn_in = sprintf("s%d_b%02d", s, seq_len(n_burn_ins)),

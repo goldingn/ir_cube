@@ -7,7 +7,7 @@
 # Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
 # branches predicted from the fit without it. Reported held-out errors: in y; in the share of cases averted,
 # A = 1 - exp(y); and in logit prevalence.
-# Writes <HUT_OUT>/sim/emulator.rds, emulator_validation.csv, emulator_cv.rds and emulator_validation.png.
+# Writes <HUT_OUT>/sim/emulator.rds, emulator_validation.csv and emulator_validation.png.
 #   Rscript analysis/hut_model/simulation/emulator.R
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages({
@@ -15,20 +15,16 @@ suppressMessages({
   library(mgcv)
   library(patchwork)
 })
-k_effect <- c(6, 5, 4, 4)
-
-# the runs, with each burn-in's prevalence: only burn-ins with every branch done
+# the runs, with each burn-in's prevalence
 design <- read_csv(file.path(sim_dir, "design.csv"), show_col_types = FALSE)
 files <- file.path(sim_dir, "runs", paste0(design$run, ".rds"))
-runs <- map_dfr(files[file.exists(files)], readRDS) %>%
+burn_files <- file.path(sim_dir, "burn_ins", paste0(unique(design$burn_in), ".rds"))
+stopifnot(all(file.exists(c(files, burn_files))))
+runs <- map_dfr(files, readRDS) %>%
   select(all_of(names(design)), starts_with("cases"), branch_seconds)
-burn_files <- file.path(sim_dir, "burn_ins", paste0(unique(runs$burn_in), ".rds"))
-burn <- map_dfr(burn_files[file.exists(burn_files)], readRDS) %>%
+burn <- map_dfr(burn_files, readRDS) %>%
   select(burn_in, starts_with("pfpr"), burn_seconds)
-runs <- inner_join(runs, burn, by = "burn_in") %>%
-  group_by(burn_in) %>%
-  filter(n() == sum(design$burn_in == burn_in[1])) %>%
-  ungroup()
+runs <- inner_join(runs, burn, by = "burn_in")
 
 # the net branches, with y = log(cases with nets / cases without), the burn-in's no-net branch. Cases are floored at
 # one case in 3 years in 100,000 people (the simulated population), so that a branch that eliminates (no cases) keeps
@@ -47,16 +43,14 @@ nets <- runs %>%
          log_g = log(gamman_days))
 burn_ins <- filter(runs, branch == 0) %>%
   select(stratum, burn_in, burn_in_index, log_eir, all_of(prevalence_measure))
-cat(n_distinct(runs$burn_in), "complete burn-ins,", nrow(nets), "net branches\n")
+cat(n_distinct(runs$burn_in), "burn-ins,", nrow(nets), "net branches\n")
 
 fit_effect <- function(data) {
-  k_eir <- min(k_effect[1], max(3, n_distinct(data$burn_in) - 1))
-  gam(y ~ te(log_eir, s_n0, q_kill, log_g, bs = "cr", k = c(k_eir, k_effect[-1])),
-      data = data, method = "REML")
+  gam(y ~ te(log_eir, s_n0, q_kill, log_g, bs = "cr", k = c(6, 5, 4, 4)), data = data, method = "REML")
 }
 fit_prevalence <- function(data) {
   data$z <- qlogis(data[[prevalence_measure]])
-  gam(z ~ s(log_eir, bs = "cr", k = min(10, max(3, nrow(data) - 1))), data = data, method = "REML")
+  gam(z ~ s(log_eir, bs = "cr", k = 10), data = data, method = "REML")
 }
 
 emulator <- lapply(strata$stratum, function(s) {
@@ -101,7 +95,6 @@ validation <- cv %>%
     .groups = "drop"
   )
 write_csv(validation, file.path(sim_dir, "emulator_validation.csv"))
-saveRDS(cv, file.path(sim_dir, "emulator_cv.rds"))
 cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with nets / without), no units; a: share of cases averted,",
     "1 - exp(y), no units; prevalence: logit PfPR2-10:\n")
 print(as.data.frame(validation), digits = 3, row.names = FALSE)

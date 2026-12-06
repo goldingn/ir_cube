@@ -6,8 +6,7 @@
 # R/prep_bioassays.R from the licensed MTM, IR Mapper and Vector Atlas data, and data/clean/raster_mask.tif; not in
 # git), subset as the IR cube model subsets it (R/bioassay_subset.R: An. gambiae complex, the modal concentration of
 # each insecticide, years from 1995, cells inside the mask), restricted to permethrin, deltamethrin,
-# alpha-cypermethrin and lambda-cyhalothrin. The data are read under the checkout that holds them: environment variable
-# IRC_ROOT, default the repository root. The output holds licensed records: it stays in HUT_OUT.
+# alpha-cypermethrin and lambda-cyhalothrin. The output holds licensed records: it stays in HUT_OUT.
 # Records never used (by rid, the record's row in that pyrethroid subset):
 #   decisions/nearby_own_matches.csv  copies of the trials' own bioassays (decision "removed": same place, year,
 #                                     insecticide and counts, or the same source paper; near matches decided by hand)
@@ -17,7 +16,7 @@
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(terra)})
 source("R/functions.R"); source("R/bioassay_subset.R")
-IRC <- file.path(Sys.getenv("IRC_ROOT", "."), "data/clean")
+IRC <- "data/clean"
 EX <- file.path(HUT, "data/extraction")
 DE <- file.path(HUT, "data/decisions")
 TAB <- file.path(HUT_OUT, "stan_data", "tables")
