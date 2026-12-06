@@ -36,7 +36,7 @@
 #   Rscript analysis/hut_model/checks/plot_fit.R
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "checks/R/tables.R")); source(file.path(HUT, "checks/R/spline.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
 tb <- hut_tables()
 sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(FIT, ".rds")))
 hl_arms <- tb$key %>% filter(product == "PermaNet Dual") %>% pull(arm_id)

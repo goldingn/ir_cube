@@ -8,7 +8,7 @@
 # (Dirichlet-multinomial mortality).
 #   Rscript analysis/hut_model/checks/plot_prior_post.R   writes results/prior_post_<FIT>.csv, figures/prior_post_<group>_<FIT>.png
 suppressMessages(library(tidyverse))
-source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "checks/R/tables.R"))
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "R/tables.R"))
 F <- readRDS(file.path(HUT_OUT, "fits", paste0(FIT, ".rds"))); s <- F$summary; D <- F$draws
 sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(FIT, ".rds")))
 T_half_mu <- log(3); T_half_sd <- 1.5; sg_sd <- 2   # priors T_half ~ lognormal(log 3, 1.5^2), sigma_g ~ N+(0, 2^2)

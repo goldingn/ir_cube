@@ -21,7 +21,7 @@
 #   writes figures/net_composition{,_age}_<FIT>.{png,pdf} and results/net_composition{,_age}_<FIT>.csv
 suppressMessages({library(tidyverse)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "checks/R/tables.R")); source(file.path(HUT, "checks/R/spline.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
 K0 <- 0.699; hE <- 2   # p_succeed_no_net; alpha_f[2]: East African huts
 BW <- 0.01
 tb <- hut_tables()

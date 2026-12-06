@@ -9,7 +9,7 @@
 # pyrethroid and chlorfenapyr terms (zeta_fc, zeta_dc); exposure from site, trial, era and product effects;
 # Dirichlet-multinomial mortality counts, beta-binomial feeding, negative binomial entering.
 suppressMessages(library(tidyverse))
-source(file.path(HUT, "checks/R/spline.R"))
+source(file.path(HUT, "R/spline.R"))
 model_sim <- function(fit = FIT) {
   D <- readRDS(file.path(HUT_OUT, "fits", paste0(fit, ".rds")))$draws
   sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(fit, ".rds")))

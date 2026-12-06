@@ -39,7 +39,7 @@
 #   writes results/check_panel_<FIT>.csv, .rds (with each test's site PITs) and check_panel_units_<FIT>.csv
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "checks/R/tables.R")); source(file.path(HUT, "checks/R/model_sim.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "checks/R/model_sim.R"))
 args <- commandArgs(TRUE); R <- if (length(args) > 0) as.integer(args[1]) else 2000
 RN <- if (length(args) > 1) as.integer(args[2]) else 500; M <- if (length(args) > 2) as.integer(args[3]) else 300
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)

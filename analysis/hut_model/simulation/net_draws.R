@@ -39,6 +39,7 @@
 # the tornado.
 #   Rscript analysis/hut_model/simulation/net_draws.R <east | west>
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
 suppressMessages({library(tidyverse); library(parallel)})
 region <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(region %in% c("east", "west"))
@@ -58,14 +59,11 @@ d <- lapply(fd, function(x) if (length(dim(x)) == 2 && ncol(x) > 1) x[i, , drop 
 rm(fd); nd <- n_draws; nk <- length(k_grid)
 p_succ_u <- exp(-exp(d$alpha_f[, hE])) * exp(-exp(d$alpha))
 
-# the spline k form: the pyrethroid hazard of an unused net, exp(sum_j B_j(k) c_j), cubic B-splines on the clamped knots
-# of the Stan data (draws x k)
-knots <- readRDS(file.path(HUT_OUT, "stan_data", paste0(FIT, ".rds")))$knots_s
-pyr_h <- function(k) exp(d$c_spl %*% t(splines::splineDesign(knots, k, ord = 4, outer.ok = TRUE)))
+# the spline k form: the pyrethroid hazard of an unused net, exp(sum_j B_j(k) c_j) (draws x k)
+pyr_h <- function(k) exp(d$c_spl %*% t(spline_basis(k, ncol(d$c_spl))))
 
 # product nu per draw (draws x products) and weights within each net type
-wts <- read_csv(file.path(HUT, "data/survey_product_weights.csv"), show_col_types = FALSE)
-pidx <- read_csv(file.path(HUT, "data/product_index.csv"), show_col_types = FALSE)
+tb <- hut_tables(); wts <- tb$weights; pidx <- tb$index
 nu_product <- function(product) d$sigma_nu * d$z_nu[, pidx$p[match(product, pidx$product)]]
 set.seed(11)
 nu_of <- function(type) {

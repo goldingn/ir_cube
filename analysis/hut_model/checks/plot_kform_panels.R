@@ -19,7 +19,7 @@
 #   Rscript analysis/hut_model/checks/plot_kform_panels.R   writes figures/kform_panels.png
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "checks/R/tables.R")); source(file.path(HUT, "checks/R/spline.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
 tb <- hut_tables(); ch <- tb$churcher
 cols <- c(spline = KFORM_FITS[["spline"]], linear = KFORM_FITS[["linear"]], cfree = KFORM_FITS[["churcher_refit"]])
 ev <- read_csv(file.path(HUT_OUT, "results", "kform_evidence.csv"), show_col_types = FALSE)
