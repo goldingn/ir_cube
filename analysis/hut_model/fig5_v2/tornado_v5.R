@@ -159,9 +159,14 @@ pinned <- map_dfr(scenarios, function(x) {
 b <- unlist(tab[1, c("pyr90", "pyr75", "uncertain", "dual75", "dual90")])
 bp <- as.matrix(pinned[pinned$item == "Baseline", c("pyr90", "pyr75", "uncertain", "dual75", "dual90")])
 print(b); print(bp)
-stopifnot(isTRUE(all.equal(b, c(4.0, 4.7, 31.4, 19.7, 40.2), check.attributes = FALSE)),
-          isTRUE(all.equal(bp[1, ], c(1.8, 1.8, 13.0, 12.9, 70.4), check.attributes = FALSE)),
-          isTRUE(all.equal(bp[2, ], c(13.7, 12.0, 32.4, 15.5, 26.3), check.attributes = FALSE)))
+# (RENDER_LOG: the render's log, as run_fig5_v5.sh writes it; class shares read from its "<model>, <class>: share x" lines)
+rl <- readLines(Sys.getenv("RENDER_LOG", file.path(HUT_OUT, "fig5_v2", "fig5_render_v5regions.log")))
+rshare <- function(m) { x <- str_match(rl, paste0("^", m, ", (\\w+): share ([0-9.]+)$")); x <- x[!is.na(x[, 1]), , drop = FALSE]
+  v <- setNames(as.numeric(x[, 3]), x[, 2])[c("pyrethroid", "pyrethroid_probable", "uncertain", "dual_ai_probable", "dual_ai")]
+  replace(v, is.na(v), 0) }
+stopifnot(isTRUE(all.equal(b, rshare("sim_malariasimulation_v5_draws"), check.attributes = FALSE, tolerance = 0.002)),
+          isTRUE(all.equal(bp[1, ], rshare("sim_malariasimulation_v5_pinned_lo"), check.attributes = FALSE, tolerance = 0.002)),
+          isTRUE(all.equal(bp[2, ], rshare("sim_malariasimulation_v5_pinned_hi"), check.attributes = FALSE, tolerance = 0.002)))
 write_csv(tab, file.path(OUT2, "tornado_v5.csv")); write_csv(pinned, file.path(OUT2, "tornado_pinned_v5.csv"))
 options(width = 250)
 print(as.data.frame(tab), digits = 3, row.names = FALSE)

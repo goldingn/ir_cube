@@ -17,5 +17,5 @@ done
 cd "$sim_repo"
 SIM=malariasimulation_v5 DRAWS="${fit}_E,${fit}_WC" NAME="${fit}_regions" HUT_DIR="$repo/analysis/hut_model" run Rscript "$repo/analysis/hut_model/fig5_v2/ratio_panel.R" > "$logs/ratio_panel_${fit}.log" 2>&1
 FIG_MODELS=sim_malariasimulation_v5 run Rscript R/fig_ento_epi_impact.R > "$logs/fig5_${fit}.log" 2>&1
-HUT_DIR="$repo/analysis/hut_model" run Rscript "$repo/analysis/hut_model/fig5_v2/tornado_v5.R" > "$logs/tornado_${fit}.log" 2>&1
+RENDER_LOG="$logs/fig5_${fit}.log" HUT_DIR="$repo/analysis/hut_model" run Rscript "$repo/analysis/hut_model/fig5_v2/tornado_v5.R" > "$logs/tornado_${fit}.log" 2>&1
 echo "DONE $(date +%T)"
