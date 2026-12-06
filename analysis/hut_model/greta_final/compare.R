@@ -62,6 +62,10 @@ for (i in seq_len(nrow(pairs))) {
   summary_rows[[i]] <- data.frame(fit = fit_name, greta_job = job, elements = length(common), z_scores = length(zs),
                                   beyond_2 = sum(abs(zs) > 2), beyond_3 = sum(abs(zs) > 3), max_abs_z = max(abs(zs)),
                                   worst = z$element[which.max(apply(abs(z[, c("z_mean", "z_q025", "z_q975")]), 1, max))])
+  # efficiency over the elements the data inform: in the mortality-only models (no PBO arms) the PBO elements of
+  # the per-type vectors are prior-only
+  informed <- if (any(d$type_a == 2 & d$temper_pbo > 0)) TRUE else !common %in% c("beta_f[3]", "gamma_f[2]", "T_half[2]")
+  a <- a[informed, ]; b <- b[informed, ]
   greta_seconds <- g$warmup_seconds + g$sampling_seconds
   efficiency_rows[[i]] <- rbind(
     data.frame(fit = fit_name, sampler = paste("greta", job), seconds = greta_seconds, draws = dim(gd)[1] * dim(gd)[2],

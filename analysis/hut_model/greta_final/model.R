@@ -191,10 +191,13 @@ bspline3_basis <- function(x, knots, nb) {
                                            tf_operation = "tf_bspline3", tf_function_env = environment())
 }
 
-# x^g for x >= 0, 0 at x = 0 (joint_cond.stan's powz), for x with zeros where `positive` (data, 0/1) is 0: the zeros
-# are replaced by 1 before the power, so that the power and its gradients stay finite, and multiplied by 0 after
-powz <- function(x, g, positive) {
-  positive * (x + (1 - positive))^g
+# x^g for x >= 0, 0 at x = 0 (joint_cond.stan's powz), from log x: exp(g log x) where `positive` (data, 0/1) is 1,
+# 0 where it is 0 (log x there is a finite placeholder). From log x, computed from x's factors, rather than x: x can
+# underflow to 0 (or, as Stan's H - Hc, cancel to 0) where x > 0, and the gradient of x^g at x = 0 is infinite, so
+# greta's gradient was NaN there (28% of proposals rejected in feedfin's first fit; Stan's powz returns 0 with gradient
+# 0). The values differ from Stan's by rounding only.
+powz_log <- function(log_x, g, positive) {
+  positive * exp(g * log_x)
 }
 
 # a selection matrix: column i is the unit vector at rows[i] (n rows); M %*% v scatters v to those rows, zeros
@@ -278,7 +281,8 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   trial <- d$trial_a
   era <- d$era_t[trial]
   background <- exp(v$alpha + sigma_0 * z0$site[site] + sigma_eps0 * z0$trial[trial])
-  exposure <- exp(sigma_x * zx$site[site] + sigma_epsx * zx$trial[trial] + v$mu_x * era)
+  log_exposure <- sigma_x * zx$site[site] + sigma_epsx * zx$trial[trial] + v$mu_x * era
+  exposure <- exp(log_exposure)
 
   # ---- net hazards (treated arms; untreated arms' values are placeholders multiplied by 0) ----
   type <- d$type_a
@@ -318,7 +322,8 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     g_r <- function(lr) exp(log_g + expm1(lr) * (log_g - log_g1))
     lr_kill <- v$lr_east * east + v$lr_funestus * fun
     chl <- v$eta_chl * half(3)
-    product <- exp(v$sigma_nu * v$z_nu[pmax(d$prod_a, 1)])
+    log_product <- v$sigma_nu * v$z_nu[pmax(d$prod_a, 1)]
+    product <- exp(log_product)
     if (pbo_arms) {
       v$phi <- uniform(0, 1)
       v$delta_E <- normal(0, 0.5)
@@ -383,8 +388,17 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   if (joint) {
     v$lr_feed <- normal(0, 0.5)                                  # Stan's lr_main[1]
     v$lr_enter <- normal(0, 0.5)                                 # Stan's lr_main[2]
-    Hc <- t3 * exposure * product * chl                          # the chlorfenapyr part of H
-    pyr_part <- function(lr) net_hazard(g_r(lr + lr_kill)) - Hc  # H's pyrethroid part, with outcome scaling
+    # log of H's chlorfenapyr part (dual-AI arms) and of its pyrethroid part with the outcome's resistance scaling lr
+    # (Stan's H - Hc), from their factors (powz_log())
+    log_Hc <- log_exposure + log_product + log(v$eta_chl) - log(2) * age / v$T_half[3]
+    log_pyr_part <- function(lr) {
+      log_gr <- log_g + expm1(lr + lr_kill) * (log_g - log_g1)
+      log_pyr <- log_gr - log(2) * age / v$T_half[1]
+      # PBO nets: log(ell_B pyr + phi (g(1) - g_r) d_PBO); log(1) at other arms, so that its value (unused there)
+      # stays finite
+      pbo_net <- log(t2 * (v$ell_B * exp(log_pyr) + phi_a * (g1 - exp(log_gr)) * d_pbo) + (1 - t2))
+      log_exposure + log_product + (1 - t2) * log_pyr + t2 * pbo_net
+    }
     # feeding: P(fed) = exp(-(baseline hazard + insecticide term)), baseline by hut design with site and trial effects
     v$alpha_f <- normal(log(0.7), 1, dim = d$NH)
     v$sigma_0f <- half_normal(1)
@@ -396,8 +410,8 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     v$zeta_fc <- lognormal(0, 0.5, dim = 2)
     v$logit_rho_fed <- normal(qlogis(0.15), 1, dim = d$NH)
     af <- d$a_f
-    pyr_f <- pyr_part(v$lr_feed)[af]
-    ex_f <- v$lam_fed * powz(pyr_f, v$zeta_fc[1], treated[af]) + v$lam_fed_c * powz(Hc[af], v$zeta_fc[2], t3[af])
+    ex_f <- v$lam_fed * powz_log(log_pyr_part(v$lr_feed)[af], v$zeta_fc[1], treated[af]) +
+      v$lam_fed_c * powz_log(log_Hc[af], v$zeta_fc[2], t3[af])
     jf <- trial[af]
     base_f <- exp(v$alpha_f[d$hut_f] + v$sigma_0f * v$z_r0f[d$site_t[jf]] + v$sigma_eps0f * v$z_eps0f[jf])
     distribution(d$y_f) <- betabinomial_p_rho_limit(d$n_f, exp(-(base_f + ex_f)), ilogit(v$logit_rho_fed[d$hut_f]))
@@ -415,8 +429,8 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     v$isp_det <- half_normal(1)                                  # 1 / sqrt(phi_det)
     ad <- d$a_d
     jd <- trial[ad]
-    pyr_d <- pyr_part(v$lr_enter)[ad]
-    ex_d <- v$lam_det * powz(pyr_d, v$zeta_dc[1], treated[ad]) + v$lam_det_c * powz(Hc[ad], v$zeta_dc[2], t3[ad])
+    ex_d <- v$lam_det * powz_log(log_pyr_part(v$lr_enter)[ad], v$zeta_dc[1], treated[ad]) +
+      v$lam_det_c * powz_log(log_Hc[ad], v$zeta_dc[2], t3[ad])
     lc_d <- v$mu_c0 + v$sigma_c0 * v$z_c0[d$blk_d] + d$off_d + v$sigma_cs * v$z_cs[d$site_t[jd]] +
       v$sigma_ct * v$z_ct[jd]
     distribution(d$y_d) <- negbinomial2_log(lc_d - ex_d, 1 / v$isp_det^2)

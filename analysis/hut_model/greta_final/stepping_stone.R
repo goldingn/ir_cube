@@ -25,10 +25,13 @@ for (k in seq_len(K)) {
   set.seed(seed + k)
   draws <- mcmc(built$model, sampler = hmc(Lmin = Lmin, Lmax = Lmax), chains = 4, warmup = warmup,
                 n_samples = n_draws, pb_update = 10L, verbose = FALSE)
+  # one mcmc list, per chain the columns of L72 (A), lf (A) and rho_h, side by side
   hut <- calculate(built$L72, built$lf, built$rho_h, values = draws)
+  stopifnot(ncol(hut[[1]]) == 2 * d$A + 1)
   # ll per draw, chains as columns
-  ll_chains <- sapply(seq_along(draws), function(ch) {
-    hut_loglik(d, as.matrix(hut[[1]][[ch]]), as.matrix(hut[[2]][[ch]]), as.numeric(hut[[3]][[ch]]))
+  ll_chains <- sapply(seq_along(hut), function(ch) {
+    x <- as.matrix(hut[[ch]])
+    hut_loglik(d, x[, seq_len(d$A), drop = FALSE], x[, d$A + seq_len(d$A), drop = FALSE], x[, 2 * d$A + 1])
   })
   ll <- as.vector(ll_chains)
   ess <- posterior::ess_bulk(ll_chains)

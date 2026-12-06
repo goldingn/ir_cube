@@ -51,6 +51,8 @@ blocks <- correlated_blocks(correlation, min_r = 0.5)
 # step 5: efficiency, on the main parameters' constrained draws (everything traced but the latent z blocks)
 traced_names <- colnames(fit$draws[[1]])
 main <- !grepl("^(z_|logit_rho)", traced_names)
+# in the mortality-only models (no PBO arms) the PBO elements of the per-type vectors are prior-only: not measured
+if (!grepl("feedfin", fit$settings$fit)) main <- main & !traced_names %in% c("beta_f[3,1]", "gamma_f[2,1]", "T_half[2,1]")
 traced <- lapply(fit$draws, function(m) m[, main, drop = FALSE])
 eff <- efficiency_row(job, traced, fit$sampling_seconds)
 ess <- vapply(colnames(traced[[1]]), function(n) {
