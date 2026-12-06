@@ -211,4 +211,65 @@ all.
 
 ## Sampler tuning
 
-TUNING
+By the mcmc-sampler-tuning skill. Measure: the smallest bulk ESS over the main parameters (every parameter but the
+latent blocks of more than 15 elements) per second of the whole run, warmup included; 4 chains x 2000 draws, greta's
+`hmc(Lmin, Lmax)`, 2 TensorFlow threads; `analyse_fit.R` (`outputs/tuning_table.csv`, the sampler's state per fit in
+`outputs/state_<job>.csv`). The box was shared with other sessions (load 1-16), and the time per leapfrog step ranged
+8-25 ms for the same model, so seconds compare runs only roughly; "per 1000 steps" (min ESS per 1000 sampling
+leapfrog steps per chain) does not depend on load. Only exact reparameterisations were tried; no prior was changed and
+none is proposed.
+
+**k-form models.** No tuning needed: with Stan's parameterisation, warmup 2000, L 30-60, min ESS 1637-2063 of 8000
+draws, R-hat at most 1.01, 0-1 numerical rejections; trajectories 3.3-4.8 posterior SDs; no correlated block limits
+them (kf_cfree_fin's Churcher parameters correlate, chf_al1 with chf_al2 r = −0.96 and chf_a with chf_b 0.89, but its
+lowest ESS is sigma_c's).
+
+**feedfin.** 937 free coordinates.
+
+| run | change | warmup s | sampling s | min ESS (parameter) | median ESS | min ESS/s | per 1000 steps | R-hat max |
+|---|---|---|---|---|---|---|---|---|
+| b1 | Stan's parameterisation (after the x^g fix), warmup 2000, L 30-60 | 2286 | 1338 | 455 (sigma_ct) | 1834 | 0.126 | 5.1 | 1.01 |
+| b2 | b1 + feeding and entering SDs as V and s, single-trial sites rotated | 2105 | 1339 | 594 (s_c) | 1624 | 0.173 | 6.6 | 1.01 |
+| b3 | b2 + feeding and entering insecticide terms centred | 2222 | 2226 | 513 (s_c) | 1491 | 0.115 | 5.7 | 1.01 |
+| b4 | b2, warmup 4000 | 3775 | 1085 | 643 (s_c) | 2146 | 0.132 | 7.1 | 1.01 |
+| L60_120_b2 | b2, L 60-120 | 3875 | 3757 | 99 (beta_f[3]) | 468 | 0.013 | 0.5 | 1.04 |
+| b5 | b2 + six free coordinates shifted | 2533 | 1440 | 1027 (sigma_ct) | 2900 | 0.259 | 11.4 | 1.004 |
+| L15_30_b5 | b5, L 15-30 | 759 | 483 | 390 (lr_feed) | 998 | 0.314 | 8.7 | 1.016 |
+| W1000_b5 | b5, warmup 1000 | 701 | 742 | 866 (sigma_ct) | 2914 | 0.600 | 9.6 | 1.007 |
+
+Columns: seconds of the whole 4-chain run; ESS of 8000 draws; min ESS/s, min ESS over warmup + sampling seconds.
+
+What the sampler's state showed in b1: within-chain correlated blocks lam_fed, zeta_fc[1], lr_feed, ell_B and phi
+(|r| up to 0.91); alpha with the mean of z_r0 (−0.72); V_x with the size of z_rx (−0.66); beta_f (0.65); lam_det with
+lr_enter (0.64); sigma_c0 with sigma_ct (−0.54); the lowest ESS the feeding and entering SDs. b2 gave those SDs
+Stan's own treatment of the mortality SDs (+37% min ESS/s), and was kept. b3 centred x^zeta on the Stan fit's
+typical x (lam' (x / c)^zeta, exact): the lam-zeta correlation fell (0.91 to 0.72) but min ESS per step fell too; it
+was reverted. The step size stayed small (whitened 0.03) because greta's mass matrix was wrong for six parameters: its
+tuned scale was 2.4-6.2 times their posterior SD (logit rho_h 6.2, isp_det 5.5, logit rho_fed[1] 4.8, logit
+rho_fed[2] 2.9, zeta_dc[1] 2.7, alpha 2.7, tau_s 2.4). greta's warmup estimates the mass matrix from every warmup draw
+from the first (its Welford sums are never reset), so it includes the walk in from greta's initial values near 0 on
+the free scale, which for these parameters is far from the posterior (logit rho_h: posterior mean −3.66, SD 0.12). b5
+shifts their free coordinates to near the posterior (exact; above): the tuned scales of the six fell to 0.95-2.8 times
+the posterior SD, the whitened step size rose from 0.033 to 0.046, the trajectory from 1.4 to 2.1 posterior SDs, and min
+ESS per step doubled (6.6 to 11.4); kept. With the shifts warmup is shorter: 1000 iterations give 9.6 per 1000 steps
+(against 11.4 with 2000) at half the warmup, and all R-hat below 1.01. L: 60-120 was much worse (step size halved
+in warmup, 19-42% of early warmup proposals rejected, R-hat up to 1.04), 15-30 gave fewer ESS per step (8.7 against
+11.4) and R-hat 1.016. Chosen: b5's parameterisation (now `model.R`), warmup 1000, L 30-60.
+
+The shift constants are the Stan fit's posterior means of the six free coordinates (`shift_constants.R`). Used without
+Stan, they would come from a short pilot fit; any value near the posterior does.
+
+H2H
+
+**Efficiency against Stan** (Stan: `stan_reference.R`, 4 chains x (1000 warmup + 2000 draws), 4 cores; greta 2
+threads), min ESS per second of the whole run, from `compare.R` (`outputs/efficiency.csv`):
+
+| model | greta | Stan |
+|---|---|---|
+| kf_spl_fin | 0.51 | 0.42 |
+| kf_lin_fin | 0.74 | 2.25 |
+| kf_cfix_fin | 0.75 | 3.03 |
+| kf_cfree_fin | 0.65 | 2.23 |
+
+The k-form runs were made at different times of the night with different load; greta's are warmup 2000, L 30-60 and
+were not tuned further.
