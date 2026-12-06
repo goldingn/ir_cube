@@ -8,23 +8,9 @@
 #   Rscript analysis/hut_model/feeding/R/plot_pair_k.R <fit>   writes FEED_OUT/figures/pair_k_<fit>.png
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "share_v1", "pyr_hazard.R")); source(file.path(HUT, "share_v1", "fit_data.R"))
-fit <- commandArgs(TRUE)[1]; tag <- str_remove(fit, "f3a_splPDENL_v7_"); FL <- 0.02
-sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds"))); D <- readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws
-set.seed(1); i <- sample(length(D$alpha), 2000)
-kg <- seq(0.005, 0.995, by = 0.01); cs <- D$c_spl[i, ]; lg <- cs %*% t(spline_basis(kg, ncol(cs))); cN <- cs[, ncol(cs)]; g1 <- exp(cN)
-bg <- exp(as.vector(D$alpha[i])); fsh <- plogis(D$beta_f[i, ])   # 24 h share by type: untreated, pyrethroid-only, PBO, dual-AI
-pairs <- list(`PBO / Pyrethroid-only` = c(3, 2), `Dual-AI / Pyrethroid-only` = c(4, 2), `Dual-AI / PBO` = c(4, 3))
-curves <- map_dfr(c("East", "West and Central"), function(rg) {
-  R <- exp((if (rg == "East") exp(D$log_rho_or[i, 1]) else 1) * (lg - cN)); ph <- as.vector(if (rg == "East") D$phi_E[i] else D$phi[i])
-  H <- list(0 * R, g1 * R, as.vector(D$ell_B[i]) * g1 * R + ph * g1 * (1 - R), g1 * R + as.vector(D$eta_chl[i]))
-  ins24 <- lapply(1:4, function(ty) -log(1 - fsh[, ty] * (1 - exp(-(bg + H[[ty]])))) + log(1 - fsh[, 1] * (1 - exp(-bg))))
-  imap_dfr(pairs, function(pp, nm) {
-    r72 <- log(pmax(H[[pp[1]]], FL)) - log(pmax(H[[pp[2]]], FL)); r24 <- log(pmax(ins24[[pp[1]]], FL)) - log(pmax(ins24[[pp[2]]], FL))
-    bind_rows(tibble(time = "72 h", k = kg, m = colMeans(r72), lo = apply(r72, 2, quantile, 0.025), hi = apply(r72, 2, quantile, 0.975)),
-              tibble(time = "24 h", k = kg, m = colMeans(r24), lo = apply(r24, 2, quantile, 0.025), hi = apply(r24, 2, quantile, 0.975))) %>% mutate(pair = nm)
-  }) %>% mutate(region = rg)
-})
+source(file.path(HUT, "share_v1", "fit_data.R")); source(file.path(HUT, "feeding/R/pair_curves.R"))
+fit <- commandArgs(TRUE)[1]; tag <- str_remove(fit, "f3a_splPDENL_v7_")
+pc <- pair_curves(fit); curves <- pc$curves; sd <- pc$sd; D <- pc$D; i <- pc$i; pairs <- pc$pairs
 kbar <- colMeans(D$k[i, , drop = FALSE])
 u <- read_csv(file.path(FEED_OUT, "results", paste0("check_panel_units_", fit, ".csv")), show_col_types = FALSE) %>%
   filter(family == "Between nets", outcome == "Mortality", age == "New") %>%
