@@ -4,7 +4,8 @@
 # share_v1 fit f3a_splPDENL_v7_feedpw3 (killing, feeding and entry). Definitions as doc/supp_hut_trial_model.md
 # ("Probabilities that a net kills, repels or allows feeding"): East African huts, typical site and trial, feeding
 # success without a net 0.699, sequential split; for a net with pyrethroid-part hazard Hp and chlorfenapyr hazard Hc
-#   p_enter = exp(-(lam_det Hp + lam_det_c Hc)), p_survive = exp(-(Hp + Hc)), p_feed = exp(-(lam_fed Hp^g + lam_fed_c Hc^g)),
+#   p_enter = exp(-(lam_det Hp^a_d + lam_det_c Hc^b_d)), p_survive = exp(-(Hp + Hc)), p_feed = exp(-(lam_fed Hp^a_f + lam_fed_c Hc^b_f)),
+#   (powers: zeta_fc = (a_f, b_f), zeta_dc = (a_d, b_d) in fits with them; a_f = b_f = gam_fed in fed_pow 1 fits; else 1)
 #   p_succeed_untreated_net = exp(-exp(alpha_f[East])) exp(-exp(alpha)),
 #   s_n0 = p_enter p_survive p_feed p_succeed_untreated_net / 0.699, dn0 = p_enter (1 - p_survive), rn0 = 1 - s_n0 - dn0.
 # Each type's probabilities are the survey-weighted averages over its products, each product's whole net hazard times
@@ -24,7 +25,8 @@
 # Delta(k) = log g(k) - log g(1), psi_kill,WC = 1, the other five psi = exp(log_rho_or) (kill East, feed WC, feed East,
 # enter WC, enter East): Hp = g(1) R 2^(-t/T_pyr) (pyrethroid-only), ell_D g(1) R 2^(-t/T_pyr) (dual-AI),
 # g(1) [ell_B R 2^(-t/T_pyr) + phi_r (1 - R) 2^(-t/T_PBO)] (PBO); p_survive uses the killing term, p_enter the entering
-# term, p_feed the feeding term; Hc unchanged. pbo_east takes the East's psi and phi_E, pbo_west West and Central's psi
+# term, p_feed the feeding term; Hc unchanged. reg_res 3 fits (by species too): log_rho_or holds their An. gambiae
+# complex cells (fit_feed.R), so the draws are for An. gambiae-dominated settings. pbo_east takes the East's psi and phi_E, pbo_west West and Central's psi
 # and phi; pyr and dual the psi of the region PSI_REGION (E or WC), written as net_draws_<fit>_<E|WC>.csv. Without
 # log_rho_or every psi is 1 (R = g(k) / g(1)): the hazards above are then the single-g ones.
 #   cd <repo> && systemd-run --user --scope -p MemoryMax=8G -p CPUQuota=400% Rscript analysis/hut_model/mint_sim/make_net_draws_v5.R
@@ -99,7 +101,11 @@ types <- list(pyr = list(nu = "pyr", Hp = Hp_net("pyr", region), Hc = 0),
               dual = list(nu = "dual", Hp = Hp_net("dual", region), Hc = col_d(d$eta_chl) * dec(d$T_half[, 3])))
 rm(dec_p, dec_b)
 lam_det <- col_d(d$lam_det); lam_det_c <- col_d(d$lam_det_c); lam_fed <- col_d(d$lam_fed); lam_fed_c <- col_d(d$lam_fed_c)
-g <- col_d(d$gam_fed); psu <- col_d(p_succ_u)
+# powers on the pyrethroid and chlorfenapyr terms of feeding and entering: zeta_fc / zeta_dc (fed_pow 3, det_pow 2),
+# else one feeding power gam_fed on both terms (fed_pow 1), else 1
+pw2 <- function(x) if (is.null(x)) matrix(1, nd, 2) else if (is.null(dim(x)) || ncol(x) == 1) cbind(as.vector(x), as.vector(x)) else x
+zf <- pw2(if (!is.null(d$zeta_fc)) d$zeta_fc else d$gam_fed); zd <- pw2(d$zeta_dc)
+zf1 <- col_d(zf[, 1]); zf2 <- col_d(zf[, 2]); zd1 <- col_d(zd[, 1]); zd2 <- col_d(zd[, 2]); psu <- col_d(p_succ_u)
 t_d <- t_y * year
 fit_g <- function(dn0, x) exp(optimize(function(lg) sum(w * (dn0 * exp(-t_d / exp(lg)) - x)^2), log(c(1, 1e6)), tol = 1e-8)$minimum)
 wrms <- function(e) sqrt(sum(w * e^2))
@@ -110,8 +116,8 @@ for (ty in names(types)) {
   Dn <- 0; S <- 0
   for (q in seq_along(nu$w)) {
     f <- col_d(exp(nu$nu[, q])); Hc <- f * x$Hc
-    pe <- exp(-(lam_det * f * x$Hp$enter + lam_det_c * Hc)); ps <- exp(-(f * x$Hp$kill + Hc))
-    pf <- exp(-(lam_fed * (f * x$Hp$feed)^g + lam_fed_c * Hc^g))
+    pe <- exp(-(lam_det * (f * x$Hp$enter)^zd1 + lam_det_c * Hc^zd2)); ps <- exp(-(f * x$Hp$kill + Hc))
+    pf <- exp(-(lam_fed * (f * x$Hp$feed)^zf1 + lam_fed_c * Hc^zf2))
     Dn <- Dn + nu$w[q] * pe * (1 - ps); S <- S + nu$w[q] * pe * ps * pf * psu / K0
   }
   Rn <- 1 - S - Dn                                                   # rows x ages
