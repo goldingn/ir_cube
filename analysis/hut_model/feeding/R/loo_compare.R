@@ -7,23 +7,11 @@
 suppressMessages({library(tidyverse); library(loo)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 fits <- commandArgs(TRUE)
-lbb <- function(x, n, p, phi) {   # beta-binomial log pmf, draws x arms matrices p, phi; x, n vectors over arms
-  p <- pmin(pmax(p, 1e-12), 1 - 1e-12); a <- p * phi; b <- (1 - p) * phi
-  sweep(lbeta(sweep(a, 2, x, "+"), sweep(b, 2, n - x, "+")) - lbeta(a, b), 2, lchoose(n, x), "+")
-}
+source(file.path(HUT, "feeding/R/arm_ll.R"))   # mort_ll
 res <- map_dfr(fits, function(fit) {
   d <- readRDS(file.path(SV_OUT, "fits", paste0(fit, ".rds")))$draws
   sd <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
-  m <- 1 - exp(-d$L72); f <- plogis(d$lf); rh <- as.vector(d$rho_h); kap <- (1 - rh) / rh
-  phi <- matrix(kap, nrow(m), ncol(m))
-  both <- sd$has24 == 1 & sd$has72 == 1; o72 <- sd$has72 == 1 & sd$has24 == 0; o24 <- sd$has24 == 1 & sd$has72 == 0
-  ll <- matrix(0, nrow(m), ncol(m))
-  # x24, x72 are survivor counts (as joint_cond.stan's arm_ll): survivors to 72 h ~ BB(n, 1 - m); deaths by 24 h among
-  # the deaths by 72 h ~ BB(n - x72, f, 1 / (1 + kappa m)); 24 h-only arms: survivors to 24 h ~ BB(n, 1 - f m)
-  ll[, both | o72] <- lbb(sd$x72[both | o72], sd$n_a[both | o72], 1 - m[, both | o72, drop = FALSE], phi[, both | o72, drop = FALSE])
-  bd <- which(both & sd$n_a - sd$x72 > 0)
-  ll[, bd] <- ll[, bd] + lbb(sd$n_a[bd] - sd$x24[bd], sd$n_a[bd] - sd$x72[bd], f[, bd, drop = FALSE], kap * m[, bd, drop = FALSE])
-  ll[, o24] <- lbb(sd$x24[o24], sd$n_a[o24], 1 - f[, o24, drop = FALSE] * m[, o24, drop = FALSE], phi[, o24, drop = FALSE])
+  ll <- mort_ll(d, sd)
   typ <- c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")[sd$type_a + 1]; age <- if_else(sd$age_a > 0, "aged", "new")
   blocks <- list(list(ll = ll, block = paste("Mortality,", typ, age)))
   if (!is.null(d$ll_fed_i)) blocks <- c(blocks, list(list(ll = d$ll_fed_i, block = paste("Feeding,", typ[sd$a_f], age[sd$a_f]))))

@@ -1,4 +1,4 @@
-# Mortality given each arm's fitted effects (check_panel.R, "Counts given fitted effects"), isolating where the misfit
+# Mortality given each arm's fitted effects (check_panel.R, "Counts left out"), isolating where the misfit
 # sits (#75, 6 Dec 2026). Per arm: z = Phi^-1(PIT) of its mortality statistic against replicates with its own fitted
 # effects (independent between arms given the effects, so KS applies directly). Two figures for a fit:
 #   mort_error_cells_<fit>.png: intersections of region x era (rows) and net age x dominant species (columns); each cell
@@ -14,7 +14,7 @@ source(file.path(HUT, "share_v1", "fit_data.R"))
 fit <- commandArgs(TRUE)[1]; tag <- str_remove(fit, "f3a_splPDENL_v7_")
 trials <- read_csv(file.path(fit_data(fit)$dir, "trials.csv"), show_col_types = FALSE) %>% select(trial, year)
 u <- read_csv(file.path(FEED_OUT, "results", paste0("check_panel_units_", fit, ".csv")), show_col_types = FALSE) %>%
-  filter(family == "Counts given fitted effects", outcome == "Mortality") %>% left_join(trials, by = "trial") %>%
+  filter(family == "Counts left out", outcome == "Mortality") %>% left_join(trials, by = "trial") %>%
   mutate(z = qnorm(pmin(pmax(pit, 5e-4), 1 - 5e-4)), species = recode(species, gambiae_complex = "An. gambiae complex", funestus_group = "An. funestus group"))
 fillp <- function(p) {
   blue <- colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101); hot <- colorRampPalette(c("#E8952F", "#C03A2B"))(101)
@@ -53,7 +53,7 @@ cat("SD of z, all arms:", round(sd(u$z), 2), "\n")
 # arm (log axis), with the SD of z in five size bands (dashed: 1, the error model's spread; dotted: z = +-1.96)
 sdat <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))
 w <- read_csv(file.path(FEED_OUT, "results", paste0("check_panel_units_", fit, ".csv")), show_col_types = FALSE) %>%
-  filter(family == "Counts given fitted effects", outcome %in% c("Mortality", "24 h share")) %>%
+  filter(family == "Counts left out", outcome %in% c("Mortality", "24 h share")) %>%
   mutate(z = qnorm(pmin(pmax(pit, 5e-4), 1 - 5e-4)), n = sdat$n_a[a1], outcome = factor(outcome, c("Mortality", "24 h share")),
          band = cut(n, c(0, 50, 100, 200, 400, 1e5), labels = c("<50", "50-99", "100-199", "200-399", "400+")))
 bands <- w %>% group_by(outcome, band) %>% summarise(n_mid = exp(mean(log(n))), sdz = sd(z), arms = n(), .groups = "drop")

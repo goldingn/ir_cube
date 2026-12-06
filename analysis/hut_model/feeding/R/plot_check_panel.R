@@ -12,7 +12,7 @@ fit <- commandArgs(TRUE)[1]; tag <- str_remove(fit, "f3a_splPDENL_v7_")
 tests <- readRDS(file.path(FEED_OUT, "results", paste0("check_panel_", fit, ".rds")))
 thr_adj <- tests$thr_adj[1]
 cols <- c(Passes = grey(0.6), `Fails (0.05, calibrated)` = "#E0A040", `Fails (adjusted)` = "#C03A2B")
-fams <- c("Counts given fitted effects", "Arm", "Against control", "Between nets", "Aged vs new"); outs <- c("Mortality", "24 h share", "Feeding", "Entering", "Feeding success")
+fams <- c("Counts left out", "Arm", "Against control", "Between nets", "Aged vs new"); outs <- c("Mortality", "24 h share", "Feeding", "Entering", "Feeding success")
 lab_p <- function(p) if_else(p < 0.001, formatC(p, format = "e", digits = 1), formatC(p, format = "f", digits = 3))
 long <- tests %>% mutate(t = row_number()) %>% select(t, family, outcome, var, level, n, p, thr05, fail, pit, site) %>% unnest(c(pit, site)) %>%
   mutate(z = qnorm(pmin(pmax(pit, 5e-4), 1 - 5e-4)), family = factor(family, fams), outcome = factor(outcome, outs))

@@ -13,11 +13,13 @@
 # Statistics as check_panel.R; randomised PITs against the S x RR replicates.
 # Check ("full"): the same weights with the left-out count included target the fitted-effects posterior, so they
 # should reproduce the fitted-effects PITs, and their weighted mean z_eps0[t], z_epsx[t] the MCMC posterior means.
-#   Rscript analysis/hut_model/feeding/R/loo_err.R <fit> [S=400] [M=2000] [RR=5]   writes FEED_OUT/results/loo_err_<fit>.csv
+# Only the counts whose PSIS leave-one-out is unreliable (Pareto k > 0.7 in psis_pit_<fit>.csv, which must exist) are
+# scored; check_panel.R uses PSIS for the rest. Proposals whose weight is not finite get weight 0.
+#   Rscript analysis/hut_model/feeding/R/loo_err.R <fit> [S=400] [M=4000] [RR=5]   writes FEED_OUT/results/loo_err_<fit>.csv
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "feeding/R/model_sim.R"))
 args <- commandArgs(TRUE); fit <- args[1]; num <- function(i, d) if (length(args) >= i) as.integer(args[i]) else d
-S <- num(2, 400); M <- num(3, 2000); RR <- num(4, 5); CORES <- as.integer(Sys.getenv("CORES", "4"))
+S <- num(2, 400); M <- num(3, 4000); RR <- num(4, 5); CORES <- as.integer(Sys.getenv("CORES", "4"))
 sim <- model_sim(fit); sd <- sim$sd; dr <- sim$dr; A <- sd$A
 stopifnot(sd$fed_pow == 3, sd$det_pow == 2, sd$K == 0)
 ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
@@ -30,6 +32,10 @@ row <- function(v, M) matrix(v, M, length(v), byrow = TRUE)
 sha <- which(both)
 K <- bind_rows(tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)), tibble(outcome = "24 h share", a = sha, j = sha),
                tibble(outcome = "Feeding", a = af, j = seq_len(sd$NF)), tibble(outcome = "Entering", a = ad, j = seq_len(sd$ND))) %>% mutate(k = row_number())
+need <- read_csv(file.path(FEED_OUT, "results", paste0("psis_pit_", fit, ".csv")), show_col_types = FALSE) %>%
+  filter(k > 0.7) %>% mutate(key = paste(outcome, a))   # counts to score
+K <- K %>% mutate(need = paste(outcome, a) %in% need$key | (outcome == "Mortality" & paste("24 h share", a) %in% need$key))
+cat("counts to score:", sum(K$need), "of", nrow(K), "\n")
 kof <- function(o, j) K$k[K$outcome == o][match(j, K$j[K$outcome == o])]
 d72o <- n - sd$x72; d24o <- n - sd$x24
 yobs <- c(ifelse(o24, -log((n - d24o + 0.5) / (n + 1)), -log((n - d72o + 0.5) / (n + 1))),
@@ -78,7 +84,7 @@ one_draw <- function(s) {
   # validation: the fitted effects as the only proposal reproduce the fitted quantities
   Yr <- array(NA_real_, c(nrow(K), RR, 2)); ess <- matrix(NA_real_, nrow(K), 2); zm <- matrix(NA_real_, sd$T, 2)
   pick <- function(P, L, ll_unit, kk, sim1) for (mi in 1:2) {
-    lw <- P$lw0 + L$tot - if (mi == 1) ll_unit else 0; w <- exp(lw - max(lw)); w <- w / sum(w)
+    lw <- P$lw0 + L$tot - if (mi == 1) ll_unit else 0; lw[!is.finite(lw)] <- -Inf; w <- exp(lw - max(lw)); w <- w / sum(w)
     idx <- sample.int(M, RR, replace = TRUE, prob = w); v <- sim1(idx)
     for (q in seq_along(kk)) Yr[kk[q], , mi] <<- v[[q]]; ess[kk, mi] <<- 1 / sum(w^2)
     if (length(kk) && K$outcome[kk[1]] == "Mortality" && mi == 2) zm[tr[K$a[kk[1]]], ] <<- c(sum(w * P$Z[, "e0"]), sum(w * P$Z[, "ex"]))
@@ -92,23 +98,23 @@ one_draw <- function(s) {
                                              !length(L1$jd) || max(abs(L1$mud[1, ] / qf$mud[L1$jd] - 1)) < 1e-9)
     }
     P <- prop(c(r0 = zv$r0[g], rx = zv$rx[g], e0 = zv$e0[t], ex = zv$ex[t], f = zv$f[t])); L <- site_ll(P$Z, g, t, NA)
-    for (a in at) { ia <- match(a, L$ag); kk <- c(kof("Mortality", a), if (both[a]) kof("24 h share", a))
+    for (a in at[K$need[kof("Mortality", at)]]) { ia <- match(a, L$ag); kk <- c(kof("Mortality", a), if (both[a]) kof("24 h share", a))
       pick(P, L, L$llm[, ia], kk, function(idx) {
         mm <- L$m72[idx, ia]; ff <- L$f[idx, ia]; phih <- (1 - rh) / rh; pr <- cbind(ff * mm, (1 - ff) * mm, 1 - mm)
         gm <- matrix(rgamma(3 * RR, shape = pmax(phih * pr, 1e-300)), RR); gm <- gm / rowSums(gm)
         d1 <- rbinom(RR, n[a], gm[, 1]); d2 <- rbinom(RR, n[a] - d1, pmin(gm[, 2] / pmax(gm[, 2] + gm[, 3], 1e-300), 1))
         c(list(if (o24[a]) -log((n[a] - d1 + 0.5) / (n[a] + 1)) else -log((n[a] - d1 - d2 + 0.5) / (n[a] + 1))),
           if (both[a]) list(log((d1 + 0.5) / (d2 + 0.5)))) }) }
-    jt <- which(tr[af] == t)
+    jt <- which(tr[af] == t); jt <- jt[K$need[kof("Feeding", jt)]]
     if (length(jt)) { P <- prop(c(r0f = zv$r0f[g], e0f = zv$e0f[t], rx = zv$rx[g], ex = zv$ex[t])); L <- site_ll(P$Z, g, t, NA)
       for (j in jt) { ij <- match(j, L$jf)
         pick(P, L, L$llf[, ij], kof("Feeding", j), function(idx) {
           phf <- (1 - rf[j]) / rf[j]; p <- pmin(pmax(L$pf[idx, ij], 1e-12), 1 - 1e-12)
           list(-log((rbinom(RR, sd$n_f[j], rbeta(RR, p * phf, (1 - p) * phf)) + 0.5) / (sd$n_f[j] + 1))) }) } }
-    for (b in unique(sd$blk_d[tr[ad] == t])) {
+    for (b in unique(sd$blk_d[tr[ad] == t & K$need[kof("Entering", seq_len(sd$ND))]])) {
       jb <- which(tr[ad] == t & sd$blk_d == b)
       P <- prop(c(c0 = zv$c0[b], cs = zv$cs[g], ct = zv$ct[t], rx = zv$rx[g], ex = zv$ex[t])); L <- site_ll(P$Z, g, t, b)
-      for (j in jb) { ij <- match(j, L$jd)
+      for (j in jb[K$need[kof("Entering", jb)]]) { ij <- match(j, L$jd)
         pick(P, L, L$lld[, ij], kof("Entering", j), function(idx) list(log(rnbinom(RR, size = phid, mu = L$mud[idx, ij]) + 0.5) - sd$off_d[j])) } }
   }
   list(Yr = Yr, ess = ess, zm = zm)
@@ -121,13 +127,13 @@ cat("draws:", S, "in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")
 pit_of <- function(y, yr) (sum(yr < y) + runif(1) * sum(yr == y)) / length(yr)
 res <- map_dfr(1:2, function(mi) {
   Y <- do.call(cbind, lapply(out, function(o) o$Yr[, , mi])); E <- sapply(out, function(o) o$ess[, mi])
-  K %>% mutate(mode = c("loo", "full")[mi], pit = vapply(seq_len(nrow(K)), function(i) pit_of(yobs[i], Y[i, ]), numeric(1)),
+  K %>% mutate(mode = c("loo", "full")[mi], pit = vapply(seq_len(nrow(K)), function(i) if (K$need[i]) pit_of(yobs[i], Y[i, ]) else NA_real_, numeric(1)),
                ess_med = apply(E, 1, median), ess_p05 = apply(E, 1, quantile, 0.05))
-}) %>% mutate(fit = fit)
+}) %>% filter(need) %>% select(-need) %>% mutate(fit = fit)
 write_csv(res, file.path(FEED_OUT, "results", paste0("loo_err_", fit, ".csv")))
 z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))
 options(width = 200)
 print(res %>% group_by(outcome, mode) %>% summarise(units = n(), sd_z = round(sd(z(pit)), 2), ks_p = signif(suppressWarnings(ks.test(pit, "punif")$p.value), 2),
                                                     ess_median = round(median(ess_med)), ess_low = round(quantile(ess_med, 0.05)), .groups = "drop") %>% as.data.frame())
 zmean <- Reduce(`+`, lapply(out, `[[`, "zm")) / S; mt <- function(nm) colMeans(dr(nm, seq_len(sim$ndraw)))
-cat("full-data IS vs MCMC posterior means: z_eps0 cor", round(cor(zmean[, 1], mt("z_eps0")), 3), "; z_epsx cor", round(cor(zmean[, 2], mt("z_epsx")), 3), "\n")
+cat("full-data IS vs MCMC posterior means: z_eps0 cor", round(cor(zmean[, 1], mt("z_eps0"), use = "complete.obs"), 3), "; z_epsx cor", round(cor(zmean[, 2], mt("z_epsx"), use = "complete.obs"), 3), "\n")

@@ -17,11 +17,13 @@
 #       the log entering ratio to it (deterrence), floored at FL = 0.02 before the log (arms doing no better than their
 #       control); a ratio, so the trial's exposure, which multiplies both, cancels (Nick, 6 Dec 2026)
 #     Aged vs new: the same log ratio, an aged arm over a new arm of the same type and product in the same trial
-#     Counts given fitted effects: each arm's statistic against replicates that keep the arm's own fitted site, trial,
-#       exposure and block effects (each posterior draw's), so only the counts' sampling distribution varies: tests the
-#       error model (beta-binomial / Dirichlet-multinomial mortality, beta-binomial feeding, negative binomial
-#       entering), plus the 24 h share: log((24 h deaths + 0.5) / (24-72 h deaths + 0.5)) of arms reporting both.
-#       Given the effects the arms are independent, so these tests use one value per arm (no averaging within site).
+#     Counts left out (the error model; Nick 6 Dec 2026): each count's statistic against its leave-one-out predictive
+#       distribution: PSIS (psis_pit.R) where the count's Pareto k <= 0.7, else integrated leave-one-out (loo_err.R,
+#       its trial's effects redrawn and weighted by the site's other counts); both must have been run for the fit. The
+#       replicates kept for these units (pred) are the fitted-effects ones below. Leave-one-out PITs are close to
+#       independent uniform under the model, so the null of these tests uses independent uniforms (one per unit,
+#       shared across the tests that contain it). Outcomes: mortality, feeding, entering, and the 24 h share
+#       log((24 h deaths + 0.5) / (24-72 h deaths + 0.5)) of arms reporting both; one value per count (no averaging).
 # Tests: Kolmogorov-Smirnov of the PITs of a family x outcome, overall and by every grouping variable (net type or pair, region, hut design, era, dominant species,
 # data source, pyrethroid, net age, mortality timepoints reported, bioassay mortality k in thirds). Statistics of one
 # site share its effects, so each test averages its statistics within site, in the observed data and in every
@@ -50,7 +52,7 @@ arms <- read_csv(file.path(fd$dir, "arms.csv"), show_col_types = FALSE)
 stopifnot(nrow(arms) == A)
 trials <- read_csv(file.path(fd$dir, "trials.csv"), show_col_types = FALSE)
 sp <- read_csv(fd$species, show_col_types = FALSE) %>% select(trial, dominant_species)
-region <- function(site) if_else(str_detect(site, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$"), "East", "West and Central")
+region <- function(site) if_else(str_detect(site, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$") | site %in% c("churcher_dual_20", "churcher_dual_22"), "East", "West and Central")   # as joint_v5/common.R east_sites()
 kbar <- rep(NA_real_, A); kbar[sd$type_a > 0] <- colMeans(sim$D$k)[sd$lat_a[sd$type_a > 0]]
 kcut <- quantile(kbar, c(1, 2) / 3, na.rm = TRUE)
 att <- arms %>% transmute(a = row_number(), arm_id, trial, product, pyrethroid = coalesce(pyrethroid, "none"),
@@ -88,7 +90,7 @@ add <- function(fam, a1, a2 = NA_integer_) {
             if (hasD) mutate(u, outcome = "Entering"), if (!is.na(tp) && hasF && hasD) mutate(u, outcome = "Feeding success"))
 }
 for (a in seq_len(A)) units[[length(units) + 1]] <- add("Arm", a)
-GF <- "Counts given fitted effects"
+GF <- "Counts left out"
 for (a in seq_len(A)) {
   units[[length(units) + 1]] <- add(GF, a) %>% filter(outcome != "Feeding success")
   if (sd$has24[a] == 1 && sd$has72[a] == 1) units[[length(units) + 1]] <- tibble(family = GF, a1 = a, a2 = NA_integer_, tp = "72", outcome = "24 h share")
@@ -177,12 +179,23 @@ cat("tests:", nrow(tests), "; primary:", sum(tests$primary), "\n")
 agg <- function(v, t) { i <- tests$idx[[t]]; g <- tests$site[[t]]; rowsum(v[i, , drop = FALSE], g) / as.vector(table(g)) }
 pit_of <- function(y, Yref) (rowSums(Yref < y) + runif(length(y)) * rowSums(Yref == y)) / ncol(Yref)
 set.seed(7)
-tests$pit <- lapply(seq_len(nrow(tests)), function(t) pit_of(agg(matrix(y_obs), t)[, 1], agg(Y, t)))
+# leave-one-out PITs of the error-model units: PSIS where Pareto k <= 0.7, else integrated
+lp <- read_csv(file.path(FEED_OUT, "results", paste0("psis_pit_", fit, ".csv")), show_col_types = FALSE)
+li <- read_csv(file.path(FEED_OUT, "results", paste0("loo_err_", fit, ".csv")), show_col_types = FALSE) %>% filter(mode == "loo")
+lk <- lp %>% left_join(li %>% select(outcome, a, pit_i = pit), by = c("outcome", "a")) %>%
+  mutate(pit_loo = if_else(k <= 0.7, pit, pit_i), method = if_else(k <= 0.7, "PSIS", "integrated"))
+stopifnot(!anyNA(lk$pit_loo))
+mi <- match(paste(U$outcome, U$a1), paste(lk$outcome, lk$a)); lpit <- if_else(U$family == GF, lk$pit_loo[mi], NA_real_)
+stopifnot(!anyNA(lpit[U$family == GF]))
+cat("error-model units: PSIS", sum(lk$method == "PSIS"), "; integrated (Pareto k > 0.7)", sum(lk$method == "integrated"), "\n")
+gord <- function(t) { i <- tests$idx[[t]]; i[order(paste("arm", U$a1[i]))] }   # the units in the order of the test's site levels
+tests$pit <- lapply(seq_len(nrow(tests)), function(t) if (tests$family[t] == GF) lpit[gord(t)] else pit_of(agg(matrix(y_obs), t)[, 1], agg(Y, t)))
 tests$p <- vapply(tests$pit, ks_p, numeric(1))
 # null: RN datasets, each from one posterior draw with new effects, its site PITs against M datasets from the same draw
 null_one <- function(s) {
-  Yr <- vapply(seq_len(M + 1), function(i) rep_one(s), numeric(nrow(U)))
-  vapply(seq_len(nrow(tests)), function(t) { a <- agg(Yr, t); ks_p(pit_of(a[, 1], a[, -1, drop = FALSE])) }, numeric(1))
+  Yr <- vapply(seq_len(M + 1), function(i) rep_one(s), numeric(nrow(U))); un <- runif(nrow(U))
+  vapply(seq_len(nrow(tests)), function(t) if (tests$family[t] == GF) ks_p(un[tests$idx[[t]]]) else {
+    a <- agg(Yr, t); ks_p(pit_of(a[, 1], a[, -1, drop = FALSE])) }, numeric(1))
 }
 t0 <- Sys.time()
 Pnull <- do.call(cbind, mclapply(sample(sim$ndraw, RN), null_one, mc.cores = CORES, mc.set.seed = TRUE))   # tests x RN
@@ -193,6 +206,7 @@ tests <- tests %>% mutate(fail = factor(case_when(primary & p < thr_adj ~ "Fails
                                         c("Passes", "Fails (0.05, calibrated)", "Fails (adjusted)")),
                           mean_z = vapply(pit, \(u) mean(qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))), numeric(1)), fit = fit)
 pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
+pit_obs[U$family == GF] <- lpit[U$family == GF]   # error-model units: leave-one-out
 write_csv(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), file.path(FEED_OUT, "results", paste0("check_panel_", fit, ".csv")))
 saveRDS(tests %>% mutate(site = map(site, levels), thr_adj = thr_adj) %>% select(-idx), file.path(FEED_OUT, "results", paste0("check_panel_", fit, ".rds")))   # with each test's site PITs
 write_csv(U %>% select(family, outcome, a1, a2, tp, type, region, hut, era, species, source, pyrethroid, age, reported, kband) %>%

@@ -33,9 +33,11 @@ stan_data_v5 <- function(opts = default_opts_v5, temper_pyr = 1, temper_pbo = 1,
     list(ell_dual_free = as.integer(opts$ell_dual), pyr_form = as.integer(opts$pyr_form),
          phi_region = as.integer(opts$phi_region), east_s = east_sites()))
 }
-# East African sites (Ethiopia, Tanzania, Uganda), in stan_data's site order. The Churcher compilation sites have no
-# PBO arms, so their region does not matter; they are entered as west
+# East African sites (Ethiopia, Tanzania, Uganda), in stan_data's site order. The anonymous Churcher compilation sites
+# are West and Central African except the two whose huts Churcher et al. 2024 (appendix 1, Fig S7B) plot as East
+# African (rows 20 and 22: dual_w14, dual_w16; Nick, 6 Dec 2026); the region matters through the resistance scaling.
+EAST_ANON <- c("churcher_dual_20", "churcher_dual_22")
 east_sites <- function() {
   sites <- unique(read_csv(file.path(DATA, "trials.csv"), show_col_types = FALSE)$site)
-  as.integer(str_detect(sites, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$"))
+  as.integer(str_detect(sites, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$") | sites %in% EAST_ANON)
 }
