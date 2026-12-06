@@ -532,7 +532,7 @@ transformed parameters {
       real pyr;
       real kg = pyr_form == 4 ? pow(ka, gamma_k[1]) : ka;   // k, or k^gamma_k in the power form
       if (age_a[a] > 0) lf[a] += gamma_f[gamma_by_type ? t : 1] * (age_lin ? age_a[a] : 1);
-      if (t == 3) log_E += sigma_xi * z_xi[xi_a[a]];
+      if (t == 3 && xi_a[a] > 0) log_E += sigma_xi * z_xi[xi_a[a]];   // K = 0 (no dual-AI arm effects): sigma_xi prior only
       if (fix_chain) {
         pyr = (chain_v[1] + chain_v[2] * pow(ka, chain_v[3])) * d_pyr;
       } else if (pyr_form == 0) {
@@ -588,7 +588,7 @@ transformed parameters {
         if (fed_pow == 2) {                   // split power: each component of the feeding term with its own power
           real lx = sigma_x * z_rx[site_t[j]] + sigma_epsx * z_epsx[j];
           real lera = era_eff ? mu_x[1] * era_t[j] : 0;
-          real lxi = t == 3 ? sigma_xi * z_xi[xi_a[a]] : 0;
+          real lxi = t == 3 && xi_a[a] > 0 ? sigma_xi * z_xi[xi_a[a]] : 0;
           real lnu = product_eff && prod_net ? sigma_nu[1] * z_nu[prod_a[a]] : 0;
           real ex_s = exp(zeta_s[1] * lx + zeta_s[2] * lera + zeta_s[3] * lxi + zeta_s[4] * lnu) * d_net;
           real P0 = pyr_f / d_pyr;            // g(1) R_feed(k)

@@ -47,7 +47,7 @@ out <- map_dfr(seq_len(nrow(arms)), function(a) {
   bnm <- if (isTRUE(sd$nn == 1)) as.vector(d$bn_mort)[i] * sd$net_a[a] else 0   # nn: net barrier in the background
   H <- if (t > 0) (d$L72[i, a] - bg_fit - bnm) / exp(logE_fit) else 0
   bg_new <- exp(d$alpha[i] + d$sigma_0[i] * rz(n_i) + d$sigma_eps0[i] * rz(n_i))
-  logE_new <- era_x(j) + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3) d$sigma_xi[i] * rz(n_i) else 0
+  logE_new <- era_x(j) + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3 && sd$K > 0) d$sigma_xi[i] * rz(n_i) else 0
   lf_fit <- d$lf[i, a]
   lf_new <- lf_fit + if (!is.null(d$sigma_f)) d$sigma_f[i] * (rz(n_i) - d$z_f[i, j]) else 0
   lev <- list(`Fitted trial` = list(L = d$L72[i, a], lf = lf_fit), `New trial` = list(L = pmax(bg_new + bnm, 0) + exp(logE_new) * H, lf = lf_new))
@@ -75,7 +75,7 @@ out24 <- map_dfr(which(tp == "both"), function(a) {
   bnm <- if (isTRUE(sd$nn == 1)) as.vector(d$bn_mort)[i] * sd$net_a[a] else 0   # nn: net barrier in the background
   H <- if (t > 0) (d$L72[i, a] - bg_fit - bnm) / exp(logE_fit) else 0
   bg_new <- exp(d$alpha[i] + d$sigma_0[i] * rz(n_i) + d$sigma_eps0[i] * rz(n_i))
-  logE_new <- era_x(j) + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3) d$sigma_xi[i] * rz(n_i) else 0
+  logE_new <- era_x(j) + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3 && sd$K > 0) d$sigma_xi[i] * rz(n_i) else 0
   lf_new <- d$lf[i, a] + if (!is.null(d$sigma_f)) d$sigma_f[i] * (rz(n_i) - d$z_f[i, j]) else 0
   m72_new <- -expm1(-(pmax(bg_new + bnm, 0) + exp(logE_new) * H))
   tibble(level = "New trial", quantity = "24 h deaths (24 + 72 h arms)", pit = pit(r24(arms$n[a], m72_new, plogis(lf_new)), arms$d24[a]),

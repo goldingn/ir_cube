@@ -28,7 +28,7 @@ logE <- function(a, new) {   # exposure log effect of arm a (fitted or redrawn),
     x <- d$sigma_x[i] * d$z_rx[i, s] + d$sigma_epsx[i] * d$z_epsx[i, j] + era
     if (t == 3 && sd$xi_a[a] > 0) x <- x + d$sigma_xi[i] * d$z_xi[i, sd$xi_a[a]]
   } else {
-    x <- era + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3) d$sigma_xi[i] * rz(n_i) else 0
+    x <- era + d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i) + if (t == 3 && sd$K > 0) d$sigma_xi[i] * rz(n_i) else 0
   }
   x
 }
@@ -49,7 +49,7 @@ expo_split <- function(a) {
   x_fit <- d$sigma_x[i] * d$z_rx[i, s] + d$sigma_epsx[i] * d$z_epsx[i, j]
   x_new <- d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i)
   xi_fit <- if (t == 3 && sd$xi_a[a] > 0) d$sigma_xi[i] * d$z_xi[i, sd$xi_a[a]] else 0
-  xi_new <- if (t == 3) d$sigma_xi[i] * rz(n_i) else 0
+  xi_new <- if (t == 3 && sd$K > 0) d$sigma_xi[i] * rz(n_i) else 0
   r <- exp(z[, 1] * (x_new - x_fit) + z[, 3] * (xi_new - xi_fit))
   f <- d$lam_fed[i] * d$Xf[i, a] + d$lam_fed_c[i] * d$Cf[i, a]
   list(fit = f, new = f * r, r = r)
