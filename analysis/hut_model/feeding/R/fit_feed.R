@@ -13,7 +13,7 @@ for (name in commandArgs(TRUE)) {
   fit <- sampling(mod, data = d, chains = 4, cores = 4, warmup = 1000, iter = 3000, seed = 2026,
                   control = list(adapt_delta = 0.8, max_treedepth = 12), refresh = 200)
   minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
-  beh <- c(if (d$feed) c("lam_fed", if (d$beh_split) "lam_fed_c", if (d$feed == 1) c("mu_p0", "sigma_p0") else c("alpha_f", "sigma_0f", "sigma_eps0f", if (isTRUE(d$fed_pow == 1)) "gam_fed"), "rho_fed"),
+  beh <- c(if (d$feed) c("lam_fed", if (d$beh_split) "lam_fed_c", if (d$feed == 1) c("mu_p0", "sigma_p0") else c("alpha_f", "sigma_0f", "sigma_eps0f", if (isTRUE(d$fed_pow == 1)) "gam_fed", if (isTRUE(d$fed_pow == 2)) "zeta_s"), "rho_fed"),
            if (d$deter) c("lam_det", if (d$beh_split) "lam_det_c", if (isTRUE(d$det_pow == 1)) "zeta_d", "mu_c0", "sigma_c0", if (d$deter == 2) c("sigma_cs", "sigma_ct"), "isp_det"),
            if (d$exitl) c("lam_exit", if (d$beh_split) "lam_exit_c", "mu_e0", "sigma_e0", "rho_exit"))
   main <- c("mu", "beta", "m", "sigma_a", "sigma_g", "sigma_d", "sigma_c", "alpha", "sigma_0", "sigma_eps0", "sigma_x",
@@ -21,7 +21,7 @@ for (name in commandArgs(TRUE)) {
             "c1_s", "tau_s", "c_spl", "beta_f", "gamma_f", "sigma_f", "sigma_nu", "z_nu", "mu_x", "mu_f", "rho_f",
             if (isTRUE(d$re_t == 1)) "nu_re", if (isTRUE(d$reg_res == 1)) "log_rhoE", if (isTRUE(d$reg_res == 2)) "log_rho_or", if (isTRUE(d$nn == 1)) c(if (d$feed == 2) "bn_fed", "bn_mort", if (d$deter) "bn_det"), beh)
   summ <- summary(fit)$summary
-  summ <- summ[!grepl("^(L72|lf|k|u_lat|lev_s|slope_s|Hn|Hc|pf_f|lc_d|ll_fed_i|ll_det_i|ll_exit_i)\\[", rownames(summ)), ]
+  summ <- summ[!grepl("^(L72|lf|k|u_lat|lev_s|slope_s|Hn|Hc|Hf|Hd|Xf|Cf|pf_f|lc_d|ll_fed_i|ll_det_i|ll_exit_i)\\[", rownames(summ)), ]
   summ <- summ[!(summ[, "sd"] == 0 & is.na(summ[, "Rhat"])), , drop = FALSE]
   sp <- get_sampler_params(fit, inc_warmup = FALSE)
   diag <- data.frame(name = name, minutes = minutes, adapt_delta = 0.8,
@@ -34,7 +34,7 @@ for (name in commandArgs(TRUE)) {
   lli <- c(if (d$feed) "ll_fed_i", if (d$deter) "ll_det_i", if (d$exitl) "ll_exit_i")
   saveRDS(list(draws = rstan::extract(fit, pars = c(main, "k", "lev_s", "slope_s", "z_c", "z_r0", "z_rx", "z_eps0", "z_epsx",
                                                      "z_xi", "z_f", "L72", "lf", "ll_pyr", "ll_pbo", "ll_dual", "ll_untr",
-                                                     if (length(beh)) c("Hn", "Hc", if (isTRUE(d$reg_res == 2)) c("Hf", "Hd"), zb, lli))),
+                                                     if (length(beh)) c("Hn", "Hc", if (isTRUE(d$reg_res == 2)) c("Hf", "Hd"), if (isTRUE(d$fed_pow == 2)) c("Xf", "Cf"), zb, lli))),
                minutes = minutes, divergent = diag$divergent, max_rhat = diag$max_rhat, min_ess = diag$min_ess,
                diag = diag, summary = summ),
           file.path(SV_OUT, "fits", paste0(name, ".rds")))

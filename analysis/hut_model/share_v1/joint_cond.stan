@@ -32,6 +32,17 @@
 //   fed_pow 1 (feed 2; Nick 5 Dec 2026, power link): the insecticide term is lam_fed (H_a - Hc_a)^gam_fed + lam_fed_c Hc_a^gam_fed
 //            (H_a^gam_fed without beh_split), one gam_fed ~ LogNormal(0, 0.5). fed_rho_hut 1: rho_fed by hut design
 //            (rho_fed[h(a)], each with the same logit-normal prior).
+//   fed_pow 2 (feed 2, beh_split 1, reg_res 2, pyr_form 5; Nick 6 Dec 2026, split power): the one power of fed_pow 1 split
+//            into one per component it scales. The feeding hazard's pyrethroid term of arm a is lam_fed X_a and its
+//            chlorfenapyr term lam_fed_c C_a, with
+//              X_a = exp(z1 x_a + z2 mu_x era_j + z3 xi_a + z4 nu_p) P_a N_a^z5 D_a,
+//              C_a = exp(z1 x_a + z2 mu_x era_j + z3 xi_a + z4 nu_p) eta_chl d_chl^z8,
+//            x_a = sigma_x z_rx[site] + sigma_epsx z_epsx[trial] (site and trial exposure), xi_a the dual-AI arm effect
+//            (sigma_xi z_xi), nu_p the product effect (sigma_nu z_nu); P_a = g(1) R_feed(k) (no power: R^z = exp(z psi
+//            Delta) is psi_feed's); N_a = 1 (pyrethroid-only, dual-AI ell_D), ell_B + phi_g (1 - R)/R (PBO: the unused PBO
+//            net relative to the pyrethroid-only hazard P_a); D_a = d_pyr^z6 (pyrethroid-only, dual-AI), ((ell_B d_pyr +
+//            phi_g (1 - R)/R d_PBO) / N_a)^z7 (PBO: its age factor); d_c = 2^(-A/T_c). zeta_s = (z1, ..., z8) each
+//            LogNormal(0, 0.5). All z = 1 is fed_pow 0 exactly.
 //   det_pow 1 (deter; Nick 5 Dec 2026, power link on deterrence, mirroring fed_pow): the entering insecticide term is
 //            lam_det (H_a - Hc_a)^zeta_d + lam_det_c Hc_a^zeta_d (H_a^zeta_d without beh_split), one zeta_d ~ LogNormal(0, 0.5)
 //            shared by the pyrethroid and chlorfenapyr terms (lam_det, lam_det_c are Nick's theta_d, theta_dc).
@@ -302,7 +313,7 @@ data {
   array[NF] int<lower = 0> y_f;              // blood-fed (alive + dead)
   int<lower = 0> NH;                         // feed 2: hut designs
   array[feed == 2 ? NF : 0] int<lower = 1, upper = NH> hut_f;
-  int<lower = 0, upper = 1> fed_pow;        // feed 2: power link on the feeding insecticide term
+  int<lower = 0, upper = 2> fed_pow;        // feed 2: power link on the feeding insecticide term (1 one power; 2 split)
   int<lower = 0, upper = 1> fed_rho_hut;    // feed 2: feeding overdispersion by hut design
   int<lower = 0, upper = 1> det_pow;        // deter: power link on the entering insecticide term
   int<lower = 0, upper = 2> reg_res;        // pyr_form 5: 1 East African slope of log g(k) on resistance, rho_E; 2 by outcome and region
@@ -407,7 +418,8 @@ parameters {
   array[nn && feed == 2] real<lower = 0> bn_fed;
   array[nn] real<lower = bm_lb(alpha, V_0, s_0, z_r0_raw, z_eps0_raw, site_t, nt_s, has_net_t)> bn_mort;
   array[nn && deter] real bn_det;
-  array[feed == 2 && fed_pow] real<lower = 0> gam_fed;   // fed_pow: exponent (Nick's gamma_f; gamma_f is the aged-share term) of the feeding insecticide term
+  array[feed == 2 && fed_pow == 1] real<lower = 0> gam_fed;   // fed_pow: exponent (Nick's gamma_f; gamma_f is the aged-share term) of the feeding insecticide term
+  vector<lower = 0>[feed == 2 && fed_pow == 2 ? 8 : 0] zeta_s;   // fed_pow 2: powers of exposure, era, dual-AI arm, product, PBO net, pyrethroid age, PBO-net age, chlorfenapyr age
   array[deter > 0] real<lower = 0> lam_det;
   array[deter > 0 && beh_split] real<lower = 0> lam_det_c;
   array[deter > 0 && det_pow] real<lower = 0> zeta_d;   // det_pow: exponent of the entering insecticide term
@@ -482,6 +494,9 @@ transformed parameters {
   vector[beh && reg_res == 2 ? A : 0] Hd;   // reg_res 2: the net hazard with the entering pyrethroid term
   if (beh) { Hn = rep_vector(0, A); Hc = rep_vector(0, A); }
   if (beh && reg_res == 2) { Hf = rep_vector(0, A); Hd = rep_vector(0, A); }
+  vector[fed_pow == 2 ? A : 0] Xf;          // fed_pow 2: feeding pyrethroid term X_a (lam_fed X_a)
+  vector[fed_pow == 2 ? A : 0] Cf;          // fed_pow 2: feeding chlorfenapyr term C_a (lam_fed_c C_a)
+  if (fed_pow == 2) { Xf = rep_vector(0, A); Cf = rep_vector(0, A); }
   for (l in 1:L) {
     int p = pop_l[l];
     u_lat[l] = lev_s[site_p[p]] + m[pyr_l[l]] + slope_s[site_p[p]] * year_p[p] + sigma_c * z_c[p];
@@ -564,6 +579,24 @@ transformed parameters {
           Hf[a] = exp(log_E) * f_net * d_net * net_hazard(t, pyr_f, pbo_f, chl, ell_B, ell_D);
           Hd[a] = exp(log_E) * f_net * d_net * net_hazard(t, pyr_d, pbo_d, chl, ell_B, ell_D);
         }
+        if (fed_pow == 2) {                   // split power: each component of the feeding term with its own power
+          real lx = sigma_x * z_rx[site_t[j]] + sigma_epsx * z_epsx[j];
+          real lera = era_eff ? mu_x[1] * era_t[j] : 0;
+          real lxi = t == 3 ? sigma_xi * z_xi[xi_a[a]] : 0;
+          real lnu = product_eff && prod_net ? sigma_nu[1] * z_nu[prod_a[a]] : 0;
+          real ex_s = exp(zeta_s[1] * lx + zeta_s[2] * lera + zeta_s[3] * lxi + zeta_s[4] * lnu) * d_net;
+          real P0 = pyr_f / d_pyr;            // g(1) R_feed(k)
+          if (t == 1) {
+            Xf[a] = ex_s * P0 * pow(d_pyr, zeta_s[6]);
+          } else if (t == 2) {
+            real ratio = pbo_f / d_pbo / P0;  // phi_g (1 - R) / R
+            real Nb = ell_B + ratio;
+            Xf[a] = ex_s * P0 * pow(Nb, zeta_s[5]) * pow((ell_B * d_pyr + ratio * d_pbo) / Nb, zeta_s[7]);
+          } else {
+            Xf[a] = ex_s * P0 * ell_D * pow(d_pyr, zeta_s[6]);
+            Cf[a] = ex_s * eta_chl * pow(exp2(-age_a[a] / T_half[3]), zeta_s[8]);
+          }
+        }
       }
     }
   }
@@ -578,7 +611,8 @@ transformed parameters {
     int a = a_f[i];
     real hn = reg_res == 2 ? Hf[a] : Hn[a];   // reg_res 2: the feeding pyrethroid term
     real ex = beh_split ? lam_fed[1] * (hn - Hc[a]) + lam_fed_c[1] * Hc[a] : lam_fed[1] * hn;
-    if (feed == 2 && fed_pow) ex = beh_split ? lam_fed[1] * powz(hn - Hc[a], gam_fed[1]) + lam_fed_c[1] * powz(Hc[a], gam_fed[1])
+    if (feed == 2 && fed_pow == 2) ex = lam_fed[1] * Xf[a] + lam_fed_c[1] * Cf[a];
+    else if (feed == 2 && fed_pow == 1) ex = beh_split ? lam_fed[1] * powz(hn - Hc[a], gam_fed[1]) + lam_fed_c[1] * powz(Hc[a], gam_fed[1])
                                              : lam_fed[1] * powz(hn, gam_fed[1]);
     if (feed == 1) pf_f[i] = inv_logit(mu_p0[1] + sigma_p0[1] * z_p0[blk_f[i]]) * exp(-ex);
     else pf_f[i] = exp(-(exp(alpha_f[hut_f[i]] + sigma_0f[1] * z_r0f[site_t[trial_a[a]]] + sigma_eps0f[1] * z_eps0f[trial_a[a]])
@@ -690,7 +724,8 @@ model {
       target += re_lp(z_r0f, re_t, nu_re) + re_lp(z_eps0f, re_t, nu_re);
     }
     for (h in 1:size(rho_fed)) target += normal_lpdf(logit(rho_fed[h]) | logit(0.15), 1) - log(rho_fed[h]) - log1m(rho_fed[h]);
-    if (feed == 2 && fed_pow) target += lognormal_lpdf(gam_fed[1] | 0, 0.5);
+    if (feed == 2 && fed_pow == 1) target += lognormal_lpdf(gam_fed[1] | 0, 0.5);
+    if (feed == 2 && fed_pow == 2) target += lognormal_lpdf(zeta_s | 0, 0.5);
   }
   if (deter) {
     real phi_d = inv_square(isp_det[1]);

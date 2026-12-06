@@ -39,9 +39,21 @@ expo <- function(a, lam, lam_c, pw = FALSE, H = d$Hn) {   # exponent at the fitt
   e <- function(H, C) if (is.null(lam_c)) lam * pmax(H, 0)^gp else lam * pmax(H - C, 0)^gp + lam_c * pmax(C, 0)^gp
   list(fit = e(Hf, Cf), new = e(Hf * r, Cf * r), r = r)
 }
+# fed_pow 2 (split power): lam_fed Xf + lam_fed_c Cf; at the new-trial level the site and trial exposure enter with
+# zeta_s[1] and the dual-AI arm effect with zeta_s[3] (era, product, net and age terms as fitted)
+expo_split <- function(a) {
+  j <- sd$trial_a[a]; s <- sd$site_t[j]; t <- sd$type_a[a]; z <- d$zeta_s[i, , drop = FALSE]
+  x_fit <- d$sigma_x[i] * d$z_rx[i, s] + d$sigma_epsx[i] * d$z_epsx[i, j]
+  x_new <- d$sigma_x[i] * rz(n_i) + d$sigma_epsx[i] * rz(n_i)
+  xi_fit <- if (t == 3 && sd$xi_a[a] > 0) d$sigma_xi[i] * d$z_xi[i, sd$xi_a[a]] else 0
+  xi_new <- if (t == 3) d$sigma_xi[i] * rz(n_i) else 0
+  r <- exp(z[, 1] * (x_new - x_fit) + z[, 3] * (xi_new - xi_fit))
+  f <- d$lam_fed[i] * d$Xf[i, a] + d$lam_fed_c[i] * d$Cf[i, a]
+  list(fit = f, new = f * r, r = r)
+}
 out <- list()
 if (isTRUE(sd$feed >= 1)) for (q in seq_len(sd$NF)) {
-  a <- sd$a_f[q]; b <- sd$blk_f[q]; ex <- expo(a, g("lam_fed"), g("lam_fed_c"), pw = TRUE, H = if (is.null(d$Hf)) d$Hn else d$Hf)   # reg_res 2: feeding hazard
+  a <- sd$a_f[q]; b <- sd$blk_f[q]; ex <- if (isTRUE(sd$fed_pow == 2)) expo_split(a) else expo(a, g("lam_fed"), g("lam_fed_c"), pw = TRUE, H = if (is.null(d$Hf)) d$Hn else d$Hf)   # reg_res 2: feeding hazard
   if (isTRUE(sd$feed == 2)) {   # hazard form: baseline with its own site and trial effects (redrawn at the new-trial level)
     j <- sd$trial_a[a]; s <- sd$site_t[j]; h <- sd$hut_f[q]
     lb_fit <- d$alpha_f[i, h] + d$sigma_0f[i] * d$z_r0f[i, s] + d$sigma_eps0f[i] * d$z_eps0f[i, j]
