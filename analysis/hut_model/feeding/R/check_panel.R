@@ -14,6 +14,11 @@
 #     Between nets: two treated arms of different types in the same trial and of the same net age, first minus second:
 #       PBO - pyrethroid-only, dual-AI - pyrethroid-only, dual-AI - PBO
 #     Aged vs new: an aged arm minus a new arm of the same type and product in the same trial
+#     Counts given fitted effects: each arm's statistic against replicates that keep the arm's own fitted site, trial,
+#       exposure and block effects (each posterior draw's), so only the counts' sampling distribution varies: tests the
+#       error model (beta-binomial / Dirichlet-multinomial mortality, beta-binomial feeding, negative binomial
+#       entering), plus the 24 h share: log((24 h deaths + 0.5) / (24-72 h deaths + 0.5)) of arms reporting both.
+#       Given the effects the arms are independent, so these tests use one value per arm (no averaging within site).
 # Tests: Kolmogorov-Smirnov of the PITs of a family x outcome, overall and by every grouping variable (net type or pair, region, hut design, era, dominant species,
 # data source, pyrethroid, net age, mortality timepoints reported, bioassay mortality k in thirds). Statistics of one
 # site share its effects, so each test averages its statistics within site, in the observed data and in every
@@ -64,7 +69,8 @@ arm_stats <- function(d24, d72, fed, ent) {
   H24 <- ifelse(sd$has24 == 1, -log((n - d24 + 0.5) / (n + 1)), NA)
   Fh <- rep(NA, A); Fh[sd$a_f] <- -log((fed + 0.5) / (sd$n_f + 1))
   Er <- rep(NA, A); Er[sd$a_d] <- log(ent + 0.5) - sd$off_d
-  list(H72 = H72, H24 = H24, Fh = Fh, Er = Er)
+  Sh <- ifelse(sd$has24 == 1 & sd$has72 == 1, log((d24 + 0.5) / (d72 - d24 + 0.5)), NA)
+  list(H72 = H72, H24 = H24, Fh = Fh, Er = Er, Sh = Sh)
 }
 obs <- arm_stats(sd$n_a - sd$x24, sd$n_a - sd$x72, sd$y_f, sd$y_d)
 
@@ -79,6 +85,11 @@ add <- function(fam, a1, a2 = NA_integer_) {
             if (hasD) mutate(u, outcome = "Entering"), if (!is.na(tp) && hasF && hasD) mutate(u, outcome = "Feeding success"))
 }
 for (a in seq_len(A)) units[[length(units) + 1]] <- add("Arm", a)
+GF <- "Counts given fitted effects"
+for (a in seq_len(A)) {
+  units[[length(units) + 1]] <- add(GF, a) %>% filter(outcome != "Feeding success")
+  if (sd$has24[a] == 1 && sd$has72[a] == 1) units[[length(units) + 1]] <- tibble(family = GF, a1 = a, a2 = NA_integer_, tp = "72", outcome = "24 h share")
+}
 for (a in which(sd$type_a > 0)) {
   c0 <- which(blk == blk[a] & sd$type_a == 0)
   if (length(c0) == 1) units[[length(units) + 1]] <- add("Against control", a, c0)
@@ -100,8 +111,8 @@ cat("statistics:", nrow(U), "\n"); print(count(U, family, outcome) %>% pivot_wid
 ustat <- function(st) {
   H <- ifelse(U$tp == "72", st$H72[U$a1], st$H24[U$a1]); H2 <- ifelse(U$tp == "72", st$H72[U$a2], st$H24[U$a2])
   S1 <- st$Er[U$a1] - st$Fh[U$a1] - H; S2 <- st$Er[U$a2] - st$Fh[U$a2] - H2
-  lvl <- U$family == "Arm"
-  case_when(U$outcome == "Mortality" ~ if_else(lvl, H, H - H2), U$outcome == "Feeding" ~ if_else(lvl, st$Fh[U$a1], st$Fh[U$a1] - st$Fh[U$a2]),
+  lvl <- U$family %in% c("Arm", GF)
+  case_when(U$outcome == "24 h share" ~ st$Sh[U$a1], U$outcome == "Mortality" ~ if_else(lvl, H, H - H2), U$outcome == "Feeding" ~ if_else(lvl, st$Fh[U$a1], st$Fh[U$a1] - st$Fh[U$a2]),
             U$outcome == "Entering" ~ if_else(lvl, st$Er[U$a1], -(st$Er[U$a1] - st$Er[U$a2])), TRUE ~ if_else(lvl, S1, S1 - S2))
 }
 y_obs <- ustat(obs)
@@ -109,7 +120,12 @@ stopifnot(all(is.finite(y_obs)))
 
 # replicates: new sites, trials, arms and blocks for each of R posterior draws, all counts simulated together
 set.seed(2026); draws <- sample(sim$ndraw, R)
-rep_one <- function(s) { q <- sim$dist(s, sim$re_new(s)); x <- sim$simulate(q); ustat(arm_stats(x$d24, x$d24 + x$d2472, x$fed, x$ent)) }
+# (counts given fitted effects: a second dataset from the same draw with its fitted effects)
+gf <- U$family == GF
+rep_one <- function(s) {
+  st <- function(re) { x <- sim$simulate(sim$dist(s, re)); ustat(arm_stats(x$d24, x$d24 + x$d2472, x$fed, x$ent)) }
+  ifelse(gf, st(sim$re_fit(s)), st(sim$re_new(s)))
+}
 t0 <- Sys.time()
 Y <- do.call(cbind, mclapply(draws, rep_one, mc.cores = CORES, mc.set.seed = TRUE))   # units x R
 cat("replicates:", R, "in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n")
@@ -128,7 +144,7 @@ tests <- U %>% group_by(family, outcome) %>% group_modify(function(g, k) {
   bind_rows(out)
 }) %>% ungroup() %>% mutate(key = map_chr(idx, ~ paste(sort(.x), collapse = ","))) %>%
   distinct(family, outcome, key, .keep_all = TRUE) %>% select(-key) %>%   # a grouping that repeats a group already tested adds nothing
-  mutate(site = map(idx, ~ factor(U$site1[.x])), n_units = lengths(idx), n = map_int(site, nlevels)) %>% filter(n >= 3)
+  mutate(site = map(idx, ~ factor(if_else(U$family[.x] == GF, paste("arm", U$a1[.x]), U$site1[.x]))), n_units = lengths(idx), n = map_int(site, nlevels)) %>% filter(n >= 3)
 cat("tests:", nrow(tests), "\n")
 agg <- function(v, t) { i <- tests$idx[[t]]; g <- tests$site[[t]]; rowsum(v[i, , drop = FALSE], g) / as.vector(table(g)) }
 pit_of <- function(y, Yref) (rowSums(Yref < y) + runif(length(y)) * rowSums(Yref == y)) / ncol(Yref)
