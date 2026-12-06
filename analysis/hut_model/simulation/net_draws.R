@@ -19,7 +19,7 @@
 # and the other five psi = exp(log_rho_or) (kill East, feed West, feed East, enter West, enter East), the fit's An.
 # gambiae complex cells, so the nets are those of An. gambiae-dominated settings. The pyrethroid part of a net at age t:
 #   pyrethroid-only  g(1) R 2^(-t/T_pyr)
-#   dual-AI          ell_D g(1) R 2^(-t/T_pyr), and Hc = eta_chl 2^(-t/T_chl)
+#   dual-AI          g(1) R 2^(-t/T_pyr), and Hc = eta_chl 2^(-t/T_chl)
 #   PBO              g(1) [ell_B R 2^(-t/T_pyr) + phi_r (1 - R) 2^(-t/T_PBO)]
 # p_survive takes the killing term, p_enter the entering term, p_feed the feeding term. Net types: pyr
 # (pyrethroid-only) and dual (dual-AI, chlorfenapyr) with the region's psi; pbo_east (PBO, the East's psi and phi_E)
@@ -92,7 +92,7 @@ Hp_of <- function(net, psi_or, phi = NULL) {
   gR <- as.vector(exp(log(G1) + psi_or * (log(G) - log(G1))))      # g(1) R(k), rows
   switch(net,
          pyr = gR * dec_p,
-         dual = col_d(d$ell_D) * gR * dec_p,
+         dual = gR * dec_p,
          pbo = col_d(d$ell_B) * gR * dec_p + col_d(phi) * (col_d(G1) - gR) * dec_b)
 }
 Hp_net <- function(net, r, phi = NULL) setNames(lapply(outcomes, \(o) Hp_of(net, psi(o, r), phi)), outcomes)

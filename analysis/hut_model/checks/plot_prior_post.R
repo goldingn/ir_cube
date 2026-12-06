@@ -3,9 +3,7 @@
 # (dark grey thick line) and mean (black point), each parameter on its own axis (prior drawn just above). Priors as the
 # model states them, simulated (derived parameters through their definitions: sigma = sqrt(V s) etc.; spline
 # coefficients c_spl = c1 + tau cumsum(dz); product effects nu_p = sigma_nu z_p; phi_E = logit^-1(logit phi + delta_E)).
-# Posteriors from the fit's summary (nu_p from its draws). Left out: standardised random effects (z), and parameters
-# the model does not use (they keep their prior): eta0, eta1 (other k forms), sigma_xi (no dual-AI arm effects), rho_f
-# (Dirichlet-multinomial mortality).
+# Posteriors from the fit's summary (nu_p from its draws). Left out: standardised random effects (z).
 #   Rscript analysis/hut_model/checks/plot_prior_post.R   writes results/prior_post_<FIT>.csv, figures/prior_post_<group>_<FIT>.png
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "R/tables.R"))
@@ -55,7 +53,8 @@ add("Entering", "mu_c0 (log baseline)", "mu_c0[1]", rnorm(N, 1.5, 2)); add("Ente
 add("Entering", "sigma_cs (site)", "sigma_cs[1]", hn(2)); add("Entering", "sigma_ct (trial)", "sigma_ct[1]", hn(2))
 add("Entering", "isp_det (1 / sqrt(NB size))", "isp_det[1]", hn(1))
 tab <- map_dfr(P, function(p) {
-  post <- if (!is.na(p$row)) { stopifnot(p$row %in% rownames(s)); s[p$row, c("mean", "2.5%", "97.5%")] } else c(mean(p$post), quantile(p$post, c(0.025, 0.975)))
+  row <- if (is.na(p$row) || p$row %in% rownames(s)) p$row else sub("\\[1\\]$", "", p$row)   # x[1] or scalar x
+  post <- if (!is.na(row)) { stopifnot(row %in% rownames(s)); s[row, c("mean", "2.5%", "97.5%")] } else c(mean(p$post), quantile(p$post, c(0.025, 0.975)))
   tibble(group = p$group, label = p$label, pr_m = mean(p$prior), pr_lo = quantile(p$prior, 0.025), pr_hi = quantile(p$prior, 0.975),
          po_m = post[[1]], po_lo = post[[2]], po_hi = post[[3]])
 }) %>% mutate(shrink = (po_hi - po_lo) / (pr_hi - pr_lo))   # posterior / prior 95% width
