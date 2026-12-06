@@ -195,9 +195,10 @@ bspline3_basis <- function(x, knots, nb) {
 # 0 where it is 0 (log x there is a finite placeholder). From log x, computed from x's factors, rather than x: x can
 # underflow to 0 (or, as Stan's H - Hc, cancel to 0) where x > 0, and the gradient of x^g at x = 0 is infinite, so
 # greta's gradient was NaN there (28% of proposals rejected in feedfin's first fit; Stan's powz returns 0 with gradient
-# 0). The values differ from Stan's by rounding only.
+# 0). The values differ from Stan's by rounding only. The indicator enters as log(positive) (-Inf where 0), not as a
+# factor, so that a placeholder whose power overflows gives 0, not 0 x Inf = NaN.
 powz_log <- function(log_x, g, positive) {
-  positive * exp(g * log_x)
+  exp(g * log_x + log(positive))
 }
 
 # a selection matrix: column i is the unit vector at rows[i] (n rows); M %*% v scatters v to those rows, zeros

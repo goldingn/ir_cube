@@ -117,7 +117,30 @@ at other arms): the same values to rounding, finite gradients. After the fix: 0 
 
 ## Posteriors against Stan
 
-POSTERIORS
+`compare.R`: each compared parameter element's mean, 2.5% and 97.5% quantile, greta minus Stan over the combined
+Monte Carlo SE (`posterior::mcse_mean`, `mcse_quantile`, from each sampler's chains). Stan: `stan_reference.R`, the
+saved fits rerun with chains kept (same model binary, data, settings, seed 2026). For the four k-form fits the reruns
+reproduce the saved fits (the same means of every saved parameter). For feedfin they do not (0 of 46 parameters): the
+saved feedfin fit was sampled (18:40-19:06 on 6 Dec) from a model compiled before the 19:37 change to the linear form,
+so the binary differs; the rerun agrees with the saved fit within Monte Carlo error (0 of 80 mean z-scores beyond 2,
+largest 1.8) and is used as Stan's run with chains kept. greta: 4 chains x (2000 warmup + 2000 draws), L 30-60, seed 1.
+
+| model | greta fit | elements | z-scores | beyond 2 | beyond 3 | largest |z| |
+|---|---|---|---|---|---|---|
+| kf_spl_fin | b0_kf_spl | 53 | 159 | 11 | 0 | 2.8 (beta[1], 97.5%) |
+| kf_lin_fin | b0_kf_lin | 42 | 126 | 4 | 2 | 4.3 (sigma_nu, 2.5%) |
+| kf_cfix_fin | b0_kf_cfix | 36 | 108 | 6 | 0 | 2.4 (sigma_0, 97.5%) |
+| kf_cfree_fin | b0_kf_cfree | 40 | 120 | 5 | 1 | 3.3 (mu[4], 97.5%) |
+| feedfin | b1_feedfin | 78 | 234 | 5 | 0 | 2.9 (beta[5], mean) |
+| feedfin | b2_feedfin | 78 | 234 | 8 | 2 | 3.3 (mu_c0, 97.5%) |
+
+Columns: elements, parameter elements compared (every Stan parameter with a greta counterpart, scalar and vector
+elements; m without its fixed reference; derived ones such as sigma_0 and c_spl included); z-scores, 3 per element;
+beyond 2 and 3, the count with |z| above 2 and 3 (about 5% and 0.3% expected by chance). The k-form z-scores beyond 3 are
+quantiles of a scale whose posterior reaches zero (sigma_nu's 2.5%), a prior-only element (beta_f[3], the PBO share in
+a model without PBO arms, 97.5%: Stan's ESS of 15,970 from 8,000 draws makes its MCSE optimistic) and mu[4]'s 97.5%.
+
+POSTERIOR_FEEDFIN
 
 ## Log marginal likelihoods against Stan
 
