@@ -11,9 +11,12 @@
 #     Against control: each treated arm minus its experiment's untreated arm (block; one block per trial for arms
 #       with no behavioural counts): killing hazard, feeding hazard, deterrence (minus the log entering ratio) and
 #       log feeding-success ratio; mortality at the timepoint both arms report (72 h preferred)
-#     Between nets: two treated arms of different types in the same trial and of the same net age, first minus second:
-#       PBO - pyrethroid-only, dual-AI - pyrethroid-only, dual-AI - PBO
-#     Aged vs new: an aged arm minus a new arm of the same type and product in the same trial
+#     Between nets: two treated arms of different types in the same trial and of the same net age: the log ratio of
+#       their insecticide hazards, first over second (PBO / pyrethroid-only, dual-AI / pyrethroid-only, dual-AI / PBO),
+#       each insecticide hazard the arm's hazard minus that of its experiment's untreated arm (killing, feeding) or
+#       the log entering ratio to it (deterrence), floored at FL = 0.02 before the log (arms doing no better than their
+#       control); a ratio, so the trial's exposure, which multiplies both, cancels (Nick, 6 Dec 2026)
+#     Aged vs new: the same log ratio, an aged arm over a new arm of the same type and product in the same trial
 #     Counts given fitted effects: each arm's statistic against replicates that keep the arm's own fitted site, trial,
 #       exposure and block effects (each posterior draw's), so only the counts' sampling distribution varies: tests the
 #       error model (beta-binomial / Dirichlet-multinomial mortality, beta-binomial feeding, negative binomial
@@ -103,7 +106,14 @@ for (a1 in which(sd$type_a > 0 & sd$age_a > 0)) {
   a2s <- which(sd$trial_a == sd$trial_a[a1] & sd$type_a == sd$type_a[a1] & sd$age_a == 0 & arms$product == arms$product[a1])
   for (a2 in a2s) units[[length(units) + 1]] <- add("Aged vs new", a1, a2)
 }
-U <- bind_rows(units) %>% mutate(u = row_number())
+# ratio families: each arm's own experiment control, which must report the same mortality timepoint and the outcome
+ctl <- function(a) { c0 <- which(blk == blk[a] & sd$type_a == 0); if (length(c0) == 1) c0 else NA_integer_ }
+U <- bind_rows(units) %>% mutate(c1 = map_int(a1, ctl), c2 = map_int(a2, \(a) if (is.na(a)) NA_integer_ else ctl(a)))
+rat <- c("Between nets", "Aged vs new")
+okc <- function(c, outcome, tp) !is.na(c) & case_when(outcome == "Mortality" ~ if_else(tp == "72", sd$has72[c] == 1, sd$has24[c] == 1),
+                                                      outcome == "Feeding" ~ !is.na(fi[c]), outcome == "Entering" ~ !is.na(di[c]), TRUE ~ FALSE)
+U <- U %>% filter(!family %in% rat | (okc(c1, outcome, tp) & okc(c2, outcome, tp))) %>% mutate(u = row_number())
+FL <- 0.02
 cat("statistics:", nrow(U), "\n"); print(count(U, family, outcome) %>% pivot_wider(names_from = outcome, values_from = n))
 
 # statistic of every unit from arm statistics (sign: contrasts as effects, larger = stronger net effect for killing,
@@ -112,8 +122,12 @@ ustat <- function(st) {
   H <- ifelse(U$tp == "72", st$H72[U$a1], st$H24[U$a1]); H2 <- ifelse(U$tp == "72", st$H72[U$a2], st$H24[U$a2])
   S1 <- st$Er[U$a1] - st$Fh[U$a1] - H; S2 <- st$Er[U$a2] - st$Fh[U$a2] - H2
   lvl <- U$family %in% c("Arm", GF)
-  case_when(U$outcome == "24 h share" ~ st$Sh[U$a1], U$outcome == "Mortality" ~ if_else(lvl, H, H - H2), U$outcome == "Feeding" ~ if_else(lvl, st$Fh[U$a1], st$Fh[U$a1] - st$Fh[U$a2]),
-            U$outcome == "Entering" ~ if_else(lvl, st$Er[U$a1], -(st$Er[U$a1] - st$Er[U$a2])), TRUE ~ if_else(lvl, S1, S1 - S2))
+  Hc1 <- ifelse(U$tp == "72", st$H72[U$c1], st$H24[U$c1]); Hc2 <- ifelse(U$tp == "72", st$H72[U$c2], st$H24[U$c2])
+  ins <- function(x1, x2) log(pmax(x1, FL)) - log(pmax(x2, FL))
+  r <- case_when(U$outcome == "Mortality" ~ ins(H - Hc1, H2 - Hc2), U$outcome == "Feeding" ~ ins(st$Fh[U$a1] - st$Fh[U$c1], st$Fh[U$a2] - st$Fh[U$c2]),
+                 U$outcome == "Entering" ~ ins(st$Er[U$c1] - st$Er[U$a1], st$Er[U$c2] - st$Er[U$a2]), TRUE ~ NA_real_)
+  if_else(U$family %in% rat, r, case_when(U$outcome == "24 h share" ~ st$Sh[U$a1], U$outcome == "Mortality" ~ if_else(lvl, H, H - H2), U$outcome == "Feeding" ~ if_else(lvl, st$Fh[U$a1], st$Fh[U$a1] - st$Fh[U$a2]),
+            U$outcome == "Entering" ~ if_else(lvl, st$Er[U$a1], -(st$Er[U$a1] - st$Er[U$a2])), TRUE ~ if_else(lvl, S1, S1 - S2)))
 }
 y_obs <- ustat(obs)
 stopifnot(all(is.finite(y_obs)))
@@ -135,7 +149,7 @@ cat("replicates:", R, "in", round(as.numeric(difftime(Sys.time(), t0, units = "m
 # independent values, one per site
 vars <- c("type", "region", "hut", "era", "species", "source", "pyrethroid", "age", "reported", "kband", "untreated_hut")
 U <- U %>% left_join(att %>% rename_with(~ paste0(.x, "1"), -a), by = c(a1 = "a")) %>%
-  mutate(pair = if_else(family == "Between nets", paste(type1, "-", att$type[a2]), type1),
+  mutate(pair = if_else(family == "Between nets", paste(type1, "/", att$type[a2]), type1),
          type = if_else(family == "Between nets", pair, type1))
 for (v in setdiff(vars, c("type", "untreated_hut"))) U[[v]] <- U[[paste0(v, "1")]]
 U$untreated_hut <- if_else(U$family == "Arm" & U$type1 == "Untreated", U$hut1, NA_character_)   # baseline by hut design
