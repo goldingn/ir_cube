@@ -12,12 +12,16 @@
 # shared coordinates. 2 TensorFlow threads, < 3 GB.
 #   Rscript analysis/hut_model/greta_final/check_density.R [fit ...]   (from the repository root)
 # Writes outputs/check_density_<fit>.csv (one row per point and weight).
+# With environment GRETA_POINTS=<job> (one fit), the points are instead 200 posterior draws of that greta fit (its
+# traced draws, as Stan's parameters; Stan's prior-only parameters at a Stan point's values), and greta's log density
+# is that job's own model.R's (outputs/check_density_<fit>_at_<job>.csv).
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "..", "..", "R", "greta_setup.R"))
 start_greta(threads = 2)
 suppressMessages(library(rstan))
-source(file.path(HUT, "greta_final", "model.R"))
 GF <- file.path(HUT_OUT, "greta_final")
+greta_points <- Sys.getenv("GRETA_POINTS", "")
+source(if (nzchar(greta_points)) file.path(GF, "jobs", greta_points, "model.R") else file.path(HUT, "greta_final", "model.R"))
 fits <- read.csv(file.path(GF, "data", "fits.csv"))
 which_fits <- if (length(commandArgs(TRUE))) commandArgs(TRUE) else fits$fit
 sm <- readRDS(file.path(SV_OUT, "jobs/box_kform_fin/joint_cond.rds"))
@@ -43,12 +47,41 @@ prior_only <- list(
   phi = function(x) log(x) + log1p(-x), delta_E = function(x) dnorm(x, 0, 0.5, log = TRUE),
   ell_B = function(x) dlnorm(x, 0, 0.5, log = TRUE) + log(x), lr_main = function(x) dnorm(x, 0, 0.5, log = TRUE))
 
+# Stan points from 200 draws of greta fit `job` (its traced draws): Stan's parameters from greta's variables and
+# derived quantities, Stan's prior-only parameters kept at the template point's values
+greta_fit_points <- function(job, template, d) {
+  draws <- do.call(rbind, readRDS(file.path(GF, "jobs", job, "fit.rds"))$draws)
+  rows <- round(seq(1, nrow(draws), length.out = 200))
+  col <- function(name, row) {
+    x <- draws[row, colnames(draws) == name | startsWith(colnames(draws), paste0(name, "["))]
+    unname(x)
+  }
+  lapply(rows, function(row) {
+    p <- template
+    for (name in intersect(names(template), c(sub("\\[.*$", "", colnames(draws)), "lr_main"))) {
+      if (name %in% c("z_a", "z_b", "lr_main", "rho_fed")) next
+      if (length(template[[name]]) == 0) next
+      p[[name]] <- if (is.null(dim(template[[name]]))) col(name, row) else array(col(name, row), dim(template[[name]]))
+    }
+    p$z_a[d$free_a == 1] <- col("z_a", row)
+    p$z_b[d$free_b == 1] <- col("z_b", row)
+    if (length(template$lr_main)) {
+      p$lr_main[3:4] <- c(col("lr_east", row), col("lr_funestus", row))
+      if ("lr_feed" %in% colnames(draws)) p$lr_main[1:2] <- c(col("lr_feed", row), col("lr_enter", row))
+    }
+    if (length(template$rho_fed)) p$rho_fed <- if (is.null(dim(template$rho_fed))) col("rho_fed", row) else
+      array(col("rho_fed", row), dim(template$rho_fed))
+    p
+  })
+}
+
 check_fit <- function(fit_name) {
   form <- fits$k_form[fits$fit == fit_name]
   d_stan <- readRDS(file.path(GF, "data", paste0("stan_", fit_name, ".rds")))
   d <- readRDS(file.path(GF, "data", paste0(fit_name, ".rds")))
   points <- readRDS(file.path(GF, "outputs", paste0("stan_points_", fit_name, ".rds")))
   points <- lapply(points, function(p) p[seq_len(match("rho_exit", names(p)))])   # the parameters block
+  if (nzchar(greta_points)) points <- greta_fit_points(greta_points, points[[1]], d)
   # off the posterior: rho_h near and below the binomial switch, and large and small exposures
   p0 <- points[[1]]
   off <- list("rho_h_1e-7" = modifyList(p0, list(rho_h = 1e-7)), "rho_h_5e-9" = modifyList(p0, list(rho_h = 5e-9)),
@@ -136,7 +169,8 @@ check_fit <- function(fit_name) {
     }))
   }
   out <- do.call(rbind, out)
-  write.csv(out, file.path(GF, "outputs", paste0("check_density_", fit_name, ".csv")), row.names = FALSE)
+  write.csv(out, file.path(GF, "outputs", paste0("check_density_", fit_name,
+                                                 if (nzchar(greta_points)) paste0("_at_", greta_points), ".csv")), row.names = FALSE)
   draws <- grepl("^draw_", out$point)
   for (w in unique(out$weight)) {
     s <- out[draws & out$weight == w, ]
