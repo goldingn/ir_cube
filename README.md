@@ -51,10 +51,10 @@ Running order of scripts:
 28. fig_ir_maps.R
 29. fig_ir_map_2025.R
 30. fig_ir_map_2000_2030.R
-31. fig_ento_epi_impact.R: draws from the two-stage posterior (6 h
-    and 23 GB in one process; preload OpenBLAS, as for
-    `two_stage_maps.R`)
-32. fig_effectiveness_curves.R
-33. fig_mint_smoothing.R
-34. fig_temporal_preds_data.R
-35. fig_temporal_preds_net_use.R
+31. fig_ento_epi_impact.R: Fig. 5, as part of
+    `analysis/hut_model/simulation/run_fig5.sh`, which first makes its
+    effectiveness curves from the hut-trial model and the transmission
+    simulations. Draws from the two-stage posterior (6 h and 23 GB in
+    one process; preload OpenBLAS, as for `two_stage_maps.R`)
+32. fig_temporal_preds_data.R
+33. fig_temporal_preds_net_use.R
