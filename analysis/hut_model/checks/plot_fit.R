@@ -36,7 +36,7 @@
 #   Rscript analysis/hut_model/checks/plot_fit.R
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
 tb <- hut_tables()
 sd <- readRDS(file.path(HUT_OUT, "stan_data", paste0(FIT, ".rds")))
 hl_arms <- tb$key %>% filter(product == "PermaNet Dual") %>% pull(arm_id)
@@ -202,9 +202,8 @@ save_fig <- function(plot, name, height = 5.2, columns = 4) {
 }
 
 # posterior draws: 1000, evenly spaced
-d <- readRDS(file.path(HUT_OUT, "fits", paste0(FIT, ".rds")))$draws
+d <- read_draws()
 i <- round(seq(1, length(d$alpha), length.out = 1000))
-d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)   # rstan 1-d arrays to vectors
 k_draws <- d$k[i, ]
 # unused-net pyrethroid hazard lam_k(draw, k); lam1 = lambda(1)
 cs <- d$c_spl[i, ]; lam1 <- exp(cs[, ncol(cs)])
@@ -217,8 +216,7 @@ p <- tibble(draw = seq_along(i), Background = exp(d$alpha)[i],
 L72 <- d$L72[i, ]; lf <- d$lf[i, ]   # arms' fitted 72 h hazard and logit share, all effects (popdev figure)
 # product effects per draw for each net type's survey products (columns in the order of W)
 set.seed(11)
-NU <- map(split(wts, wts$tk), \(w) do.call(cbind, lapply(seq_len(nrow(w)), \(q)
-  if (w$in_huts[q]) d$sigma_nu[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]] else d$sigma_nu[i] * rnorm(length(i)))))
+NU <- map(split(wts, wts$tk), \(w) product_nu(d, i, w, pidx))
 rm(d); invisible(gc())
 h_k <- hazards(p, k_grid, 0); h_age <- hazards(p, k_age, t_grid); h_t <- hazards(p, k_behaviour, t_grid)
 

@@ -18,15 +18,14 @@
 # 2^(-t/T_pyr), PBO-restored 2^(-t/T_PBO), chlorfenapyr 2^(-t/T_chl); the bound rows ranked by feeding prevented at
 # each age.
 #   Rscript analysis/hut_model/checks/plot_net_composition.R
-#   writes figures/net_composition{,_age}_<FIT>.{png,pdf} and results/net_composition{,_age}_<FIT>.csv
+#   writes figures/net_composition{,_age}_<FIT>.{png,pdf}
 suppressMessages({library(tidyverse)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
 K0 <- 0.699; hE <- 2   # p_succeed_no_net; alpha_f[2]: East African huts
 BW <- 0.01
 tb <- hut_tables()
-d <- readRDS(file.path(HUT_OUT, "fits", paste0(FIT, ".rds")))$draws
-d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
+d <- read_draws()
 i <- seq_along(d$alpha); n_i <- length(i)                            # all draws
 v <- function(x) as.vector(x)[i]
 wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
@@ -34,8 +33,7 @@ wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %
 pidx <- tb$index
 W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
 set.seed(11)
-NU <- map(split(wts, wts$tk), \(w) do.call(cbind, lapply(seq_len(nrow(w)), \(q)
-  if (w$in_huts[q]) d$sigma_nu[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]] else d$sigma_nu[i] * rnorm(n_i))))
+NU <- map(split(wts, wts$tk), \(w) product_nu(d, i, w, pidx))
 lam_det <- v(d$lam_det); lam_det_c <- v(d$lam_det_c); lam_fed <- v(d$lam_fed); lam_fed_c <- v(d$lam_fed_c)
 zf <- d$zeta_fc[i, , drop = FALSE]; zd <- d$zeta_dc[i, , drop = FALSE]   # powers on the pyrethroid and chlorfenapyr terms
 p_succ_u <- exp(-exp(d$alpha_f[i, hE])) * exp(-exp(v(d$alpha)))
@@ -113,8 +111,6 @@ for (AGE in c(FALSE, TRUE)) {
     summarise(rough = mean(abs(diff(value, differences = 2))), .groups = "drop") %>%
     group_by(row) %>% summarise(mean_abs_2nd_diff = signif(mean(rough), 3), max = signif(max(rough), 3))
   print(rough)
-  write_csv(comp %>% select(net, row, part, k, value) %>% arrange(net, row, part, k),
-            file.path(out_dir("results"), paste0(tag, FIT, ".csv")))
   # figure: hut-figure theme, muted colours, direct labels. Layers as ribbons between cumulative boundaries (bottom
   # up); Upper / Lower 95% rows washed out (fills blended 35% towards white), the Mean row in full colour. PBO column:
   # fills PBO East; dark grey dashed lines (washed out in the bound rows) the three internal layer boundaries of PBO West

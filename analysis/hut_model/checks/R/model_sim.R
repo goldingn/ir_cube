@@ -2,10 +2,12 @@
 # given a set of random effects, either the draw's fitted ones or new ones (new sites, trials and experiment blocks
 # drawn from their fitted distributions; site effects shared by the trials of a site), and a simulated dataset.
 #   sim <- model_sim()   sim$check(c(1, 4000)) compares with the fit's saved quantities;
-#   sim$dist(s, sim$re_fit(s)) / sim$dist(s, sim$re_new(s)); sim$simulate(q) -> list(d24, d2472, fed, ent)
+#   sim$dist(s, sim$re_fit(s)) / sim$dist(s, sim$re_new(s)); sim$simulate(q) -> list(d24, d2472, fed, ent);
+#   sim$count_stats(d24, d72, fed, ent): the statistics the checks score; sim$lbb: the beta-binomial log pmf
 # The model: spline k form; resistance scaling of the pyrethroid terms by outcome (killing, feeding, entering), East
 # Africa and An. funestus group, R_o = R^psi_o with log psi in lrc (index 1 + 4 (o - 1) + 2 East + funestus); PBO share
-# phi (West and Central) and phi_E (East); ell_D = 1; feeding and entering hazards with separate powers on the
+# phi (West and Central) and phi_E (East); the dual-AI net's pyrethroid with the pyrethroid-only net's hazard; feeding
+# and entering hazards with separate powers on the
 # pyrethroid and chlorfenapyr terms (zeta_fc, zeta_dc); exposure from site, trial, era and product effects;
 # Dirichlet-multinomial mortality counts, beta-binomial feeding, negative binomial entering.
 suppressMessages(library(tidyverse))
@@ -57,6 +59,15 @@ model_sim <- function(fit = FIT) {
   lbb <- function(x, n, p, rho) { p <- pmin(pmax(p, 1e-12), 1 - 1e-12); phi <- (1 - rho) / rho
     lchoose(n, x) + lbeta(x + p * phi, n - x + (1 - p) * phi) - lbeta(p * phi, (1 - p) * phi) }
   o24 <- sd$has24 == 1 & sd$has72 == 0; bd <- sd$has24 == 1 & sd$has72 == 1 & sd$n_a - sd$x72 > 0
+  # the statistics of the counts (deaths by 24 and 72 h, fed, entered) that the error-model checks score, 0.5 added to
+  # each count: every arm's mortality (-log of the share surviving to 72 h, or to 24 h where only that is reported), the
+  # 24 h share of the deaths of arms reporting both (log odds), feeding (-log of the share fed) and entering (log count
+  # less its log offset)
+  sha <- which(sd$has24 == 1 & sd$has72 == 1); n <- sd$n_a
+  count_stats <- function(d24, d72, fed, ent) {
+    c(ifelse(o24, -log((n - d24 + 0.5) / (n + 1)), -log((n - d72 + 0.5) / (n + 1))),
+      log((d24[sha] + 0.5) / (d72[sha] - d24[sha] + 0.5)), -log((fed + 0.5) / (sd$n_f + 1)), log(ent + 0.5) - sd$off_d)
+  }
   # the fitted effects of a draw reproduce its saved hazards and log likelihoods
   check <- function(draws) for (s in draws) {
     q <- dist(s, re_fit(s)); rh <- q$rh; m <- q$m72
@@ -84,5 +95,5 @@ model_sim <- function(fit = FIT) {
          ent = rnbinom(sd$ND, size = q$phid, mu = q$mud))
   }
   list(sd = sd, D = D, dr = dr, ndraw = length(as.vector(D$alpha)), re_fit = re_fit, re_new = re_new, dist = dist,
-       check = check, simulate = simulate)
+       check = check, simulate = simulate, count_stats = count_stats, lbb = lbb)
 }

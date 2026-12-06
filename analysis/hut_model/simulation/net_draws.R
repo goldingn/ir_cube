@@ -4,8 +4,8 @@
 # successfully (s = s_n0), q = dn0 / (dn0 + rn0), and the mean lifetime gamman (days) of its insecticidal effect, as
 # the simulations take them (settings.R).
 #
-# East African huts, typical site and trial, feeding success without a net K0 = 0.699, sequential split; for a net
-# with pyrethroid-part hazard Hp and chlorfenapyr hazard Hc
+# East African huts, typical site and trial, feeding success without a net K0 = 0.699; for a net with pyrethroid-part
+# hazard Hp and chlorfenapyr hazard Hc
 #   p_enter = exp(-(lam_det Hp^a_d + lam_det_c Hc^b_d)), p_survive = exp(-(Hp + Hc)),
 #   p_feed = exp(-(lam_fed Hp^a_f + lam_fed_c Hc^b_f)),   (a_f, b_f) = zeta_fc, (a_d, b_d) = zeta_dc
 #   p_succeed_untreated_net = exp(-exp(alpha_f[East])) exp(-exp(alpha)),
@@ -16,8 +16,8 @@
 #
 # Resistance scaling: each outcome o (killing, feeding, entering) and region r has its own pyrethroid term
 # g(1) R_o,r(k), R_o,r(k) = exp(psi_o,r Delta(k)), Delta(k) = log g(k) - log g(1), g the spline k form; psi_kill,West = 1
-# and the other five psi = exp(log_rho_or) (kill East, feed West, feed East, enter West, enter East), the fit's An.
-# gambiae complex cells, so the nets are those of An. gambiae-dominated settings. The pyrethroid part of a net at age t:
+# and the other five psi = exp(lrc) (kill East, feed West, feed East, enter West, enter East), the fit's An. gambiae
+# complex cells, so the nets are those of An. gambiae-dominated settings. The pyrethroid part of a net at age t:
 #   pyrethroid-only  g(1) R 2^(-t/T_pyr)
 #   dual-AI          g(1) R 2^(-t/T_pyr), and Hc = eta_chl 2^(-t/T_chl)
 #   PBO              g(1) [ell_B R 2^(-t/T_pyr) + phi_r (1 - R) 2^(-t/T_PBO)]
@@ -39,7 +39,7 @@
 # the tornado.
 #   Rscript analysis/hut_model/simulation/net_draws.R <east | west>
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
-source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
 suppressMessages({library(tidyverse); library(parallel)})
 region <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(region %in% c("east", "west"))
@@ -53,9 +53,9 @@ S_ret <- function(t) { u <- pmin(t / l_ret, 1); ifelse(u >= 1, 0, exp(net_retent
 nt <- length(t_y); w <- c(0.5, rep(1, nt - 2), 0.5) * S_ret(t_y); w <- w / sum(w)
 
 # posterior draws, 200 evenly spaced
-fd <- readRDS(file.path(HUT_OUT, "fits", paste0(FIT, ".rds")))$draws
+fd <- read_draws()
 i <- round(seq(1, length(fd$alpha), length.out = n_draws))
-d <- lapply(fd, function(x) if (length(dim(x)) == 2 && ncol(x) > 1) x[i, , drop = FALSE] else as.vector(x)[i])
+d <- lapply(fd, function(x) if (is.matrix(x) && ncol(x) > 1) x[i, , drop = FALSE] else as.vector(x)[i])
 rm(fd); nd <- n_draws; nk <- length(k_grid)
 p_succ_u <- exp(-exp(d$alpha_f[, hE])) * exp(-exp(d$alpha))
 
@@ -64,21 +64,17 @@ pyr_h <- function(k) exp(d$c_spl %*% t(spline_basis(k, ncol(d$c_spl))))
 
 # product nu per draw (draws x products) and weights within each net type
 tb <- hut_tables(); wts <- tb$weights; pidx <- tb$index
-nu_product <- function(product) d$sigma_nu * d$z_nu[, pidx$p[match(product, pidx$product)]]
 set.seed(11)
-nu_of <- function(type) {
-  ww <- filter(wts, type == .env$type)
-  nu <- sapply(seq_len(nrow(ww)), \(q) if (ww$in_huts[q]) nu_product(ww$product[q]) else d$sigma_nu * rnorm(nd))
-  list(nu = matrix(nu, nrow = nd), w = ww$weight / sum(ww$weight))
-}
-NU <- list(pyr = nu_of("Pyrethroid-only"), pbo = nu_of("PBO"), dual = nu_of("Dual-AI"))
+nu_of <- function(w) list(nu = product_nu(d, seq_len(nd), w, pidx), w = w$weight / sum(w$weight))
+NU <- list(pyr = nu_of(filter(wts, type == "Pyrethroid-only")), pbo = nu_of(filter(wts, type == "PBO")),
+           dual = nu_of(filter(wts, type == "Dual-AI")))
 stopifnot(dual_product %in% pidx$product)
-NU$dual_product <- list(nu = matrix(nu_product(dual_product), nrow = nd), w = 1)
+NU$dual_product <- nu_of(tibble(product = dual_product, in_huts = TRUE, weight = 1))
 
 # resistance scaling psi_o,r per draw
 psi <- function(o, r) {
-  j <- c(kill_east = 1, feed_west = 2, feed_east = 3, enter_west = 4, enter_east = 5)[paste(o, r, sep = "_")]
-  if (is.na(j)) rep(1, nd) else exp(d$log_rho_or[, j])
+  j <- c(kill_east = 3, feed_west = 5, feed_east = 7, enter_west = 9, enter_east = 11)[paste(o, r, sep = "_")]
+  if (is.na(j)) rep(1, nd) else exp(d$lrc[, j])
 }
 outcomes <- c("kill", "feed", "enter")
 

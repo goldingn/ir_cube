@@ -15,7 +15,7 @@ hn <- function(sc) abs(rnorm(N, 0, sc)); lgn <- function(m, s) plogis(rnorm(N, m
 V0 <- rexp(N, 0.5); s0 <- rbeta(N, 0.5, 0.5); Vx <- rexp(N, 0.5); sx <- rbeta(N, 0.5, 0.5)
 c1 <- rnorm(N, sd$c1_mean, 1.5); tau <- hn(1)
 dz <- matrix(abs(rnorm(N * (sd$NBS - 1))), N); csp <- c1 + cbind(0, t(apply(tau * dz, 1, cumsum)))
-pyr <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")   # bioassay order (forest_effects.R)
+pyr <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")   # the bioassay data's order of the pyrethroids
 prod <- hut_tables()$index %>% arrange(p)
 # group, label, summary row (or NA: from draws), prior draws
 P <- list()
@@ -53,8 +53,10 @@ add("Entering", "mu_c0 (log baseline)", "mu_c0[1]", rnorm(N, 1.5, 2)); add("Ente
 add("Entering", "sigma_cs (site)", "sigma_cs[1]", hn(2)); add("Entering", "sigma_ct (trial)", "sigma_ct[1]", hn(2))
 add("Entering", "isp_det (1 / sqrt(NB size))", "isp_det[1]", hn(1))
 tab <- map_dfr(P, function(p) {
-  row <- if (is.na(p$row) || p$row %in% rownames(s)) p$row else sub("\\[1\\]$", "", p$row)   # x[1] or scalar x
-  post <- if (!is.na(row)) { stopifnot(row %in% rownames(s)); s[row, c("mean", "2.5%", "97.5%")] } else c(mean(p$post), quantile(p$post, c(0.025, 0.975)))
+  # the summary row: x[1] or the scalar x, whichever the fit has
+  rows <- intersect(c(p$row, sub("\\[1\\]$", "", p$row), paste0(p$row, "[1]")), rownames(s))
+  stopifnot(is.na(p$row) || length(rows) > 0)
+  post <- if (!is.na(p$row)) s[rows[1], c("mean", "2.5%", "97.5%")] else c(mean(p$post), quantile(p$post, c(0.025, 0.975)))
   tibble(group = p$group, label = p$label, pr_m = mean(p$prior), pr_lo = quantile(p$prior, 0.025), pr_hi = quantile(p$prior, 0.975),
          po_m = post[[1]], po_lo = post[[2]], po_hi = post[[3]])
 }) %>% mutate(shrink = (po_hi - po_lo) / (pr_hi - pr_lo))   # posterior / prior 95% width

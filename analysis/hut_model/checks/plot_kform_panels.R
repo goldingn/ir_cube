@@ -19,7 +19,7 @@
 #   Rscript analysis/hut_model/checks/plot_kform_panels.R   writes figures/kform_panels.png
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R"))
+source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
 tb <- hut_tables(); ch <- tb$churcher
 cols <- c(spline = KFORM_FITS[["spline"]], linear = KFORM_FITS[["linear"]], cfree = KFORM_FITS[["churcher_refit"]])
 ev <- read_csv(file.path(HUT_OUT, "results", "kform_evidence.csv"), show_col_types = FALSE)
@@ -34,8 +34,7 @@ k_grid <- seq(0.005, 1, by = 0.005); u_grid <- seq(0.005, 1, by = 0.005)
 # model curves and each fit's k draws
 fit_k <- list()
 curves <- map_dfr(names(cols), function(m) {
-  d <- readRDS(file.path(HUT_OUT, "fits", paste0(cols[[m]], ".rds")))$draws
-  d <- map(d, ~ if (length(dim(.x)) == 1) as.vector(.x) else .x)
+  d <- read_draws(cols[[m]])
   fit_k[[m]] <<- d$k
   set.seed(11)
   i <- round(seq(1, length(d$alpha), length.out = 2000))
@@ -52,9 +51,7 @@ curves <- map_dfr(names(cols), function(m) {
   # product effects (spline, linear): survey-weighted average over each type's products; Churcher et al.: none
   nu_of <- function(type) {
     w <- filter(wts, type == .env$type)
-    nu <- sapply(seq_len(nrow(w)), \(q) if (chf) rep(0, length(i)) else if (w$in_huts[q])
-      as.vector(d$sigma_nu)[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]] else as.vector(d$sigma_nu)[i] * rnorm(length(i)))
-    list(nu = matrix(nu, nrow = length(i)), w = w$weight / sum(w$weight))
+    list(nu = if (chf) matrix(0, length(i), nrow(w)) else product_nu(d, i, w, pidx), w = w$weight / sum(w$weight))
   }
   wk <- function(H, x) Reduce(`+`, lapply(seq_along(x$w), \(q) x$w[q] * -expm1(-(bg + H + expm1(x$nu[, q]) * H))))
   mp <- wk(hp, nu_of("Pyrethroid-only")); md <- wk(hd, nu_of("Dual-AI"))

@@ -11,9 +11,7 @@ source(file.path(HUT, "checks/R/model_sim.R")); source(file.path(HUT, "checks/R/
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
 sim <- model_sim(); sd <- sim$sd; d <- sim$D; A <- sd$A; n <- sd$n_a
-o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1; sha <- which(both)
-stat <- function(d24, d72, fed, ent) c(ifelse(o24, -log((n - d24 + 0.5) / (n + 1)), -log((n - d72 + 0.5) / (n + 1))),
-                                       log((d24[sha] + 0.5) / (d72[sha] - d24[sha] + 0.5)), -log((fed + 0.5) / (sd$n_f + 1)), log(ent + 0.5) - sd$off_d)
+sha <- which(sd$has24 == 1 & sd$has72 == 1); stat <- sim$count_stats
 K <- bind_rows(tibble(outcome = "Mortality", a = seq_len(A)), tibble(outcome = "24 h share", a = sha),
                tibble(outcome = "Feeding", a = sd$a_f), tibble(outcome = "Entering", a = sd$a_d))
 yobs <- stat(n - sd$x24, n - sd$x72, sd$y_f, sd$y_d)

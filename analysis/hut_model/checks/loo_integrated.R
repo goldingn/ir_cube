@@ -25,8 +25,7 @@ sim <- model_sim(); sd <- sim$sd; dr <- sim$dr; A <- sd$A
 ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
 o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1; bd <- both & n - sd$x72 > 0
 powz <- function(x, g) ifelse(x > 0, pmax(x, 0)^g, 0)
-lbb <- function(x, n, p, rho) { p <- pmin(pmax(p, 1e-12), 1 - 1e-12); phi <- (1 - rho) / rho
-  lchoose(n, x) + lbeta(x + p * phi, n - x + (1 - p) * phi) - lbeta(p * phi, (1 - p) * phi) }
+lbb <- sim$lbb
 row <- function(v, M) matrix(v, M, length(v), byrow = TRUE)
 # units scored: mortality (arms), 24 h share (arms reporting both), feeding and entering observations
 sha <- which(both)
@@ -37,9 +36,7 @@ need <- read_csv(file.path(HUT_OUT, "results", paste0("psis_pit_", FIT, ".csv"))
 K <- K %>% mutate(need = paste(outcome, a) %in% need$key | (outcome == "Mortality" & paste("24 h share", a) %in% need$key))
 cat("counts to score:", sum(K$need), "of", nrow(K), "\n")
 kof <- function(o, j) K$k[K$outcome == o][match(j, K$j[K$outcome == o])]
-d72o <- n - sd$x72; d24o <- n - sd$x24
-yobs <- c(ifelse(o24, -log((n - d24o + 0.5) / (n + 1)), -log((n - d72o + 0.5) / (n + 1))),
-          log((d24o[sha] + 0.5) / (d72o[sha] - d24o[sha] + 0.5)), -log((sd$y_f + 0.5) / (sd$n_f + 1)), log(sd$y_d + 0.5) - sd$off_d)
+yobs <- sim$count_stats(n - sd$x24, n - sd$x72, sd$y_f, sd$y_d)
 stopifnot(length(yobs) == nrow(K))
 
 one_draw <- function(s) {
