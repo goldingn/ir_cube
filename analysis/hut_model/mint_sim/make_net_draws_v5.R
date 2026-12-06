@@ -40,7 +40,7 @@ suppressMessages({library(tidyverse); library(parallel)})
 fit_name <- Sys.getenv("FIT", "f3a_splPDENL_v7_feedpw3"); K0 <- 0.699; hE <- 2; rnm <- 0.619; s_max <- 0.5; q_max <- 0.8
 n_draws <- 200; k_grid <- seq(0, 1, by = 0.01); t_y <- seq(0, 3, by = 0.01); year <- 365; cores <- 4
 ret_h <- 2.5; ret_kappa <- 20
-source(file.path(SV_OUT, "pyr_hazard.R")); source(file.path(SV_OUT, "fit_data.R"))
+source(file.path(HUT, "share_v1", "pyr_hazard.R")); source(file.path(HUT, "share_v1", "fit_data.R"))
 
 # retention weights (decay.R's S_ret: malariasimulation's logistic retention)
 l_ret <- ret_h / sqrt(log(2) / (ret_kappa + log(2)))
