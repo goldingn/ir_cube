@@ -24,7 +24,16 @@
   Nash trial 37 (Cove) is An. gambiae complex (as all other Cove trials); Tiassale match for dual_w17 NOT adopted.
   Anonymous sites otherwise unknown (the data owners are in Churcher 2024 appendix 2; not pursuing for now, Nick 6 Dec).
 
-### Plan after the runs in progress
+### 6 Dec ~19:50 AWST: Nick "do all of those" + rerun the k-form comparison (mortality-only, four models: Nick chose
+"Mortality-only only" = marginal likelihood, no check panels). Status:
+- k-form: build_kf_fin.R (kf_{spl,lin,cfix,cfree}_fin from the kf_*_v7 data + feedfin mortality terms; spline/linear
+  reg_res 3; linear form now supports reg_res, check_kf_fin.R passes); box job share_v1/jobs/box_kform_fin (tmux
+  kform_fin), then feeding/R/kform_evidence.R fin <ml dir> and KF_TAG=fin plot_kform_panels.R (Churcher columns now drawn).
+- Net draws feedfin E/WC done (make_net_draws_v5.R: zeta_fc/zeta_dc; regression vs feedpw3ro to 1e-7).
+- Fig 5: fig5_v2/run_fig5_v5.sh f3a_splPDENL_v7_feedfin (sim-curves 73ee116 points v5 rows at feedfin).
+- Docs: supp_hut_trial_model.md updated (26ae3b7) incl. Model checks section; page republish + PR text pending.
+
+### Plan after the runs in progress (superseded by the status above for steps 2-5)
 1. feedsp: diagnostics, psi by species; rerun panel (psis_pit.R, loo_err.R, check_panel.R, plot_check_panel.R) and
    funestus plots (plot_funestus_place.R); compare with feedpow4nx. Nick decides whether the species term stays.
 2. Final fit: rebuild data with the region fix (dual_w14/16 East), species as decided; refit; full checks again.
