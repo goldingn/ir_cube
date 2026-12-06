@@ -4,11 +4,11 @@
 # the net draws of a region's file (net_draws.R) in long form: one row per draw, k and net type, with the new net's
 # feeding success s_n0, killed share of blocked attempts q_kill and log gamman
 net_draws_long <- function(hut, types) {
-  map_dfr(types, function(type) {
-    tibble(draw = hut$draw, k = hut$k, type = type,
-           s_n0 = hut[[paste0("s_", type)]],
-           q_kill = hut[[paste0("q_", type)]],
-           log_g = log(hut[[paste0("gamman_", type)]]))
+  map_dfr(types, function(tp) {   # tp, not type: tibble() would read its own column type
+    tibble(draw = hut$draw, k = hut$k, type = tp,
+           s_n0 = hut[[paste0("s_", tp)]],
+           q_kill = hut[[paste0("q_", tp)]],
+           log_g = log(hut[[paste0("gamman_", tp)]]))
   })
 }
 
