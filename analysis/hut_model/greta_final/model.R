@@ -195,10 +195,11 @@ bspline3_basis <- function(x, knots, nb) {
 # 0 where it is 0 (log x there is a finite placeholder). From log x, computed from x's factors, rather than x: x can
 # underflow to 0 (or, as Stan's H - Hc, cancel to 0) where x > 0, and the gradient of x^g at x = 0 is infinite, so
 # greta's gradient was NaN there (28% of proposals rejected in feedfin's first fit; Stan's powz returns 0 with gradient
-# 0). The values differ from Stan's by rounding only. The indicator enters as log(positive) (-Inf where 0), not as a
-# factor, so that a placeholder whose power overflows gives 0, not 0 x Inf = NaN.
+# 0). The values differ from Stan's by rounding only. Where positive is 0, log x is replaced by -1e4 (so the power
+# underflows to 0 for any g above 0.075) before the exponential, not multiplied by 0 after it, so that a placeholder
+# whose power overflows gives 0, not 0 x Inf = NaN.
 powz_log <- function(log_x, g, positive) {
-  exp(g * log_x + log(positive))
+  exp(g * (positive * log_x - (1 - positive) * 1e4))
 }
 
 # a selection matrix: column i is the unit vector at rows[i] (n rows); M %*% v scatters v to those rows, zeros
@@ -252,7 +253,11 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   distribution(d$X_n) <- betabinomial_p_rho_limit(d$N_n, ilogit(eta_n), d$rho_n)
 
   # ---- background and exposure: site and trial effects ----
-  v$alpha <- normal(-2.8, 1.5)
+  # tuning variant b5: free coordinates shifted near the posterior (shift_constants.R; 0 without them)
+  sh <- d$shift %||% list(alpha = 0, logit_rho_h = 0, logit_rho_fed = c(0, 0), log_isp_det = 0, log_zeta_dc = c(0, 0),
+                          log_tau_s = 0)
+  v$alpha_sh <- normal(-2.8 - sh$alpha, 1.5)
+  alpha <- sh$alpha + v$alpha_sh
   v$z_r0_raw <- normal(0, 1, dim = d$S)
   v$z_eps0_raw <- normal(0, 1, dim = d$T)
   v$z_rx_raw <- normal(0, 1, dim = d$S)
@@ -281,7 +286,7 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   site <- d$site_t[d$trial_a]
   trial <- d$trial_a
   era <- d$era_t[trial]
-  background <- exp(v$alpha + sigma_0 * z0$site[site] + sigma_eps0 * z0$trial[trial])
+  background <- exp(alpha + sigma_0 * z0$site[site] + sigma_eps0 * z0$trial[trial])
   log_exposure <- sigma_x * zx$site[site] + sigma_epsx * zx$trial[trial] + v$mu_x * era
   exposure <- exp(log_exposure)
 
@@ -305,12 +310,13 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     v$lr_funestus <- normal(0, 0.5)                             # Stan's lr_main[4]
     fun <- d$fun_t[trial]
     if (k_form == "spline") {
-      v$tau_s <- half_normal(1)
+      v$tau_s_sh <- half_normal(exp(-sh$log_tau_s))
+      tau_s <- exp(sh$log_tau_s) * v$tau_s_sh
       v$dz_s <- half_normal(1, dim = d$NBS - 1)
       # the anchor coefficient c_4 = c_1 + tau_s (dz_1 + dz_2 + dz_3), given the increments: c_1's N(c1_mean, 1.5^2)
-      v$c_anc_s <- normal(d$c1_mean + v$tau_s * sum(v$dz_s[1:3]), 1.5)
-      c1_s <- v$c_anc_s - v$tau_s * sum(v$dz_s[1:3])
-      c_spl <- c1_s + scatter_matrix(2:d$NBS, d$NBS) %*% cumsum(v$tau_s * v$dz_s)   # c_1, c_1 + cumulative increments
+      v$c_anc_s <- normal(d$c1_mean + tau_s * sum(v$dz_s[1:3]), 1.5)
+      c1_s <- v$c_anc_s - tau_s * sum(v$dz_s[1:3])
+      c_spl <- c1_s + scatter_matrix(2:d$NBS, d$NBS) %*% cumsum(tau_s * v$dz_s)   # c_1, c_1 + cumulative increments
       log_g <- (bspline3_basis(k, d$knots_s, d$NBS) %*% c_spl)[pmax(d$lat_a, 1)]
       log_g1 <- c_spl[d$NBS]
     } else {
@@ -376,8 +382,8 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   lf <- v$beta_f[type + 1] + v$sigma_f * v$z_f[trial] + v$mu_f * era + v$gamma_f[pmax(type, 1)] * age
 
   # ---- hut arms' likelihood: Dirichlet-multinomial counts as beta-binomials ----
-  v$logit_rho_h <- normal(qlogis(0.15), 1)
-  rho_h <- ilogit(v$logit_rho_h)
+  v$logit_rho_h_sh <- normal(qlogis(0.15) - sh$logit_rho_h, 1)
+  rho_h <- ilogit(sh$logit_rho_h + v$logit_rho_h_sh)
   f <- ilogit(lf)
   m72 <- -expm1(-L72)
   both <- which(d$has24 == 1 & d$has72 == 1)
@@ -419,13 +425,14 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     v$lam_fed <- lognormal(0, 1)
     v$lam_fed_c <- lognormal(0, 1)
     v$zeta_fc <- lognormal(0, 0.5, dim = 2)
-    v$logit_rho_fed <- normal(qlogis(0.15), 1, dim = d$NH)
+    v$logit_rho_fed_sh <- normal(qlogis(0.15) - sh$logit_rho_fed, 1, dim = d$NH)
+    logit_rho_fed <- sh$logit_rho_fed + v$logit_rho_fed_sh
     af <- d$a_f
     ex_f <- v$lam_fed * powz_log(log_pyr_part(v$lr_feed)[af], v$zeta_fc[1], treated[af]) +
       v$lam_fed_c * powz_log(log_Hc[af], v$zeta_fc[2], t3[af])
     jf <- trial[af]
     base_f <- exp(v$alpha_f[d$hut_f] + sigma_0f * z0f$site[d$site_t[jf]] + sigma_eps0f * z0f$trial[jf])
-    distribution(d$y_f) <- betabinomial_p_rho_limit(d$n_f, exp(-(base_f + ex_f)), ilogit(v$logit_rho_fed[d$hut_f]))
+    distribution(d$y_f) <- betabinomial_p_rho_limit(d$n_f, exp(-(base_f + ex_f)), ilogit(logit_rho_fed[d$hut_f]))
     # entering: negative binomial 2, log mean lc - insecticide term
     v$mu_c0 <- normal(1.5, 2)
     v$sigma_c0 <- half_normal(2)
@@ -441,22 +448,26 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     zc <- rotate(v$z_cs_raw, v$z_ct_raw, v$s_c)
     v$lam_det <- lognormal(0, 1)
     v$lam_det_c <- lognormal(0, 1)
-    v$zeta_dc <- lognormal(0, 0.5, dim = 2)
-    v$isp_det <- half_normal(1)                                  # 1 / sqrt(phi_det)
+    v$zeta_dc_sh <- lognormal(-sh$log_zeta_dc, 0.5, dim = 2)
+    zeta_dc <- exp(sh$log_zeta_dc) * v$zeta_dc_sh
+    v$isp_det_sh <- half_normal(exp(-sh$log_isp_det))           # 1 / sqrt(phi_det), scaled
+    isp_det <- exp(sh$log_isp_det) * v$isp_det_sh
     ad <- d$a_d
     jd <- trial[ad]
-    ex_d <- v$lam_det * powz_log(log_pyr_part(v$lr_enter)[ad], v$zeta_dc[1], treated[ad]) +
-      v$lam_det_c * powz_log(log_Hc[ad], v$zeta_dc[2], t3[ad])
+    ex_d <- v$lam_det * powz_log(log_pyr_part(v$lr_enter)[ad], zeta_dc[1], treated[ad]) +
+      v$lam_det_c * powz_log(log_Hc[ad], zeta_dc[2], t3[ad])
     lc_d <- v$mu_c0 + v$sigma_c0 * v$z_c0[d$blk_d] + d$off_d + sigma_cs * zc$site[d$site_t[jd]] +
       sigma_ct * zc$trial[jd]
-    distribution(d$y_d) <- negbinomial2_log(lc_d - ex_d, 1 / v$isp_det^2)
+    distribution(d$y_d) <- negbinomial2_log(lc_d - ex_d, 1 / isp_det^2)
   }
 
   # traced with the variables: Stan's parameters that are transforms of the sampled ones
-  derived <- list(sigma_0 = sigma_0, sigma_eps0 = sigma_eps0, sigma_x = sigma_x, sigma_epsx = sigma_epsx, rho_h = rho_h)
+  derived <- list(sigma_0 = sigma_0, sigma_eps0 = sigma_eps0, sigma_x = sigma_x, sigma_epsx = sigma_epsx, rho_h = rho_h,
+                  alpha = alpha)
+  if (k_form == "spline") derived$tau_s <- tau_s
   if (k_form == "spline") derived$c_spl <- c_spl
   if (pbo_arms) derived$phi_E <- phi_E
-  if (joint) derived <- c(derived, list(rho_fed = ilogit(v$logit_rho_fed), sigma_0f = sigma_0f, sigma_eps0f = sigma_eps0f,
+  if (joint) derived <- c(derived, list(rho_fed = ilogit(logit_rho_fed), zeta_dc = zeta_dc, isp_det = isp_det, sigma_0f = sigma_0f, sigma_eps0f = sigma_eps0f,
                                          sigma_cs = sigma_cs, sigma_ct = sigma_ct))
   traced <- c(v, derived)
   target_env <- list2env(traced, parent = environment())
