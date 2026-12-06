@@ -5,21 +5,25 @@
 # log r_k = log mean exp((t_{k+1} - t_k) ll), ll the hut arms' log-likelihood per draw (hut_loglik()). SE by the
 # delta method from each step's variance / squared mean of the weights over the bulk ESS of ll. Run from a job
 # directory with frozen copies of model.R, stepping_stone.R, greta_setup.R and data/<fit>.rds (launch_job.sh).
-#   Rscript stepping_stone.R <fit> <k_form> <Lmin> <Lmax> <threads> [K warmup draws seed]   (defaults 20 500 600 3000)
-# Writes ml.csv and steps.csv (appended after each step).
+#   Rscript stepping_stone.R <fit> <k_form> <Lmin> <Lmax> <threads> [K warmup draws seed [step]]   (defaults 20 500 600 3000)
+# Writes steps.csv (a row appended after each step) and, once all K steps are there, ml.csv. Steps already in
+# steps.csv are skipped (so a run resumes); with [step], only that step is run (run_steps.sh runs each step in a new R
+# process: rebuilding the model in one session grew it by about 0.3 GB a step).
 args <- commandArgs(TRUE)
 fit_name <- args[1]; k_form <- args[2]
 Lmin <- as.integer(args[3]); Lmax <- as.integer(args[4]); threads <- as.integer(args[5])
 num <- function(i, def) if (length(args) >= i) as.integer(args[i]) else def
 K <- num(6, 20L); warmup <- num(7, 500L); n_draws <- num(8, 600L); seed <- num(9, 3000L)
+only_step <- num(10, NA)
 source("greta_setup.R")
 start_greta(threads = threads)
 source("model.R")
 d <- readRDS(file.path("data", paste0(fit_name, ".rds")))
 powers <- (0:K / K)^3
-t0 <- Sys.time()
-steps <- NULL
+steps <- if (file.exists("steps.csv")) read.csv("steps.csv") else NULL
 for (k in seq_len(K)) {
+  if (k %in% steps$step || (!is.na(only_step) && k != only_step)) next
+  t_step <- Sys.time()
   t_k <- powers[k]
   built <- build_hut_model(d, k_form, weight = t_k)
   set.seed(seed + k)
@@ -43,13 +47,16 @@ for (k in seq_len(K)) {
   r <- data.frame(step = k, power = t_k, next_power = powers[k + 1], log_r = m + log(mean(w)),
                   se = sqrt(var(w) / mean(w)^2 / ess), ess = ess,
                   rejections = sampler$numerical_rejections, rhat_ll = posterior::rhat(ll_chains),
-                  minutes = as.numeric(difftime(Sys.time(), t0, units = "mins")))
+                  minutes = as.numeric(difftime(Sys.time(), t_step, units = "mins")))   # this step's
   print(r); flush(stdout())
-  write.table(r, "steps.csv", sep = ",", row.names = FALSE, col.names = k == 1, append = k > 1)
+  write.table(r, "steps.csv", sep = ",", row.names = FALSE, col.names = !file.exists("steps.csv"),
+              append = file.exists("steps.csv"))
   steps <- rbind(steps, r)
 }
+if (!all(seq_len(K) %in% steps$step)) quit(save = "no")
+steps <- steps[order(steps$step), ]
 res <- data.frame(model = fit_name, K = K, draws = 4 * n_draws, log_ml = sum(steps$log_r), se = sqrt(sum(steps$se^2)),
                   min_ess = min(steps$ess), rejections = sum(steps$rejections), max_rhat_ll = max(steps$rhat_ll),
-                  seed = seed, minutes = as.numeric(difftime(Sys.time(), t0, units = "mins")))
+                  seed = seed, minutes = sum(steps$minutes))
 write.csv(res, "ml.csv", row.names = FALSE)
 print(res)
