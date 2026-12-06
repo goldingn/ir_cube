@@ -181,7 +181,9 @@ PBO is not an insecticide: it inhibits the enzymes that detoxify pyrethroids, an
 
 $$
 \phi_{\mathrm{WC}} = \phi, \qquad \mathrm{logit}\, \phi_{\mathrm{E}} = \mathrm{logit}\, \phi + \delta_{\mathrm{E}}
-$$ The pyrethroid on PBO nets is applied at higher concentrations than on pyrethroid-only nets, so its hazard is scaled by a factor $\ell_B > 0$. The pyrethroid on dual-AI nets has the hazard of the pyrethroid on pyrethroid-only nets: products differ in both directions (Interceptor G2 carries half the alpha-cypermethrin of Interceptor, PermaNet Dual more deltamethrin than PermaNet 2.0), and the hut data cannot estimate a separate level.
+$$
+
+The pyrethroid on PBO nets is applied at higher concentrations than on pyrethroid-only nets, so its hazard is scaled by a factor $\ell_B > 0$. The pyrethroid on dual-AI nets has the hazard of the pyrethroid on pyrethroid-only nets: products differ in both directions (Interceptor G2 carries half the alpha-cypermethrin of Interceptor, PermaNet Dual more deltamethrin than PermaNet 2.0), and the hut data cannot estimate a separate level.
 
 $\nu_p$ is the log effectiveness of product $p$ relative to its net type, a property of the net that applies to all of its chemicals. Predictions for a net type average over its products, weighted by their shares among nets of that type in the Demographic and Health Surveys and Malaria Indicator Surveys of 2017–2022; products not in the hut data take $\nu$ from its distribution.
 
@@ -254,7 +256,7 @@ c_{j} \sim \mathrm{N}(0, \sigma_{c}^{2}), \qquad a_{s} \sim \mathrm{N}(0, \sigma
 $$
 
 $$
-r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), , \qquad v_{j} \sim \mathrm{N}(0, \sigma_{v}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
+r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), \qquad v_{j} \sim \mathrm{N}(0, \sigma_{v}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
 $$
 
 $$

@@ -4,7 +4,7 @@ Draft text and caption for a supplementary section comparing forms of the relati
 
 ## Forms compared
 
-The pyrethroid hazard of an unused net, $g(k)$, sets how hut killing depends on the bioassay mortality $k$ of the local population (Section Sx, "Hazard of each chemical"). We compared the monotone penalised spline of the main model with a linear form, and with the relationship of Churcher et al. (2024), both at their published values and refitted to our data.
+The pyrethroid hazard of an unused net, $g(k)$, sets how hut killing depends on the bioassay mortality $k$ of the local population (Section Sx, "Insecticide hazards"). We compared the monotone penalised spline of the main model with a linear form, and with the relationship of Churcher et al. (2024), both at their published values and refitted to our data.
 
 Spline, as in the main model (Section Sx):
 
