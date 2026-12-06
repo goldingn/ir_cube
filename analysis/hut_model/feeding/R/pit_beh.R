@@ -36,7 +36,10 @@ expo <- function(a, lam, lam_c, pw = FALSE, H = d$Hn) {   # exponent at the fitt
   Hf <- H[i, a]; Cf <- d$Hc[i, a]
   r <- exp(logE(a, TRUE) - logE(a, FALSE))   # new-trial exposure relative to the fitted one (H = 0 for untreated arms)
   gp <- if (isTRUE(pw) && isTRUE(sd$fed_pow == 1)) d$gam_fed[i] else if (identical(pw, "det") && isTRUE(sd$det_pow == 1)) d$zeta_d[i] else 1   # power links: feeding (pw TRUE), entering (pw "det", det_pow)
-  e <- function(H, C) if (is.null(lam_c)) lam * pmax(H, 0)^gp else lam * pmax(H - C, 0)^gp + lam_c * pmax(C, 0)^gp
+  gc <- gp   # chlorfenapyr term's power: the same, or its own (fed_pow 3, det_pow 2)
+  if (isTRUE(pw) && isTRUE(sd$fed_pow == 3)) { gp <- d$zeta_fc[i, 1]; gc <- d$zeta_fc[i, 2] }
+  if (identical(pw, "det") && isTRUE(sd$det_pow == 2)) { gp <- d$zeta_dc[i, 1]; gc <- d$zeta_dc[i, 2] }
+  e <- function(H, C) if (is.null(lam_c)) lam * pmax(H, 0)^gp else lam * pmax(H - C, 0)^gp + lam_c * pmax(C, 0)^gc
   list(fit = e(Hf, Cf), new = e(Hf * r, Cf * r), r = r)
 }
 # fed_pow 2 (split power): lam_fed Xf + lam_fed_c Cf; at the new-trial level the site and trial exposure enter with
