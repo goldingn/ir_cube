@@ -29,7 +29,7 @@
 # groups and any dependence left, but not the parameter uncertainty, which every statistic of a dataset shares (against
 # the posterior predictive, PITs of a dataset simulated from one draw all lean the same way).
 # Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
-# the 5% quantile of the smallest null p-value over all tests of the panel.
+# the 5% quantile of the smallest null p-value over the primary tests (below), the others being exploratory.
 #   Rscript analysis/hut_model/feeding/R/check_panel.R <fit> [R] [RN] [M]   writes FEED_OUT/results/check_panel_<fit>.csv, .rds (site PITs), _units.csv
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
@@ -133,19 +133,33 @@ cat("replicates:", R, "in", round(as.numeric(difftime(Sys.time(), t0, units = "m
 # tests: a family x outcome, overall and by each grouping variable. Statistics of one site share its effects, so each
 # test averages its statistics within site (the same in every replicate) and takes one PIT per site: conditionally
 # independent values, one per site
-vars <- c("type", "region", "hut", "era", "species", "source", "pyrethroid", "age", "reported", "kband")
+vars <- c("type", "region", "hut", "era", "species", "source", "pyrethroid", "age", "reported", "kband", "untreated_hut")
 U <- U %>% left_join(att %>% rename_with(~ paste0(.x, "1"), -a), by = c(a1 = "a")) %>%
   mutate(pair = if_else(family == "Between nets", paste(type1, "-", att$type[a2]), type1),
          type = if_else(family == "Between nets", pair, type1))
-for (v in setdiff(vars, "type")) U[[v]] <- U[[paste0(v, "1")]]
+for (v in setdiff(vars, c("type", "untreated_hut"))) U[[v]] <- U[[paste0(v, "1")]]
+U$untreated_hut <- if_else(U$family == "Arm" & U$type1 == "Untreated", U$hut1, NA_character_)   # baseline by hut design
 tests <- U %>% group_by(family, outcome) %>% group_modify(function(g, k) {
   out <- list(tibble(var = "All", level = "All", idx = list(g$u)))
-  for (v in vars) out <- c(out, list(g %>% group_by(level = .data[[v]]) %>% summarise(idx = list(u), .groups = "drop") %>% mutate(var = v)))
+  for (v in vars) out <- c(out, list(g %>% group_by(level = .data[[v]]) %>% summarise(idx = list(u), .groups = "drop") %>% filter(!is.na(level)) %>% mutate(var = v)))
   bind_rows(out)
 }) %>% ungroup() %>% mutate(key = map_chr(idx, ~ paste(sort(.x), collapse = ","))) %>%
   distinct(family, outcome, key, .keep_all = TRUE) %>% select(-key) %>%   # a grouping that repeats a group already tested adds nothing
   mutate(site = map(idx, ~ factor(if_else(U$family[.x] == GF, paste("arm", U$a1[.x]), U$site1[.x]))), n_units = lengths(idx), n = map_int(site, nlevels)) %>% filter(n >= 3)
-cat("tests:", nrow(tests), "\n")
+# primary tests (Nick, 6 Dec 2026), one set per model component, which carry the familywise threshold; the rest are
+# exploratory (calibrated 0.05 only):
+#   error model: counts given fitted effects, each outcome (mortality, 24 h share, feeding, entering) by net type
+#   baseline: untreated arms, each outcome (mortality, feeding, entering), all sites and by hut design
+#   exposure: against control, each outcome by net type and by era
+#   net structure: between nets, each outcome by pair; aged vs new, each outcome
+o3 <- c("Mortality", "Feeding", "Entering")
+tests <- tests %>% mutate(component = case_when(
+  family == GF & var == "type" & outcome %in% c(o3, "24 h share") ~ "Error model",
+  family == "Arm" & ((var == "type" & level == "Untreated") | var == "untreated_hut") & outcome %in% o3 ~ "Baseline",
+  family == "Against control" & var %in% c("type", "era") & outcome %in% o3 ~ "Exposure",
+  family == "Between nets" & var == "type" & outcome %in% o3 ~ "Net structure",
+  family == "Aged vs new" & var == "All" & outcome %in% o3 ~ "Net structure"), primary = !is.na(component))
+cat("tests:", nrow(tests), "; primary:", sum(tests$primary), "\n")
 agg <- function(v, t) { i <- tests$idx[[t]]; g <- tests$site[[t]]; rowsum(v[i, , drop = FALSE], g) / as.vector(table(g)) }
 pit_of <- function(y, Yref) (rowSums(Yref < y) + runif(length(y)) * rowSums(Yref == y)) / ncol(Yref)
 set.seed(7)
@@ -160,8 +174,8 @@ t0 <- Sys.time()
 Pnull <- do.call(cbind, mclapply(sample(sim$ndraw, RN), null_one, mc.cores = CORES, mc.set.seed = TRUE))   # tests x RN
 cat("null datasets:", RN, "x", M + 1, "in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n")
 tests$thr05 <- apply(Pnull, 1, quantile, 0.05)
-thr_adj <- unname(quantile(apply(Pnull, 2, min), 0.05))
-tests <- tests %>% mutate(fail = factor(case_when(p < thr_adj ~ "Fails (adjusted)", p < thr05 ~ "Fails (0.05, calibrated)", TRUE ~ "Passes"),
+thr_adj <- unname(quantile(apply(Pnull[tests$primary, , drop = FALSE], 2, min), 0.05))   # familywise over the primary tests
+tests <- tests %>% mutate(fail = factor(case_when(primary & p < thr_adj ~ "Fails (adjusted)", p < thr05 ~ "Fails (0.05, calibrated)", TRUE ~ "Passes"),
                                         c("Passes", "Fails (0.05, calibrated)", "Fails (adjusted)")),
                           mean_z = vapply(pit, \(u) mean(qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))), numeric(1)), fit = fit)
 pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
@@ -170,8 +184,9 @@ saveRDS(tests %>% mutate(site = map(site, levels), thr_adj = thr_adj) %>% select
 write_csv(U %>% select(family, outcome, a1, a2, tp, type, region, hut, era, species, source, pyrethroid, age, reported, kband) %>%
             mutate(arm1 = arms$arm_id[a1], arm2 = arms$arm_id[a2], trial = arms$trial[a1], y = y_obs, pit = pit_obs, fit = fit),
           file.path(FEED_OUT, "results", paste0("check_panel_units_", fit, ".csv")))
-cat("\n==", fit, ": familywise threshold", signif(thr_adj, 3), "over", nrow(tests), "tests\n")
+cat("\n==", fit, ": familywise threshold", signif(thr_adj, 3), "over", sum(tests$primary), "primary tests\n")
 options(width = 200)
+print(tests %>% filter(primary) %>% transmute(component, family, outcome, var, level, sites = n, p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())
 print(tests %>% filter(var == "All") %>% transmute(family, outcome, sites = n, units = n_units, p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())
 cat("\nfailing groups (calibrated 0.05 or adjusted):\n")
 print(tests %>% filter(fail != "Passes", var != "All") %>% arrange(p) %>%

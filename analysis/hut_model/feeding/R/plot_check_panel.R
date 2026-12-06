@@ -31,7 +31,7 @@ g <- ggplot(a, aes(pit, fill = fail)) + geom_histogram(breaks = seq(0, 1, 0.1), 
 ggsave(file.path(FEED_OUT, "figures", paste0("check_panel_all_", tag, ".png")), g, width = 8, height = 7, dpi = 200, bg = "white")
 
 # by grouping variable, one figure per family
-vlab <- c(type = "Net type / pair", region = "Region", hut = "Hut design", era = "Era", species = "Species", source = "Source",
+vlab <- c(untreated_hut = "Untreated, hut design", type = "Net type / pair", region = "Region", hut = "Hut design", era = "Era", species = "Species", source = "Source",
           pyrethroid = "Pyrethroid", age = "Net age", reported = "Mortality reported", kband = "Bioassay k")
 for (fm in fams) {
   d <- long %>% filter(family == fm, var != "All") %>% mutate(var = factor(vlab[var], vlab))
@@ -58,8 +58,26 @@ for (ft in fits) {
   gt <- read_csv(file.path(FEED_OUT, "results", paste0("check_panel_", ft, ".csv")), show_col_types = FALSE) %>%
     mutate(family = factor(family, fams), outcome = factor(outcome, outs),
            row = if_else(var == "All", "All sites", paste0(vlab[var], ": ", level)),
-           cls = case_when(p < thr_adj ~ "adj", p < thr05 ~ "c05", TRUE ~ "pass"),
+           cls = case_when(primary & p < thr_adj ~ "adj", p < thr05 ~ "c05", TRUE ~ "pass"),
            shade = pmin(-log10(pmax(p, 0.05)) / -log10(0.05), 1))
+  # primary tests: one grid per model component, rows the test's grouping, columns the outcomes
+  pt <- gt %>% filter(primary) %>% mutate(
+    component = factor(component, c("Error model", "Baseline", "Exposure", "Net structure")),
+    prow = case_when(component == "Baseline" & var == "type" ~ "All sites", component == "Baseline" ~ paste("Hut design:", level),
+                     family == "Aged vs new" ~ "Aged vs new", var == "era" ~ paste("Era:", level), TRUE ~ level),
+    outcome = factor(outcome, outs),
+    fillc = case_when(cls == "adj" ~ "#C03A2B", cls == "c05" ~ "#E8952F",
+                      TRUE ~ colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101)[round(100 * shade) + 1]))
+  gp <- ggplot(pt, aes(outcome, prow)) + geom_tile(aes(fill = fillc), colour = "white", linewidth = 0.8) + scale_fill_identity() +
+    geom_text(aes(label = if_else(p < 0.01, formatC(p, format = "e", digits = 0), sprintf("%.2f", p)),
+                  colour = if_else(cls != "pass" | shade > 0.6, "white", "grey25")), size = 3.2) + scale_colour_identity() +
+    facet_wrap(~ component, nrow = 1, scales = "free") + scale_x_discrete(position = "top") +
+    labs(x = NULL, y = NULL, title = sprintf("%s, primary tests: KS p. Red: fails familywise over these %d tests (threshold %s); orange: fails calibrated 0.05; blue deepens towards 0.05",
+                                             str_remove(ft, "f3a_splPDENL_v7_"), nrow(pt), lab_p(gt$thr_adj[1]))) +
+    theme_minimal(base_size = 10) + theme(panel.grid = element_blank(), strip.text = element_text(size = 11, face = "bold"), panel.spacing.x = unit(1.5, "lines"))
+  ggsave(file.path(FEED_OUT, "figures", paste0("check_panel_primary_", str_remove(ft, "f3a_splPDENL_v7_"), ".png")), gp,
+         width = 15, height = 4.2, dpi = 200, bg = "white")
+  gt <- gt %>% filter(!primary)
   rows <- gt %>% distinct(var, row) %>% mutate(var = factor(var, c("All", names(vlab)))) %>% arrange(var, row) %>% pull(row) %>% unique()
   gt <- gt %>% mutate(row = factor(row, rev(rows)),
                       fillc = case_when(cls == "adj" ~ "#C03A2B", cls == "c05" ~ "#E8952F",
@@ -68,8 +86,8 @@ for (ft in fits) {
     geom_text(aes(label = if_else(p < 0.01, formatC(p, format = "e", digits = 0), sprintf("%.2f", p)),
                   colour = if_else(cls != "pass" | shade > 0.6, "white", "grey25")), size = 2.6) + scale_colour_identity() +
     facet_wrap(~ family, nrow = 1, drop = FALSE) + scale_x_discrete(position = "top", drop = FALSE) +
-    labs(x = NULL, y = NULL, title = sprintf("%s: KS p of each test. Red: fails familywise (threshold %s); orange: fails calibrated 0.05; blue deepens towards 0.05; blank: < 3 sites",
-                                             str_remove(ft, "f3a_splPDENL_v7_"), lab_p(gt$thr_adj[1]))) +
+    labs(x = NULL, y = NULL, title = sprintf("%s, exploratory tests: KS p. Orange: fails calibrated 0.05 (no familywise claim); blue deepens towards 0.05; blank: primary test or < 3 sites",
+                                             str_remove(ft, "f3a_splPDENL_v7_"))) +
     theme_minimal(base_size = 9) + theme(panel.grid = element_blank(), strip.text = element_text(size = 10, face = "bold"),
                                          axis.text.x = element_text(size = 8), panel.spacing.x = unit(1.2, "lines"))
   ggsave(file.path(FEED_OUT, "figures", paste0("check_panel_grid_", str_remove(ft, "f3a_splPDENL_v7_"), ".png")), g,
