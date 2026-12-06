@@ -1,15 +1,19 @@
 # Stan data fields
 
-The fields of `HUT_OUT/stan_data/<fit>.rds`, for the final fit (`final`) and the four k-form fits (`KFORM_FITS`).
-Names are those of the dev data. Every fit has every field; the k-form fits have empty feeding and entering arrays
-(`NF = ND = 0`, `NBK = NH = 0`).
+The fields of `HUT_OUT/stan_data/<fit>.rds`, for the final fit (`final`) and the four k-form fits (`KFORM_FITS`),
+written by `build_stan_data.R`. Every fit has every field; the k-form fits have empty feeding and entering arrays
+(`NF = ND = 0`, `NBK = NH = 0`). The data tables behind them are in `HUT_OUT/stan_data/tables/`: `trials.csv` (with
+each trial's hut design and dominant species), `arms.csv` (with each arm's feeding and entering counts and experiment
+block), `bioassays.csv`, `nearby.csv`, `product_key.csv`, `product_index.csv`, and `behaviour.csv` (one row per feeding
+or entering observation of the final fit: quantity `feeding` or `deterrence`, arm `a`, block `b`, `y`, `n`, `off`).
 
 ## Trials, sites and populations
 - `T` number of trials
 - `S` number of sites
 - `site_t[T]` site of each trial
 - `era_t[T]` 1: trial before 2015 (early-era shift of exposure and 24 h share)
-- `fun_t[T]` 1: An. funestus group dominant in the trial (resistance scaling); written for every fit
+- `fun_t[T]` 1: An. funestus group dominant in the trial (resistance scaling); written for every fit, unused by
+  the Churcher forms
 - `east_s[S]` 1: East African site (East PBO share, resistance scaling)
 - `P` number of populations (trials sharing a bioassay test)
 - `year_p[P]` (year - 2015) / 10 of each population
@@ -60,7 +64,8 @@ Names are those of the dev data. Every fit has every field; the k-form fits have
   reg_res 0; the spline and linear fits product_eff 1 and reg_res 3 (additive).
 - `NBS` number of spline basis functions (12)
 - `knots_s[NBS + 4]` clamped knot vector on [0, 1]
-- `c1_mean` prior mean of c_1, the log pyrethroid hazard at k = 0 (final -2.297; k-form fits log 0.1)
+- `c1_mean` prior mean of c_1, the log pyrethroid hazard at k = 0 of the spline (final -0.99 + 1.02 qnorm(0.1) =
+  -2.297; k-form fits log 0.1; read only by the spline form)
 - `chf_v[4]` Churcher et al.'s medians: a, b (pyrethroid-only log-logistic), alpha_1, alpha_2 (dual-AI)
 - `temper_pbo` 1: PBO arms in the likelihood (final); 0: PBO arms carry no likelihood (k-form fits)
 

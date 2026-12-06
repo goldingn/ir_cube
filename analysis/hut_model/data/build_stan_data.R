@@ -111,8 +111,8 @@ fit_data <- function(k_form, final) {
   c(d, list(k_form = k_form, c1_mean = if (final) -0.99 + 1.02 * qnorm(0.1) else log(0.1),
             temper_pbo = if (final) 1 else 0), if (final) beh else no_beh)
 }
-out <- out_dir("stan_data")
-saveRDS(fit_data(1L, TRUE), file.path(out, paste0(FIT, ".rds")))
-for (k in seq_along(KFORM_FITS)) saveRDS(fit_data(k, FALSE), file.path(out, paste0(KFORM_FITS[[k]], ".rds")))
+save <- function(x, fit) { f <- file.path(out_dir("stan_data"), paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through
+save(fit_data(1L, TRUE), FIT)
+for (k in seq_along(KFORM_FITS)) save(fit_data(k, FALSE), KFORM_FITS[[k]])
 cat("T", d$T, "S", d$S, "P", d$P, "L", d$L, "NB", d$NB, "NN", d$NN, "A", d$A, "| feeding", nrow(fe), "entering", nrow(de),
     "blocks", beh$NBK, "\n")
