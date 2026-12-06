@@ -1,0 +1,77 @@
+trial,hut_design,basis
+Nash trial 10,East African,"Nash 2021 database A1, Hut"
+Nash trial 11,East African,"Nash 2021 database A1, Hut"
+Nash trial 12,East African,"Nash 2021 database A1, Hut"
+Nash trial 13,West African,"Nash 2021 database A1, Hut"
+Nash trial 14,West African,"Nash 2021 database A1, Hut"
+Nash trial 15,West African,"Nash 2021 database A1, Hut"
+Nash trial 16,West African,"Nash 2021 database A1, Hut"
+Nash trial 17,West African,"Nash 2021 database A1, Hut"
+Nash trial 18,West African,"Nash 2021 database A1, Hut"
+Nash trial 21,West African,"Nash 2021 database A1, Hut"
+Nash trial 22,West African,"Nash 2021 database A1, Hut"
+Nash trial 23,West African,"Nash 2021 database A1, Hut"
+Nash trial 24,East African,"Nash 2021 database A1, Hut"
+Nash trial 26,East African,"Nash 2021 database A1, Hut"
+Nash trial 27,West African,"Nash 2021 database A1, Hut"
+Nash trial 3,West African,"Asale 2014 Malar J, Methods 'Establishment of experimental huts', p. 3 (Nick 4 Dec (3): Asale 2014 describes West African features (window slits funnelled to limit exit; one veranda trap projecting from the back wall); Nash lists East)"
+Nash trial 33,West African,"Nash 2021 database A1, Hut"
+Nash trial 35,East African,"Nash 2021 database A1, Hut"
+Nash trial 37,West African,"Nash 2021 compilation (Mosq-Net-Efficacy mortality_data_from_Nash2021.csv, Trial_code 37) (Nick 4 Dec (3): from the compilation (no paper))"
+Nash trial 4,West African,"Nash 2021 database A1, Hut"
+Nash trial 5,West African,"Nash 2021 database A1, Hut"
+Nash trial 6,West African,"Nash 2021 database A1, Hut"
+Nash trial 7,West African,"Nash 2021 database A1, Hut"
+Nash trial 8,West African,"Nash 2021 database A1, Hut"
+Nash trial 9,East African,"Nash 2021 database A1, Hut"
+agbevo2025_Cove,West African,pbo/data_pbo_trials.csv: agbevo2025
+agbevo2025_Mbe,West African,pbo/data_pbo_trials.csv: agbevo2025
+agbevo2025_Mibellon,West African,pbo/data_pbo_trials.csv: agbevo2025
+bayili2019_VK_2016,West African,pbo/data_pbo_trials.csv: bayili2019
+dual_w1,West African,va/dual_ai_eht_arms.csv: camara2018
+dual_w10,West African,va/dual_ai_eht_arms.csv: sovegnon2024; pbo/data_pbo_trials.csv: sovegnon2024
+dual_w11,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 17 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 17, plotted as a circle (West African huts)))"
+dual_w12,NA,no source paper (Churcher 2024 unpublished row)
+dual_w14,East African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 20 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 20, plotted as a triangle (East African huts)))"
+dual_w16,East African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 22 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 22, plotted as a triangle (East African huts)))"
+dual_w17,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 23 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 23, plotted as a circle (West African huts)))"
+dual_w18,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 25 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 25, plotted as a circle (West African huts)))"
+dual_w19,West African,va/dual_ai_eht_arms.csv: sovegnon2024; pbo/data_pbo_trials.csv: sovegnon2024
+dual_w2,NA,no source paper (Churcher 2024 unpublished row)
+dual_w20,West African,va/dual_ai_eht_arms.csv: agbevo2024; pbo/data_pbo_trials.csv: agbevo2024
+dual_w21,West African,va/dual_ai_eht_arms.csv: fagbohoun2026; pbo/data_pbo_trials.csv: fagbohoun2026
+dual_w22,Ifakara,va (site Lupiro): kibondo2022
+dual_w23,Ifakara,va (site Lupiro): kibondo2022
+dual_w24,West African,va (site Tiassale): lissenden2025
+dual_w25,East African,va (site Misungwi): lissenden2025
+dual_w26,East African,va/dual_ai_eht_arms.csv: martin2024a; pbo/data_pbo_trials.csv: martin2024a
+dual_w27,East African,va/dual_ai_eht_arms.csv: martin2024a; pbo/data_pbo_trials.csv: martin2024a
+dual_w28,West African,va/dual_ai_eht_arms.csv: oruni2026; pbo/data_pbo_trials.csv: oruni2026
+dual_w29,West African,va/dual_ai_eht_arms.csv: oruni2026; pbo/data_pbo_trials.csv: oruni2026
+dual_w3,West African,va/dual_ai_eht_arms.csv: syme2023a; pbo/data_pbo_trials.csv: syme2023a
+dual_w30,West African,va/dual_ai_eht_arms.csv: sanou2026
+dual_w31,West African,va/dual_ai_eht_arms.csv: sanou2026
+dual_w32,West African,va/dual_ai_eht_arms.csv: tchouakui2023; pbo/data_pbo_trials.csv: tchouakui2023
+dual_w33,West African,va/dual_ai_eht_arms.csv: zahouli2023; pbo/data_pbo_trials.csv: zahouli2023
+dual_w4,NA,no source paper (Churcher 2024 unpublished row)
+dual_w5,NA,no source paper (Churcher 2024 unpublished row)
+dual_w6,NA,no source paper (Churcher 2024 unpublished row)
+dual_w7,NA,no source paper (Churcher 2024 unpublished row)
+dual_w8,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 14 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 14, plotted as a circle (West African huts)))"
+dual_w9,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 15 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 15, plotted as a circle (West African huts)))"
+hughes2020_Tengrela_2016wild,West African,"Hughes 2020, Methods 'Experimental hut trials', p. 4 (Nick 4 Dec (3): from the paper)"
+hughes2020_Tengrela_2017wild,West African,"Hughes 2020, Methods 'Experimental hut trials', p. 4 (Nick 4 Dec (3): from the paper)"
+kweka2019_MAGNet,East African,"Kweka 2019, Methods 'Description of the site', p. 2 (Nick 4 Dec (3): from the paper)"
+ngufor2022_cove_2017,West African,pbo/data_pbo_trials.csv: ngufor2022
+nounagnon2025_cove_2022,West African,pbo/data_pbo_trials.csv: nounagnon2025
+oumbouke2019b_Mbe_2014,West African,pbo/data_pbo_trials.csv: oumbouke2019b; citn/data_citn_trials.csv: oumbouke2019b
+pbo_adeogun2012_NewBussa,West African,pbo/data_pbo_trials.csv: adeogun2012
+pbo_allossogbe2017_cove,West African,pbo/data_pbo_trials.csv: allossogbe2017
+pbo_alou2026_Mbe,West African,pbo/data_pbo_trials.csv: alou2026
+pbo_mahande2018_magugu_2015,East African,pbo/data_pbo_trials.csv: mahande2018
+pbo_menze2020_mibellon_2016,West African,pbo/data_pbo_trials.csv: menze2020
+pbo_nguessan2010_Akron_2008,West African,pbo/data_pbo_trials.csv: nguessan2010
+pbo_whopes2012olysetplus_Muheza_2012,East African,pbo/data_pbo_trials.csv: whopes2012olysetplus
+pbo_yewhalaw2022_asendabo_2020,West African,pbo/data_pbo_trials.csv: yewhalaw2022
+syme2021_cove_2018,West African,"Syme 2021 PLoS One, Methods 'Study site and experimental huts', p. 3 (Nick 4 Dec (3): from the paper)"
+pbo_alou2026_Lupiro,Ifakara,"Alou 2026, Methods 'Study areas', p. 13 (Nick 4 Dec (6): new trial)"
