@@ -59,7 +59,7 @@ or entering observation of the final fit: quantity `feeding` or `deterrence`, ar
 
 ## k form and likelihood
 - `k_form` NEW (replaces `pyr_form` and `chf`): 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al.
-  refitted; the order of `KFORM_FITS`. The final fit is 1. Dev equivalents: 1 = pyr_form 5, chf 0; 2 = pyr_form 0,
+  refitted, 5 Nash et al. logistic (no dev equivalent); the order of `KFORM_FITS`. The final fit is 1. Dev equivalents: 1 = pyr_form 5, chf 0; 2 = pyr_form 0,
   chf 0; 3 = pyr_form 0, chf 1; 4 = pyr_form 0, chf 2. In the dev data the Churcher fits also have product_eff 0 and
   reg_res 0; the spline and linear fits product_eff 1 and reg_res 3 (additive).
 - `NBS` number of spline basis functions (12)

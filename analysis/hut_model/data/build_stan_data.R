@@ -1,4 +1,4 @@
-# Stan data of the final fit (FIT) and of the four k-form comparison fits (KFORM_FITS), from the tables of
+# Stan data of the final fit (FIT) and of the five k-form comparison fits (KFORM_FITS), from the tables of
 # build_tables.R and build_nearby.R. Writes <HUT_OUT>/stan_data/<fit>.rds (fields: FIELDS.md) and
 # <HUT_OUT>/stan_data/tables/behaviour.csv (one row per feeding or entering observation of the final fit).
 #   Rscript analysis/hut_model/data/build_stan_data.R   (from the repository root)
@@ -106,7 +106,8 @@ no_beh <- list(NBK = 0L, NF = 0L, a_f = integer(0), blk_f = integer(0), n_f = in
                off_d = numeric(0))
 
 # ------------------------------------------------------------------------------------------------ the fits
-# k_form: 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted (the order of KFORM_FITS)
+# k_form: 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted, 5 Nash et al. logistic (the order
+# of KFORM_FITS)
 fit_data <- function(k_form, final) {
   c(d, list(k_form = k_form, c1_mean = if (final) -0.99 + 1.02 * qnorm(0.1) else log(0.1),
             temper_pbo = if (final) 1 else 0, temper = 1), if (final) beh else no_beh)

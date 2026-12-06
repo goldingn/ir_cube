@@ -13,7 +13,7 @@ fit_hut_model <- function(mod, d, name) {
   minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
   main <- c("mu", "beta", "m", "sigma_a", "sigma_g", "sigma_d", "sigma_c", "alpha", "sigma_0", "sigma_eps0", "sigma_x",
             "sigma_epsx", "eta0", "eta1", "eta_chl", "phi", "ell_B", "T_half", "rho_h", "phi_E", "c1_s", "tau_s", "c_spl",
-            "beta_f", "gamma_f", "sigma_f", "sigma_nu", "z_nu", "mu_x", "mu_f", "chf_a", "chf_b", "chf_al1", "chf_al2",
+            "beta_f", "gamma_f", "sigma_f", "sigma_nu", "z_nu", "mu_x", "mu_f", "chf_a", "chf_b", "chf_al1", "chf_al2", "nash_beta", "nash_alpha",
             "lr_main", "lrc", "delta_E",
             "lam_fed", "lam_fed_c", "alpha_f", "sigma_0f", "sigma_eps0f", "zeta_fc", "rho_fed",
             "lam_det", "lam_det_c", "zeta_dc", "mu_c0", "sigma_c0", "sigma_cs", "sigma_ct", "isp_det")

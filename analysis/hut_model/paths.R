@@ -7,4 +7,4 @@ out_dir <- function(...) { d <- file.path(HUT_OUT, ...); dir.create(d, recursive
 # the fits: the final model, and the k-form comparison (mortality only)
 FIT <- "final"
 KFORM_FITS <- c(spline = "kform_spline", linear = "kform_linear", churcher_fixed = "kform_churcher_fixed",
-                churcher_refit = "kform_churcher_refit")
+                churcher_refit = "kform_churcher_refit", nash_logistic = "kform_nash_logistic")

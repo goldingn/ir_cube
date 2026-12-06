@@ -104,9 +104,10 @@ dev_point <- function(f0, d0, dr, s) {
   p
 }
 
-# p's parameters of fit f (every declared parameter, empty ones included), in f's shapes
+# p's parameters of fit f (every declared parameter, empty ones included, those the development model lacks, empty
+# here, too), in f's shapes
 shape <- function(p, f) sapply(names(get_inits(f)[[1]]), function(v) {
-  dm <- f@par_dims[[v]]; x <- as.vector(p[[v]]); if (length(dm) == 0) x else array(x, dim = dm) }, simplify = FALSE)
+  dm <- f@par_dims[[v]]; x <- as.numeric(p[[v]]); if (length(dm) == 0) x else array(x, dim = dm) }, simplify = FALSE)
 
 check_fit <- function(name, d0, d1, draws_file, same_fit) {
   f0 <- fx(m0, d0); f1 <- fx(m1, d1)

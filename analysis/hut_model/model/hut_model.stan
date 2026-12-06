@@ -32,6 +32,8 @@
 //     arms have no background hazard, and they have no resistance scaling or product effects. 3: a, b, alpha_1,
 //     alpha_2 fixed at their medians (chf_v); 4: estimated with their priors. PBO arms, for which the curves have no
 //     form, take the pyrethroid-only hazard times ell_B; fits with these forms exclude PBO arms (temper_pbo 0).
+//   5 Nash et al. (2021) logistic: as 4, with the pyrethroid-only hut mortality P(k) = inv_logit(nash_beta (k -
+//     nash_alpha)) in place of the log-logistic (their eq. 6, written as mortality), estimated with their priors.
 //
 // Bioassays (u logit survival, k = 1 - inv_logit(u)): site trajectory u_{s,i}(y) = mu_r + m_i + (beta_r + b_s)(y - 2015)
 // / 10 + a_s (region r of the site; unlocated sites the mean of the regions; Ethiopia a_s = b_s = 0); population u_{p,i}
@@ -150,7 +152,8 @@ data {
   int<lower = 0> NP;                        // products
   array[A] int<lower = 0, upper = NP> prod_a;  // 0: untreated
   // k form
-  int<lower = 1, upper = 4> k_form;         // 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted
+  int<lower = 1, upper = 5> k_form;         // 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted,
+                                            // 5 Nash et al. logistic
   int<lower = 1> NBS;                       // spline basis functions
   vector[NBS + 4] knots_s;                  // clamped knot vector on [0, 1]
   real c1_mean;                             // prior mean of c_1 (log pyrethroid hazard at k = 0)
@@ -216,8 +219,8 @@ parameters {
   real<lower = 0> ell_B;                    // pyrethroid level of PBO nets relative to pyrethroid-only nets
   array[k_form == 4] real<lower = 0> chf_a; // Churcher et al.'s parameters, estimated
   array[k_form == 4] real<lower = 0> chf_b;
-  array[k_form == 4] real chf_al1;
-  array[k_form == 4] real chf_al2;
+  array[k_form >= 4] real chf_al1;          // and the dual-AI logistic's, estimated (k_form 4, 5)
+  array[k_form >= 4] real chf_al2;
   array[!chf] real<lower = 0> sigma_nu;     // SD of the products' log net-hazard multipliers
   vector[chf ? 0 : NP] z_nu;
   real mu_x;                                // early-era shift of the trial exposure effect (log)
@@ -256,6 +259,9 @@ parameters {
   vector[enter ? T : 0] z_ct;
   // resistance scaling: b_feed, b_enter, East, An. funestus (log psi, additive)
   vector[chf ? 0 : 4] lr_main;
+  // Nash et al.'s pyrethroid-only logistic (k_form 5)
+  array[k_form == 5] real<lower = 0> nash_beta;   // slope
+  array[k_form == 5] real nash_alpha;             // location: bioassay mortality at which P = 1/2
 }
 transformed parameters {
   vector[chf ? 0 : 12] lrc;                 // log psi by outcome (kill, feed, enter), East, An. funestus: 1 + 4 (o - 1) + 2 E + F
@@ -334,11 +340,16 @@ transformed parameters {
       real chl;
       if (age_a[a] > 0) lf[a] += gamma_f[t] * age_a[a];
       if (chf) {
-        real ca = k_form == 4 ? chf_a[1] : chf_v[1];
-        real cb = k_form == 4 ? chf_b[1] : chf_v[2];
-        real Pk = inv(1 + pow(ka / cb, -ca));
+        real Pk;                            // pyrethroid-only hut mortality
+        if (k_form == 5) {
+          Pk = inv_logit(nash_beta[1] * (ka - nash_alpha[1]));
+        } else {
+          real ca = k_form == 4 ? chf_a[1] : chf_v[1];
+          real cb = k_form == 4 ? chf_b[1] : chf_v[2];
+          Pk = inv(1 + pow(ka / cb, -ca));
+        }
         real HP = -log1m(Pk);
-        real HD = -log1m(inv_logit((k_form == 4 ? chf_al1[1] : chf_v[3]) + (k_form == 4 ? chf_al2[1] : chf_v[4]) * Pk));
+        real HD = -log1m(inv_logit((k_form >= 4 ? chf_al1[1] : chf_v[3]) + (k_form >= 4 ? chf_al2[1] : chf_v[4]) * Pk));
         L72[a] = 0;                         // total hut mortality: no background on treated arms
         pyr = (t == 3 ? fmin(HP, HD) : HP) * d_pyr;
         pyr_f = pyr;
@@ -444,6 +455,12 @@ model {
   if (k_form == 4) {                        // Churcher et al.'s own priors (Mosq-Net-Efficacy Stan models), normalised
     target += normal_lpdf(chf_a[1] | 0, 2) + log(2);
     target += cauchy_lpdf(chf_b[1] | 0, 1) + log(2);
+  }
+  if (k_form == 5) {                        // Nash et al.'s own priors (their eq. 6; Supplementary file 5), normalised
+    target += cauchy_lpdf(nash_beta[1] | 0, 1) + log(2);
+    target += normal_lpdf(nash_alpha[1] | 0, 2);
+  }
+  if (k_form >= 4) {                        // the dual-AI logistic: Churcher et al.'s priors, as in 4
     target += normal_lpdf(chf_al1[1] | 0, 10);
     target += normal_lpdf(chf_al2[1] | 0, 10);
   }
