@@ -1,6 +1,38 @@
-# Hut-trial model: state and plan (#75), updated 5 Dec 2026 ~13:50 AWST
+# Hut-trial model: state and plan (#75), updated 6 Dec 2026 ~17:20 AWST
 
-## LATEST (6 Dec 2026, ~06:30 AWST) — READ FIRST (supersedes the sections below where they conflict)
+## LATEST (6 Dec 2026, ~17:20 AWST) — READ FIRST (supersedes everything below where they conflict)
+
+### Model state
+- Candidate: feedpow4nx = feedpow4 (resistance by outcome x region, reg_res 2; separate powers on the pyrethroid and
+  chlorfenapyr terms in feeding (zeta_fc) and entering (zeta_dc), det_pow 2 / fed_pow 3) WITHOUT the dual-AI arm
+  exposure effect xi (K = 0). 20 min on the box, 0 divergences. Nick: feedpow4 family "the one to beat" (plausible,
+  interpretable log-linear scaling of behaviour on killing hazards).
+- Running: feedsp (reg_res 3, joint_cond.stan; build_sp.R, check_sp.R passes): log psi by outcome + East + An. funestus
+  group (fun_t, 9 trials; unknown/mixed = gambiae), two-way interactions as ridge random effects (shared tau_lr).
+  Reason: at funestus sites pyrethroid-only nets kill less than predicted vs control (mean z -0.64), PBO less so
+  (-0.19), dual-AI as predicted; ratios over pyrethroid-only high (+0.45); k shifts cannot reach it (funestus_kstar).
+- Two earlier solutions (power: g(1) 0.85, ell_B 1.25, phi 0.24, phi_E 0.56 / no power feedro: 1.52, 1.62, 0.07, 0.23)
+  are the ends of one posterior ridge (cor(log g(1), log phi) -0.7 to -0.8). feedpow4nx sits at the power end (60% of
+  draws there, 10% at the no-power end): its posterior covers both, weighted to one.
+- Checks: check_panel.R (primary set 51 tests, familywise min-p; between-net and aged-vs-new contrasts are log ratios
+  of insecticide hazards over each arm's own control; error-model family "Counts left out" = leave-one-out PITs from
+  psis_pit.R, integrated loo_err.R where Pareto k > 0.7). feedpow4nx passes all primary tests (before the LOO switch);
+  LOO shows the beta-binomial spread is right (mortality SD z 0.96-1.04).
+- Data decisions 6 Dec: hut design of 7 anonymous Churcher trials from Churcher 2024 Fig S7B (fulltext_decisions/
+  hut_design.csv); dual_w14, dual_w16 East African (joint_v5/common.R EAST_ANON; NOT yet in any fit's Stan data);
+  Nash trial 37 (Cove) is An. gambiae complex (as all other Cove trials); Tiassale match for dual_w17 NOT adopted.
+  Anonymous sites otherwise unknown: ask Tom Churcher for the trial -> site key (data owners in his appendix 2).
+
+### Plan after the runs in progress
+1. feedsp: diagnostics, psi by species; rerun panel (psis_pit.R, loo_err.R, check_panel.R, plot_check_panel.R) and
+   funestus plots (plot_funestus_place.R); compare with feedpow4nx. Nick decides whether the species term stays.
+2. Final fit: rebuild data with the region fix (dual_w14/16 East), species as decided; refit; full checks again.
+3. make_net_draws_v5.R: add fed_pow 3 / det_pow 2 / reg_res 3 (per-species psi; maps need a species choice:
+   gambiae default unless a funestus map is used -- Nick to decide); new net draws.
+4. Fig 5 (v5 design): rerun; send single-map AND two-map versions + tornado3.
+5. Docs: supp_hut_trial_model.md (powers, species term, check panel, LOO), republish page; PR #76 text; memory.
+
+## EARLIER (was LATEST) (6 Dec 2026, ~06:30 AWST) — READ FIRST (supersedes the sections below where they conflict)
 
 ### Where the hut model stands
 - Model description (doc/supp_hut_trial_model.md, committed 910ffd6; rendered page https://claude.ai/artifact/Q2xhobRSrhDRRRyG2VjQkX,
