@@ -49,3 +49,27 @@ for (fm in fams) {
   ggsave(file.path(FEED_OUT, "figures", paste0("check_panel_", str_replace_all(tolower(fm), " ", "_"), "_", tag, ".png")), g,
          width = 13, height = 7, dpi = 200, bg = "white")
 }
+
+# grid of every test of the fits given (FITS env, comma-separated, default this fit): rows the grouping variable and
+# level, columns family x outcome, one panel per fit; cell colour red if p < the familywise threshold, orange if p <
+# the test's calibrated 0.05 threshold, otherwise blue deepening as p falls from 1 towards 0.05; p printed in the cell
+fits <- str_split(Sys.getenv("FITS", fit), ",")[[1]]
+gt <- map_dfr(fits, ~ read_csv(file.path(FEED_OUT, "results", paste0("check_panel_", .x, ".csv")), show_col_types = FALSE)) %>%
+  mutate(fit = factor(str_remove(fit, "f3a_splPDENL_v7_"), str_remove(fits, "f3a_splPDENL_v7_")),
+         col = paste(family, outcome, sep = "\n"), col = factor(col, as.vector(outer(fams, outs, paste, sep = "\n"))),
+         row = if_else(var == "All", "All", paste0(vlab[var], ": ", level)),
+         cls = case_when(p < thr_adj ~ "adj", p < thr05 ~ "c05", TRUE ~ "pass"),
+         shade = pmin(-log10(pmax(p, 0.05)) / -log10(0.05), 1))
+rows <- gt %>% distinct(var, row) %>% mutate(var = factor(var, c("All", names(vlab)))) %>% arrange(var, row) %>% pull(row) %>% unique()
+gt <- gt %>% mutate(row = factor(row, rev(rows)),
+                    fillc = case_when(cls == "adj" ~ "#C03A2B", cls == "c05" ~ "#E8952F",
+                                      TRUE ~ colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101)[round(100 * shade) + 1]))
+g <- ggplot(gt, aes(col, row)) + geom_tile(aes(fill = fillc), colour = "white", linewidth = 0.4) + scale_fill_identity() +
+  geom_text(aes(label = if_else(p < 0.01, formatC(p, format = "e", digits = 0), sprintf("%.2f", p)),
+                colour = if_else(cls != "pass" | shade > 0.6, "white", "grey30")), size = 1.6) + scale_colour_identity() +
+  facet_wrap(~ fit, nrow = 1) + scale_x_discrete(position = "top") +
+  labs(x = NULL, y = NULL, title = "Check panel: KS p of each test (site values); red fails familywise, orange fails calibrated 0.05, blue deepens towards 0.05") +
+  theme_minimal(base_size = 7) + theme(panel.grid = element_blank(), axis.text.x = element_text(angle = 90, hjust = 0, vjust = 0.5, size = 5),
+                                       axis.text.y = element_text(size = 5))
+ggsave(file.path(FEED_OUT, "figures", paste0("check_panel_grid_", paste(str_remove(fits, "f3a_splPDENL_v7_"), collapse = "_"), ".png")), g,
+       width = 3 + 3.6 * length(fits), height = 9, dpi = 220, bg = "white")
