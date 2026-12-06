@@ -28,7 +28,13 @@
 # scale; rho_h, rho_fed are sampled as their logits (Stan's logit-normal prior with its Jacobian). The sampler
 # parameterisation is Stan's: the background and exposure SDs as total variance V ~ Exp(1/2) and share
 # s ~ Beta(1/2, 1/2); single-trial sites' (site, trial) effects rotated by the angle of (sigma_site, sigma_trial); the
-# spline sampled through its 4th coefficient (c_anc), whose prior given the increments is c1's prior shifted.
+# spline sampled through its 4th coefficient (c_anc), whose prior given the increments is c1's prior shifted. Beyond
+# Stan's (exact, for greta's sampler): the feeding and entering site and trial SDs the same way (the entering pair,
+# N+(0, 2^2) each, as V ~ Exp(1/8)); and, with d$shift (shift_constants.R; feedfin), the free coordinates of alpha,
+# logit rho_h, logit rho_fed (theta = c + theta') and of isp_det, zeta_dc, tau_s (theta = exp(c) theta') shifted by
+# constants near the posterior, theta' with the prior that leaves theta's unchanged: greta's warmup estimates the
+# mass matrix from every warmup draw, including the walk in from initial values near 0 on the free scale, which for
+# these parameters lies many posterior SDs from the posterior.
 #
 # Left out, as prior-only in Stan for these data: sigma_xi (no dual-AI arm effects), rho_f (Dirichlet-multinomial
 # counts), z_e (no population deviations), z_a and z_b of masked sites, the unused k-form parameters (eta0, eta1 for
@@ -253,7 +259,7 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   distribution(d$X_n) <- betabinomial_p_rho_limit(d$N_n, ilogit(eta_n), d$rho_n)
 
   # ---- background and exposure: site and trial effects ----
-  # tuning variant b5: free coordinates shifted near the posterior (shift_constants.R; 0 without them)
+  # free coordinates shifted near the posterior (shift_constants.R; 0 without d$shift)
   sh <- d$shift %||% list(alpha = 0, logit_rho_h = 0, logit_rho_fed = c(0, 0), log_isp_det = 0, log_zeta_dc = c(0, 0),
                           log_tau_s = 0)
   v$alpha_sh <- normal(-2.8 - sh$alpha, 1.5)

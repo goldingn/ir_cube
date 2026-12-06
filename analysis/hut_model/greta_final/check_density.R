@@ -36,6 +36,35 @@ log_scale <- c("sigma_a", "sigma_g", "sigma_d", "sigma_c", "V_0", "V_x", "T_half
                "eta0", "eta1", "ell_B", "chf_a", "chf_b", "sigma_f", "sigma_0f", "sigma_eps0f", "lam_fed", "lam_fed_c",
                "zeta_fc", "sigma_c0", "sigma_cs", "sigma_ct", "lam_det", "lam_det_c", "zeta_dc", "isp_det")
 logit_scale <- c("s_0", "s_x", "phi", "logit_rho_h", "logit_rho_fed")
+# Site and trial SD pairs that greta samples as total variance V and share s, with single-trial sites' raw effects
+# rotated (model.R; Stan samples the SDs and the effects): greta variables and their Stan counterparts. From Stan's
+# point: V = sigma_site^2 + sigma_trial^2, s = sigma_site^2 / V, and the raw effects the inverse rotation (the rotation
+# is its own inverse). On the free scales, (log V, logit s) -> (log sigma_site, log sigma_trial) has Jacobian
+# determinant -1/4 and the rotation 1, so greta's log density is Stan's minus log 4 per pair.
+sd_pairs <- list(list(V = "V_0f", s = "s_0f", raw_site = "z_r0f_raw", raw_trial = "z_eps0f_raw",
+                      sigma_site = "sigma_0f", sigma_trial = "sigma_eps0f", z_site = "z_r0f", z_trial = "z_eps0f"),
+                 list(V = "V_c", s = "s_c", raw_site = "z_cs_raw", raw_trial = "z_ct_raw",
+                      sigma_site = "sigma_cs", sigma_trial = "sigma_ct", z_site = "z_cs", z_trial = "z_ct"))
+pair_free <- function(pair, role, p, d) {
+  s1 <- p[[pair$sigma_site]]^2
+  V <- s1 + p[[pair$sigma_trial]]^2
+  s <- s1 / V
+  z_site <- as.vector(p[[pair$z_site]])
+  z_trial <- as.vector(p[[pair$z_trial]])
+  single <- which(tabulate(d$site_t, d$S) == 1)
+  j1 <- match(single, d$site_t)
+  switch(role,
+         V = log(V), s = qlogis(s),
+         raw_site = replace(z_site, single, sqrt(s) * z_site[single] + sqrt(1 - s) * z_trial[j1]),
+         raw_trial = replace(z_trial, j1, sqrt(1 - s) * z_site[single] - sqrt(s) * z_trial[j1]))
+}
+pair_role <- function(name) {
+  for (pair in sd_pairs) for (role in c("V", "s", "raw_site", "raw_trial")) if (identical(pair[[role]], name)) {
+    return(list(pair = pair, role = role))
+  }
+  NULL
+}
+
 # Stan's prior-only parameters (left out of the greta models): their log prior on Stan's unconstrained scale
 prior_only <- list(
   z_e = function(x) dnorm(x, log = TRUE), z_a = function(x) dnorm(x, log = TRUE), z_b = function(x) dnorm(x, log = TRUE),
@@ -110,28 +139,44 @@ check_fit <- function(fit_name) {
     block_size <- vapply(free_blocks, length, 1L)
     block_end <- cumsum(block_size)
     vars <- built$variables
-    map <- lapply(names(vars), function(name) {
-      b <- match(dag$tf_name(greta:::get_node(vars[[name]])), names(free_blocks))
+    map <- lapply(names(vars), function(greta_name) {
+      b <- match(dag$tf_name(greta:::get_node(vars[[greta_name]])), names(free_blocks))
+      # a shifted variable (name_sh, model.R's d$shift): its free coordinate is the variable's minus the shift
+      name <- sub("_sh$", "", greta_name)
+      shift <- if (name == greta_name) 0 else d$shift[[name]] %||% d$shift[[paste0("log_", name)]] %||% 0
+      pr <- pair_role(greta_name)
+      if (!is.null(pr)) {
+        return(list(name = greta_name, greta = (block_end[b] - block_size[b] + 1):block_end[b], stan = integer(0),
+                    pair = pr, shift = 0))
+      }
       s <- stan_of[[name]] %||% list(name, NULL)
       if (name == "z_a") s <- list("z_a", which(d$free_a == 1))
       if (name == "z_b") s <- list("z_b", which(d$free_b == 1))
       list(name = name, greta = (block_end[b] - block_size[b] + 1):block_end[b], stan_name = s[[1]],
-           stan = stan_index(s[[1]], s[[2]]), elements = s[[2]])
+           stan = stan_index(s[[1]], s[[2]]), elements = s[[2]], shift = shift)
     })
     stopifnot(sum(block_size) == sum(lengths(lapply(map, `[[`, "greta"))))
-    shared_stan <- unlist(lapply(map, `[[`, "stan"))
-    greta_order <- unlist(lapply(map, `[[`, "greta"))
-    unmapped <- setdiff(seq_len(sum(sizes)), shared_stan)
+    paired <- Filter(function(m) !is.null(m$pair), map)
+    pair_stan_names <- unique(unlist(lapply(paired, function(m) unlist(m$pair$pair[5:8]))))
+    pair_constant <- -log(4) * length(unique(lapply(paired, function(m) m$pair$pair$V)))
+    direct <- Filter(function(m) is.null(m$pair), map)
+    shared_stan <- unlist(lapply(direct, `[[`, "stan"))
+    greta_order <- unlist(lapply(direct, `[[`, "greta"))
+    unmapped <- setdiff(seq_len(sum(sizes)), c(shared_stan, unlist(lapply(pair_stan_names, stan_index))))
     unmapped_names <- unique(rep(names(sizes), sizes)[unmapped])
     stopifnot(all(unmapped_names %in% names(prior_only)))
     greta_free <- function(p) {
       state <- numeric(sum(block_size))
       for (m in map) {
+        if (!is.null(m$pair)) {
+          state[m$greta] <- pair_free(m$pair$pair, m$pair$role, p, d)
+          next
+        }
         x <- as.vector(p[[m$stan_name]])
         if (!is.null(m$elements)) x <- x[m$elements]
         if (m$name %in% log_scale) x <- log(x)
         if (m$name %in% logit_scale) x <- qlogis(x)
-        state[m$greta] <- x
+        state[m$greta] <- x - m$shift
       }
       state
     }
@@ -153,7 +198,10 @@ check_fit <- function(fit_name) {
     })
     # greta, all points as one batch
     state <- do.call(rbind, lapply(points, greta_free))
-    for (i in seq_along(points)) stopifnot(isTRUE(all.equal(state[i, greta_order], stan[[i]]$u[shared_stan])))
+    shift_order <- unlist(lapply(direct, function(m) rep_len(m$shift, length(m$greta))))
+    for (i in seq_along(points)) {
+      stopifnot(isTRUE(all.equal(state[i, greta_order] + shift_order, stan[[i]]$u[shared_stan])))
+    }
     x <- tf$Variable(state, dtype = tf$float64)
     with(tf$GradientTape() %as% tape, {
       lp <- dag$tf_log_prob_function(x)$adjusted
@@ -161,7 +209,7 @@ check_fit <- function(fit_name) {
     greta_lp <- as.numeric(lp)
     greta_grad <- as.matrix(tape$gradient(lp, x))
     out[[length(out) + 1]] <- do.call(rbind, lapply(seq_along(points), function(i) {
-      expected <- stan[[i]]$lp - prior_only_lp(points[[i]]) + nearby_constant
+      expected <- stan[[i]]$lp - prior_only_lp(points[[i]]) + nearby_constant + pair_constant
       data.frame(fit = fit_name, weight = weight, point = names(points)[i], stan_lp = stan[[i]]$lp,
                  prior_only = prior_only_lp(points[[i]]), greta_lp = greta_lp[i], diff = greta_lp[i] - expected,
                  max_abs_grad_diff = max(abs(greta_grad[i, greta_order] - stan[[i]]$grad[shared_stan])),

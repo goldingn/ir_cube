@@ -21,10 +21,14 @@ RESULTS
 | `stan_points.R` | 200 posterior points per model from a short Stan run keeping every parameter (`outputs/stan_points_<fit>.rds`) |
 | `check_density.R` | log density and gradient, greta against Stan, at those points, untempered and tempered (`outputs/check_density_<fit>.csv`) |
 | `check_hut_loglik.R` | the stepping stones' hut log-likelihood in R against Stan's generated `ll_*` |
+| `check_rejections.R` | log density and gradient finite at Stan's points moved 0.5-3 posterior SDs (the rejections below) |
+| `check_score.R`, `stan_score.R` | the score identity: the mean over a fit's draws of the gradient of the log density is 0 in every coordinate (greta's fits; a Stan fit) |
+| `shift_constants.R` | the shifts of feedfin's sampler parameterisation (tuning, below) |
 | `fit.R` | one greta fit: 4 chains, `hmc(Lmin, Lmax)`, warmup timed apart from sampling, `check_chains()` |
-| `stepping_stone.R` | the stepping-stone log marginal likelihood, as `pod_ss_cond.R` |
+| `stepping_stone.R`, `run_steps.sh` | the stepping-stone log marginal likelihood, as `pod_ss_cond.R`, one step per R process |
 | `stan_reference.R` | the Stan fits rerun with chains kept (same seed, the same draws as the saved fits), for Monte Carlo SEs and timing |
 | `compare.R` | greta against Stan: z-scores of means and quantiles, efficiency (`outputs/compare_*.csv`, `outputs/efficiency.csv`) |
+| `compare_ml.R` | the log marginal likelihoods, greta against Stan, in total and per step (`outputs/ml_comparison.csv`, `outputs/ml_steps.csv`) |
 | `analyse_fit.R` | the sampler's measured state per fit, by the mcmc-sampler-tuning skill (`outputs/tuning_table.csv`, `outputs/state_<job>.csv`) |
 | `launch_job.sh` | runs a fit or stepping stones from frozen copies of the code, in its own tmux session under a memory cap |
 
@@ -56,7 +60,14 @@ prior-only in the mortality-only models, as in Stan.
 
 Numerically equivalent forms: k = inv_logit(−u) for Stan's 1 − inv_logit(u); min(HP, HD) as (HP + HD − |HP − HD|) / 2;
 the cubic B-spline basis by Cox-de Boor in TensorFlow (`tf_bspline3()`, a greta operation, with Stan's clamp of k); x^g
-with 0 at x = 0 (Stan's `powz`) as positive × (x + 1 − positive)^g with the data indicator `positive`.
+with 0 at x = 0 (Stan's `powz`) as exp(g log x) with log x from its factors, and log x replaced by −1e4 where the data
+indicator `positive` is 0 (the power underflows to 0); see the rejections below.
+
+feedfin's sampler parameterisation goes further than Stan's (the tuning below; exact, the same posterior): the
+feeding and entering site and trial SD pairs are sampled as V and s with single-trial sites rotated, as background and
+exposure are; and six parameters' free coordinates are shifted by constants (`shift_constants.R`): alpha, logit rho_h
+and logit rho_fed as theta = c + theta', isp_det, zeta_dc and tau_s as theta = exp(c) theta', with theta' given the
+prior that leaves theta's unchanged. Without `d$shift` (the k-form data) the shifts are 0.
 
 **The beta-binomial with a weight.** "The custom beta-binomial" is `betabinomial_p_rho_limit()` of
 `../joint_v4_greta/model.R`: a greta distribution of its own (built on `greta::.internals`) with the shapes of
@@ -100,7 +111,7 @@ Off the posterior (`outputs/check_density_<fit>.csv`): rho_h = 0.9 and very larg
 binomial switch) differ by up to 4e-6, as joint_v4_greta found (greta's lgamma-difference lbeta against Stan's).
 
 The check was run on feedfin before and after the fix below (feeding and entering powers from log x): the same
-maxima both times.
+maxima both times. FINAL_CHECK
 
 The stepping stones' hut log-likelihood in R (`hut_loglik()`, `check_hut_loglik.R`) equals Stan's generated
 ll_untr + ll_pyr + ll_dual to 2.5e-12 at 1,000 draws of each saved k-form fit.

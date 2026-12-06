@@ -1,5 +1,5 @@
-# Tuning variant b5 of feedfin (model.R): constants c that shift the free coordinates of the parameters whose tuned
-# scale (diag_sd) was far above their posterior SD in b1 and b2 (alpha, logit rho_h, logit rho_fed, log isp_det,
+# feedfin's sampler parameterisation (model.R): constants c that shift the free coordinates of the parameters whose tuned
+# scale (diag_sd) was 2-6 times their posterior SD without the shifts (alpha, logit rho_h, logit rho_fed, log isp_det,
 # log zeta_dc, log tau_s), so that greta's initial values (free state about 0) fall near the posterior: each is
 # sampled as theta' with theta = c + theta' (real) or theta = exp(c) theta' (positive), and theta' given the prior that
 # makes theta's prior the same (a location or scale shift: exact). c is the posterior mean of the free coordinate in
