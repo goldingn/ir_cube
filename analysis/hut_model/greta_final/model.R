@@ -401,10 +401,14 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     }
     # feeding: P(fed) = exp(-(baseline hazard + insecticide term)), baseline by hut design with site and trial effects
     v$alpha_f <- normal(log(0.7), 1, dim = d$NH)
-    v$sigma_0f <- half_normal(1)
-    v$sigma_eps0f <- half_normal(1)
-    v$z_r0f <- normal(0, 1, dim = d$S)
-    v$z_eps0f <- normal(0, 1, dim = d$T)
+    # site and trial SDs as total variance and share, single-trial sites rotated (as background and exposure)
+    v$V_0f <- exponential(0.5)
+    v$s_0f <- beta(0.5, 0.5)
+    v$z_r0f_raw <- normal(0, 1, dim = d$S)
+    v$z_eps0f_raw <- normal(0, 1, dim = d$T)
+    sigma_0f <- sqrt(v$V_0f * v$s_0f)
+    sigma_eps0f <- sqrt(v$V_0f * (1 - v$s_0f))
+    z0f <- rotate(v$z_r0f_raw, v$z_eps0f_raw, v$s_0f)
     v$lam_fed <- lognormal(0, 1)
     v$lam_fed_c <- lognormal(0, 1)
     v$zeta_fc <- lognormal(0, 0.5, dim = 2)
@@ -413,16 +417,21 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     ex_f <- v$lam_fed * powz_log(log_pyr_part(v$lr_feed)[af], v$zeta_fc[1], treated[af]) +
       v$lam_fed_c * powz_log(log_Hc[af], v$zeta_fc[2], t3[af])
     jf <- trial[af]
-    base_f <- exp(v$alpha_f[d$hut_f] + v$sigma_0f * v$z_r0f[d$site_t[jf]] + v$sigma_eps0f * v$z_eps0f[jf])
+    base_f <- exp(v$alpha_f[d$hut_f] + sigma_0f * z0f$site[d$site_t[jf]] + sigma_eps0f * z0f$trial[jf])
     distribution(d$y_f) <- betabinomial_p_rho_limit(d$n_f, exp(-(base_f + ex_f)), ilogit(v$logit_rho_fed[d$hut_f]))
     # entering: negative binomial 2, log mean lc - insecticide term
     v$mu_c0 <- normal(1.5, 2)
     v$sigma_c0 <- half_normal(2)
     v$z_c0 <- normal(0, 1, dim = d$NBK)
-    v$sigma_cs <- half_normal(2)
-    v$sigma_ct <- half_normal(2)
-    v$z_cs <- normal(0, 1, dim = d$S)
-    v$z_ct <- normal(0, 1, dim = d$T)
+    # site and trial SDs ~ N+(0, 2^2) as total variance V ~ Gamma(1, 1/8) = Exp(1/8) and share s ~ Beta(1/2, 1/2)
+    # (sigma^2 / 4 ~ chi^2_1), single-trial sites rotated
+    v$V_c <- exponential(1 / 8)
+    v$s_c <- beta(0.5, 0.5)
+    v$z_cs_raw <- normal(0, 1, dim = d$S)
+    v$z_ct_raw <- normal(0, 1, dim = d$T)
+    sigma_cs <- sqrt(v$V_c * v$s_c)
+    sigma_ct <- sqrt(v$V_c * (1 - v$s_c))
+    zc <- rotate(v$z_cs_raw, v$z_ct_raw, v$s_c)
     v$lam_det <- lognormal(0, 1)
     v$lam_det_c <- lognormal(0, 1)
     v$zeta_dc <- lognormal(0, 0.5, dim = 2)
@@ -431,8 +440,8 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
     jd <- trial[ad]
     ex_d <- v$lam_det * powz_log(log_pyr_part(v$lr_enter)[ad], v$zeta_dc[1], treated[ad]) +
       v$lam_det_c * powz_log(log_Hc[ad], v$zeta_dc[2], t3[ad])
-    lc_d <- v$mu_c0 + v$sigma_c0 * v$z_c0[d$blk_d] + d$off_d + v$sigma_cs * v$z_cs[d$site_t[jd]] +
-      v$sigma_ct * v$z_ct[jd]
+    lc_d <- v$mu_c0 + v$sigma_c0 * v$z_c0[d$blk_d] + d$off_d + sigma_cs * zc$site[d$site_t[jd]] +
+      sigma_ct * zc$trial[jd]
     distribution(d$y_d) <- negbinomial2_log(lc_d - ex_d, 1 / v$isp_det^2)
   }
 
@@ -440,7 +449,8 @@ build_hut_model <- function(d, k_form = k_forms, weight = 1) {
   derived <- list(sigma_0 = sigma_0, sigma_eps0 = sigma_eps0, sigma_x = sigma_x, sigma_epsx = sigma_epsx, rho_h = rho_h)
   if (k_form == "spline") derived$c_spl <- c_spl
   if (pbo_arms) derived$phi_E <- phi_E
-  if (joint) derived$rho_fed <- ilogit(v$logit_rho_fed)
+  if (joint) derived <- c(derived, list(rho_fed = ilogit(v$logit_rho_fed), sigma_0f = sigma_0f, sigma_eps0f = sigma_eps0f,
+                                         sigma_cs = sigma_cs, sigma_ct = sigma_ct))
   traced <- c(v, derived)
   target_env <- list2env(traced, parent = environment())
   greta_model <- do.call("model", lapply(names(traced), as.name), envir = target_env)
