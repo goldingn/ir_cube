@@ -60,7 +60,11 @@ W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
 set.seed(11)
 NU <- map(split(wts, wts$tk), \(w) do.call(cbind, lapply(seq_len(nrow(w)), \(q)
   if (w$in_huts[q]) d$sigma_nu[i] * d$z_nu[i, pidx$p[match(w$product[q], pidx$product)]] else d$sigma_nu[i] * rnorm(n_i))))
-lam_det <- v(d$lam_det); lam_det_c <- v(d$lam_det_c); lam_fed <- v(d$lam_fed); lam_fed_c <- v(d$lam_fed_c); g <- if (is.null(d$gam_fed)) rep(1, n_i) else v(d$gam_fed)   # no power: zeta = 1
+lam_det <- v(d$lam_det); lam_det_c <- v(d$lam_det_c); lam_fed <- v(d$lam_fed); lam_fed_c <- v(d$lam_fed_c)
+# powers on the pyrethroid (p) and chlorfenapyr (c) terms: feeding gam_fed (one power, fed_pow 1) or zeta_fc (fed_pow 3),
+# entering zeta_dc (det_pow 2); 1 where the fit has none
+pw <- function(x) if (is.null(x)) matrix(1, n_i, 2) else if (is.null(dim(x)) || ncol(x) == 1) cbind(v(x), v(x)) else x[i, , drop = FALSE]
+zf <- pw(if (!is.null(d$zeta_fc)) d$zeta_fc else d$gam_fed); zd <- pw(d$zeta_dc)
 p_succ_u <- exp(-exp(d$alpha_f[i, hE])) * exp(-exp(v(d$alpha)))
 cs <- d$c_spl[i, ]; lam1 <- exp(cs[, ncol(cs)])
 ell_B <- v(d$ell_B); ell_D <- if (length(d$ell_D)) v(d$ell_D) else rep(1, n_i); eta_chl <- v(d$eta_chl)
@@ -101,7 +105,7 @@ probs <- function(n) {
   out <- rep(list(0), np); nu <- NU[[n$tk]]; w <- W[[n$tk]]
   for (q in seq_along(w)) {
     f <- exp(nu[, q]); Hk <- f * n$Hp$kill; Hf <- f * n$Hp$feed; He <- f * n$Hp$enter; Hc <- f * n$Hc
-    pe <- exp(-(lam_det * He + lam_det_c * Hc)); ps <- exp(-(Hk + Hc)); pf <- exp(-(lam_fed * Hf^g + lam_fed_c * Hc^g))
+    pe <- exp(-(lam_det * He^zd[, 1] + lam_det_c * Hc^zd[, 2])); ps <- exp(-(Hk + Hc)); pf <- exp(-(lam_fed * Hf^zf[, 1] + lam_fed_c * Hc^zf[, 2]))
     x <- if (MS) list(pe * ps * pf * p_succ_u / K0, 1 - pe * ps * pf * p_succ_u / K0 - pe * (1 - ps), pe * (1 - ps))
          else if (NASH) list(pe * bg_surv * ps * fed_u * pf, pe * bg_surv * ps * (1 - fed_u * pf), 1 - pe, pe * (1 - bg_surv * ps))
          else list(pe * ps * pf * p_succ_u / K0, pe * ps * (1 - pf * p_succ_u / K0), 1 - pe, pe * (1 - ps))

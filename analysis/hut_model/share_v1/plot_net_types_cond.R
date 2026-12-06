@@ -265,7 +265,7 @@ save_fig <- function(plot, name, height = 5.2, columns = 4) {
 }
 
 for (fit in names(fits)) {
-  pyr_form <- c(f3a_log = 3L, f3a_pow = 4L, f3a_spl = 5L, f3a_splT = 5L, f3a_splP = 5L, f3a_splPD = 5L, f3a_splPY = 5L, f3a_splPM = 5L, f3a_splPYD = 5L, f3a_splPE = 5L, f3a_splPDE = 5L, f3a_splPEN = 5L, f3a_splPDEN = 5L, f3a_splPDEN_v7 = 5L, f3a_splPDENL_v7 = 5L, f3a_splPDENL_v7_tnet = 5L, f3a_splPDENL_v7_feed = 5L, f3a_splPDENL_v7_feedsplit = 5L, f3a_splPDENL_v7_feedonly = 5L, f3a_splPDENL_v7_feedexit = 5L, f3a_splPDENL_v7_feedhz = 5L, f3a_splPDENL_v7_feedhz2 = 5L, f3a_splPDENL_v7_feedpw = 5L, f3a_splPDENL_v7_feedpw2 = 5L, f3a_splPDENL_v7_feedpw3 = 5L, f3a_splPDENL_v7_feedpw3t = 5L, f3a_splPDENL_v7_feedpw3nn = 5L, f3a_splPDENL_v7_feedpw3d = 5L, f3a_splPDENL_v7_feedpw3r = 5L, f3a_splPDENL_v7_feedpw3ro = 5L, f3a_splPDENL_v7_feedro = 5L)[[fit]]
+  pyr_form <- readRDS(file.path(SV_OUT, "runpod/data", paste0(fit, ".rds")))$pyr_form   # k form of the fit (3 log hazard, 4 power, 5 spline)
   drop_pbo <- FALSE
   new_all <- new_arm_table(drop_pbo)
   k_grid <- if (pyr_form == 3) seq(0, 0.99, by = 0.01) else seq(0, 1, by = 0.01)

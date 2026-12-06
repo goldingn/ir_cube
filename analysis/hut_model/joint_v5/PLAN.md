@@ -21,7 +21,7 @@
 - Data decisions 6 Dec: hut design of 7 anonymous Churcher trials from Churcher 2024 Fig S7B (fulltext_decisions/
   hut_design.csv); dual_w14, dual_w16 East African (joint_v5/common.R EAST_ANON; NOT yet in any fit's Stan data);
   Nash trial 37 (Cove) is An. gambiae complex (as all other Cove trials); Tiassale match for dual_w17 NOT adopted.
-  Anonymous sites otherwise unknown: ask Tom Churcher for the trial -> site key (data owners in his appendix 2).
+  Anonymous sites otherwise unknown (the data owners are in Churcher 2024 appendix 2; not pursuing for now, Nick 6 Dec).
 
 ### Plan after the runs in progress
 1. feedsp: diagnostics, psi by species; rerun panel (psis_pit.R, loo_err.R, check_panel.R, plot_check_panel.R) and
