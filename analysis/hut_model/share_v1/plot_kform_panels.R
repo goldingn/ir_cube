@@ -24,11 +24,13 @@ D <- HUT; SV <- file.path(D, "share_v1")
 source(file.path(SV, "pyr_hazard.R"))   # spline_basis()
 source(file.path(SV, "fit_data.R")); fd <- fit_data("kf_spl_v7"); DATA <- fd$dir; KT <- Sys.getenv("KF_TAG", "v7")   # data_v7 (4 Dec: k-form evidence fits)
 ch <- read_csv(file.path(D, "joint_v4/churcher_scenario.csv"), show_col_types = FALSE)
-cols <- c(spline = "kf_spl", linear = "kf_lin", cfix = "kf_cfix", cfree = "kf_cfree"); cols[] <- paste0(cols, "_", KT)   # Nick 4 Dec: power dropped
+# three columns (Nick, 6 Dec 2026): spline, linear and Churcher et al. refitted, with their fixed curves (at their medians,
+# the cfix model) dashed in that column only; weights over all four models, the Churcher column labelled with both
+cols <- c(spline = "kf_spl", linear = "kf_lin", cfree = "kf_cfree"); cols[] <- paste0(cols, "_", KT)   # Nick 4 Dec: power dropped
 ev <- read_csv(file.path(SV_OUT, paste0("results/kform_evidence_", KT, ".csv")), show_col_types = FALSE)
 wlab <- function(f) { w <- ev$w[ev$model == f]; if (w < 0.001) "w < 0.1%" else sprintf("w = %s%%", trimws(formatC(100 * w, format = "fg", digits = 2))) }
-labels <- c(spline = "Spline", linear = "Linear", cfix = "Churcher et al., fixed", cfree = "Churcher et al., refitted")
-labels <- setNames(paste0(labels, "\n", sapply(cols[names(labels)], wlab)), names(labels))
+labels <- c(spline = paste0("Spline\n", wlab(cols[["spline"]])), linear = paste0("Linear\n", wlab(cols[["linear"]])),
+            cfree = paste0("Churcher et al.\nrefitted: ", wlab(cols[["cfree"]]), "\nfixed (dashed): ", wlab(paste0("kf_cfix_", KT))))
 # all rows in the muted green of the earlier scenario panels (joint_v4/plot_scenario_panels.R)
 green_line <- "#3D5A3A"; green_pale <- "#B7CDB0"
 dual_col <- green_line; pyr_col <- green_line
@@ -79,7 +81,7 @@ curves <- map_dfr(names(cols), function(m) {
   bind_rows(summ(md / mp, "ratio"), paired, summ(md, "dual"), summ(mp, "pyr")) %>% mutate(model = m)
 })
 # Churcher et al.'s chain at their medians, with each column's background
-churcher <- map_dfr(names(cols), function(m) {
+churcher <- map_dfr("cfree", function(m) {
   P <- 1 / (1 + (k_grid / ch$churcher_b)^(-ch$churcher_a))
   m_P <- P; m_D <- plogis(ch$alpha_1 + ch$alpha_2 * P)   # their curves as defined: no background added (Nick, 4 Dec)
   bind_rows(tibble(row = "ratio", x = k_grid, y = m_D / m_P), tibble(row = "paired", x = m_P, y = m_D),
@@ -155,8 +157,8 @@ fig <- panel_row("ratio", "Relative killing effect\n(dual-AI / pyrethroid-only)"
   (panel_row("dual", "Dual-AI hut mortality", "Bioassay mortality", c(0, 1), dual_col) + pct_y) /
   (panel_row("pyr", "Pyrethroid-only hut mortality", "Bioassay mortality", c(0, 1), pyr_col) + pct_y) +
   plot_layout(guides = "collect") +
-  plot_annotation(caption = "Dashed: Churcher et al.'s published curves at their medians (no background added). w: posterior model probability (equal prior weights).") &
+  plot_annotation(caption = "Dashed: Churcher et al.'s published curves at their medians (no background added), the fixed model.\nw: posterior model probability (equal prior weights over the four models).") &
   theme(legend.position = "bottom")
-ggsave(file.path(SV_OUT, "figures", paste0("kform_panels_", KT, ".png")), fig, width = 11, height = 11.5, dpi = 220, bg = "white")
+ggsave(file.path(SV_OUT, "figures", paste0("kform_panels_", KT, ".png")), fig, width = 8.6, height = 11.5, dpi = 220, bg = "white")
 cat("background survival by column:", paste(names(s_bg), round(unlist(s_bg), 3)), "\n")
 cat("ratio points above 6:", sum(points$row == "ratio" & points$model == "spline" & points$y > 6, na.rm = TRUE), "\n")
