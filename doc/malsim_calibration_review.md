@@ -6,9 +6,8 @@ to malariasimulation's per-attempt probabilities (killed dn, repelled rn, fed sn
 malariasimulation parameters have been calibrated to epidemiological data under the default net assumptions, so that
 swapping in our values has unintended consequences?
 
-Two literature agents did the reading (5 Dec 2026). Full notes with exact quotes and page/table locations:
-`~/ir_cube_checks/2026-11-30_epi_impact/dual_ai/malsim_calibration/NOTES.md`; downloaded sources (open access) in
-`sources/` next to it (not in the repository).
+The sources are open access; the exact quotes and page and table locations behind this summary are kept with the
+working notes, outside the repository.
 
 ## Answer
 

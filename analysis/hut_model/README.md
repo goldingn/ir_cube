@@ -31,13 +31,14 @@ refitted), for the k-form comparison; feeding and entry drop out of fits whose d
 
 - On the box: `Rscript analysis/hut_model/model/fit.R <fit>` (4 chains, 1000 warm-up and 2000 draws) ->
   `HUT_OUT/fits/<fit>.rds`.
-- On RunPod: `model/runpod/launch.sh <job> <fit> ...` packages a job on the network volume. The pod's start command
-  is `bash /workspace/hut_model/pod_run.sh <job>`; `watch_job.sh` waits for it, and `s3.sh` fetches the results.
-  With `ML=1`, each fit also gets its stepping-stone marginal likelihood (`pod_ss.R`: 20 power posteriors at
-  t = (n/20)^3) -> `HUT_OUT/ml/<fit>.csv`.
+- Stepping-stone marginal likelihood: `Rscript analysis/hut_model/model/stepping_stones.R <fit>` (20 power posteriors
+  at t = (n/20)^3) -> `HUT_OUT/ml/<fit>.csv`.
+- On RunPod: `RUNPOD_VOLUME=<volume id> analysis/hut_model/model/launch_runpod.sh <job> <fit> ...` packages a job of
+  fits (with `ML=1`, each with its stepping stones) on the network volume; the pod's start command is
+  `bash /workspace/hut_model/pod_run.sh /workspace/hut_model/jobs/<job>` (`runpod/pod_run.sh`), and `runpod/s3.sh`
+  fetches the results.
 - `kform_evidence.R`: the k-form evidence table (log marginal likelihoods, differences, posterior model
   probabilities) -> `HUT_OUT/results/kform_evidence.csv`.
-- `check_identity.R`: checks that the model's log density and gradient equal those of the model it was derived from.
 
 ## 3. Checks and supplement figures (`checks/`)
 
@@ -59,24 +60,28 @@ the pointwise mortality log-likelihood (`mort_ll.R`).
 `settings.R` holds every simulation setting, with its source.
 
 - The simulations (malariasimulation): `design.R` writes the design; `run_burn_in.R` (with `malariasimulation.R`)
-  runs one burn-in and its branches. They were run on RunPod (`runpod/job.sh`, one job per pod, the queues in
-  `runpod/queues/`; `runpod/fetch.sh` copies the results to `HUT_OUT/sim`). `retention.R` fits the net retention the
-  simulations use.
+  runs one burn-in and its branches. They were run on three RunPod pods (`runpod/job.sh`, which also says how the
+  pods' R library is built; `runpod/fetch.sh` copies the results to `HUT_OUT/sim`). `retention.R` fits the net
+  retention the simulations use.
 - `bash analysis/hut_model/simulation/run_fig5.sh` then runs: `emulator.R`; `net_draws.R` and `curves.R` for each
-  region (east, west); `ratio_panel.R`; `R/fig_ento_epi_impact.R`, which writes `figures/epi_impact.png` (one map) and
-  `figures/epi_impact_pinned.png` (two maps); and `tornado.R`. Outputs: `HUT_OUT/sim`, `HUT_OUT/fig5`.
+  region (east, west), with the emulator's curves in `emulator_curves.R`; `ratio_panel.R`; `R/fig_ento_epi_impact.R`,
+  which writes `figures/epi_impact.png` (one map) and `figures/epi_impact_pinned.png` (two maps); and `tornado.R`.
+  Outputs: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`.
 
 ## Shared helpers (`R/`)
 
-`tables.R` (`hut_tables()`: the data tables of the final fit) and `spline.R` (the spline basis of the k form).
+`tables.R` (`hut_tables()`: the data tables of the final fit), `spline.R` (the spline basis of the k form) and
+`draws.R` (`read_draws()`: a fit's posterior draws; `product_nu()`: the product effects of a net type's products).
+`runpod/` holds a pod's start command (`pod_run.sh`) and the S3 access to the network volume (`s3.sh`).
 
 ## Not in the repository
 
 - Outputs: Stan data, fits, marginal likelihoods, results, figures and simulations (`HUT_OUT`).
-- Licensed or third-party data, read from the checkout that holds the IR cube's data and outputs (environment
-  variable `IRC_ROOT`, default the repository root): the IR cube bioassay records and raster mask behind the nearby
+- Licensed or third-party data, read from the repository root's `data/` and `outputs/` (run from a checkout that
+  holds the IR cube's data and outputs): the IR cube bioassay records and raster mask behind the nearby
   bioassays (`data/clean/`), the bioassay overdispersion estimates (`outputs/bioassay_rho_hierarchical.csv`), the
   DHS/MIS net survey (`data/raw/nets_by_ingredients_20240625.csv`) and the PMI durability-monitoring cohorts
   (`data/raw/durability`). `HUT_OUT/stan_data/tables/nearby.csv` holds licensed records.
 - The trial reports and papers the extraction tables were read from.
-- RunPod credentials: `model/runpod/s3.sh` uses the AWS CLI profile `runpod` in `~/.aws`.
+- RunPod credentials: `runpod/s3.sh` uses the AWS CLI profile `runpod` in `~/.aws`; the network volume is
+  `RUNPOD_VOLUME`.
