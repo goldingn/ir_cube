@@ -58,10 +58,8 @@ or entering observation of the final fit: quantity `feeding` or `deterrence`, ar
 - `prod_a[A]` product of each arm (0: untreated)
 
 ## k form and likelihood
-- `k_form` NEW (replaces `pyr_form` and `chf`): 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al.
-  refitted; the order of `KFORM_FITS`. The final fit is 1. Dev equivalents: 1 = pyr_form 5, chf 0; 2 = pyr_form 0,
-  chf 0; 3 = pyr_form 0, chf 1; 4 = pyr_form 0, chf 2. In the dev data the Churcher fits also have product_eff 0 and
-  reg_res 0; the spline and linear fits product_eff 1 and reg_res 3 (additive).
+- `k_form` 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted; the order of `KFORM_FITS`. The
+  final fit is 1. The Churcher forms have no product effects and no resistance scaling.
 - `NBS` number of spline basis functions (12)
 - `knots_s[NBS + 4]` clamped knot vector on [0, 1]
 - `c1_mean` prior mean of c_1, the log pyrethroid hazard at k = 0 of the spline (final -0.99 + 1.02 qnorm(0.1) =
@@ -83,10 +81,3 @@ or entering observation of the final fit: quantity `feeding` or `deterrence`, ar
 - `y_d[ND]` mosquitoes collected (entered)
 - `off_d[ND]` log hut-nights
 
-## Dropped (switch fields, at the final values)
-K 0 and xi_a (no dual-AI arm effects); use_e 0, e_l, NE (NE = 81 only sizes the unused z_e); temper_pyr, temper_dual,
-temper_untr (1); ell_dual_free 0; pyr_form, chf (now k_form); fix_chain 0, chain_v; product_eff, prod_net (1);
-pyr_eff 0, pyr_a; era_eff 1; marg24 0, NKG, k_g, lw_g, g_start, g_len; dm 1; phi_region 1; gamma_by_type, trial_f,
-age_lin (1); net_decay 0; feed 2, deter 2, exitl 0, beh_split 1, NX and the exiting arrays; fed_pow 3, fed_rho_hut 1,
-det_pow 2; reg_res 3, lr_int 0; phi_dev 1; re_t 0; nn 0, net_a; T_half_mu log 3, T_half_sd 1.5, sg_sd 2 (priors, to be
-hard-coded in the model).
