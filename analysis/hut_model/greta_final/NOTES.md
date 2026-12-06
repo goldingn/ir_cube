@@ -111,7 +111,16 @@ Off the posterior (`outputs/check_density_<fit>.csv`): rho_h = 0.9 and very larg
 binomial switch) differ by up to 4e-6, as joint_v4_greta found (greta's lgamma-difference lbeta against Stan's).
 
 The check was run on feedfin before and after the fix below (feeding and entering powers from log x): the same
-maxima both times. FINAL_CHECK
+maxima both times.
+
+The final `model.R` (with feedfin's sampler parameterisation from the tuning below) was checked the same way, Stan's
+points mapped to its free state: shifted coordinates less their constants; the feeding and entering SD pairs as
+V = sigma_site^2 + sigma_trial^2, s = sigma_site^2 / V, their raw effects by the inverse rotation. On the free scales
+(log V, logit s) -> (log sigma_site, log sigma_trial) has Jacobian determinant −1/4 and the rotation 1, so greta's log
+density is Stan's minus log 4 per pair; gradients are compared on the coordinates mapped directly. Largest absolute
+differences over the 200 points, weights 1, 0.3 and 0.02: feedfin 1.6e-9 (log density) and 1.2e-11 (gradient); the
+k-form models 1.2e-9 and 7.7e-12. And at 200 draws of greta's own fit `b1_feedfin` (Stan's parameterisation; Stan's
+prior-only parameters at a Stan point's values): 1.7e-9 and 1.6e-11.
 
 The stepping stones' hut log-likelihood in R (`hut_loglik()`, `check_hut_loglik.R`) equals Stan's generated
 ll_untr + ll_pyr + ll_dual to 2.5e-12 at 1,000 draws of each saved k-form fit.
@@ -144,6 +153,7 @@ largest 1.8) and is used as Stan's run with chains kept. greta: 4 chains x (2000
 | kf_cfree_fin | b0_kf_cfree | 40 | 120 | 5 | 1 | 3.3 (mu[4], 97.5%) |
 | feedfin | b1_feedfin | 78 | 234 | 5 | 0 | 2.9 (beta[5], mean) |
 | feedfin | b2_feedfin | 78 | 234 | 8 | 2 | 3.3 (mu_c0, 97.5%) |
+| feedfin | b5_feedfin (final) | 78 | 234 | 9 | 1 | 3.2 (beta_f[2], 2.5%) |
 
 Columns: elements, parameter elements compared (every Stan parameter with a greta counterpart, scalar and vector
 elements; m without its fixed reference; derived ones such as sigma_0 and c_spl included); z-scores, 3 per element;
@@ -151,11 +161,53 @@ beyond 2 and 3, the count with |z| above 2 and 3 (about 5% and 0.3% expected by 
 quantiles of a scale whose posterior reaches zero (sigma_nu's 2.5%), a prior-only element (beta_f[3], the PBO share in
 a model without PBO arms, 97.5%: Stan's ESS of 15,970 from 8,000 draws makes its MCSE optimistic) and mu[4]'s 97.5%.
 
-POSTERIOR_FEEDFIN
+feedfin's greta fits are the tuning runs below (b1 Stan's parameterisation; b2 and b5 the changes kept). One
+difference recurs: region 5's (Ethiopia's) resistance-scaling terms mu[5] and beta[5] are higher in greta. Posterior
+mean (MCSE), every feedfin run with chains kept:
+
+| run | mu[5] | beta[5] |
+|---|---|---|
+| Stan, seed 2026 | 0.678 (0.008) | 0.821 (0.008) |
+| Stan, seed 7, adapt_delta 0.95 | 0.684 (0.005) | 0.837 (0.006) |
+| greta b1 | 0.712 (0.010) | 0.865 (0.013) |
+| greta b2 | 0.720 (0.012) | 0.873 (0.014) |
+| greta b3 | 0.696 (0.012) | 0.864 (0.015) |
+| greta b4 (warmup 4000) | 0.684 (0.009) | 0.833 (0.012) |
+| greta b5 | 0.696 (0.008) | 0.855 (0.010) |
+
+Posterior SDs (Stan): mu[5] 0.46, beta[5] 0.70. The gap between the samplers' averages (about 0.02 for mu[5], 0.03
+for beta[5]) is about 0.05 posterior SD. The greta runs spread (0.684-0.720) more than their MCSEs allow, so those
+MCSEs (and likely Stan's) are optimistic for this direction, and the gap is within that spread: b4, the run with the
+longest warmup, matches Stan. Both samplers pass the score identity (the mean gradient of the log density over the
+draws, which is 0 under the target, `check_score.R`, `stan_score.R`): mu[5] z = 0.04 (b1), 0.98 (b5), 0.34 (Stan);
+beta[5] −0.50, −1.63, 1.09; over all coordinates 0 (b1), 0 (b5) and 0 (Stan) beyond |z| = 4. The log density is exact
+at both samplers' draws (above). I read it as Monte Carlo variation in a slowly mixing direction (mu[5] and beta[5]
+are correlated, r 0.58 within chains), not a difference in target; at 0.05 posterior SD it does not matter for any
+summary.
 
 ## Log marginal likelihoods against Stan
 
-ML
+`stepping_stone.R`, as share_v1's `pod_ss_cond.R`: 20 rungs t_k = (k / 20)^3, k = 0, ..., 19, each a fit of the
+model with the hut mortality arms' likelihood to the power t_k (the weight), 4 chains x (500 warmup + 600 draws),
+seed 3000 + k; log r_k = log mean exp((t_(k+1) − t_k) ll) over the draws, ll the hut log-likelihood (`hut_loglik()`),
+and its SE by the delta method with ll's bulk ESS. greta L 30-60, 2 threads, one step per R process (`run_steps.sh`),
+about 9-16 minutes a step on the loaded box (192-235 minutes a model). `compare_ml.R`:
+
+| model | greta | SE | Stan | SE | greta − Stan | z | greta − spline | Stan − spline |
+|---|---|---|---|---|---|---|---|---|
+| kf_spl_fin | −1445.69 | 0.47 | −1445.90 | 0.57 | 0.21 | 0.28 | 0 | 0 |
+| kf_lin_fin | −1451.46 | 0.38 | −1450.63 | 0.63 | −0.83 | −1.12 | −5.77 | −4.73 |
+| kf_cfix_fin | −1468.11 | 0.38 | −1468.37 | 0.33 | 0.26 | 0.52 | −22.42 | −22.47 |
+| kf_cfree_fin | −1465.83 | 0.41 | −1465.62 | 0.43 | −0.22 | −0.36 | −20.14 | −19.71 |
+
+Log marginal likelihoods in nats; z, greta − Stan over the combined SE. The ranking and the differences from the
+spline agree: the spline model has the highest evidence by about 5-6 nats over the linear and about 20 over both
+Churcher forms. Per step, 5 of the 80 step z-scores are beyond 2 (4 expected), largest kf_cfree_fin's first step
+(t = 0 to 0.000125, the prior: z = 5.0, −0.358 against −0.395), where greta rejected 89 of 2,400 proposals (Stan: 116
+divergent transitions) with an ESS of 222: its SE is likely optimistic, and the step is 0.04 nats. greta's numerical
+rejections over all steps: 0 (spline), 0 (linear), 83 (Churcher fixed), 191 (Churcher refitted), all at small t, where
+the Churcher priors (N(0, 10^2)) dominate (steps 1-5, t up to 0.008); Stan had 113 and 264 divergent transitions in
+all.
 
 ## Sampler tuning
 
