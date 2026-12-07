@@ -1,6 +1,6 @@
 # Integrated leave-one-out PITs for the error-model checks: each count whose PSIS leave-one-out is unreliable (Pareto
 # k > 0.7 in psis_pit_<FIT>.csv, which must exist) scored against its predictive distribution with that count left out,
-# so it is not scored against effects fitted partly from itself (Vehtari et al. 2016, integrated importance sampling).
+# so it is not scored against effects fitted partly from itself (integrated importance sampling, Li et al. 2016).
 # For each of S posterior draws, each trial t (site g) and each outcome, M proposals of the site, trial (and block)
 # effects that outcome depends on:
 #   mortality and 24 h share: z_r0[g], z_rx[g] (background, exposure; site), z_eps0[t], z_epsx[t], z_f[t] (trial)
