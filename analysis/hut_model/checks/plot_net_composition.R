@@ -22,36 +22,27 @@
 suppressMessages({library(tidyverse)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
+source(file.path(HUT, "checks/R/composition.R"))
 K0 <- 0.699; hE <- 2   # p_succeed_no_net; alpha_f[2]: East African huts
 BW <- 0.01
 tb <- hut_tables()
 d <- read_draws()
 i <- seq_along(d$alpha); n_i <- length(i)                            # all draws
 v <- function(x) x[i]
-wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
-  mutate(tk = c(`Pyrethroid-only` = "pyr", PBO = "pbo", `Dual-AI` = "dual")[type])
-pidx <- tb$index
-W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
 set.seed(11)
-NU <- map(split(wts, wts$tk), \(w) product_nu(d, i, w, pidx))
+products <- net_type_products(tb, d, i); W <- products$W; NU <- products$NU
 lam_det <- v(d$lam_det); lam_det_c <- v(d$lam_det_c); lam_fed <- v(d$lam_fed); lam_fed_c <- v(d$lam_fed_c)
 zf <- d$zeta_fc[i, , drop = FALSE]; zd <- d$zeta_dc[i, , drop = FALSE]   # powers on the pyrethroid and chlorfenapyr terms
 p_succ_u <- exp(-exp(d$alpha_f[i, hE])) * exp(-exp(v(d$alpha)))
 cs <- d$c_spl[i, ]; lam1 <- exp(cs[, ncol(cs)])
 ell_B <- v(d$ell_B); eta_chl <- v(d$eta_chl)
 k_age <- 0.5
-# resistance scaling of the An. gambiae complex by outcome and region, psi = exp(lrc) (killing in West and Central:
-# 1); R_o = R^psi_o, R = g(k) / g(1)
-lr <- d$lrc[i, , drop = FALSE]
-rho <- list(East = list(kill = exp(lr[, 3]), feed = exp(lr[, 7]), enter = exp(lr[, 11])),
-            WC = list(kill = rep(1, n_i), feed = exp(lr[, 5]), enter = exp(lr[, 9])))
+rho <- gambiae_scaling(d$lrc[i, , drop = FALSE])   # resistance scaling by region and outcome
 parts <- c("Fed successfully", "Entered and survived but blocked", "Entered but killed", "Repelled from entering")   # bottom up
 np <- length(parts)
 fed_part <- parts[1]
 part_cols <- setNames(c("#E41A1C", "#E0A85E", "#6A93BA", "#86AE6E"), parts)
-line_col <- "#404040"   # PBO West and Central boundaries: dark grey, washed out like the fills in the bound rows
 wash <- function(cl, a = 0.35) { x <- col2rgb(cl) / 255; rgb(t(1 - (1 - a) * (1 - x))) }   # vectorised over colours
-lab_size <- 2.4                                         # mm; about 0.024 of the panel width per character, 0.06 of its height
 
 for (AGE in c(FALSE, TRUE)) {
   if (!AGE) {   # x = bioassay mortality k, new nets
@@ -120,32 +111,8 @@ for (AGE in c(FALSE, TRUE)) {
   main <- cum %>% filter(net != "PBO, West and Central") %>% mutate(net = droplevels(net))
   west <- cum %>% filter(net == "PBO, West and Central", part != parts[np]) %>%
     mutate(net = factor("PBO", levels(main$net)))
-  # direct labels, Mean row, pyrethroid-only panel: each label centred on the window (its estimated text width) where
-  # the area's free height, min(ymax) - max(ymin) over the window, is largest, so a horizontal label there lies inside
-  # the area. An area too thin for its label anywhere (free height under 0.06) is labelled just below it, in the area
-  # below (the bottom area: above it), with a short leader line into it where it is thickest; the area below then
-  # places its own label clear of that one.
-  pl <- main %>% filter(row == "Mean", net == "Pyrethroid-only") %>% arrange(k)
-  sp <- diff(range(pl$k)); hw_of <- function(lab) min(0.48, 0.012 * nchar(lab) + 0.02) * sp
-  place <- function(x, hw, avoid = NULL) {    # best window centre for area x (rows over x), clear of label `avoid`
-    cand <- x$k[x$k >= min(x$k) + hw & x$k <= max(x$k) - hw]
-    free <- sapply(cand, \(c0) { s <- abs(x$k - c0) <= hw; c(min(x$ymax[s]) - max(x$ymin[s]), (min(x$ymax[s]) + max(x$ymin[s])) / 2) })
-    sc <- free[1, ]
-    if (!is.null(avoid)) sc[abs(cand - avoid$k) < hw + avoid$hw & abs(free[2, ] - avoid$y) < 0.09] <- -Inf
-    j <- which.max(sc); tibble(k = cand[j], y = free[2, j], free = free[1, j], hw = hw)
-  }
-  labs <- map_dfr(parts, \(pt) place(filter(pl, part == pt), hw_of(pt)) %>% mutate(part = pt, leader = FALSE, y0 = NA_real_, y1 = NA_real_, xa = NA_real_))
-  for (pt in labs$part[labs$free < 0.06]) {
-    x <- filter(pl, part == pt); hw <- hw_of(pt); r <- range(x$k)
-    ok <- x$k >= r[1] + 0.03 * sp & x$k <= r[2] - 0.03 * sp
-    xa <- x$k[ok][which.max((x$ymax - x$ymin)[ok])]                  # leader at the area's thickest point
-    c0 <- min(max(xa, r[1] + hw), r[2] - hw); s <- abs(x$k - c0) <= hw # label window, as near the leader as fits
-    bel <- match(pt, parts) > 1                                      # below it, unless it is the bottom area: then above
-    ya <- approx(x$k, (x$ymin + x$ymax) / 2, xa)$y; yl <- if (bel) min(x$ymin[s]) - 0.035 else max(x$ymax[s]) + 0.035
-    labs[labs$part == pt, c("k", "y", "y0", "y1", "xa", "leader")] <- list(c0, yl, ya, yl + if (bel) 0.025 else -0.025, xa, TRUE)
-    up <- parts[match(pt, parts) + if (bel) -1 else 1]
-    labs[labs$part == up, c("k", "y", "free", "hw")] <- place(filter(pl, part == up), hw_of(up), filter(labs, part == pt))
-  }
+  # direct labels, Mean row, pyrethroid-only panel (composition.R)
+  labs <- direct_labels(main %>% filter(row == "Mean", net == "Pyrethroid-only") %>% arrange(k), parts)
   labs <- labs %>% mutate(net = factor("Pyrethroid-only", levels(main$net)), row = factor("Mean", levels(main$row)),
                           part = factor(part, parts))
   print(labs)

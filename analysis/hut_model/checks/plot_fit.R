@@ -78,11 +78,6 @@ k_age <- median(age_arms$k, na.rm = TRUE)
 age_points <- age_arms %>% group_by(trial, product, net, x = age_years) %>%
   summarise(dd = sum(d72), m = sum(d72) / sum(n), n = sum(n), has_bio = !all(is.na(k)), .groups = "drop")
 
-wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
-  mutate(tk = c(`Pyrethroid-only` = "pyr", PBO = "pbo", `Dual-AI` = "dual")[type])
-pidx <- tb$index
-stopifnot(all(wts$product[wts$in_huts] %in% pidx$product))
-W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
 # weighted proportion killed, background B: sum_p w_p (1 - exp(-B - exp(nu_p) H))
 wkill <- function(draw, B, H, tk) {
   nu <- NU[[tk]]; w <- W[[tk]]; out <- 0
@@ -213,7 +208,7 @@ p <- tibble(draw = seq_along(i), Background = exp(d$alpha)[i],
 L72 <- d$L72[i, ]; lf <- d$lf[i, ]   # arms' fitted 72 h hazard and logit share, all effects (popdev figure)
 # product effects per draw for each net type's survey products (columns in the order of W)
 set.seed(11)
-NU <- map(split(wts, wts$tk), \(w) product_nu(d, i, w, pidx))
+products <- net_type_products(tb, d, i); W <- products$W; NU <- products$NU
 rm(d); invisible(gc())
 h_k <- hazards(p, k_grid, 0); h_age <- hazards(p, k_age, t_grid); h_t <- hazards(p, k_behaviour, t_grid)
 

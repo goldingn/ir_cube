@@ -44,7 +44,8 @@ model_sim <- function(fit = FIT) {
     Rof <- function(lpsi) exp(exp(lpsi) * sa)
     pyrpart <- function(R) { pyr <- g1 * R * dpy; pbo <- phia * g1 * (1 - R) * dpb
       EN * case_when(ty == 1 ~ pyr, ty == 2 ~ ellB * pyr + pbo, ty == 3 ~ pyr, TRUE ~ 0) }
-    l <- dr("lrc", s); ce <- 2 * ea + sd$fun_t[tr]; Rk <- Rof(l[1 + ce]); Rf <- Rof(l[5 + ce]); Rd <- Rof(l[9 + ce])
+    l <- dr("lrc", s); fun <- sd$fun_t[tr]
+    Rk <- Rof(l[lrc_column(1, ea, fun)]); Rf <- Rof(l[lrc_column(2, ea, fun)]); Rd <- Rof(l[lrc_column(3, ea, fun)])
     Hc <- EN * eta * dch * (ty == 3)
     Pk <- pyrpart(Rk); Pf <- pyrpart(Rf); Pd <- pyrpart(Rd)
     L72 <- exp(dr("alpha", s) + re$re0) + Pk + Hc
