@@ -52,15 +52,21 @@ malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
     logistic_half_life = net_retention_half_life_days,
     logistic_k = net_retention_k
   )
-  # malariasimulation 3.0.1's set_bednets() requires rnm < rn, i.e. repelling that falls as the net ages. A net can
-  # repel less when new than when old (a dual-AI net's chlorfenapyr kills mosquitoes the untreated net would repel),
-  # and prob_repelled_bednets(), (rn - rnm) decay + rnm, is valid either way; so pass a smaller rnm to the check and
-  # set the intended one after it (dn0 + rn <= 1 keeps dn + rn <= 1 at every age)
-  rnm_set <- nets$rnm
+  p <- set_bednets_any_rnm(nets)
+  malariasimulation::set_equilibrium(p, init_EIR = exp(log_eir))
+}
+
+# set_bednets() for nets whose repelling may rise with age. malariasimulation 3.0.1's set_bednets() requires rnm < rn,
+# i.e. repelling that falls as the net ages. A net can repel less when new than when old (a dual-AI net's
+# chlorfenapyr kills mosquitoes the untreated net would repel), and prob_repelled_bednets(), (rn - rnm) decay + rnm,
+# is valid either way; so pass a smaller rnm to the check and set the intended one after it (dn0 + rn <= 1 keeps
+# dn + rn <= 1 at every age). nets: set_bednets()'s arguments
+set_bednets_any_rnm <- function(nets) {
+  rnm <- nets$rnm
   if (any(nets$rnm >= nets$rn)) nets$rnm <- nets$rn / 2
   p <- do.call(malariasimulation::set_bednets, nets)
-  p$bednet_rnm <- rnm_set
-  malariasimulation::set_equilibrium(p, init_EIR = exp(log_eir))
+  p$bednet_rnm <- rnm
+  p
 }
 
 # prevalence 2-10 and 0-5 (microscopy) before the switch, from the burn-in's output
