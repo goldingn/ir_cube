@@ -56,17 +56,23 @@ model_sim <- function(fit = FIT) {
   af <- sd$a_f; ad <- sd$a_d
   # random effects of every arm / observation, on the scale they enter: lx exposure (site + trial), lnu product, re0
   # mortality background, ref 24 h share, re0f feeding baseline, recd entering (block + site + trial)
-  re_from <- function(s, zrx, zex, zr0, ze0, zf, zr0f, ze0f, zc0, zcs, zct) {
-    list(lx = dr("sigma_x", s) * zrx[si] + dr("sigma_epsx", s) * zex[tr],
+  re_from <- function(s, z) {
+    list(lx = dr("sigma_x", s) * z$z_rx[si] + dr("sigma_epsx", s) * z$z_epsx[tr],
          lnu = dr("sigma_nu", s) * c(0, dr("z_nu", s))[sd$prod_a + 1],
-         re0 = dr("sigma_0", s) * zr0[si] + dr("sigma_eps0", s) * ze0[tr], ref = dr("sigma_f", s) * zf[tr],
-         re0f = dr("sigma_0f", s) * zr0f[sd$site_t[tr[af]]] + dr("sigma_eps0f", s) * ze0f[tr[af]],
-         recd = dr("sigma_c0", s) * zc0[sd$blk_d] + dr("sigma_cs", s) * zcs[sd$site_t[tr[ad]]] + dr("sigma_ct", s) * zct[tr[ad]])
+         re0 = dr("sigma_0", s) * z$z_r0[si] + dr("sigma_eps0", s) * z$z_eps0[tr], ref = dr("sigma_f", s) * z$z_f[tr],
+         re0f = dr("sigma_0f", s) * z$z_r0f[sd$site_t[tr[af]]] + dr("sigma_eps0f", s) * z$z_eps0f[tr[af]],
+         recd = dr("sigma_c0", s) * z$z_c0[sd$blk_d] + dr("sigma_cs", s) * z$z_cs[sd$site_t[tr[ad]]] + dr("sigma_ct", s) * z$z_ct[tr[ad]])
   }
-  re_fit <- function(s) re_from(s, dr("z_rx", s), dr("z_epsx", s), dr("z_r0", s), dr("z_eps0", s), dr("z_f", s),
-                                dr("z_r0f", s), dr("z_eps0f", s), dr("z_c0", s), dr("z_cs", s), dr("z_ct", s))
-  re_new <- function(s) { S <- sd$S; T <- sd$T
-    re_from(s, rnorm(S), rnorm(T), rnorm(S), rnorm(T), rnorm(T), rnorm(S), rnorm(T), rnorm(sd$NBK), rnorm(S), rnorm(T)) }
+  # the draw's fitted standardised effects, or new ones (by site, trial or block; drawn in this order)
+  re_fit <- function(s) {
+    re_from(s, sapply(c("z_rx", "z_epsx", "z_r0", "z_eps0", "z_f", "z_r0f", "z_eps0f", "z_c0", "z_cs", "z_ct"), dr, s = s,
+                      simplify = FALSE))
+  }
+  re_new <- function(s) {
+    S <- sd$S; T <- sd$T
+    re_from(s, list(z_rx = rnorm(S), z_epsx = rnorm(T), z_r0 = rnorm(S), z_eps0 = rnorm(T), z_f = rnorm(T),
+                    z_r0f = rnorm(S), z_eps0f = rnorm(T), z_c0 = rnorm(sd$NBK), z_cs = rnorm(S), z_ct = rnorm(T)))
+  }
   dist <- function(s, re) {
     ka <- rep(1, A); ka[ty > 0] <- dr("k", s)[sd$lat_a[ty > 0]]
     cs <- dr("c_spl", s); lg <- as.vector(spline_basis(ka, length(cs)) %*% cs); cN <- cs[length(cs)]; g1 <- exp(cN); sa <- lg - cN
