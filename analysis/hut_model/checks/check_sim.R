@@ -8,7 +8,8 @@
 #      each count's mean and variance against its distribution's (deaths by 72 h, or by 24 h where only that is
 #      reported, and deaths by 24 h of arms reporting both: beta-binomial margins of the Dirichlet-multinomial; fed:
 #      beta-binomial; entered: negative binomial), as z-scores of the Monte Carlo error (variance: from the sample's
-#      fourth moment).
+#      fourth moment, for counts whose variance is at least 0.01; a count all but certain to take one value has no
+#      sample spread to compare).
 #   FIT=<fit> Rscript analysis/hut_model/checks/check_sim.R [NS=200] [NM=4] [RS=4000]   (FIT: default the final model)
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
@@ -44,7 +45,7 @@ zs <- map_dfr(draws[round(seq(1, NS, length.out = NM))], function(s) {
     Y <- matrix(Y, ncol = RS); m <- rowMeans(Y); vv <- apply(Y, 1, var); m4 <- rowMeans((Y - m)^4)
     ok <- v[[nm]] > 0
     tibble(draw = s, count = nm, units = nrow(Y), z_mean = (m - mu[[nm]])[ok] / sqrt(v[[nm]][ok] / RS),
-           z_var = (vv - v[[nm]])[ok] / sqrt(pmax(m4 - vv^2, 1e-12)[ok] / RS))
+           z_var = if_else(v[[nm]] >= 0.01, (vv - v[[nm]]) / sqrt(pmax(m4 - vv^2, 1e-12) / RS), NA_real_)[ok])
   })
 })
 
@@ -55,4 +56,5 @@ cat(sprintf("   arms with no likelihood, 72 h hazard: max relative error %.1e\n"
 cat(sprintf("   mort_ll() by net type against the fit's log likelihoods, %d draws: max absolute error %.1e\n", sim$ndraw, mll))
 cat(sprintf("2. %d draws x %d datasets with the fitted effects: z-scores of the simulated means and variances\n", NM, RS))
 print(zs %>% group_by(count) %>% summarise(units = n() / NM, max_abs_z_mean = max(abs(z_mean)), sd_z_mean = sd(z_mean),
-                                          max_abs_z_var = max(abs(z_var)), sd_z_var = sd(z_var)) %>% mutate(across(where(is.double), \(x) round(x, 2))) %>% as.data.frame())
+                                          var_units = sum(!is.na(z_var)) / NM,
+                                          max_abs_z_var = max(abs(z_var), na.rm = TRUE), sd_z_var = sd(z_var, na.rm = TRUE)) %>% mutate(across(where(is.double), \(x) round(x, 2))) %>% as.data.frame())
