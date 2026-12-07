@@ -4,12 +4,12 @@ Draft text for `doc/supp.qmd`, for the section on the simulations behind the eff
 
 ## Transmission model and settings
 
-We simulated malaria transmission with malariasimulation 3.0.1, the individual-based model of Imperial College London that underlies MINT (Churcher et al. 2024), as released (100,000 people; three vector species, *An. gambiae* s.s., *An. arabiensis* and *An. funestus*, in proportions 50%, 25% and 25%; 41.6% of clinical cases treated). Mosquitoes were modelled as compartments, not individuals. Clinical cases were treated with artemether-lumefantrine (24.2% of cases) or sulfadoxine-pyrimethamine with amodiaquine (17.4%), as in MINT.
+We simulated malaria transmission with malariasimulation 3.0.1, the individual-based model of Imperial College London that underlies MINT (Churcher et al. 2024), as released (100,000 people; three vector species, *An. gambiae* s.s., *An. arabiensis* and *An. funestus*, in proportions 50%, 25% and 25%, as in MINT). Mosquitoes were modelled as compartments, not individuals. Treatment follows MINT's settings (Churcher et al. 2024, appendix 6), with values from MINT's simulation code (mrc-ide/africa_LSM_impact): 41.6% of clinical cases were treated, with artemether-lumefantrine (24.2% of cases) or sulfadoxine-pyrimethamine with amodiaquine (17.4%).
 
-The eight settings other than prevalence follow MINT: human biting high or low, indoor biting high or low, seasonal or perennial transmission (Churcher et al. 2024, appendix 6).
+The eight settings other than prevalence follow MINT's settings (Churcher et al. 2024, appendix 6): human biting high or low, indoor biting high or low, seasonal or perennial transmission.
 - **Human biting.** 94% (high) or 61% (low) of bites are taken on humans: the mean of the species' anthropophagy Q₀, weighted by their proportions.
 - **Indoor biting.** 97% (high) or 78% (low) of bites are taken while people are indoors: the weighted mean of the species' `φ_indoors`.
-- **Seasonality.** MINT's seasonal or perennial Fourier coefficients of mosquito abundance.
+- **Seasonality.** MINT's seasonal or perennial Fourier coefficients of mosquito abundance, from MINT's simulation code (CosmoNaught/MINT).
 
 MINT's values for each species are not public. So in each setting the three species' default values were moved to the setting's weighted mean by one shift on the logit scale, common to the species, which keeps each value between 0 and 1 and keeps their order:
 
@@ -29,7 +29,7 @@ $$
 c = 0.7
 $$
 
-In malariasimulation every person holding a net sleeps under it, so c is net use on the night after the campaign. The simulations assume a single mass campaign that achieves 70% net use. This is the mean access to a net at the time of the campaign in 13 PMI ITN durability-monitoring cohorts (campaigns 2015–2020; US President's Malaria Initiative), back-cast from the first survey and multiplied by the share of people with access who used a net, which matches national estimates of that share (Koenker and Kilian 2014; Tan et al. 2026).
+In malariasimulation every person holding a net sleeps under it, so c is net use on the night after the campaign. The simulations assume a single mass campaign that achieves 70% net use. This is the mean access to a net at the time of the campaign in 13 PMI ITN durability-monitoring cohorts (campaigns 2015–2020; US President's Malaria Initiative), back-cast from the first survey and multiplied by the share of people with access who used a net, which matches national estimates of that share (Koenker and Kilian 2014; Tan et al. 2026). Churcher et al. (2024) assumed 80% use.
 
 ## Net retention
 
@@ -51,14 +51,14 @@ $$
 h = 2.5, \qquad \kappa = 20
 $$
 
-These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution (US President's Malaria Initiative; Kilian et al. 2021). We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys.
+These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution (US President's Malaria Initiative; Kilian et al. 2021). We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys. Churcher et al. (2024) instead assumed that about half as many people use nets 3 years after the campaign as just after it (appendix 6).
 - **Loss.** A net was counted as lost when it was no longer in the household for any reason: given away, discarded or used otherwise, used by family elsewhere, or lost. Nets in households that moved away or refused were censored.
 - **Fit.** Each loss time is interval-censored between the last round at which the net was present and the round at which it was found gone. S(t) was fitted to them by maximum likelihood, pooling the sites.
 - **Values.** h is the median of the pooled fit, rounded to 2.5 years. The pooled fit is steeper than κ = 20; with h = 2.5 years, κ = 20 reproduces the cohorts' shares of nets held at 1, 2 and 3 years within 0.01.
 
 ## Net efficacy
 
-malariasimulation describes a net by the probabilities that a mosquito attempting to feed on a person under it is killed (dₙ) or repelled (rₙ), each declining with the net's age a (days) at one rate set by γₙ, the mean lifetime of the net's insecticidal effect:
+malariasimulation describes a net by the probabilities that a mosquito attempting to feed on a person under it is killed (dₙ) or repelled (rₙ), each declining with the net's age a (days) at one rate set by γₙ, the mean lifetime of the net's insecticidal effect (Griffin et al. 2010; Churcher et al. 2024):
 
 $$
 d_{n}(a) = d_{n0}\, e^{-a / \gamma_{n}}
@@ -99,7 +99,7 @@ The resistance scalings differ between the regions, so pyrethroid-only and dual-
 
 ### Insecticidal decay
 
-In the hazard model each insecticide on a net loses its hazard at its own rate. The pyrethroid part of a net barely decays; chlorfenapyr and the PBO part decay faster. One exponential cannot follow a net whose insecticides decay at different rates, so for each net type, bioassay mortality and posterior draw we fitted γₙ and rₙₘ together, to both killing and repelling. rₙₘ is then each net type's own end point.
+In the hazard model each insecticide on a net loses its hazard at its own rate. The pyrethroid part of a net barely decays; chlorfenapyr and the PBO part decay faster. One exponential cannot follow a net whose insecticides decay at different rates, so for each net type, bioassay mortality and posterior draw we fitted γₙ and rₙₘ together, to both killing and repelling. rₙₘ is then each net type's own end point. This fit departs from Churcher et al. (2024). They scaled the decay by the killing of nets washed 20 times (appendix 1, eqs S26–S27), from a half-life of 2.64 years against susceptible mosquitoes, following Churcher et al. (2016) and Griffin et al. (2010), and set rₙₘ = 0.24, following Griffin et al. (2010).
 
 The hazards at net age t (years), each decayed at its own half-life, give the hazard model's killing d̃ₙ(t) and repelling r̃ₙ(t), with d̃ₙ(0) = dₙ₀ and r̃ₙ(0) = rₙ₀. dₙ₀ and rₙ₀ were kept at these new-net values. γₙ and rₙₘ were fitted by least squares over the first 3 years:
 
@@ -199,7 +199,9 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 ## References
 
 - Bhatt S, Weiss DJ, Mappin B, et al. Coverage and system efficiencies of insecticide-treated nets in Africa from 2000 to 2017. eLife 2015; 4: e09672.
+- Churcher TS, Lissenden N, Griffin JT, Worrall E, Ranson H. The impact of pyrethroid resistance on the efficacy and effectiveness of bednets for malaria control in Africa. eLife 2016; 5: e16090.
 - Churcher TS, Stopard IJ, Hamlet A, et al. The epidemiological benefit of pyrethroid–pyrrole insecticide treated nets against malaria: an individual-based malaria transmission dynamics modelling study. Lancet Glob Health 2024; 12: e1973–e1983.
+- Griffin JT, Hollingsworth TD, Okell LC, et al. Reducing *Plasmodium falciparum* malaria transmission in Africa: a model-based evaluation of intervention strategies. PLoS Med 2010; 7: e1000324.
 - Kilian A, Obi E, Mansiangi P, et al. Variation of physical durability between LLIN products and net use environments: summary of findings from four African countries. Malar J 2021; 20: 26.
 - Koenker H, Kilian A. Recalculating the net use gap: a multi-country comparison of ITN use versus ITN access. PLoS One 2014; 9: e97496.
 - Owen AB. Randomly permuted (t,m,s)-nets and (t,s)-sequences. In: Niederreiter H, Shiue PJ-S, eds. Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing. Lecture Notes in Statistics 106. New York: Springer, 1995: 299–317.
