@@ -3,7 +3,8 @@
 #               tensor-product smooth of log EIR, the bioassay mortality k (which sets the history's nets), the new
 #               net's feeding success s = s_n0, the share of blocked attempts killed q = dn0 / (dn0 + rn0), log gamman
 #               and rnm: te(log_eir, k, s_n0, q_kill, log_g, rnm), cubic regression splines, basis effect_basis,
-#               fitted for speed by fast REML with discretised covariates (bam(), method fREML, discrete)
+#               fitted for speed by fast REML with discretised covariates (bam(), method fREML, discrete), or by
+#               gam()'s REML where bam() does not converge
 #   prevalence  logit PfPR2-10 before the switch (prevalence_measure: the annual mean in the year before it, with the
 #               history's nets), a tensor-product smooth of log EIR and k: te(log_eir, k), cubic regression splines,
 #               basis 10, 4, REML
@@ -57,9 +58,15 @@ if (any(burn_ins[[prevalence_measure]] == 0)) {
 
 # the bases of the effect's margins: log EIR, k, s_n0, q_kill, log gamman, rnm (1,728 coefficients)
 effect_basis <- c(4, 3, 4, 3, 4, 3)
+# bam()'s fREML iteration can fail to converge, with one smoothing parameter running off to infinity, and leave a
+# poor fit: then the fit is redone by gam()'s REML, slower but reliable (reported)
 fit_effect <- function(data) {
-  bam(y ~ te(log_eir, k, s_n0, q_kill, log_g, rnm, bs = "cr", k = effect_basis), data = data, method = "fREML",
-      discrete = TRUE)
+  form <- y ~ te(log_eir, k, s_n0, q_kill, log_g, rnm, bs = "cr", k = effect_basis)
+  tryCatch(bam(form, data = data, method = "fREML", discrete = TRUE),
+           warning = function(w) {
+             message("bam() warned (", conditionMessage(w), "): refitted by gam()")
+             gam(form, data = data, method = "REML")
+           })
 }
 # the effect's fit without what prediction does not use, its penalty and covariance matrices (each 1,728 x 1,728),
 # which would make the emulator about 2 GB

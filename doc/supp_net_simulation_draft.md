@@ -159,7 +159,7 @@ where q is the share of blocked attempts that are killed and H the half-life of 
 
 For each setting, the simulations were emulated by two smooths in mgcv (Wood 2017).
 
-The effect of the switch's campaign was emulated as a tensor-product spline of six inputs, with cubic regression spline bases of dimension 4, 3, 4, 3, 4 and 3, in the order below. It was fitted by fast restricted maximum likelihood with discretised covariates (mgcv's `bam`; Wood et al. 2017):
+The effect of the switch's campaign was emulated as a tensor-product spline of six inputs, with cubic regression spline bases of dimension 4, 3, 4, 3, 4 and 3, in the order below. It was fitted by fast restricted maximum likelihood with discretised covariates (mgcv's `bam`; Wood et al. 2017), or by restricted maximum likelihood without discretising (`gam`) where that did not converge:
 
 $$
 y = \log \frac{C_{1}}{C_{0}} = f\left(\log \mathrm{EIR},\ k,\ s_{n0},\ q,\ \log \gamma_{n},\ r_{nm}\right)

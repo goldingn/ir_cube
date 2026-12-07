@@ -99,7 +99,7 @@ classes <- function(scE, scW, estar = estar0, band_prev = prevalence_levels, q =
 # gamman, the mean lifetime of the insecticidal effect in years, in days; and their rnm 0.24
 churcher_rnm <- 0.24
 churcher_net <- function(file, k) {
-  tab <- read_csv(file.path(HUT, "data/churcher2024", file), show_col_types = FALSE)
+  tab <- read_csv(file.path(HUT, "data/churcher2024", file), show_col_types = FALSE, name_repair = "unique_quiet")
   row <- match(round(100 * (1 - k)), round(100 * tab$resistance))
   stopifnot(!anyNA(row))
   tibble(s = 1 - tab$dn0[row] - tab$rn0[row], q = tab$dn0[row] / (tab$dn0[row] + tab$rn0[row]),
