@@ -1,8 +1,10 @@
-# Settings and helpers of the transmission simulations behind Fig. 5: malariasimulation 3.0.1 runs of one mass net
-# distribution in MINT's eight settings other than prevalence (Churcher et al. 2024), over a design of transmission
-# intensities and nets, and the emulator and effectiveness curves fitted to them. Every setting is listed here with its
-# source. Base R (the simulation code runs on pods with a minimal library); the emulator, curves and figure scripts use
-# the tidyverse.
+# Settings and helpers of the transmission simulations behind Fig. 5: malariasimulation 3.0.1 runs of a switch of net
+# type at a mass campaign, after a history of pyrethroid-only net campaigns, in MINT's eight settings other than
+# prevalence (Churcher et al. 2024), over a design of transmission intensities, bioassay mortalities and nets, and the
+# emulator and effectiveness curves fitted to them. We follow Churcher et al. (2024); where their description is
+# unclear, MINT's current simulation code (CosmoNaught/MINT src/simulation_controller/set_bednets.R, commit d1bef8d).
+# Every setting is listed here with its source. Base R (the simulation code runs on pods with a minimal library); the
+# emulator, curves and figure scripts use the tidyverse.
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 sim_dir <- out_dir("sim")     # design, simulation runs and burn-ins, emulator
 fig5_dir <- out_dir("fig5")   # net draws, effectiveness curves, ratio panel, tornado
@@ -10,10 +12,12 @@ fig5_dir <- out_dir("fig5")   # net draws, effectiveness curves, ratio panel, to
 year <- 365
 
 # --- timing ------------------------------------------------------------------
-# 6-year burn-in from equilibrium at the burn-in's EIR, then one mass net distribution at day t_dist (the first day
-# after the burn-in), and 3 years of follow-up (MINT: cases over the 3 years after distribution; burn-in of 6 years as
-# mrc-ide/africa_LSM_impact cluster_calibrate.R years_run_past)
-burn_in_years <- 6
+# From malariasimulation's equilibrium without nets at the burn-in's EIR (day 1 = 1 January of year 0): pyrethroid-only
+# net campaigns on 1 January of years 0, 3 and 6 (history_campaign_days), then the switch, a campaign on 1 January of
+# year 9 (t_dist), and cases over the 3 years after it, to day t_end (MINT: campaigns on day 1 of years 0, 3, 6 and 9 of
+# a 12-year run; cases over the 3 years after the switch). The burn-in runs to day t_dist - 1
+history_campaign_days <- 1 + year * c(0, 3, 6)
+burn_in_years <- 9
 post_years <- 3
 t_dist <- burn_in_years * year + 1
 t_end <- (burn_in_years + post_years) * year
@@ -85,40 +89,75 @@ stratum_species <- function(stratum) {
 treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 
 # --- nets --------------------------------------------------------------------
-# One mass distribution at t_dist to 70% use (the share using nets the night after the campaign): the mean, over the 13
-# PMI durability-monitoring cohorts, of access at the campaign (back-cast from the first survey with the retention below)
-# times the share of people with access who used a net. No nets or IRS before. Each net is described by the probabilities that a new net kills (dn0) or repels
-# (rn0) a mosquito attempting to feed, from the hut-trial model of killing, feeding and entry (net_draws.R), and the
-# mean lifetime gamman (days) of its insecticidal effect: malariasimulation decays killing as dn0 exp(-t / gamman) and
-# repelling as (rn0 - rnm) exp(-t / gamman) + rnm.
-#   rnm        the repelling of a net with no insecticide left: the hut model's untreated net,
-#              1 - p_succeed_untreated_net / 0.699. Uncertain, so an input of the design (below), each net its own
-#              value
+# Mass campaigns only, no routine distribution (Churcher et al. 2024, appendix 6: "All ITNs are assumed to be
+# distributed through mass campaigns"). Each campaign gives nets to a random share of people (malariasimulation's
+# default correlation 0, as MINT); a person who already holds a net swaps it for the new one. The share is MINT's top-up
+# rule, (target - current) / (1 - current), with current the expected use just before the campaign under the retention
+# below (campaign_coverages()), so that use the night after the campaign is the target:
+#   history_use  40%, after each history campaign
+#   net_use      70%, after the switch: the mean, over the 13 PMI durability-monitoring cohorts, of access at the
+#                campaign (back-cast from the first survey with the retention below) times the share of people with
+#                access who used a net
+# Each net is described by the probabilities that a new net kills (dn0) or repels (rn0) a mosquito attempting to feed,
+# the mean lifetime gamman (days) of its insecticidal effect and the repelling rnm of a net with no insecticide left:
+# malariasimulation decays killing as dn0 exp(-t / gamman) and repelling as (rn0 - rnm) exp(-t / gamman) + rnm. The
+# history's nets are the hut model's posterior-mean pyrethroid-only net at the burn-in's bioassay mortality k
+# (design.R); the switch's net is the branch's design net (below).
 #   retention  the share of nets still held, malariasimulation's logistic retention (Bhatt et al. 2015's compact
-#              sigmoid) with half-life 2.5 years and k 20: the all-cause median of the PMI durability-monitoring
-#              campaign cohorts (retention.R), whose pooled fit is steeper still; k 20 fits the cohorts' shares held at
-#              1-3 years within 0.01
+#              sigmoid) with half-life 2.5 years and k 20, for every net: the all-cause median of the PMI
+#              durability-monitoring campaign cohorts (retention.R), whose pooled fit is steeper still; k 20 fits the
+#              cohorts' shares held at 1-3 years within 0.01
+history_use <- 0.4
 net_use <- 0.7
 net_retention_half_life_days <- 2.5 * year
 net_retention_k <- 20
 
+# the share of nets still held t days after distribution: malariasimulation's logistic_net_retention_time()
+net_retained <- function(t) {
+  l <- net_retention_half_life_days / sqrt(log(2) / (net_retention_k + log(2)))
+  u <- pmin(t / l, 1)
+  ifelse(u >= 1, 0, exp(net_retention_k * (1 - 1 / (1 - u^2))))
+}
+
+# the share of people given nets at campaigns on days times, each to bring use to its target (MINT's top-up rule). A
+# person uses the net of the last campaign that gave them one, if still held; so use just before campaign i is
+# sum_j<i c_j prod_j<l<i (1 - c_l) S(t_i - t_j)
+campaign_coverages <- function(times, targets) {
+  cov <- numeric(length(times))
+  for (i in seq_along(times)) {
+    before <- 0
+    for (j in seq_len(i - 1)) {
+      later <- if (j + 1 <= i - 1) prod(1 - cov[(j + 1):(i - 1)]) else 1
+      before <- before + cov[j] * later * net_retained(times[i] - times[j])
+    }
+    cov[i] <- (targets[i] - before) / (1 - before)
+  }
+  cov
+}
+campaign_days <- c(history_campaign_days, t_dist)
+campaign_cov <- campaign_coverages(campaign_days, c(rep(history_use, length(history_campaign_days)), net_use))
+
 # --- design ------------------------------------------------------------------
-# Per stratum, n_burn_ins burn-ins with log EIR from a scrambled 1-D Sobol sequence over the stratum's log_eir_range,
-# so that the annual mean PfPR2-10 before distribution spans about 3-70% (seasonal: EIR 0.4-250 infectious bites per
-# person per year; perennial: 0.3-130; prevalence depends on EIR and seasonality, not on the biting settings, before
-# any nets). Each burn-in branches into no nets (branch 0) and n_nets nets placed by a scrambled 4-D Sobol sequence
-# (the first n_nets of n_sobol points, so that the design can be extended with the next points of the same sequences)
-# over
+# Per stratum, n_burn_ins burn-ins placed by a scrambled 2-D Sobol sequence (the first two dimensions of
+# sobol_4d_owen()) over
+#   log EIR  the stratum's log_eir_range (seasonal: EIR 0.4-1000 infectious bites per person per year; perennial:
+#            0.3-600), so that the annual mean PfPR2-10 before the switch spans the curves' prevalence levels: at the
+#            lowest EIR with k = 0 it was 2.5-2.6% (low human and indoor biting), and at the highest with k = 1 it was
+#            73-76% (high human and indoor biting, where the history's nets lower prevalence most)
+#   k        the bioassay mortality of the setting's mosquitoes, uniform on [0, 1], which sets the history's nets
+# Each burn-in branches into no campaign at the switch (branch 0) and n_nets nets placed by a scrambled 4-D Sobol
+# sequence (the first n_nets of n_sobol points, so that the design can be extended with the next points of the same
+# sequences) over
 #   s    the probability that a mosquito attempting to feed under a new net feeds successfully, s_n0, uniform on
 #        [0, s_max]
 #   q    the share of the blocked attempts that are killed, dn0 / (dn0 + rn0), uniform on [0, q_max]
 #   H    the half-life of the insecticidal decay, log-uniform on half_life_range (years), gamman = 365 H / log 2 days
 #   rnm  the repelling of a net with no insecticide left, uniform on rnm_range
 # so dn0 = q (1 - s), rn0 = (1 - q)(1 - s). The ranges of s and q cover the hut model's draws for every net type,
-# region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); that of rnm covers its posterior (median 0.64,
-# 99.9% interval 0.27-0.91, range of 8000 draws 0.21-0.97); the curves clamp draws to them
-n_burn_ins <- 40
-log_eir_ranges <- list(seasonal = log(c(0.4, 250)), perennial = log(c(0.3, 130)))
+# region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); rnm_range bounds net_draws.R's fit of rnm; the
+# curves clamp draws to them
+n_burn_ins <- 80
+log_eir_ranges <- list(seasonal = log(c(0.4, 1000)), perennial = log(c(0.3, 600)))
 n_nets <- 48
 n_sobol <- 64
 s_max <- 0.5
@@ -178,8 +217,9 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
 
 # --- outputs -----------------------------------------------------------------
 # cases: mean clinical cases per person per year, all ages, over days t_dist to t_end. Prevalence (detected by
-# microscopy) in ages 2-10 (the PfPR2-10 maps) and 0-5 (MINT's measure), at distribution: on day t_dist - 1, and
-# averaged over the 30 and 365 days before distribution. The emulator and curves use the annual mean PfPR2-10
+# microscopy) in ages 2-10 (the PfPR2-10 maps) and 0-5 (MINT's measure), before the switch: on day t_dist - 1, and
+# averaged over the 30 and 365 days before it. The emulator and curves use the annual mean PfPR2-10. Net use (the share
+# of people using a net) the day after each campaign, just before the switch, and averaged over t_dist to t_end
 prevalence_windows <- list(point = t_dist - 1,
                            mean30 = (t_dist - 30):(t_dist - 1),
                            mean365 = (t_dist - 365):(t_dist - 1))

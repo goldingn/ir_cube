@@ -1,5 +1,7 @@
 # Supplementary methods: transmission simulations behind Fig. 5 (draft text)
 
+We follow Churcher et al. (2024). Where their description is unclear, we follow MINT's current simulation code (CosmoNaught/MINT, `src/simulation_controller/set_bednets.R`, commit d1bef8d).
+
 Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `emulator.R`, `curves.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_emulator.log`, `emulator_validation.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
 
 ## Transmission model and settings
@@ -19,21 +21,39 @@ $$
 
 Here `x_v` is the malariasimulation default of species v for Q₀ or `φ_indoors`, `x′_v` its value in the setting, `w_v` the species' proportion, x̄ the setting's target and δ the shift. MINT's indoor biting is one input, so each species' share of bites taken in bed, `φ_bednets`, kept its default ratio to `φ_indoors`.
 
-Each simulation ran for 6 years from equilibrium at its entomological inoculation rate (EIR) before a single mass net distribution, and clinical cases (all ages) were averaged over the 3 years after it, as in MINT. No nets or indoor residual spraying were in place before the distribution.
+Each simulation started from equilibrium without nets at its entomological inoculation rate (EIR). Day 1 is 1 January of year 0.
+- **History.** Mass campaigns of pyrethroid-only nets on 1 January of years 0, 3 and 6, as in MINT's code. There was no routine distribution: Churcher et al. (2024) assume that all nets are distributed through mass campaigns (appendix 6).
+- **Switch.** A mass campaign on 1 January of year 9, of the net being evaluated.
+- **Counterfactual.** No campaign in year 9. The history's nets keep ageing and being lost.
+- **Window.** Clinical cases (all ages) were averaged over the 3 years after the switch, years 9–12, as in MINT.
+
+There was no indoor residual spraying.
 
 ## Net distribution and use
 
-At the distribution a fraction c of the population, drawn at random, received a new net:
+At each campaign a share c of the population, drawn at random, received a new net (malariasimulation's default, as in MINT's code). A person who already held a net swapped it for the new one. In malariasimulation every person holding a net sleeps under it, so net use is the share holding a net.
+
+Each campaign brings net use up to a target:
+- **History.** 40% after each campaign.
+- **Switch.** 70% after the campaign.
+
+The share given nets follows the top-up rule of MINT's code:
 
 $$
-c = 0.7
+c_{i} = \frac{U^{*}_{i} - U_{i}}{1 - U_{i}}
 $$
 
-In malariasimulation every person holding a net sleeps under it, so c is net use on the night after the campaign. The simulations assume a single mass campaign that achieves 70% net use. This is the mean access to a net at the time of the campaign in 13 PMI ITN durability-monitoring cohorts (campaigns 2015–2020; US President's Malaria Initiative), back-cast from the first survey and multiplied by the share of people with access who used a net, which matches national estimates of that share (Koenker and Kilian 2014; Tan et al. 2026). Churcher et al. (2024) assumed 80% use.
+$$
+U_{i} = \sum_{j < i} c_{j} \prod_{j < l < i} \left(1 - c_{l}\right) S\left(t_{i} - t_{j}\right)
+$$
+
+where `U*_i` is the target of campaign i, `U_i` the expected use just before it, `t_i` its time and S the retention below. A person uses the net from the last campaign that gave them one, if they still hold it. MINT's code computes `U_i` with its own exponential retention; we used ours. This gives c = 0.40, 0.30 and 0.33 at years 0, 3 and 6, and 0.66 at the switch.
+
+The switch's 70% is the mean access to a net at the time of the campaign in 13 PMI ITN durability-monitoring cohorts (campaigns 2015–2020; US President's Malaria Initiative), back-cast from the first survey and multiplied by the share of people with access who used a net, which matches national estimates of that share (Koenker and Kilian 2014; Tan et al. 2026). Churcher et al. (2024) assumed 80% use.
 
 ## Net retention
 
-People lose their nets over time. The share of nets still held at time t (years) after the distribution follows the compact sigmoid of Bhatt et al. (2015), malariasimulation's logistic retention:
+People lose their nets over time. The share of nets still held at time t (years) after a campaign follows the compact sigmoid of Bhatt et al. (2015), malariasimulation's logistic retention:
 
 $$
 S(t) = \exp\left(\kappa - \frac{\kappa}{1 - (t / l)^{2}}\right), \quad 0 \le t < l; \qquad S(t) = 0, \quad t \ge l
@@ -45,13 +65,13 @@ $$
 
 where h is the half-life of retention (years), κ the shape parameter, and l the time at which all nets have been lost. In malariasimulation, `logistic_half_life` = 365h days and `logistic_k` = κ.
 
-We used one curve for all settings and net types:
+We used one curve for all settings and for every net, of the history and of the switch:
 
 $$
 h = 2.5, \qquad \kappa = 20
 $$
 
-These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution (US President's Malaria Initiative; Kilian et al. 2021). We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys. Churcher et al. (2024) instead assumed that about half as many people use nets 3 years after the campaign as just after it (appendix 6).
+These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution (US President's Malaria Initiative; Kilian et al. 2021). We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys. Churcher et al. (2024) instead assumed that about half as many people use nets 3 years after the campaign as just after it (appendix 6), and MINT's code loses nets at a constant rate, with a mean of 2.1 years.
 - **Loss.** A net was counted as lost when it was no longer in the household for any reason: given away, discarded or used otherwise, used by family elsewhere, or lost. Nets in households that moved away or refused were censored.
 - **Fit.** Each loss time is interval-censored between the last round at which the net was present and the round at which it was found gone. S(t) was fitted to them by maximum likelihood, pooling the sites.
 - **Values.** h is the median of the pooled fit, rounded to 2.5 years. The pooled fit is steeper than κ = 20; with h = 2.5 years, κ = 20 reproduces the cohorts' shares of nets held at 1, 2 and 3 years within 0.01.
@@ -70,13 +90,7 @@ $$
 
 where dₙ₀ and rₙ₀ are the probabilities for a new net and rₙₘ is the probability that a net with no insecticidal effect repels a mosquito. Under a new net the mosquito feeds successfully with probability sₙ₀ = 1 − dₙ₀ − rₙ₀.
 
-rₙₘ is the repelling of an untreated net in the hut-trial model (Supplementary methods, hut-trial model, "Probabilities that a net kills, repels or allows feeding"), the same for every net type:
-
-$$
-r_{nm} = 1 - \frac{p^{\text{succeed-untreated-net}}}{p^{\text{succeed-no-net}}}
-$$
-
-It is uncertain (posterior median 0.64, 95% interval 0.44–0.81), so it was an input of the simulation design, and each posterior draw's nets carry that draw's rₙₘ.
+rₙₘ differs between nets. For the hazard model's nets it was fitted together with γₙ (Insecticidal decay); in the simulation design it is an input of each net (Simulation design).
 
 A net's repelling when new can be below rₙₘ: on a dual-AI net, chlorfenapyr kills mosquitoes that the untreated net would repel. malariasimulation 3.0.1's `set_bednets()` requires rₙₘ < rₙ₀, so for such nets the check was passed with a smaller value and rₙₘ set after it. The decay of rₙ above is valid either way, and dₙ₀ + rₙ₀ ≤ 1 keeps dₙ + rₙ ≤ 1 at every age.
 
@@ -98,6 +112,10 @@ We simulated four net types, with the same distribution and retention:
 - **dual-AI** nets (pyrethroid-chlorfenapyr).
 
 The resistance scalings differ between the regions, so pyrethroid-only and dual-AI nets have one set of draws for each region. East is Eastern and Southern Africa (UN M49 intermediate regions) and Sudan; West and Central is the rest of Africa.
+
+### The history's nets
+
+The history's nets are pyrethroid-only nets at the setting's bioassay mortality k: the hazard model's posterior mean, the mean over the posterior draws of dₙ₀, rₙ₀, γₙ and rₙₘ. The two regions' posterior means differ by at most 0.013 in dₙ₀ and 0.008 in sₙ₀ at any k, so the history uses their average.
 
 ### Insecticidal decay
 
@@ -123,9 +141,9 @@ The fitted rₙₘ had posterior medians of 0.72–0.79 for pyrethroid-only nets
 
 The simulations were run as a design over the inputs that vary, then emulated.
 
-**Transmission intensity.** For each of the eight settings, 40 simulations of the 6 years before distribution ran at log EIRs from a scrambled one-dimensional Sobol sequence (Owen's nested uniform scrambling; Owen 1995): EIR 0.4–250 infectious bites per person per year in seasonal settings and 0.3–130 in perennial ones. This gives annual mean prevalence in children aged 2–10 years (PfPR2–10) of about 3–70% before distribution.
+**Transmission intensity and resistance.** For each of the eight settings, 80 simulations of the 9 years before the switch ran at log EIRs and bioassay mortalities k from a scrambled two-dimensional Sobol sequence (Owen's nested uniform scrambling; Owen 1995): EIR 0.4–1000 infectious bites per person per year in seasonal settings and 0.3–600 in perennial ones, and k from 0 to 1. k sets the history's nets. With the history's nets, this gives annual mean prevalence in children aged 2–10 years (PfPR2–10) in the year before the switch from about 2.5% at the lowest EIR to at least 73% at the highest.
 
-**Nets.** Each of these 320 simulations continued for 3 years without nets and with each of 48 nets, from the same state and with the same random numbers. The 48 nets were the first 48 points of a scrambled four-dimensional Sobol sequence over
+**Nets.** Each of these 640 simulations continued for 3 years without the switch's campaign and with each of 48 nets at the switch, from the same state and with the same random numbers. The 48 nets were the first 48 points of a scrambled four-dimensional Sobol sequence over
 
 $$
 s_{n0} \in [0,\ 0.5], \qquad q \in [0,\ 0.8], \qquad \log H \in [\log 0.5,\ \log 25], \qquad r_{nm} \in [0.25,\ 0.95]
@@ -135,7 +153,7 @@ $$
 d_{n0} = q\,(1 - s_{n0}), \qquad r_{n0} = (1 - q)(1 - s_{n0}), \qquad \gamma_{n} = \frac{365\, H}{\log 2}
 $$
 
-where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The range of rₙₘ covers its posterior: 99.9% of draws lay in 0.27–0.91. In all, the design has 15,360 simulations with nets.
+where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The fit of rₙₘ to the hazard model's nets was bounded to the same range (Insecticidal decay). In all, the design has 30,720 simulations with nets.
 
 ## Emulator
 
