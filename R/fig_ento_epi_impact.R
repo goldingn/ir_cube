@@ -694,6 +694,16 @@ panel_data$c %>%
   mutate(text = paste0(year, ": ", with_interval(mean, lower, upper))) %>%
   pull(text) %>%
   cat(sep = "\n")
+cat(sprintf(paste0("The break-even, weighted likewise (%%, the single-map",
+                   " figure's panel C; posterior mean [%.0f%% credible",
+                   " interval over the hut-trial model]):\n"),
+            100 * interval))
+panel_data$c %>%
+  filter(year %in% c(2017, 2024, 2030)) %>%
+  mutate(text = paste0(year, ": ", with_interval(threshold, threshold_band_lo,
+                                                 threshold_band_hi))) %>%
+  pull(text) %>%
+  cat(sep = "\n")
 
 cat("\nShares of net use in 2024, Africa-wide (% of the people using a net,",
     "conventional ITNs counting 0.25):\n")
