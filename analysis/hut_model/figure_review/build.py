@@ -25,7 +25,8 @@ figs = ([("hut", f"{R}/hut_model/{n}.png", f"{n}.png", i, GRETA) for n, i in
         [("epi", f"{S}/fig5/figures/epi_impact.png", "figures/epi_impact.png", "epi_impact", STAN),
          ("epi", f"{S}/fig5/figures/epi_impact_pinned.png", "figures/epi_impact_pinned.png", "epi_impact_pinned", STAN),
          ("epi", f"{S}/fig5/tornado.png", "tornado.png", "tornado", STAN),
-         ("epi", f"{S}/sim/emulator_validation.png", "emulator_validation.png", "emulator_validation", "simulations at 60% use, rnm 0.619 (final rerun pending)")])
+         ("epi", f"{S}/sim/emulator_validation.png", "emulator_validation.png", "emulator_validation", "simulations at 60% use, rnm 0.619 (final rerun pending)"),
+         ("epi", f"{R}/epi_impact/net_decay.png", "figures/epi_impact/net_decay.png", "net_decay", GRETA)])
 
 def caption(key):
     # a bold caption paragraph naming the file, or the section under a heading naming it
