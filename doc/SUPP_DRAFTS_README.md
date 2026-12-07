@@ -4,13 +4,14 @@ Draft text for the paper and supplement. An agent compiling `supp.qmd` should re
 
 | File | Content |
 |---|---|
-| `supp_epi_impact_methods_captions.md` | Fig. 5 methods (effectiveness, regions, prevalence, break-even, panels, maps, uncertainty, sensitivity), captions of the single-map and two-map figures and of the sensitivity figure (`tornado.png`), numbers for the text |
-| `supp_net_simulation_draft.md` | The transmission simulations: malariasimulation settings, net retention, nets from the hut model, insecticidal decay, design, emulator, effectiveness curves and k*; captions of `curves_<region>.png` and `emulator_validation.png` |
-| `supp_hut_trial_model.md` | Hut-trial model of killing, blood feeding and entry, with bioassays (likelihood, hazards, resistance scalings, bioassay model, priors, checks, probabilities for malariasimulation) |
-| `supp_hut_model_figures.md` | Captions and methods text of the hut-model figures made by `analysis/hut_model/checks/` (fit, population deviation, resistance, age, net composition, prior against posterior, check panel) |
-| `supp_k_form_comparison.md` | Comparison of the pyrethroid k forms (spline, linear, Churcher et al. 2024 fixed and refitted) by marginal likelihood (mortality only, PBO arms excluded); figure `kform_panels.png` |
-| `malsim_calibration_review.md` | Which malariasimulation parameters were calibrated to what, and the consequences of using the hut model's feeding and repelling; background for the methods and discussion |
+| `supp_epi_impact_methods_captions.md` | Fig. 5 methods (effectiveness, regions, prevalence, break-even, panels, maps, uncertainty, sensitivity), captions of the single-map figure and of the supplement's two-map and sensitivity figures (`figures/epi_impact/epi_impact_pinned.png`, `tornado.png`), numbers for the text |
+| `supp_net_simulation_draft.md` | The transmission simulations: malariasimulation settings, net retention, nets from the hazard model, insecticidal decay, design, emulator, effectiveness curves and k*; captions of `figures/epi_impact/emulator_validation.png` (`emulator.R`) and `figures/epi_impact/net_decay.png` (`plot_net_decay.R`) |
+| `supp_hut_trial_model.md` | Hazard model of killing, blood feeding and entry in hut trials, with bioassays (likelihood, hazards, resistance scalings, bioassay model, priors, checks, probabilities for malariasimulation) |
+| `supp_hut_model_figures.md` | Captions and methods text of the hazard-model figures made by `analysis/hut_model/checks/` (fit, population deviation, resistance, age, net composition, prior against posterior, check panel); figures in `figures/hut_model/` |
+| `supp_net_composition_comparison.md` | Methods of the comparison of net composition with Churcher et al. (2024) (`net_composition_vs_churcher.png`): how each row is built, malariasimulation's classes and decay |
+| `supp_k_form_comparison.md` | Comparison of the five pyrethroid k forms (spline, linear, Churcher et al. 2024 fixed and refitted, and Churcher et al.'s model with Nash et al. 2021's logistic) by marginal likelihood (mortality only, PBO arms excluded); figure `kform_panels.png` |
+| `malsim_calibration_review.md` | Which malariasimulation parameters were calibrated to what, and the consequences of using the hazard model's feeding and repelling; background for the methods and discussion |
 | `two_stage_supplement_captions.md`, `cv_figure_captions.md` | IR cube two-stage model and cross-validation captions |
 | `two_stage_plan.md`, `cv_run_plan.md` | Plans, not supplement text |
 
-Still to write: the outcome extraction (`supp_hut_trial_model.md`, data); the rule for nearby bioassays that duplicate the trials' own (`analysis/hut_model/data/decisions/nearby_own_matches.csv` and `nearby_exclusions.csv`; rules in `analysis/hut_model/data/build_nearby.R`), for its bioassay section; and which figure is Fig. 5 (`supp_epi_impact_methods_captions.md`).
+Still to write: the outcome extraction (`supp_hut_trial_model.md`, data); the rule for nearby bioassays that duplicate the trials' own (`analysis/hut_model/data/decisions/nearby_own_matches.csv` and `nearby_exclusions.csv`; rules in `analysis/hut_model/data/build_nearby.R`), for its bioassay section.

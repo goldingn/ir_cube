@@ -1,10 +1,8 @@
-# Posterior draws of a hut-model fit (model/fit_model.R), and the product effects of a net type's products.
+# A hut-model fit (model/fit_model.R) and its posterior draws, and the product effects of a net type's products.
 
-# the draws of a fit (HUT_OUT/fits/<fit>.rds), one-element parameters as vectors
-read_draws <- function(fit = FIT) {
-  draws <- readRDS(file.path(HUT_OUT, "fits", paste0(fit, ".rds")))$draws
-  lapply(draws, function(x) if (length(dim(x)) == 1) as.vector(x) else x)
-}
+# a fit (HUT_OUT/fits/<fit>.rds), and its draws
+read_fit <- function(fit = FIT) readRDS(file.path(HUT_OUT, "fits", paste0(fit, ".rds")))
+read_draws <- function(fit = FIT) read_fit(fit)$draws
 
 # Each product's effect nu on the whole net hazard, for draws i (draws x products, the products the rows of w, a net
 # type's survey weights; index the product index): the fitted nu_p for products in the hut data, else a new draw

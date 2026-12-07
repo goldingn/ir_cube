@@ -3,14 +3,16 @@
 # the likelihood (the log density times weight) for the stepping stones; weight = 1 leaves the log density as it is.
 # Built on greta::.internals (greta 0.6).
 
-# below this intra-class correlation the beta-binomial is replaced by its binomial limit: its lbeta terms grow like
-# 1 / rho and cancel, losing all precision
-binomial_limit_rho <- 1e-8
 # probabilities are clamped to [p_floor, 1 - p_floor], so that the shapes stay positive
 p_floor <- 1e-12
 
-# x of `size`, beta-binomial with mean p and intra-class correlation rho: shapes a = p (1 / rho - 1),
-# b = (1 - p) (1 / rho - 1), with the binomial limit below binomial_limit_rho
+# a distribution's log density times `weight`, with its sampler unchanged
+weighted <- function(distribution, weight) {
+  list(log_prob = function(x) weight * distribution$log_prob(x), sample = distribution$sample)
+}
+
+# x of `size`, beta-binomial with mean p and intra-class correlation rho: greta's beta-binomial with shapes
+# a = p (1 / rho - 1), b = (1 - p) (1 / rho - 1)
 beta_binomial_icc <- function(size, p, rho, weight = 1, dim = NULL) {
   greta::.internals$nodes$constructors$distrib("beta_binomial_icc", size, p, rho, weight, dim)
 }
@@ -36,36 +38,19 @@ beta_binomial_icc_distribution <- R6::R6Class(
     tf_distrib = function(parameters, dag) {
       tf <- tensorflow::tf
       constant <- function(x) tf$constant(x, dtype = parameters$p$dtype)
-      size <- parameters$size
-      rho <- parameters$rho
       p <- tf$clip_by_value(parameters$p, constant(p_floor), constant(1 - p_floor))
-      binomial_limit <- rho < constant(binomial_limit_rho)
-      rho_safe <- tf$where(binomial_limit, tf$ones_like(rho) * constant(0.5), rho)
-      a <- p * (1 / rho_safe - 1)
+      a <- p * (1 / parameters$rho - 1)
       b <- a * (1 - p) / p
       beta_binomial <- greta::.internals$nodes$distribution_classes$beta_binomial_distribution$public_methods$
-        tf_distrib(list(size = size, alpha = a, beta = b), dag)
-      weight <- self$weight
-      log_prob <- function(x) {
-        binomial <- greta::.internals$tensors$tf_lchoose(size, x) + x * tf$math$log(p) + (size - x) * tf$math$log1p(-p)
-        lp <- tf$where(binomial_limit, binomial, beta_binomial$log_prob(x))
-        if (weight == 1) lp else constant(weight) * lp
-      }
-      sample <- function(seed) {
-        tfp <- reticulate::import("tensorflow_probability")
-        probs <- tfp$distributions$Beta(concentration1 = a, concentration0 = b)$sample(seed = seed)
-        probs <- tf$where(binomial_limit, p, probs)
-        tfp$distributions$Binomial(total_count = size, probs = probs)$sample(seed = seed)
-      }
-      list(log_prob = log_prob, sample = sample)
+        tf_distrib(list(size = parameters$size, alpha = a, beta = b), dag)
+      weighted(beta_binomial, self$weight)
     }
   )
 )
 
-# Counts x, negative binomial with log mean eta and size phi, on the log scale throughout:
-#   log p = lchoose(x + phi - 1, x) + x eta - phi log1p_exp(eta - log phi) - x (log phi + log1p_exp(eta - log phi)).
-# greta's negative_binomial(size, prob) takes prob = phi / (phi + exp(eta)), which rounds to 1 when a large insecticide
-# term makes eta very negative, and its log density is then -Inf where the count's is finite.
+# Counts x, negative binomial with log mean eta and size phi: TensorFlow Probability's negative binomial with logits
+# eta - log phi. greta's negative_binomial(size, prob) takes prob = phi / (phi + exp(eta)), which rounds to 1 when a
+# large insecticide term makes eta very negative, and its log density is then -Inf where the count's is finite.
 negative_binomial_log <- function(eta, phi, weight = 1, dim = NULL) {
   greta::.internals$nodes$constructors$distrib("negative_binomial_log", eta, phi, weight, dim)
 }
@@ -87,24 +72,11 @@ negative_binomial_log_distribution <- R6::R6Class(
       self$weight <- weight
     },
     tf_distrib = function(parameters, dag) {
-      tf <- tensorflow::tf
-      eta <- parameters$eta
+      tfp <- reticulate::import("tensorflow_probability")
       phi <- parameters$phi
-      log_phi <- tf$math$log(phi)
-      log1p_exp <- tf$math$softplus(eta - log_phi)
-      weight <- self$weight
-      log_prob <- function(x) {
-        # lchoose(x + phi - 1, x) = -log(x + phi) - lbeta(phi, x + 1), 0 at x = 0
-        lbeta <- tf$math$lgamma(phi) + tf$math$lgamma(x + 1) - tf$math$lgamma(phi + x + 1)
-        lchoose <- tf$where(x > 0, -tf$math$log(x + phi) - lbeta, tf$zeros_like(lbeta))
-        lp <- lchoose + x * eta - phi * log1p_exp - x * (log_phi + log1p_exp)
-        if (weight == 1) lp else tf$constant(weight, dtype = lp$dtype) * lp
-      }
-      sample <- function(seed) {
-        tfp <- reticulate::import("tensorflow_probability")
-        tfp$distributions$NegativeBinomial(total_count = phi, logits = eta - log_phi)$sample(seed = seed)
-      }
-      list(log_prob = log_prob, sample = sample)
+      negative_binomial <- tfp$distributions$NegativeBinomial(total_count = phi,
+                                                              logits = parameters$eta - tensorflow::tf$math$log(phi))
+      weighted(negative_binomial, self$weight)
     }
   )
 )

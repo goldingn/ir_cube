@@ -4,10 +4,10 @@
 # entering ll_det_i). Replicates: one dataset per posterior draw with the draw's fitted effects (model_sim.R);
 # statistics as check_panel.R; randomised PIT = sum of weights over replicates below the observed value (plus U x the
 # weight of ties). Pareto k > 0.7 marks counts whose leave-one-out weights are unreliable; loo_integrated.R scores those.
-#   Rscript analysis/hut_model/checks/psis_pit.R   writes results/psis_pit_<FIT>.csv
+#   Rscript analysis/hut_model/checks/psis_pit.R   writes HUT_OUT/results/psis_pit.csv (and a copy in STATS)
 suppressMessages({library(tidyverse); library(loo); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "checks/R/model_sim.R")); source(file.path(HUT, "checks/R/mort_ll.R"))
+source(file.path(HUT, "checks/R/model_sim.R"))
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
 sim <- model_sim(); sd <- sim$sd; d <- sim$D; A <- sd$A; n <- sd$n_a
@@ -23,7 +23,7 @@ cat("replicates:", ncol(Y), "in", round(as.numeric(difftime(Sys.time(), t0, unit
 ps <- suppressWarnings(psis(-LL, r_eff = NA)); W <- exp(weights(ps, log = TRUE, normalize = TRUE))   # draws x units
 pit <- vapply(seq_len(nrow(K)), function(i) sum(W[, i] * (Y[i, ] < yobs[i])) + runif(1) * sum(W[, i] * (Y[i, ] == yobs[i])), numeric(1))
 res <- K %>% mutate(pit = pit, k = pareto_k_values(ps))
-write_csv(res, file.path(out_dir("results"), paste0("psis_pit_", FIT, ".csv")))
+write_step(res, "psis_pit.csv")
 z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4)); ks <- function(u) signif(suppressWarnings(ks.test(u, "punif")$p.value), 2)
 options(width = 200)
 print(res %>% group_by(outcome) %>% summarise(units = n(), k_over_0.7 = sum(k > 0.7), k_over_1 = sum(k > 1), sd_z = round(sd(z(pit)), 2), ks_p = ks(pit),
