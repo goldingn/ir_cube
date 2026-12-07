@@ -8,8 +8,8 @@
 #      each count's mean and variance against its distribution's (deaths by 72 h, or by 24 h where only that is
 #      reported, and deaths by 24 h of arms reporting both: beta-binomial margins of the Dirichlet-multinomial; fed:
 #      beta-binomial; entered: negative binomial), as z-scores of the Monte Carlo error (variance: from the sample's
-#      fourth moment, for counts whose variance is at least 0.01; a count all but certain to take one value has no
-#      sample spread to compare).
+#      fourth moment, for counts whose expected value is at least 1 from either bound of their range: the variance of a
+#      count all but certain to take one value comes from rare large deviations, which a sample does not estimate).
 #   FIT=<fit> Rscript analysis/hut_model/checks/check_sim.R [NS=200] [NM=4] [RS=4000]   (FIT: default the final model)
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
@@ -38,14 +38,15 @@ zs <- map_dfr(draws[round(seq(1, NS, length.out = NM))], function(s) {
   pm <- ifelse(o24, q$f * q$m72, q$m72)   # deaths by 72 h (24 h where only that is reported)
   obs <- list(dead = sapply(X, \(x) ifelse(o24, x$d24, x$d24 + x$d2472)), dead24 = sapply(X, \(x) x$d24[both]))
   mu <- list(dead = n * pm, dead24 = n[both] * q$f[both] * q$m72[both])
+  nmax <- list(dead = n, dead24 = n[both])   # counts' upper bounds
   v <- list(dead = bvar(n, pm, q$rh), dead24 = bvar(n[both], q$f[both] * q$m72[both], q$rh))
-  if (sim$feed) { obs$fed <- sapply(X, \(x) x$fed); mu$fed <- sd$n_f * q$pf; v$fed <- bvar(sd$n_f, q$pf, q$rf) }
-  if (sim$enter) { obs$entered <- sapply(X, \(x) x$ent); mu$entered <- q$mud; v$entered <- q$mud + q$mud^2 / q$phid }
+  if (sim$feed) { obs$fed <- sapply(X, \(x) x$fed); mu$fed <- sd$n_f * q$pf; v$fed <- bvar(sd$n_f, q$pf, q$rf); nmax$fed <- sd$n_f }
+  if (sim$enter) { obs$entered <- sapply(X, \(x) x$ent); mu$entered <- q$mud; v$entered <- q$mud + q$mud^2 / q$phid; nmax$entered <- Inf }
   imap_dfr(obs, function(Y, nm) {
     Y <- matrix(Y, ncol = RS); m <- rowMeans(Y); vv <- apply(Y, 1, var); m4 <- rowMeans((Y - m)^4)
     ok <- v[[nm]] > 0
     tibble(draw = s, count = nm, units = nrow(Y), z_mean = (m - mu[[nm]])[ok] / sqrt(v[[nm]][ok] / RS),
-           z_var = if_else(v[[nm]] >= 0.01, (vv - v[[nm]]) / sqrt(pmax(m4 - vv^2, 1e-12) / RS), NA_real_)[ok])
+           z_var = if_else(pmin(mu[[nm]], nmax[[nm]] - mu[[nm]]) >= 1, (vv - v[[nm]]) / sqrt((m4 - vv^2) / RS), NA_real_)[ok])
   })
 })
 
