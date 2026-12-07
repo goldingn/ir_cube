@@ -51,20 +51,19 @@ k_behaviour <- 0.5
 # bioassays for the net's pyrethroid (else all)
 arms <- tb$arms; trials <- tb$trials
 stopifnot(nrow(arms) == sd$A, all(arms$age_years == sd$age_a))
-arms <- arms %>% mutate(east = sd$east_s[sd$site_t[sd$trial_a]] == 1, lat = sd$lat_a, a = row_number())
-bio <- tb$bioassays %>% mutate(population = trials$population[match(trial, trials$trial)])
+population_of <- function(trial) trials$population[match(trial, trials$trial)]
+arms <- arms %>% mutate(east = sd$east_s[sd$site_t[sd$trial_a]] == 1, lat = sd$lat_a, a = row_number(),
+                        population = population_of(trial),
+                        net = factor(nets[if_else(type == "pbo", if_else(east, "pbo_east", "pbo_west"), type)], levels = nets))
+bio <- tb$bioassays %>% mutate(population = population_of(trial))
 k_same <- bio %>% group_by(population, insecticide) %>% summarise(k = sum(D) / sum(N), .groups = "drop")
 k_any <- bio %>% group_by(population) %>% summarise(k_any = sum(D) / sum(N), .groups = "drop")
 obs <- arms %>% filter(!is.na(d72), type != "untreated") %>%
-  mutate(population = trials$population[match(trial, trials$trial)], m = d72 / n,
-         net = factor(nets[if_else(type == "pbo", if_else(east, "pbo_east", "pbo_west"), type)], levels = nets)) %>%
+  mutate(m = d72 / n) %>%
   left_join(k_same, by = c("population", "pyrethroid" = "insecticide")) %>% left_join(k_any, by = "population") %>%
   mutate(k = coalesce(k, k_any))
 # the new-net arms, with their latent bioassay index
-new_all <- arms %>% filter(type != "untreated", age_years == 0) %>%
-  mutate(population = trials$population[match(trial, trials$trial)],
-         net = factor(nets[if_else(type == "pbo", if_else(east, "pbo_east", "pbo_west"), type)], levels = nets),
-         has_bio = lat %in% sd$lat_b)
+new_all <- arms %>% filter(type != "untreated", age_years == 0) %>% mutate(has_bio = lat %in% sd$lat_b)
 # the new-net arms reporting time point h (24 or 72), at their fitted k (draws x latents)
 new_points <- function(k_draws, h) {
   new_all %>% filter(!is.na(.data[[paste0("d", h)]])) %>%
