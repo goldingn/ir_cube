@@ -1,9 +1,12 @@
 # The emulator of the simulations (design.R; runs in <HUT_OUT>/sim/runs), per stratum:
-#   effect      y = log(cases with nets / cases without), a tensor-product smooth of log EIR, the new net's feeding
-#               success s = s_n0, the share of blocked attempts killed q = dn0 / (dn0 + rn0), and log gamman:
-#               te(log_eir, s_n0, q_kill, log_g), cubic regression splines, basis 6, 5, 4, 4, REML
-#   prevalence  logit PfPR2-10 before distribution (prevalence_measure: the annual mean in the year before it), a
-#               smooth of log EIR: s(log_eir), cubic regression spline, basis 10, REML
+#   effect      y = log(cases with the switch's campaign / cases without it, branch 0 of the same burn-in), a
+#               tensor-product smooth of log EIR, the bioassay mortality k (which sets the history's nets), the new
+#               net's feeding success s = s_n0, the share of blocked attempts killed q = dn0 / (dn0 + rn0), log gamman
+#               and rnm: te(log_eir, k, s_n0, q_kill, log_g, rnm), cubic regression splines, basis effect_basis,
+#               fitted for speed by fast REML with discretised covariates (bam(), method fREML, discrete)
+#   prevalence  logit PfPR2-10 before the switch (prevalence_measure: the annual mean in the year before it, with the
+#               history's nets), a tensor-product smooth of log EIR and k: te(log_eir, k), cubic regression splines,
+#               basis 10, 4, REML
 # Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
 # branches predicted from the fit without it. Reported held-out errors: in y; in the share of cases averted,
 # A = 1 - exp(y); and in logit prevalence.
@@ -27,9 +30,9 @@ burn <- map_dfr(burn_files, readRDS) %>%
   select(burn_in, starts_with("pfpr"), burn_seconds)
 runs <- inner_join(runs, burn, by = "burn_in")
 
-# the net branches, with y = log(cases with nets / cases without), the burn-in's no-net branch. Cases are floored at
-# one case in 3 years in 100,000 people (the simulated population), so that a branch that eliminates (no cases) keeps
-# a finite y; reported when it happens
+# the net branches, with y = log(cases with the switch's campaign / cases without it), branch 0 of the same burn-in.
+# Cases are floored at one case in 3 years in 100,000 people (the simulated population), so that a branch without
+# cases keeps a finite y; reported when it happens
 floor_cases <- 1 / (100000 * post_years)
 if (any(runs$cases < floor_cases)) {
   message(sum(runs$cases < floor_cases), " runs with no cases: floored at ", signif(floor_cases, 3),
@@ -37,46 +40,68 @@ if (any(runs$cases < floor_cases)) {
 }
 nets <- runs %>%
   group_by(burn_in) %>%
-  mutate(cases_none = cases[branch == 0]) %>%
+  mutate(cases_0 = cases[branch == 0]) %>%
   ungroup() %>%
   filter(branch > 0) %>%
-  mutate(y = log(pmax(cases, floor_cases) / cases_none),
+  mutate(y = log(pmax(cases, floor_cases) / pmax(cases_0, floor_cases)),
          log_g = log(gamman_days))
 burn_ins <- filter(runs, branch == 0) %>%
-  select(stratum, burn_in, burn_in_index, log_eir, all_of(prevalence_measure))
+  select(stratum, burn_in, burn_in_index, log_eir, k, all_of(prevalence_measure))
 cat(n_distinct(runs$burn_in), "burn-ins,", nrow(nets), "net branches\n")
+# a burn-in whose history's nets ended transmission has no logit prevalence: left out of the prevalence smooth
+if (any(burn_ins[[prevalence_measure]] == 0)) {
+  message(sum(burn_ins[[prevalence_measure]] == 0), " burn-ins with no prevalence before the switch: left out of the ",
+          "prevalence smooth")
+  burn_ins <- filter(burn_ins, .data[[prevalence_measure]] > 0)
+}
 
+# the bases of the effect's margins: log EIR, k, s_n0, q_kill, log gamman, rnm (1,728 coefficients)
+effect_basis <- c(4, 3, 4, 3, 4, 3)
 fit_effect <- function(data) {
-  gam(y ~ te(log_eir, s_n0, q_kill, log_g, bs = "cr", k = c(6, 5, 4, 4)), data = data, method = "REML")
+  bam(y ~ te(log_eir, k, s_n0, q_kill, log_g, rnm, bs = "cr", k = effect_basis), data = data, method = "fREML",
+      discrete = TRUE)
+}
+# the effect's fit without what prediction does not use, its penalty and covariance matrices (each 1,728 x 1,728),
+# which would make the emulator about 2 GB
+for_prediction <- function(fit) {
+  fit$smooth <- lapply(fit$smooth, function(sm) {
+    sm$S <- NULL
+    sm
+  })
+  fit[c("R", "Vp", "Ve", "Vc")] <- NULL
+  fit
 }
 fit_prevalence <- function(data) {
   data$z <- qlogis(data[[prevalence_measure]])
-  gam(z ~ s(log_eir, bs = "cr", k = 10), data = data, method = "REML")
+  gam(z ~ te(log_eir, k, bs = "cr", k = c(10, 4)), data = data, method = "REML")
 }
 
 emulator <- lapply(strata$stratum, function(s) {
   list(
-    effect = fit_effect(filter(nets, stratum == s)),
+    effect = for_prediction(fit_effect(filter(nets, stratum == s))),
     prevalence = fit_prevalence(filter(burn_ins, stratum == s)),
     log_eir_range = range(burn_ins$log_eir[burn_ins$stratum == s]),
     s_range = c(0, s_max), q_range = c(0, q_max),
-    log_g_range = log(year * half_life_range / log(2))
+    log_g_range = log(year * half_life_range / log(2)), rnm_range = rnm_range
   )
 })
 saveRDS(emulator, file.path(sim_dir, "emulator.rds"))
+cat(format(Sys.time(), "%H:%M"), "emulator fitted\n")
 
 # cross-validation
 folds <- 5
 cv <- map_dfr(strata$stratum, function(s) {
-  map_dfr(0:(folds - 1), function(f) {
+  held_out <- map_dfr(0:(folds - 1), function(f) {
     train <- filter(nets, stratum == s, burn_in_index %% folds != f)
     test <- filter(nets, stratum == s, burn_in_index %% folds == f)
-    test$y_hat <- as.vector(predict(fit_effect(train), test))
+    test$y_hat <- as.vector(predict(fit_effect(train), test, discrete = FALSE))
     train_b <- filter(burn_ins, stratum == s, burn_in_index %% folds != f)
     test_b <- filter(burn_ins, stratum == s, burn_in_index %% folds == f)
     z_hat <- as.vector(predict(fit_prevalence(train_b), test_b))
     left_join(test, tibble(burn_in = test_b$burn_in, prevalence_z_hat = z_hat), by = "burn_in")
   })
+  cat(format(Sys.time(), "%H:%M"), "stratum", s, "cross-validated\n")
+  held_out
 }) %>%
   mutate(a = 1 - exp(y), a_hat = 1 - exp(y_hat))
 
@@ -106,7 +131,7 @@ colour_m <- scale_colour_gradient(low = blues[1], high = blues[2], name = "Feedi
 p_y <- ggplot(cv, aes(y, y_hat, colour = s_n0)) +
   geom_abline(colour = grey(0.6), linewidth = 0.3) +
   geom_point(size = 0.4) + colour_m +
-  labs(x = "Simulated log(cases with nets / without)", y = "Emulated (held out)", title = "Log cases ratio") +
+  labs(x = "Simulated log(cases with campaign / without)", y = "Emulated (held out)", title = "Log cases ratio") +
   theme_minimal(base_size = 9)
 p_a <- ggplot(cv, aes(a, a_hat, colour = s_n0)) +
   geom_abline(colour = grey(0.6), linewidth = 0.3) +

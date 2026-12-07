@@ -1,11 +1,12 @@
 # The data of Fig. 5's ratio panel (B; drawn by R/fig_ento_epi_impact.R): the ratio of the effective coverage of
 # dual-AI to pyrethroid-only nets, e_d(k) / e(k), against bioassay mortality k, at one pre-intervention prevalence: the
 # mean PfPR2-10 in 2000 over the population at risk in 2025 (population in 2025 times PfPR in 2000, within the 2025
-# resistance map, as Fig. 5's map shares). Curves from the emulator (emulator.R) at that prevalence, for the 200
-# hut-model draws of each region's nets (net_draws.R), clamped to the design and with the 8 strata averaged with equal
-# weight, as curves.R; the regions' e and e_d mixed by the East's share of the population at risk in 2025 (UN M49
-# Eastern and Southern Africa, and Sudan, as Fig. 5's regions), draw by draw, then the ratio: the convention of
-# Fig. 5's panels over Africa. Spread over the draws, pointwise in k: the 95% band and the posterior mean.
+# resistance map, as Fig. 5's map shares). Curves from the emulator (emulator.R) at that prevalence, with the
+# history's nets at each k, for the 200 hut-model draws of each region's nets (net_draws.R), clamped to the design
+# and with the 8 strata averaged with equal weight, as curves.R; the regions' e and e_d mixed by the East's share of
+# the population at risk in 2025 (UN M49 Eastern and Southern Africa, and Sudan, as Fig. 5's regions), draw by draw,
+# then the ratio: the convention of Fig. 5's panels over Africa. Spread over the draws, pointwise in k: the 95% band
+# and the posterior mean.
 # Break-even: dual-AI nets are more cost-effective where e_d / e > 1 / e* (pyrethroid-only nets where e > e* e_d).
 # Where the mean and the band's edges cross 1 / e*.
 # Writes <HUT_OUT>/fig5/ratio_quantiles.csv (k, lo95, hi95, mean, prevalence) and ratio_crossings.csv (quantity,
@@ -43,9 +44,10 @@ region_curves <- function(region) {
   hut <- read_csv(file.path(fig5_dir, paste0("net_draws_", region, ".csv")), show_col_types = FALSE)
   hut_long <- clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator)
   map_dfr(strata$stratum, function(s) {
-    le <- inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, prev)
-    stopifnot(!is.na(le))
-    relative_averted(hut_long, emulated_y(emulator, s, hut_long, le)) %>%
+    eir <- tibble(k = k_grid, log_eir = inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range,
+                                                           prev, k_grid))
+    stopifnot(!anyNA(eir$log_eir))
+    relative_averted(hut_long, emulated_y(emulator, s, hut_long, eir)) %>%
       transmute(stratum = s, draw, k, e = pyr, e_d = dual)
   }) %>%
     group_by(draw, k) %>% summarise(e = mean(e), e_d = mean(e_d), .groups = "drop")
