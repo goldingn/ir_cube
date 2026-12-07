@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Fig. 5 from the simulations and the final hut-model fit, after the simulations: the emulator of the simulations
 # (emulator.R), each region's effectiveness curves (curves.R), the decay figure (plot_net_decay.R), the ratio panel's
-# data (ratio_panel.R), Fig. 5 and the two-map figure (R/fig_ento_epi_impact.R), the sensitivity tornado (tornado.R)
-# and the maps under its dual-AI decay and Churcher et al. nets items (sensitivity_maps.R). Needs each region's net draws
+# data (ratio_panel.R) and the panel with Churcher et al. nets (plot_ratio_churcher.R), Fig. 5 and the two-map figure
+# (R/fig_ento_epi_impact.R), the sensitivity tornado (tornado.R) and the maps under its dual-AI decay and Churcher et
+# al. nets items (sensitivity_maps.R). Needs each region's net draws
 # (net_draws.R, which design.R also needs, so they run before the simulations), the simulations in <HUT_OUT>/sim
 # (design.R, run_burn_in.R; runpod/) and those without nets (no_nets.R). Each step runs in a memory-capped scope. The
 # emulator and curves run with OpenBLAS (OPENBLAS, the library's path; reference BLAS is about ten times slower). The
@@ -24,6 +25,7 @@ for region in east west; do
 done
 run Rscript $code/plot_net_decay.R > "$logs/fig5_net_decay.log" 2>&1
 run Rscript $code/ratio_panel.R > "$logs/fig5_ratio_panel.log" 2>&1
+blas Rscript $code/plot_ratio_churcher.R > "$logs/fig5_ratio_churcher.log" 2>&1
 systemd-run --user --scope -q -p MemoryMax=26G -p CPUQuota=800% \
   env LD_PRELOAD="$openblas" OPENBLAS_NUM_THREADS=8 Rscript R/fig_ento_epi_impact.R > "$logs/fig5_render.log" 2>&1
 run Rscript $code/tornado.R > "$logs/fig5_tornado.log" 2>&1

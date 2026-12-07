@@ -26,6 +26,8 @@ source("R/figure_cache.R")
 source("R/net_effectiveness.R")
 # the maps of the more cost-effective net
 source("R/cost_effective_maps.R")
+# the panels' axes and the ratio panel (B)
+source("R/ratio_panel.R")
 # the outputs of the hut-model analysis (HUT_OUT): the effectiveness curves
 source("analysis/hut_model/paths.R")
 fig5_dir <- out_dir("fig5")
@@ -675,14 +677,6 @@ class_shares %>%
 
 # the panels ------------------------------------------------------------------
 
-# the panels' axes: no grid, thin grey axis lines and ticks
-axis_theme <- theme_minimal() +
-  theme(
-    panel.grid = element_blank(),
-    axis.line = element_line(colour = grey(0.3), linewidth = 0.3),
-    axis.ticks = element_line(colour = grey(0.3), linewidth = 0.3)
-  )
-
 # Effectiveness over time (C)
 effectiveness_panel <- function(y_limits = c(0.5, 1)) {
   # split into past and future, both including the latest year of data so there
@@ -754,88 +748,6 @@ effectiveness_panel <- function(y_limits = c(0.5, 1)) {
       colour = grey(0.4)
     ) +
     xlab("") +
-    axis_theme
-}
-
-
-# The ratio of the effective coverage of dual-AI to pyrethroid-only nets,
-# e_d(k) / e(k), against bioassay mortality k, at the mean PfPR2-10 in 2000
-# over the population at risk in 2025 (about 50%); the spread over the
-# hut-model draws (strata averaged, the regions mixed) as a 95% band; the
-# break-even 1 / e*(D), above which dual-AI nets are more cost-effective
-# (analysis/hut_model/simulation/ratio_panel.R: ratio_quantiles.csv, k, lo95,
-# hi95, mean, prevalence; ratio_crossings.csv, quantity and value of
-# threshold, prevalence, cross_mean, cross_lo95, cross_hi95). Styled as
-# panel C: the posterior mean of the ratio as a solid line, the break-even
-# solid, and the drops where the mean (dashed, as panel C's break-even) and
-# the 95% band's edges (dotted) cross it, with one label at the mean's: its k
-# with the edges' in brackets
-ratio_panel <- function() {
-  drop_columns <- c("mean", "lo95", "hi95")
-  quantiles <- read_csv(file.path(fig5_dir, "ratio_quantiles.csv"),
-                        show_col_types = FALSE)
-  crossings <- read_csv(file.path(fig5_dir, "ratio_crossings.csv"),
-                        show_col_types = FALSE)
-  threshold <- crossings$value[crossings$quantity == "threshold"]
-  stopifnot(isTRUE(all.equal(threshold, 1 / break_even, tolerance = 1e-6)))
-  stopifnot(all(paste0("cross_", drop_columns) %in% crossings$quantity))
-  drops <- crossings %>%
-    filter(quantity %in% paste0("cross_", drop_columns), !is.na(value)) %>%
-    transmute(k = value, mean = quantity == "cross_mean")
-  cross_at <- function(x) crossings$value[crossings$quantity == x]
-  stopifnot(sum(drops$mean) == 1)
-  labels <- tibble(k = cross_at("cross_mean"),
-                   label = sprintf("%.0f%% (%.0f–%.0f%%)",
-                                   100 * k, 100 * cross_at("cross_lo95"),
-                                   100 * cross_at("cross_hi95")))
-  ggplot(quantiles, aes(x = k)) +
-    geom_ribbon(
-      aes(ymin = lo95, ymax = hi95),
-      fill = "#B7CDB0",
-      alpha = 0.6
-    ) +
-    # the posterior mean, solid, as panel C's
-    geom_line(aes(y = mean), colour = grey(0.2)) +
-    geom_hline(yintercept = threshold, colour = grey(0.4)) +
-    geom_segment(
-      data = filter(drops, mean),
-      aes(x = k, xend = k, y = threshold, yend = -Inf),
-      colour = grey(0.4),
-      linetype = 2
-    ) +
-    geom_segment(
-      data = filter(drops, !mean),
-      aes(x = k, xend = k, y = threshold, yend = -Inf),
-      colour = grey(0.4),
-      linetype = 3,
-      linewidth = 0.3
-    ) +
-    # on white, so the band-edge drop it crosses passes behind it
-    geom_label(
-      data = labels,
-      aes(x = k, y = -Inf, label = label),
-      vjust = -0.15,
-      hjust = -0.05,
-      size = 2.6,
-      colour = grey(0.3),
-      fill = "white",
-      border.colour = NA,
-      label.padding = unit(0.05, "lines")
-    ) +
-    scale_x_continuous(
-      labels = scales::percent,
-      breaks = c(0, 0.5, 1),
-      expand = expansion(mult = c(0, 0.05)),
-      name = "Bioassay mortality"
-    ) +
-    scale_y_continuous(
-      name = "Dual-AI /\npyrethroid-only"
-    ) +
-    coord_cartesian(
-      xlim = c(0, 1),
-      ylim = c(min(0.9, min(quantiles$lo95)), max(quantiles$hi95)),
-      clip = "off"
-    ) +
     axis_theme
 }
 
@@ -986,7 +898,7 @@ epi_impact_pinned_figure <- function() {
 # the Atlantic, scaled with the map (its text 1.5 times as large)
 epi_impact_figure <- function() {
   coverage_panel(y_max = 0.5) +
-    ratio_panel() +
+    ratio_panel(fig5_dir) +
     effectiveness_panel() +
     cost_effective_panel(cells, map_classes$marginal) +
     inset_element(cost_effective_legend(text_scale = 1.5), left = -0.085,

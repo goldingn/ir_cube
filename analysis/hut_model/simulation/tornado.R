@@ -68,18 +68,7 @@ classes <- function(sc, estar = estar0, band_prev = prevalence_levels, q = NULL)
   shares <- class_shares_table(cells, list(map = cell_classes(cells, points(sc$east), points(sc$west), band)))
   round(100 * setNames(shares$share, shares$class)[class_names], 1)
 }
-# the items' curves
-# Churcher et al. (2024)'s nets (data/churcher2024/: appendix 3, pyrethroid-only nets; appendix 5, pyrethroid-pyrrole
-# nets), at resistance 1 - k: their dn0 and rn0 as s = 1 - dn0 - rn0 and q = dn0 / (dn0 + rn0), as net_draws.R's;
-# gamman, the mean lifetime of the insecticidal effect in years, in days; and their rnm 0.24
-churcher_rnm <- 0.24
-churcher_net <- function(file, k) {
-  tab <- read_csv(file.path(HUT, "data/churcher2024", file), show_col_types = FALSE, name_repair = "unique_quiet")
-  row <- match(round(100 * (1 - k)), round(100 * tab$resistance))
-  stopifnot(!anyNA(row))
-  tibble(s = 1 - tab$dn0[row] - tab$rn0[row], q = tab$dn0[row] / (tab$dn0[row] + tab$rn0[row]),
-         gamman = year * tab$gamman[row], rnm = churcher_rnm)
-}
+# the items' curves; Churcher et al. (2024)'s nets from churcher_net() and churcher_nets() (emulator_curves.R)
 # dual-AI decay: the dual-AI net's gamman Churcher et al.'s for pyrethroid-pyrrole nets at each k
 hut_decay <- lapply(hut0, function(h) mutate(h, gamman_dual = churcher_net("pyrethroid_pyrrole_nets.csv", k)$gamman))
 log_g_range <- emulator[[1]]$log_g_range
@@ -94,11 +83,7 @@ sc_decay <- lapply(hut_decay, curves_from)
 saveRDS(sc_decay, file.path(fig5_dir, "curves_dual_decay.rds"))
 sc_product <- lapply(regions, function(r) curves_from(hut_of(paste0(r, "_permanet_dual"))))
 # Churcher et al.'s nets for both net types: without posterior draws, so one draw, the same in both regions
-hut_churcher <- bind_cols(
-  tibble(draw = 0L, k = k_grid),
-  rename_with(churcher_net("pyrethroid_only_nets.csv", k_grid), ~ paste0(.x, "_pyr")),
-  rename_with(churcher_net("pyrethroid_pyrrole_nets.csv", k_grid), ~ paste0(.x, "_dual"))
-)
+hut_churcher <- churcher_nets(k_grid)
 cat("Churcher et al.'s nets: values of k (of", length(k_grid), ") outside the design, clamped:\n")
 print(as.data.frame(clamped_shares(net_draws_long(hut_churcher, c("pyr", "dual")), emulator) %>%
                       mutate(across(-type, ~ .x * length(k_grid)))), row.names = FALSE)

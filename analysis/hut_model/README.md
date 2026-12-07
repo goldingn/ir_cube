@@ -81,10 +81,12 @@ simulations and PIT summaries the checks share; `checks/R/composition.R` the hel
   the history's nets from them.
 - `bash analysis/hut_model/simulation/run_fig5.sh` then runs: `emulator.R`; `curves.R` for each region, with the
   emulator's curves in `emulator_curves.R`; `plot_net_decay.R` (the decay of the nets
-  against its approximation for malariasimulation); `ratio_panel.R`; `R/fig_ento_epi_impact.R`, which writes Fig. 5
+  against its approximation for malariasimulation); `ratio_panel.R`; `plot_ratio_churcher.R` (Fig. 5's ratio panel on
+  its own, with the ratio under Churcher et al.'s nets dashed); `R/fig_ento_epi_impact.R`, which writes Fig. 5
   (one map) and the two-map figure; `tornado.R`; and `sensitivity_maps.R`. Figures: `figures/epi_impact.png`
   (Fig. 5) and `figures/epi_impact/` (`epi_impact_pinned.png`, `tornado.png`, `sensitivity_dual_decay_map.png`,
-  `sensitivity_churcher_nets_map.png`, `emulator_validation.png`, `net_decay.png`); the logs and tables
+  `sensitivity_churcher_nets_map.png`, `ratio_churcher_nets.png`, `emulator_validation.png`, `net_decay.png`); the
+  logs and tables
   the docs quote: `outputs/epi_impact/`; the large intermediates: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`; the maps' probabilities, class shares and map panel, which Fig. 5, `tornado.R` and `sensitivity_maps.R` share, in `R/cost_effective_maps.R`.
 
 ## Shared helpers (`R/`)

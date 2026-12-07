@@ -1,5 +1,6 @@
-# Effectiveness curves from the emulator (emulator.R), shared by curves.R, ratio_panel.R and tornado.R. Needs the
-# tidyverse and mgcv, and settings.R. log EIR is the log no-intervention EIR (malariasimulation's init_EIR; emulator.R).
+# Effectiveness curves from the emulator (emulator.R), shared by curves.R, ratio_panel.R, tornado.R and
+# plot_ratio_churcher.R. Needs the tidyverse and mgcv, and settings.R. log EIR is the log no-intervention EIR
+# (malariasimulation's init_EIR; emulator.R).
 
 # the net draws of a region's file (net_draws.R) in long form: one row per draw, k and net type, with the new net's
 # feeding success s_n0, killed share of blocked attempts q_kill, log gamman and rnm
@@ -94,4 +95,24 @@ strata_curves <- function(emulator, long, levels, eps = NULL) {
         select(stratum, prevalence, draw, k,
                any_of(c(e = "pyr", e_d = "dual", e_pbo_east = "pbo_east", e_pbo_west = "pbo_west")))
     })
+}
+
+# Churcher et al. (2024)'s nets (data/churcher2024/: appendix 3, pyrethroid-only nets; appendix 5, pyrethroid-pyrrole
+# nets), at resistance 1 - k: their dn0 and rn0 as s = 1 - dn0 - rn0 and q = dn0 / (dn0 + rn0), as net_draws.R's;
+# gamman, the mean lifetime of the insecticidal effect in years, in days; and their rnm 0.24
+churcher_rnm <- 0.24
+churcher_net <- function(file, k) {
+  tab <- read_csv(file.path(HUT, "data/churcher2024", file), show_col_types = FALSE, name_repair = "unique_quiet")
+  row <- match(round(100 * (1 - k)), round(100 * tab$resistance))
+  stopifnot(!anyNA(row))
+  tibble(s = 1 - tab$dn0[row] - tab$rn0[row], q = tab$dn0[row] / (tab$dn0[row] + tab$rn0[row]),
+         gamman = year * tab$gamman[row], rnm = churcher_rnm)
+}
+# both net types at the switch as Churcher et al.'s, in net_draws.R's columns: without posterior draws, so one draw
+churcher_nets <- function(k) {
+  bind_cols(
+    tibble(draw = 0L, k = k),
+    rename_with(churcher_net("pyrethroid_only_nets.csv", k), ~ paste0(.x, "_pyr")),
+    rename_with(churcher_net("pyrethroid_pyrrole_nets.csv", k), ~ paste0(.x, "_dual"))
+  )
 }
