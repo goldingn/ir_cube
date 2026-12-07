@@ -23,28 +23,27 @@
 #   Rscript analysis/hut_model/checks/plot_net_composition_nash.R   (after simulation/net_draws.R east)
 #   writes FIGS/net_composition_vs_nash.png
 suppressMessages({library(tidyverse); library(patchwork)})
-source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
+source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))   # paths, year, fig5_dir
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
 hE <- 2   # alpha_f[2]: East African huts
 k_age <- 0.5
 tb <- hut_tables()
 d <- read_draws()
-i <- seq_along(d$alpha); n_i <- length(i)                            # all draws
-v <- function(x) as.vector(x)[i]
+n_i <- length(d$alpha)                                               # all draws
 wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
   mutate(tk = c(`Pyrethroid-only` = "pyr", PBO = "pbo", `Dual-AI` = "dual")[type])
 pidx <- tb$index
 W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
 set.seed(11)
-NU <- map(split(wts, wts$tk), \(w) product_nu(d, i, w, pidx))
-lam_det <- v(d$lam_det); lam_det_c <- v(d$lam_det_c); lam_fed <- v(d$lam_fed); lam_fed_c <- v(d$lam_fed_c)
-zf <- d$zeta_fc[i, , drop = FALSE]; zd <- d$zeta_dc[i, , drop = FALSE]   # powers on the pyrethroid and chlorfenapyr terms
-cs <- d$c_spl[i, ]; lam1 <- exp(cs[, ncol(cs)])
-ell_B <- v(d$ell_B); eta_chl <- v(d$eta_chl)
-bg_surv <- exp(-exp(v(d$alpha))); fed_u <- exp(-exp(d$alpha_f[i, hE]))   # background survival; feeding, untreated net
+NU <- map(split(wts, wts$tk), \(w) product_nu(d, seq_len(n_i), w, pidx))
+lam_det <- d$lam_det; lam_det_c <- d$lam_det_c; lam_fed <- d$lam_fed; lam_fed_c <- d$lam_fed_c
+zf <- d$zeta_fc; zd <- d$zeta_dc   # powers on the pyrethroid and chlorfenapyr terms
+cs <- d$c_spl; lam1 <- exp(cs[, ncol(cs)])
+ell_B <- d$ell_B; eta_chl <- d$eta_chl
+bg_surv <- exp(-exp(d$alpha)); fed_u <- exp(-exp(d$alpha_f[, hE]))   # background survival; feeding, untreated net
 # resistance scaling of the An. gambiae complex by outcome and region, psi = exp(lrc) (killing in West and Central:
 # 1); R_o = R^psi_o, R = g(k) / g(1)
-lr <- d$lrc[i, , drop = FALSE]
+lr <- d$lrc
 rho <- list(East = list(kill = exp(lr[, 3]), feed = exp(lr[, 7]), enter = exp(lr[, 11])),
             WC = list(kill = rep(1, n_i), feed = exp(lr[, 5]), enter = exp(lr[, 9])))
 net_names <- c("Pyrethroid-only", "PBO", "PBO, West and Central", "Dual-AI")
@@ -58,8 +57,8 @@ Chl <- eta_chl + 0 * R
 # pyrethroid part of each net type for each outcome in region rg (phi: the region's PBO restoration)
 hp <- function(lev, rg, phi = 0) map(rho[[rg]], function(r) { Ro <- R^r; lam1 * (lev * Ro + phi * (1 - Ro)) })
 nets <- setNames(list(list(tk = "pyr", Hp = hp(1, "East"), Hc = 0 * R),
-                      list(tk = "pbo", Hp = hp(ell_B, "East", v(d$phi_E)), Hc = 0 * R),
-                      list(tk = "pbo", Hp = hp(ell_B, "WC", v(d$phi)), Hc = 0 * R),
+                      list(tk = "pbo", Hp = hp(ell_B, "East", d$phi_E), Hc = 0 * R),
+                      list(tk = "pbo", Hp = hp(ell_B, "WC", d$phi), Hc = 0 * R),
                       list(tk = "dual", Hp = hp(1, "East"), Hc = Chl)), net_names)
 ms_parts <- c("Fed", "Killed", "Repelled")   # malariasimulation's classes, bottom up
 # product-weighted parts (draws x k), bottom up
@@ -96,14 +95,14 @@ mint <- imap_dfr(c(`Pyrethroid-only` = "pyrethroid_only_nets.csv", PBO = "pyreth
     e <- exp(-t_grid / x$gamman_med)
     ms_comp(x$dn0_med * e, (x$rn0_med - 0.24) * e + 0.24) %>% mutate(net = nm)
   })
-nd <- read_csv(file.path(HUT_OUT, "fig5", "net_draws_east.csv"), show_col_types = FALSE) %>% filter(abs(k - k_age) < 1e-9)
+nd <- read_csv(file.path(fig5_dir, "net_draws_east.csv"), show_col_types = FALSE) %>% filter(abs(k - k_age) < 1e-9)
 sim <- imap_dfr(c(`Pyrethroid-only` = "pyr", PBO = "pbo_east", `PBO, West and Central` = "pbo_west", `Dual-AI` = "dual"),
   function(ty, nm) {
     dn0 <- nd[[paste0("dn0_", ty)]]; rn0 <- nd[[paste0("rn0_", ty)]]; gm <- nd[[paste0("gamman_", ty)]]
     rnm <- nd[[paste0("rnm_", ty)]]
     cat(nm, ": rnm, posterior mean (95% interval):",
         sprintf("%.3f (%.3f-%.3f)", mean(rnm), quantile(rnm, 0.025), quantile(rnm, 0.975)), "\n")
-    E <- exp(-outer(1 / gm, t_grid * 365))
+    E <- exp(-outer(1 / gm, t_grid * year))
     ms_comp(colMeans(dn0 * E), colMeans((rn0 - rnm) * E + rnm)) %>% mutate(net = nm)
   })
 cat("draws:", nrow(nd), "\n")
