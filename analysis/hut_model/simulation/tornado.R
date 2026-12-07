@@ -31,6 +31,7 @@ suppressMessages({ library(tidyverse); library(mgcv); library(terra); library(gg
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 source(file.path(HUT, "simulation/emulator_curves.R"))
 source("R/net_effectiveness.R")
+source("R/cost_effective_maps.R")
 emulator <- readRDS(file.path(sim_dir, "emulator.rds"))
 regions <- c(east = "east", west = "west")
 base <- lapply(regions, function(r) readRDS(file.path(fig5_dir, paste0("curves_", r, ".rds"))))
@@ -39,15 +40,11 @@ levels_tab <- base$east$levels
 estar0 <- base$east$break_even
 sc0 <- lapply(base, function(b) select(b$stratum_curves, stratum, prevalence, draw, k, e, e_d))
 
-# the map cells (Fig. 5's caches): interval probabilities of k between knots, band, people, within the limits of
-# transmission, region
+# the map cells (Fig. 5's caches; map_cells(), R/cost_effective_maps.R)
 draws <- readRDS("temporary/fig_ento_epi_impact_draws.rds")$data
-cells <- list(ip = (draws$below[, -1] - draws$below[, -length(draws$knots)]) / draws$n_draws,
-              band = draws$cells$band, people = draws$cells$people_2025,
-              in_limits = !is.na(terra::values(rast("data/clean/pfpr_water_mask.tif"), mat = FALSE)[draws$cells$cell]))
+cells <- map_cells(draws, readRDS("temporary/fig_ento_epi_impact_regions.rds")$data$east)
 rm(draws)
-east <- readRDS("temporary/fig_ento_epi_impact_regions.rds")$data$east
-stopifnot(length(east) == nrow(cells$ip))
+stopifnot(length(cells$east) == length(cells$cell))
 
 # curves from net draws (as curves.R, pyrethroid-only and dual-AI nets; clamped to the design); eps: optional
 # residuals on y (stratum, prevalence, draw, type)
@@ -71,27 +68,14 @@ cat("curves_from vs saved curves (East), max |diff| e, e_d:", max(abs(chk$e - sc
 stopifnot(max(abs(chk$e - sc0$east$e)) < 1e-8, max(abs(chk$e_d - sc0$east$e_d)) < 1e-8)
 rm(chk)
 
-# the maps' classes: per prevalence level the share of each k interval where d > 0 averaged over the settings (every
-# stratum and draw; or, pinned, the q-quantile of d over draws per stratum), per cell its band's level, each cell its
-# region's curves
-level_shares <- function(sc, estar, q = NULL) {
-  sc <- mutate(sc, d = e - estar * e_d)
-  if (!is.null(q)) sc <- sc %>% group_by(prevalence, stratum, k) %>% summarise(d = quantile(d, q), .groups = "drop") %>% mutate(draw = 0)
-  sapply(prevalence_levels, function(p) {
-    m <- sc %>% filter(near(prevalence, p)) %>% arrange(stratum, draw, k)
-    D <- matrix(m$d, nrow = length(k_grid))
-    rowMeans(above_share(D[-length(k_grid), , drop = FALSE], D[-1, , drop = FALSE], 0))
-  })
-}
-classes <- function(scE, scW, estar = estar0, band_prev = prevalence_levels, q = NULL) {
-  col <- match(band_prev, prevalence_levels)[cells$band]
-  pE <- rowSums(cells$ip * t(level_shares(scE, estar, q))[col, ])
-  pW <- rowSums(cells$ip * t(level_shares(scW, estar, q))[col, ])
-  cl <- class_names[cost_effective_class(if_else(east, pE, pW))]
-  w <- cells$people * cells$in_limits
-  out <- tapply(w, factor(cl, class_names), sum) / sum(w)
-  out[is.na(out)] <- 0
-  round(100 * out, 1)
+# the classes' shares (%) of the map from the regions' stratum curves sc (east, west), as Fig. 5's maps
+# (R/cost_effective_maps.R): marginal over the hut-model draws, or pinned at their quantile q; each cell at the
+# prevalence level band_prev of its band
+classes <- function(sc, estar = estar0, band_prev = prevalence_levels, q = NULL) {
+  points <- function(s) if (is.null(q)) draw_points(s, estar) else pinned_points(s, estar, q)
+  band <- match(band_prev, prevalence_levels)[cells$band]
+  shares <- class_shares_table(cells, list(map = cell_classes(cells, points(sc$east), points(sc$west), band)))
+  round(100 * setNames(shares$share, shares$class)[class_names], 1)
 }
 # the items' curves
 # Churcher et al. (2024)'s nets (data/churcher2024/: appendix 3, pyrethroid-only nets; appendix 5, pyrethroid-pyrrole
@@ -152,8 +136,8 @@ items <- list(
   item("Indoor biting", "low", strata_subset("biting_indoors", "low")),
   item("Seasonality", "seasonal", strata_subset("seasonality", "seasonal")),
   item("Seasonality", "perennial", strata_subset("seasonality", "perennial")),
-  item("Prevalence", "every cell at PfPR 5%", sc0, band_prev = rep(0.05, 7)),
-  item("Prevalence", "every cell at PfPR 60%", sc0, band_prev = rep(0.6, 7)),
+  item("Prevalence", "every cell at PfPR 5%", sc0, band_prev = rep(0.05, length(prevalence_levels))),
+  item("Prevalence", "every cell at PfPR 60%", sc0, band_prev = rep(0.6, length(prevalence_levels))),
   item("Break-even e*", "0.80", sc0, estar = 0.80),
   item("Break-even e*", "0.90", sc0, estar = 0.90),
   item("Break-even e*", "0.855", sc0, estar = 0.855),
@@ -166,11 +150,11 @@ items <- list(
 )
 class_cols <- function(cl) as_tibble(as.list(cl[class_names]))
 tab <- map_dfr(items, function(x) {
-  bind_cols(tibble(item = x$item, value = x$value), class_cols(classes(x$sc$east, x$sc$west, x$estar, x$band_prev)))
+  bind_cols(tibble(item = x$item, value = x$value), class_cols(classes(x$sc, x$estar, x$band_prev)))
 })
 pinned <- map_dfr(items, function(x) {
   map_dfr(c(0.025, 0.975), function(q) bind_cols(tibble(item = x$item, value = x$value, quantile = q),
-                                              class_cols(classes(x$sc$east, x$sc$west, x$estar, x$band_prev, q))))
+                                              class_cols(classes(x$sc, x$estar, x$band_prev, q))))
 })
 # the baseline against Fig. 5's render
 rendered <- read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FALSE)
