@@ -24,8 +24,6 @@ RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the pa
 sim <- model_sim(); sd <- sim$sd; dr <- sim$dr; A <- sd$A
 ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
 o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1; bd <- both & n - sd$x72 > 0
-powz <- function(x, g) ifelse(x > 0, pmax(x, 0)^g, 0)
-lbb <- sim$lbb
 row <- function(v, M) matrix(v, M, length(v), byrow = TRUE)
 # units scored: mortality (arms), 24 h share (arms reporting both), feeding and entering observations
 sha <- which(both)
@@ -44,7 +42,7 @@ one_draw <- function(s) {
   q0 <- sim$dist(s, re0); qf <- sim$dist(s, ref)
   Hn0 <- q0$Hn; Hc0 <- q0$Hc; Pf0 <- q0$Hf - q0$Hc; Pd0 <- q0$Hd - q0$Hc; lf0 <- q0$lf
   zfc <- dr("zeta_fc", s); zdc <- dr("zeta_dc", s); lam <- dr("lam_fed", s); lamc <- dr("lam_fed_c", s)
-  lamd <- dr("lam_det", s); lamdc <- dr("lam_det_c", s); al <- dr("alpha", s); rh <- dr("rho_h", s)
+  lamd <- dr("lam_det", s); lamdc <- dr("lam_det_c", s); al <- dr("alpha", s); rh <- dr("rho_h", s); kap <- (1 - rh) / rh
   aF <- dr("alpha_f", s)[sd$hut_f]; rf <- dr("rho_fed", s)[sd$hut_f]; mc0 <- dr("mu_c0", s); phid <- 1 / dr("isp_det", s)^2
   sg <- c(r0 = dr("sigma_0", s), e0 = dr("sigma_eps0", s), rx = dr("sigma_x", s), ex = dr("sigma_epsx", s), f = dr("sigma_f", s),
           r0f = dr("sigma_0f", s), e0f = dr("sigma_eps0f", s), c0 = dr("sigma_c0", s), cs = dr("sigma_cs", s), ct = dr("sigma_ct", s))
@@ -60,14 +58,14 @@ one_draw <- function(s) {
     f <- plogis(row(lf0[ag], M) + eff(Z, "f", tr[ag], t))
     nn <- row(n[ag], M); X72 <- row(sd$x72[ag], M); X24 <- row(sd$x24[ag], M)
     llm <- matrix(0, M, length(ag)); k1 <- !o24[ag]; k2 <- bd[ag]; k3 <- o24[ag]
-    if (any(k1)) llm[, k1] <- lbb(X72[, k1], nn[, k1], 1 - m72[, k1], rh)
-    if (any(k2)) llm[, k2] <- llm[, k2] + lbb(nn[, k2] - X24[, k2], nn[, k2] - X72[, k2], f[, k2], 1 / (1 + (1 - rh) / rh * m72[, k2]))
-    if (any(k3)) llm[, k3] <- lbb(X24[, k3], nn[, k3], 1 - f[, k3] * m72[, k3], rh)
+    if (any(k1)) llm[, k1] <- lbb(X72[, k1], nn[, k1], 1 - m72[, k1], kap)
+    if (any(k2)) llm[, k2] <- llm[, k2] + lbb(nn[, k2] - X24[, k2], nn[, k2] - X72[, k2], f[, k2], kap * m72[, k2])
+    if (any(k3)) llm[, k3] <- lbb(X24[, k3], nn[, k3], 1 - f[, k3] * m72[, k3], kap)
     pf <- llf <- matrix(0, M, length(jf)); mud <- lld <- matrix(0, M, length(jd))
     if (length(jf)) { Ej <- E[, match(af[jf], ag), drop = FALSE]
       B <- exp(row(aF[jf], M) + eff(Z, "r0f", si[af[jf]], g) + eff(Z, "e0f", tr[af[jf]], t))
       pf <- exp(-(B + lam * powz(Ej * row(Pf0[af[jf]], M), zfc[1]) + lamc * powz(Ej * row(Hc0[af[jf]], M), zfc[2])))
-      llf <- lbb(row(sd$y_f[jf], M), row(sd$n_f[jf], M), pf, row(rf[jf], M)) }
+      llf <- lbb(row(sd$y_f[jf], M), row(sd$n_f[jf], M), pf, row((1 - rf[jf]) / rf[jf], M)) }
     if (length(jd)) { Ej <- E[, match(ad[jd], ag), drop = FALSE]
       recd <- eff(Z, "c0", sd$blk_d[jd], b) + eff(Z, "cs", si[ad[jd]], g) + eff(Z, "ct", tr[ad[jd]], t)
       mud <- exp(mc0 + recd + row(sd$off_d[jd], M) - (lamd * powz(Ej * row(Pd0[ad[jd]], M), zdc[1]) + lamdc * powz(Ej * row(Hc0[ad[jd]], M), zdc[2])))

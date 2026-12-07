@@ -27,7 +27,7 @@ BW <- 0.01
 tb <- hut_tables()
 d <- read_draws()
 i <- seq_along(d$alpha); n_i <- length(i)                            # all draws
-v <- function(x) as.vector(x)[i]
+v <- function(x) x[i]
 wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
   mutate(tk = c(`Pyrethroid-only` = "pyr", PBO = "pbo", `Dual-AI` = "dual")[type])
 pidx <- tb$index

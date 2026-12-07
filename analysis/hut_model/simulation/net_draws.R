@@ -55,7 +55,7 @@ nt <- length(t_y); w <- c(0.5, rep(1, nt - 2), 0.5) * S_ret(t_y); w <- w / sum(w
 # posterior draws, 200 evenly spaced
 fd <- read_draws()
 i <- round(seq(1, length(fd$alpha), length.out = n_draws))
-d <- lapply(fd, function(x) if (is.matrix(x) && ncol(x) > 1) x[i, , drop = FALSE] else as.vector(x)[i])
+d <- lapply(fd, function(x) if (is.matrix(x)) x[i, , drop = FALSE] else x[i])
 rm(fd); nd <- n_draws; nk <- length(k_grid)
 p_succ_u <- exp(-exp(d$alpha_f[, hE])) * exp(-exp(d$alpha))
 

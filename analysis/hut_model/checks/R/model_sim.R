@@ -3,7 +3,7 @@
 # drawn from their fitted distributions; site effects shared by the trials of a site), and a simulated dataset.
 #   sim <- model_sim()   sim$check(c(1, 4000)) compares with the fit's saved quantities;
 #   sim$dist(s, sim$re_fit(s)) / sim$dist(s, sim$re_new(s)); sim$simulate(q) -> list(d24, d2472, fed, ent);
-#   sim$count_stats(d24, d72, fed, ent): the statistics the checks score; sim$lbb: the beta-binomial log pmf
+#   sim$count_stats(d24, d72, fed, ent): the statistics the checks score
 # The model: spline k form; resistance scaling of the pyrethroid terms by outcome (killing, feeding, entering), East
 # Africa and An. funestus group, R_o = R^psi_o with log psi in lrc (index 1 + 4 (o - 1) + 2 East + funestus); PBO share
 # phi (West and Central) and phi_E (East); the dual-AI net's pyrethroid with the pyrethroid-only net's hazard; feeding
@@ -11,14 +11,15 @@
 # pyrethroid and chlorfenapyr terms (zeta_fc, zeta_dc); exposure from site, trial, era and product effects;
 # Dirichlet-multinomial mortality counts, beta-binomial feeding, negative binomial entering.
 suppressMessages(library(tidyverse))
-source(file.path(HUT, "R/spline.R"))
+source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R")); source(file.path(HUT, "R/loglik.R"))
+# x^g for x >= 0, 0 where x is 0
+powz <- function(x, g) ifelse(x > 0, pmax(x, 0)^g, 0)
 model_sim <- function(fit = FIT) {
-  D <- readRDS(file.path(HUT_OUT, "fits", paste0(fit, ".rds")))$draws
+  D <- read_draws(fit)
   sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(fit, ".rds")))
-  dr <- function(nm, s) { x <- D[[nm]]; if (is.null(dim(x)) || length(dim(x)) == 1) as.vector(x)[s] else x[s, ] }
+  dr <- function(nm, s) { x <- D[[nm]]; if (is.matrix(x)) x[s, ] else x[s] }
   A <- sd$A; ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; ea <- sd$east_s[si]; era <- sd$era_t[tr]; age <- sd$age_a
   af <- sd$a_f; ad <- sd$a_d
-  powz <- function(x, g) ifelse(x > 0, pmax(x, 0)^g, 0)
   # random effects of every arm / observation, on the scale they enter: lx exposure (site + trial), lnu product, re0
   # mortality background, ref 24 h share, re0f feeding baseline, recd entering (block + site + trial)
   re_from <- function(s, zrx, zex, zr0, ze0, zf, zr0f, ze0f, zc0, zcs, zct) {
@@ -56,8 +57,6 @@ model_sim <- function(fit = FIT) {
     list(m72 = -expm1(-L72), f = plogis(lf), rh = dr("rho_h", s), pf = pf, rf = dr("rho_fed", s)[sd$hut_f], mud = mud,
          phid = 1 / dr("isp_det", s)^2, L72 = L72, lf = lf, Hn = Pk + Hc, Hf = Pf + Hc, Hd = Pd + Hc, Hc = Hc)
   }
-  lbb <- function(x, n, p, rho) { p <- pmin(pmax(p, 1e-12), 1 - 1e-12); phi <- (1 - rho) / rho
-    lchoose(n, x) + lbeta(x + p * phi, n - x + (1 - p) * phi) - lbeta(p * phi, (1 - p) * phi) }
   o24 <- sd$has24 == 1 & sd$has72 == 0; bd <- sd$has24 == 1 & sd$has72 == 1 & sd$n_a - sd$x72 > 0
   # the statistics of the counts (deaths by 24 and 72 h, fed, entered) that the error-model checks score, 0.5 added to
   # each count: every arm's mortality (-log of the share surviving to 72 h, or to 24 h where only that is reported), the
@@ -70,12 +69,12 @@ model_sim <- function(fit = FIT) {
   }
   # the fitted effects of a draw reproduce its saved hazards and log likelihoods
   check <- function(draws) for (s in draws) {
-    q <- dist(s, re_fit(s)); rh <- q$rh; m <- q$m72
+    q <- dist(s, re_fit(s)); kap <- (1 - q$rh) / q$rh; m <- q$m72
     lm <- numeric(A)
-    lm[!o24] <- lbb(sd$x72[!o24], sd$n_a[!o24], 1 - m[!o24], rh)
-    lm[bd] <- lm[bd] + lbb(sd$n_a[bd] - sd$x24[bd], sd$n_a[bd] - sd$x72[bd], q$f[bd], 1 / (1 + (1 - rh) / rh * m[bd]))
-    lm[o24] <- lbb(sd$x24[o24], sd$n_a[o24], 1 - q$f[o24] * m[o24], rh)
-    lfe <- lbb(sd$y_f, sd$n_f, q$pf, q$rf); lde <- dnbinom(sd$y_d, size = q$phid, mu = q$mud, log = TRUE)
+    lm[!o24] <- lbb(sd$x72[!o24], sd$n_a[!o24], 1 - m[!o24], kap)
+    lm[bd] <- lm[bd] + lbb(sd$n_a[bd] - sd$x24[bd], sd$n_a[bd] - sd$x72[bd], q$f[bd], kap * m[bd])
+    lm[o24] <- lbb(sd$x24[o24], sd$n_a[o24], 1 - q$f[o24] * m[o24], kap)
+    lfe <- lbb(sd$y_f, sd$n_f, q$pf, (1 - q$rf) / q$rf); lde <- dnbinom(sd$y_d, size = q$phid, mu = q$mud, log = TRUE)
     rel <- function(a, b) max(abs(a - b) / (1 + abs(b)))
     err <- c(L72 = rel(q$L72, dr("L72", s)), lf = rel(q$lf, dr("lf", s)), Hn = rel(q$Hn, dr("Hn", s)), Hf = rel(q$Hf, dr("Hf", s)),
              Hd = rel(q$Hd, dr("Hd", s)), Hc = rel(q$Hc, dr("Hc", s)), ll_fed = rel(lfe, dr("ll_fed_i", s)), ll_det = rel(lde, dr("ll_det_i", s)),
@@ -94,6 +93,6 @@ model_sim <- function(fit = FIT) {
     list(d24 = d1, d2472 = d2, fed = rbinom(sd$NF, sd$n_f, rbeta(sd$NF, pfc * phf, (1 - pfc) * phf)),
          ent = rnbinom(sd$ND, size = q$phid, mu = q$mud))
   }
-  list(sd = sd, D = D, dr = dr, ndraw = length(as.vector(D$alpha)), re_fit = re_fit, re_new = re_new, dist = dist,
-       check = check, simulate = simulate, count_stats = count_stats, lbb = lbb)
+  list(sd = sd, D = D, dr = dr, ndraw = length(D$alpha), re_fit = re_fit, re_new = re_new, dist = dist,
+       check = check, simulate = simulate, count_stats = count_stats)
 }
