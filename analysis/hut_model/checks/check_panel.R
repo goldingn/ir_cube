@@ -69,11 +69,11 @@ di <- rep(NA_integer_, A); di[sd$a_d] <- seq_len(sd$ND)   # arm -> entering obse
 # arm-level raw statistics from counts (d24, d72 deaths; fed; entered), NA where not reported
 arm_stats <- function(d24, d72, fed, ent) {
   n <- sd$n_a
-  H72 <- ifelse(sd$has72 == 1, -log((n - d72 + 0.5) / (n + 1)), NA)
-  H24 <- ifelse(sd$has24 == 1, -log((n - d24 + 0.5) / (n + 1)), NA)
-  Fh <- rep(NA, A); Fh[sd$a_f] <- -log((fed + 0.5) / (sd$n_f + 1))
-  Er <- rep(NA, A); Er[sd$a_d] <- log(ent + 0.5) - sd$off_d
-  Sh <- ifelse(sd$has24 == 1 & sd$has72 == 1, log((d24 + 0.5) / (d72 - d24 + 0.5)), NA)
+  H72 <- ifelse(sd$has72 == 1, hazard_stat(n - d72, n), NA)
+  H24 <- ifelse(sd$has24 == 1, hazard_stat(n - d24, n), NA)
+  Fh <- rep(NA, A); Fh[sd$a_f] <- hazard_stat(fed, sd$n_f)
+  Er <- rep(NA, A); Er[sd$a_d] <- entry_stat(ent, sd$off_d)
+  Sh <- ifelse(sd$has24 == 1 & sd$has72 == 1, share_stat(d24, d72 - d24), NA)
   list(H72 = H72, H24 = H24, Fh = Fh, Er = Er, Sh = Sh)
 }
 obs <- arm_stats(sd$n_a - sd$x24, sd$n_a - sd$x72, sd$y_f, sd$y_d)
@@ -203,7 +203,7 @@ tests$thr05 <- apply(Pnull, 1, quantile, 0.05)
 thr_adj <- unname(quantile(apply(Pnull[tests$primary, , drop = FALSE], 2, min), 0.05))   # familywise over the primary tests
 tests <- tests %>% mutate(fail = factor(case_when(primary & p < thr_adj ~ "Fails (adjusted)", p < thr05 ~ "Fails (0.05, calibrated)", TRUE ~ "Passes"),
                                         c("Passes", "Fails (0.05, calibrated)", "Fails (adjusted)")),
-                          mean_z = vapply(pit, \(u) mean(qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))), numeric(1)))
+                          mean_z = vapply(pit, \(u) mean(pit_z(u)), numeric(1)))
 pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
 pit_obs[U$family == GF] <- lpit[U$family == GF]   # error-model units: leave-one-out
 write_step(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), "check_panel.csv")

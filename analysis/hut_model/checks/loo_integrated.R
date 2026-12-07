@@ -23,7 +23,7 @@ CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on C
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
 sim <- model_sim(); sd <- sim$sd; dr <- sim$dr; A <- sd$A
 ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
-o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1; bd <- both & n - sd$x72 > 0
+o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1
 # units scored: mortality (arms), 24 h share (arms reporting both), feeding and entering observations
 sha <- which(both)
 K <- bind_rows(tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)), tibble(outcome = "24 h share", a = sha, j = sha),
@@ -53,13 +53,10 @@ one_draw <- function(s) {
   site_ll <- function(Z, g, t, b) {
     ag <- which(si == g); jf <- which(si[af] == g); jd <- which(si[ad] == g)
     E <- exp(eff(Z, "rx", si[ag], g) + eff(Z, "ex", tr[ag], t))
-    m72 <- -expm1(-(exp(al + eff(Z, "r0", si[ag], g) + eff(Z, "e0", tr[ag], t)) + E * by_draw(Hn0[ag], M)))
-    f <- plogis(by_draw(lf0[ag], M) + eff(Z, "f", tr[ag], t))
-    nn <- by_draw(n[ag], M); X72 <- by_draw(sd$x72[ag], M); X24 <- by_draw(sd$x24[ag], M)
-    llm <- matrix(0, M, length(ag)); k1 <- !o24[ag]; k2 <- bd[ag]; k3 <- o24[ag]
-    if (any(k1)) llm[, k1] <- lbb(X72[, k1], nn[, k1], 1 - m72[, k1], kap)
-    if (any(k2)) llm[, k2] <- llm[, k2] + lbb(nn[, k2] - X24[, k2], nn[, k2] - X72[, k2], f[, k2], kap * m72[, k2])
-    if (any(k3)) llm[, k3] <- lbb(X24[, k3], nn[, k3], 1 - f[, k3] * m72[, k3], kap)
+    L72 <- exp(al + eff(Z, "r0", si[ag], g) + eff(Z, "e0", tr[ag], t)) + E * by_draw(Hn0[ag], M)
+    lf <- by_draw(lf0[ag], M) + eff(Z, "f", tr[ag], t)
+    llm <- mort_ll(list(L72 = L72, lf = lf, rho_h = rh), lapply(sd[c("has24", "has72", "n_a", "x24", "x72")], \(v) v[ag]))
+    m72 <- -expm1(-L72); f <- plogis(lf)
     pf <- llf <- matrix(0, M, length(jf)); mud <- lld <- matrix(0, M, length(jd))
     if (length(jf)) { Ej <- E[, match(af[jf], ag), drop = FALSE]
       B <- exp(by_draw(aF[jf], M) + eff(Z, "r0f", si[af[jf]], g) + eff(Z, "e0f", tr[af[jf]], t))
@@ -94,22 +91,19 @@ one_draw <- function(s) {
     P <- prop(c(r0 = zv$r0[g], rx = zv$rx[g], e0 = zv$e0[t], ex = zv$ex[t], f = zv$f[t])); L <- site_ll(P$Z, g, t, NA)
     for (a in at[K$need[kof("Mortality", at)]]) { ia <- match(a, L$ag); kk <- c(kof("Mortality", a), if (both[a]) kof("24 h share", a))
       pick(P, L, L$llm[, ia], kk, function(idx) {
-        mm <- L$m72[idx, ia]; ff <- L$f[idx, ia]; phih <- (1 - rh) / rh; pr <- cbind(ff * mm, (1 - ff) * mm, 1 - mm)
-        gm <- matrix(rgamma(3 * RR, shape = pmax(phih * pr, 1e-300)), RR); gm <- gm / rowSums(gm)
-        d1 <- rbinom(RR, n[a], gm[, 1]); d2 <- rbinom(RR, n[a] - d1, pmin(gm[, 2] / pmax(gm[, 2] + gm[, 3], 1e-300), 1))
-        c(list(if (o24[a]) -log((n[a] - d1 + 0.5) / (n[a] + 1)) else -log((n[a] - d1 - d2 + 0.5) / (n[a] + 1))),
-          if (both[a]) list(log((d1 + 0.5) / (d2 + 0.5)))) }) }
+        x <- r_mortality(n[a], L$f[idx, ia], L$m72[idx, ia], kap)
+        c(list(if (o24[a]) hazard_stat(n[a] - x$d24, n[a]) else hazard_stat(n[a] - x$d24 - x$d2472, n[a])),
+          if (both[a]) list(share_stat(x$d24, x$d2472))) }) }
     jt <- which(tr[af] == t); jt <- jt[K$need[kof("Feeding", jt)]]
     if (length(jt)) { P <- prop(c(r0f = zv$r0f[g], e0f = zv$e0f[t], rx = zv$rx[g], ex = zv$ex[t])); L <- site_ll(P$Z, g, t, NA)
       for (j in jt) { ij <- match(j, L$jf)
         pick(P, L, L$llf[, ij], kof("Feeding", j), function(idx) {
-          phf <- (1 - rf[j]) / rf[j]; p <- pmin(pmax(L$pf[idx, ij], 1e-12), 1 - 1e-12)
-          list(-log((rbinom(RR, sd$n_f[j], rbeta(RR, p * phf, (1 - p) * phf)) + 0.5) / (sd$n_f[j] + 1))) }) } }
+          list(hazard_stat(r_fed(sd$n_f[j], L$pf[idx, ij], (1 - rf[j]) / rf[j]), sd$n_f[j])) }) } }
     for (b in unique(sd$blk_d[tr[ad] == t & K$need[kof("Entering", seq_len(sd$ND))]])) {
       jb <- which(tr[ad] == t & sd$blk_d == b)
       P <- prop(c(c0 = zv$c0[b], cs = zv$cs[g], ct = zv$ct[t], rx = zv$rx[g], ex = zv$ex[t])); L <- site_ll(P$Z, g, t, b)
       for (j in jb[K$need[kof("Entering", jb)]]) { ij <- match(j, L$jd)
-        pick(P, L, L$lld[, ij], kof("Entering", j), function(idx) list(log(rnbinom(RR, size = phid, mu = L$mud[idx, ij]) + 0.5) - sd$off_d[j])) } }
+        pick(P, L, L$lld[, ij], kof("Entering", j), function(idx) list(entry_stat(rnbinom(RR, size = phid, mu = L$mud[idx, ij]), sd$off_d[j]))) } }
   }
   list(Yr = Yr, ess = ess, zm = zm)
 }
@@ -125,9 +119,8 @@ res <- map_dfr(1:2, function(mi) {
                ess_med = apply(E, 1, median, na.rm = TRUE), ess_p05 = apply(E, 1, quantile, 0.05, na.rm = TRUE))
 }) %>% filter(need) %>% select(-need)
 write_step(res, "loo_integrated.csv")
-z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))
 options(width = 200)
-print(res %>% group_by(outcome, mode) %>% summarise(units = n(), sd_z = round(sd(z(pit)), 2), ks_p = signif(suppressWarnings(ks.test(pit, "punif")$p.value), 2),
+print(res %>% group_by(outcome, mode) %>% summarise(units = n(), sd_z = round(sd(pit_z(pit)), 2), ks_p = signif(ks_p(pit), 2),
                                                     ess_median = round(median(ess_med)), ess_low = round(quantile(ess_med, 0.05)), .groups = "drop") %>% as.data.frame())
 zmean <- Reduce(`+`, lapply(out, `[[`, "zm")) / S; mt <- function(nm) colMeans(dr(nm, seq_len(sim$ndraw)))
 cat("full-data IS vs MCMC posterior means: z_eps0 cor", round(cor(zmean[, 1], mt("z_eps0"), use = "complete.obs"), 3), "; z_epsx cor", round(cor(zmean[, 2], mt("z_epsx"), use = "complete.obs"), 3), "\n")

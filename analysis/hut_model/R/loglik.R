@@ -1,7 +1,7 @@
 # Log-likelihoods of the hut-trial counts of a fit, as draws x observations matrices, from its draws d (or the
 # quantities of model/hut_model.R's m$likelihood at each draw); sd is the fit's model data.
 #   lbb(x, n, p, phi)  the beta-binomial log pmf of x of n with mean p and concentration phi (intra-class correlation
-#                      1 / (1 + phi)), elementwise
+#                      1 / (1 + phi)), elementwise; p clamped by clamp_prob()
 #   mort_ll(d, sd)     mortality per arm, from L72 (cumulative 72 h hazard, background included), lf (logit 24 h share)
 #                      and rho_h, with the Dirichlet-multinomial factorisation of the model: survivors to 72 h
 #                      ~ BB(n, 1 - m); deaths by 24 h among the deaths by 72 h ~ BB(n - x72, f, 1 / (1 + kappa m));
@@ -10,8 +10,12 @@
 #   entry_ll(d, sd)    entry, from log_mean_d and isp_det
 #   hut_ll(d, sd)      the hut-trial log-likelihood of each draw (a vector): mortality of the arms in the likelihood (PBO
 #                      arms only with pbo_likelihood), feeding and entry
+# p clamped to [P_FLOOR, 1 - P_FLOOR], as the model's beta-binomial clamps it (model/greta_extensions.R's p_floor), so
+# that both beta shapes stay positive
+P_FLOOR <- 1e-12
+clamp_prob <- function(p) pmin(pmax(p, P_FLOOR), 1 - P_FLOOR)
 lbb <- function(x, n, p, phi) {
-  p <- pmin(pmax(p, 1e-12), 1 - 1e-12); a <- p * phi; b <- (1 - p) * phi
+  p <- clamp_prob(p); a <- p * phi; b <- (1 - p) * phi
   lbeta(x + a, n - x + b) - lbeta(a, b) + lchoose(n, x)
 }
 # data v at every draw: draws x length(v), for draws x observations matrices of nr rows
