@@ -1,31 +1,32 @@
 # Build the supplement figure and statistics review page (claude.ai artifact) for #75 / PR #76.
 # Reads the current figures and the supplement drafts, writes ~/ir_cube_checks/figure_review/{data.json,img/}.
-#   python3 analysis/hut_model/figure_review/build.py <docs dir> (default: the greta worktree's doc/)
+#   python3 analysis/hut_model/figure_review/build.py <worktree> (default: the stage-2 worktree; its doc/ and figures/)
 import hashlib, json, os, re, shutil, sys
 HOME = os.path.expanduser("~")
-DOC = sys.argv[1] if len(sys.argv) > 1 else f"{HOME}/Dropbox/github/ir_cube_greta_final/doc"
-G = f"{HOME}/ir_cube_checks/hut_model_greta"     # greta fits: hut-model figures
-S = f"{HOME}/ir_cube_checks/hut_model_final"     # Stan fit, 60% use: Fig. 5 and simulation figures (rerun pending)
+WT = sys.argv[1] if len(sys.argv) > 1 else f"{HOME}/Dropbox/github/ir_cube_stage2"
+DOC = f"{WT}/doc"
 OUT = f"{HOME}/ir_cube_checks/figure_review"
 docs = {n: open(f"{DOC}/{n}").read() for n in ["supp_hut_model_figures.md", "supp_k_form_comparison.md",
         "supp_epi_impact_methods_captions.md", "supp_net_simulation_draft.md", "supp_hut_trial_model.md"]}
 GRETA = "greta final fit"
-STAN = "Stan final fit; simulations at 60% use, rnm 0.619 (final rerun pending)"
+SIM = "greta final fit; final simulations (40% history, switch to 70%)"
 pp = ["bioassay_model", "mortality_baseline_and_error", "exposure_and_products", "pyrethroid_curve_and_decay",
       "net_types", "resistance_scaling", "feeding", "entering"]
-R = f"{HOME}/Dropbox/github/ir_cube_greta_final/figures"   # committed figures of the greta branch
+R = f"{WT}/figures"   # committed figures
 # (supplement, file, caption key, item id, source); item ids are kept across revisions so Nick's marks stay attached
 figs = ([("hut", f"{R}/hut_model/{n}.png", f"{n}.png", i, GRETA) for n, i in
          [("fit", "fit"), ("popdev", "popdev"), ("resistance", "resistance"), ("age", "age"),
           ("net_composition", "net_composition_final"), ("net_composition_age", "net_composition_age_final"),
-          ("net_composition_vs_nash", "net_composition_vs_nash")]] +
+          ("net_composition_vs_churcher", "net_composition_vs_nash")]] +
         [("hut", f"{R}/hut_model/prior_post_{g}.png", "prior_post_\\<group\\>.png", f"prior_post_{g}", GRETA) for g in pp] +
         [("hut", f"{R}/hut_model/check_panel_{n}.png", f"check_panel_{n}.png", f"check_panel_{n}", GRETA) for n in ["primary", "grid"]] +
         [("hut", f"{R}/hut_model/kform_panels.png", "kform_panels.png", "kform_panels", "greta k-form fits")] +
-        [("epi", f"{R}/epi_impact.png", "figures/epi_impact.png", "epi_impact", STAN),
-         ("epi", f"{R}/epi_impact/epi_impact_pinned.png", "epi_impact_pinned.png", "epi_impact_pinned", STAN),
-         ("epi", f"{R}/epi_impact/tornado.png", "tornado.png", "tornado", STAN),
-         ("epi", f"{R}/epi_impact/emulator_validation.png", "emulator_validation.png", "emulator_validation", "simulations at 60% use, rnm 0.619 (final rerun pending)"),
+        [("epi", f"{R}/epi_impact.png", "figures/epi_impact.png", "epi_impact", SIM),
+         ("epi", f"{R}/epi_impact/epi_impact_pinned.png", "epi_impact_pinned.png", "epi_impact_pinned", SIM),
+         ("epi", f"{R}/epi_impact/tornado.png", "tornado.png", "tornado", SIM),
+         ("epi", f"{R}/epi_impact/emulator_validation.png", "emulator_validation.png", "emulator_validation", SIM),
+         ("epi", f"{R}/epi_impact/sensitivity_dual_decay_map.png", "sensitivity_dual_decay_map.png", "sensitivity_dual_decay_map", SIM),
+         ("epi", f"{R}/epi_impact/sensitivity_churcher_nets_map.png", "sensitivity_churcher_nets_map.png", "sensitivity_churcher_nets_map", SIM),
          ("epi", f"{R}/epi_impact/net_decay.png", "figures/epi_impact/net_decay.png", "net_decay", GRETA)])
 
 def caption(key):
@@ -53,14 +54,14 @@ for sup, path, key, fid, source in figs:
                       caption=cap, doc=doc, source=source, rev=hashlib.sha256(data).hexdigest()[:10]))
 
 # statistics: each numeric block of the sections that report results
-sections = [("epi", "supp_epi_impact_methods_captions.md", "Numbers for the text", STAN),
+sections = [("epi", "supp_epi_impact_methods_captions.md", "Numbers for the text", SIM),
             ("hut", "supp_hut_trial_model.md", "Fitting", GRETA),
             ("hut", "supp_hut_trial_model.md", "Model checks", "Stan final fit (greta: 0/51 familywise, 1/51 at calibrated 0.05, 8/355)"),
             ("hut", "supp_k_form_comparison.md", "Comparison", "greta k-form fits"),
             ("epi", "supp_net_simulation_draft.md", "Net distribution and use", "PMI durability-monitoring cohorts"),
             ("epi", "supp_net_simulation_draft.md", "Net retention", "PMI durability-monitoring cohorts"),
-            ("epi", "supp_net_simulation_draft.md", "Emulator", "simulations at 60% use, rnm 0.619 (final rerun pending)"),
-            ("epi", "supp_net_simulation_draft.md", "Effectiveness curves", STAN)]
+            ("epi", "supp_net_simulation_draft.md", "Emulator", SIM),
+            ("epi", "supp_net_simulation_draft.md", "Effectiveness curves", SIM)]
 for sup, name, sec, source in sections:
     m = re.search(r"^(#+) " + re.escape(sec) + r"\s*\n(.*?)(?=^#{1,%d} |\Z)", docs[name], re.S | re.M)
     if not m:
