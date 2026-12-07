@@ -55,7 +55,7 @@ We classed cells as follows:
 - uncertain otherwise.
 
 There are two versions of the map:
-- **Marginal** (Fig. 5, panel D; the left column of the sensitivity figure). Each of the 200 hazard-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hazard model.
+- **Marginal** (Fig. 5, panel D; the left column of the sensitivity figure). Each of the 1600 combinations of the 200 hazard-model draws and the eight settings is equally likely, so p averages over the posteriors of both susceptibility and the hazard model.
 - **Pinned** (the supplementary two-map figure). The hazard model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e* `e_d(k)` at its 2.5th or 97.5th percentile over the hazard-model draws, pointwise in k. These are the bounds of the 95% interval, as in panel B of Fig. 5. p then comes from the posterior of susceptibility alone, averaged over the cell's settings. The 2.5th percentile is the hazard model's lower bound on the advantage of pyrethroid-only nets, the 97.5th its upper bound.
 
 The maps are masked to the limits of transmission.
@@ -104,7 +104,7 @@ A shows posterior means. The ribbon in C is the 95% credible interval from the p
 
 ### Supplementary: sensitivity of the maps (`figures/epi_impact/tornado.png`; `tornado.R`)
 
-**Sensitivity of the most cost-effective net type in 2025 to one input at a time.** Each bar shows the shares of the population at risk in 2025 in the maps' five classes, within the limits of transmission. The classes run from pyrethroid-only nets most cost-effective (≥ 90%, left) to dual-AI nets most cost-effective (≥ 90%, right). The left column is the marginal map. It is the map of Fig. 5, panel D. The other columns, in lighter colours, are the maps with the hazard model at the 2.5th and 97.5th percentiles of its posterior. Each row changes one input (Methods). Rows are ranked by the mean class in the marginal map, with dual-AI nets most cost-effective at the top. The row in bold, with the taller bars, changes no input: only its marginal column is the map of Fig. 5, and its percentile columns are the maps of the two-map figure.
+**Sensitivity of the most cost-effective net type in 2025 to one input at a time.** Each bar shows the shares of the population at risk in 2025 in the maps' five classes, within the limits of transmission. The classes run from pyrethroid-only nets most cost-effective (≥ 90%, left) to dual-AI nets most cost-effective (≥ 90%, right). The left column is the marginal map. The other columns, in lighter colours, are the maps with the hazard model at the 2.5th and 97.5th percentiles of its posterior. Each row changes one input (Methods). Rows are ranked by the mean class in the marginal map, with dual-AI nets most cost-effective at the top. The row in bold, with the taller bars, changes no input: its marginal column is the map of Fig. 5, panel D, and its percentile columns are the maps of the two-map figure.
 
 ### Supplementary: the map with Churcher et al. (2024)'s dual-AI decay (`figures/epi_impact/sensitivity_dual_decay_map.png`; `sensitivity_maps.R`)
 

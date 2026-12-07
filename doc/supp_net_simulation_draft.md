@@ -2,7 +2,7 @@
 
 We follow Churcher et al. (2024). Where their description is unclear, we follow MINT's current simulation code (CosmoNaught/MINT, `src/simulation_controller/set_bednets.R`, commit d1bef8d).
 
-Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `emulator.R`, `curves.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_emulator.log`, `emulator_validation.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
+Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `no_nets.R`, `emulator.R`, `curves.R`, `plot_net_decay.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`no_nets.log`, `fig5_emulator.log`, `emulator_validation.csv`, `net_decay_misfit.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
 
 ## Transmission model and settings
 
@@ -141,7 +141,7 @@ The fitted rₙₘ had posterior medians of 0.72–0.79 for pyrethroid-only nets
 
 The simulations were run as a design over the inputs that vary, then emulated.
 
-**Transmission intensity and resistance.** For each of the eight settings, 80 simulations of the 9 years before the switch ran at log EIRs and bioassay mortalities k from a scrambled two-dimensional Sobol sequence (Owen's nested uniform scrambling; Owen 1995): EIR 0.4–1000 infectious bites per person per year in seasonal settings and 0.3–600 in perennial ones, and k from 0 to 1. k sets the history's nets. With the history's nets, this gives annual mean prevalence in children aged 2–10 years (PfPR2–10) in the year before the switch from about 2.5% at the lowest EIR to at least 73% at the highest.
+**Transmission intensity and resistance.** For each of the eight settings, 80 simulations of the 9 years before the switch, the burn-ins, ran at log EIRs and bioassay mortalities k from a scrambled two-dimensional Sobol sequence (Owen's nested uniform scrambling; Owen 1995): EIR 0.4–1000 infectious bites per person per year in seasonal settings and 0.3–600 in perennial ones, and k from 0 to 1. k sets the history's nets. With the history's nets, this gives annual mean prevalence in children aged 2–10 years (PfPR2–10) in the year before the switch from about 2.5% at the lowest EIR to at least 73% at the highest.
 
 **Nets.** Each of these 640 simulations continued for 3 years without the switch's campaign and with each of 48 nets at the switch, from the same state and with the same random numbers. The 48 nets were the first 48 points of a scrambled four-dimensional Sobol sequence over
 

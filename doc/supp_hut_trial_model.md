@@ -8,7 +8,7 @@ We model the outcomes of experimental hut trials and the bioassays of the local 
 
 Throughout, $\lambda$ denotes a component of a hazard, at any level of aggregation: the hazard of an insecticide, of the insecticide on a net, or a baseline hazard ($\lambda^0$). $H$ denotes the overall insecticide hazard of a net for one outcome, the sum of its components. A mosquito in arm $a$ escapes a baseline hazard $\lambda^0$ with probability $\exp(-\lambda^0)$. $E_a$ is its exposure to the net. For killing, exposure multiplies the insecticide hazard, and the mosquito escapes the insecticides with probability $\exp(-E_a H_{\mathrm{kill},\, a})$. For feeding and entry, exposure multiplies each insecticide's hazard inside a power (Blood feeding and Entry, below).
 
-The model is described in that order: the sampling distributions of the data; the exposure and the hazards of each outcome; the hazards of each type of net; the hazards of the insecticides and the effect of resistance; and the model of bioassay mortality.
+The model is described in this order: the sampling distributions of the data; the exposure and the hazards of each outcome; the hazards of each type of net; the hazards of the insecticides and the effect of resistance; and the model of bioassay mortality.
 
 ### Notation
 
@@ -331,7 +331,7 @@ $$
 p^{\text{feed-insecticide}}_{t} = \exp\left(-H_{\mathrm{feed},\, t}\right)
 $$
 
-where $H_{\omega,\, t}$ is the overall insecticide hazard of that net for outcome $\omega$ (zero for an untreated net), with the resistance scalings of the setting's region and of the *An. gambiae* complex, and its exposure is $E = 1$. These cover the insecticides only. Separately, under an untreated net a mosquito succeeds, meaning it feeds and survives the background causes of death and the hut and net themselves, with probability
+where $H_{\omega,\, t}$ is the overall insecticide hazard of that net for outcome $\omega$ (zero for an untreated net), with the resistance scalings of the setting's region and of the *An. gambiae* complex. These cover the insecticides only. Separately, under an untreated net a mosquito succeeds, meaning it feeds and survives the background causes of death and the hut and net themselves, with probability
 
 $$
 p^{\text{succeed-untreated-net}} = \exp\left(-\lambda^{0}_{\mathrm{feed}}\right) \exp\left(-\lambda^{0}_{\mathrm{kill}}\right)

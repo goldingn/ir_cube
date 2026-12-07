@@ -46,7 +46,7 @@ $$
 r_{n}(a) = \left(r_{n0} - r_{nm}\right) e^{-a / \gamma_{n}} + r_{nm}
 $$
 
-and the mosquito feeds and survives with probability sₙ(a) = 1 − rₙ(a) − dₙ(a). Here dₙ₀ and rₙ₀ are a new net's killing and repelling, γₙ is the mean lifetime of its insecticide (days), and rₙₘ is the repelling the net decays to. Killing decays to zero and repelling to rₙₘ.
+and the mosquito feeds and survives with probability sₙ(a) = 1 − rₙ(a) − dₙ(a). Here dₙ₀ and rₙ₀ are a new net's killing and repelling, γₙ is the mean lifetime of its insecticide (days), and rₙₘ is the repelling the net decays to.
 
 **Hazard model.** The nets as simulated: dₙ₀, rₙ₀, γₙ and rₙₘ of each net type in the 200 posterior draws of the simulations for East African settings (`analysis/hut_model/simulation/net_draws.R`; Supplementary methods, transmission simulations, "Insecticidal decay"). For each draw, γₙ and rₙₘ were fitted together to the hazard model's decay of killing and repelling, so rₙₘ is each net type's own end point. The row shows the mean over the draws.
 
