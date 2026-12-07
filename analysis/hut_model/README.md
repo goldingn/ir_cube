@@ -3,7 +3,7 @@
 The joint model of experimental hut trials and the bioassays of their mosquitoes, which gives the killing, feeding
 and entry of pyrethroid-only, PBO and dual-AI nets against bioassay mortality k, and the transmission simulations
 that turn it into Fig. 5. The model is described in `doc/supp_hut_trial_model.md`, its figures in
-`doc/supp_hut_model_figures.md` (the comparison of net composition with Nash et al.'s in
+`doc/supp_hut_model_figures.md` (the comparison of net composition with Churcher et al.'s (2024) in
 `doc/supp_net_composition_comparison.md`), the comparison of k forms in `doc/supp_k_form_comparison.md`, and the
 simulations in `doc/supp_net_simulation_draft.md`.
 
@@ -20,8 +20,8 @@ final model) and the five k-form fits in `KFORM_FITS`. Run R jobs in a memory-ca
 
 Inputs: the tables extracted from the trial reports (`extraction/`, with the feeding and entry counts in
 `extraction/feeding/`), the decisions taken on them (`decisions/`), the product index, survey weights of products
-within net types, and Churcher et al.'s (2024) medians (`churcher_scenario.csv`). `FIELDS.md` lists the model data
-fields.
+within net types, Churcher et al.'s (2024) medians (`churcher_scenario.csv`), and their net parameter tables and
+outcome stacks (`churcher2024/`). `FIELDS.md` lists the model data fields.
 
 1. `build_tables.R`: trials, arms, bioassays, products, and feeding and entry counts -> `HUT_OUT/model_data/tables/`.
 2. `build_nearby.R`: the nearby IR cube bioassays (within 25 km and 3 years of each hut site) -> `tables/nearby.csv`.
@@ -61,7 +61,7 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
    primary and of the exploratory tests).
 3. `plot_prior_post.R` (prior against posterior), `plot_fit.R` (fit, population deviation, resistance and age
    figures), `plot_net_composition.R` (composition of feeding attempts against k and net age),
-   `plot_net_composition_nash.R` (against Nash et al., after `simulation/net_draws.R east`).
+   `plot_net_composition_churcher.R` (against Churcher et al. 2024, after `simulation/net_draws.R east`).
 4. `model/kform_evidence.R` and `plot_kform_panels.R`: the k-form comparison.
 
 Outputs: figures in `figures/hut_model/` (PNG; listed in `doc/supp_hut_model_figures.md`), statistics and each

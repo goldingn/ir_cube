@@ -3,7 +3,7 @@
 Draft text for `doc/supp.qmd`. The figures are made by `analysis/hut_model/checks/` from the final fit (`FIT` = `final`, `paths.R`), in `figures/hut_model/`:
 - `plot_fit.R`: `fit.png`, `popdev.png`, `resistance.png`, `age.png`;
 - `plot_net_composition.R`: `net_composition.png` and `net_composition_age.png`;
-- `plot_net_composition_nash.R`: `net_composition_vs_nash.png`, with its methods in `doc/supp_net_composition_comparison.md`;
+- `plot_net_composition_churcher.R`: `net_composition_vs_churcher.png`, with its methods in `doc/supp_net_composition_comparison.md`;
 - `plot_prior_post.R`: `prior_post_<group>.png`, one for each group of parameters;
 - `plot_check_panel.R`: `check_panel_primary.png` and `check_panel_grid.png`.
 
@@ -29,7 +29,7 @@ The model scales the effect of resistance by outcome, region and dominant vector
 
 **net_composition_age.png.** As `net_composition.png`, against net age at 50% bioassay mortality.
 
-**net_composition_vs_nash.png.** The outcomes of a mosquito's attempt to feed on a person under a net, from our hazard model and from Nash et al. (2021). From the top: repelled (rₙ), killed (dₙ) and fed (sₙ). Top: new nets against bioassay survival, as probabilities on the hut scale, among mosquitoes coming to the hut. Rows: the hazard model, posterior mean, in East African huts at a typical site; Nash et al.'s medians. Bottom: nets against net age at 50% bioassay mortality, as probabilities per feeding attempt, relative to an attempt on a person without a net. Rows: the hazard model's nets as simulated, mean over 200 posterior draws; Nash et al.'s nets in malariasimulation. Columns: pyrethroid-only, pyrethroid-PBO and dual-AI nets (Nash et al.: pyrethroid-pyrrole). Dashed lines: the hazard model's PBO net with the PBO share and resistance scalings of West and Central Africa.
+**net_composition_vs_churcher.png.** The outcomes of a mosquito's attempt to feed on a person under a net, from our hazard model and from Churcher et al. (2024). From the top: repelled (rₙ), killed (dₙ) and fed (sₙ). Top: new nets against bioassay survival, as probabilities on the hut scale, among mosquitoes coming to the hut. Rows: the hazard model, posterior mean, in East African huts at a typical site; Churcher et al.'s medians. Bottom: nets against net age at 50% bioassay mortality, as probabilities per feeding attempt, relative to an attempt on a person without a net. Rows: the hazard model's nets as simulated, mean over 200 posterior draws; Churcher et al.'s nets in malariasimulation. Columns: pyrethroid-only, pyrethroid-PBO and dual-AI nets (Churcher et al.: pyrethroid-pyrrole). Dashed lines: the hazard model's PBO net with the PBO share and resistance scalings of West and Central Africa.
 
 **prior_post_\<group\>.png.** Prior and posterior of each parameter of the hazard model, one figure for each group of parameters: the bioassay model; the mortality baseline and error; exposure and products; the pyrethroid curve and decay; the net types; the resistance scalings; feeding; entering. Each parameter has its own axis and is labelled with its name in the code (Methods). Upper light grey line and grey point: prior 95% interval and mean. Lower dark grey bar and black point: posterior 95% interval and mean.
 
