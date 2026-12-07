@@ -65,11 +65,13 @@ level_eirs <- function(emulator, prevalence) {
 
 # the emulated y = log(cases with the switch's campaign / without) of a stratum for every row of long, each at the
 # log EIR of its k in eir (k, log_eir: one prevalence level's log EIR at each bioassay mortality). Exact, not
-# discretised, prediction, so that a row's prediction does not depend on the other rows
+# discretised, prediction, so that a row's prediction does not depend on the other rows; in blocks of 10,000 rows
+# (each a 10,000 x 1,728 model matrix)
 emulated_y <- function(emulator, stratum, long, eir) {
   log_eir <- eir$log_eir[match(round(100 * long$k), round(100 * eir$k))]
   stopifnot(!anyNA(log_eir))
-  as.vector(predict(emulator[[stratum]]$effect, mutate(long, log_eir = log_eir), discrete = FALSE))
+  as.vector(predict(emulator[[stratum]]$effect, mutate(long, log_eir = log_eir), discrete = FALSE,
+                    block.size = 10000))
 }
 
 # the share of cases averted A = 1 - exp(y) of each row of long, relative to the draw's pyrethroid-only net at k = 1:
