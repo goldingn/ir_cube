@@ -75,8 +75,9 @@ script's log in `outputs/hut_model/`. `checks/R/model_sim.R` holds the model in 
   retention the simulations use.
 - `bash analysis/hut_model/simulation/run_fig5.sh` then runs: `emulator.R`; `net_draws.R` and `curves.R` for each
   region (east, west), with the emulator's curves in `emulator_curves.R`; `ratio_panel.R`; `R/fig_ento_epi_impact.R`,
-  which writes `figures/epi_impact.png` (one map) and `figures/epi_impact_pinned.png` (two maps); and `tornado.R`.
-  Outputs: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`.
+  which writes Fig. 5 (one map) and the two-map figure; and `tornado.R`. Figures: `figures/epi_impact.png` (Fig. 5)
+  and `figures/epi_impact/` (`epi_impact_pinned.png`, `tornado.png`, `emulator_validation.png`); the logs and tables
+  the docs quote: `outputs/epi_impact/`; the large intermediates: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`.
 
 ## Shared helpers (`R/`)
 

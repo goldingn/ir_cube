@@ -1,6 +1,6 @@
 # Fig. 5 (#75, PR #76): methods text and figure captions
 
-Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figures/epi_impact.png`); the two-map figure (`figures/epi_impact_pinned.png`) is supplementary. The text describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`). The hut-trial model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs in `HUT_OUT/logs` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`).
+Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figures/epi_impact.png`); the two-map figure (`figures/epi_impact/epi_impact_pinned.png`) and the sensitivity figure (`figures/epi_impact/tornado.png`) are supplementary. The text describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`). The hut-trial model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`, `class_shares.csv`, `tornado.csv`, `tornado_pinned.csv`).
 
 ## Methods
 
@@ -55,8 +55,8 @@ We classed cells as follows:
 - uncertain otherwise.
 
 There are two versions of the map:
-- **Averaged** (Fig. 5, panel D). Each of the 200 hut-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hut-trial model.
-- **Pinned** (the supplementary two-map figure, panels D and E). The hut model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e*(D) `e_d(k)` at its 10th or 90th percentile over the hut-model draws, pointwise in k. p then comes from the posterior of susceptibility alone. The 10th percentile is the hut model's lower bound on the advantage of pyrethroid-only nets, the 90th its upper bound.
+- **Averaged** (Fig. 5, panel D; the marginal map of the sensitivity figure). Each of the 200 hut-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hut-trial model.
+- **Pinned** (the supplementary two-map figure). The hut model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e*(D) `e_d(k)` at its 2.5th or 97.5th percentile over the hut-model draws, pointwise in k. These are the bounds of the 95% interval, as in panel B of Fig. 5. p then comes from the posterior of susceptibility alone, averaged over the cell's settings. The 2.5th percentile is the hut model's lower bound on the advantage of pyrethroid-only nets, the 97.5th its upper bound.
 
 The maps are masked to the limits of transmission.
 
@@ -66,14 +66,16 @@ The ribbons are 95% credible intervals from the posterior of the IR cube two-sta
 
 ### Sensitivity
 
-We varied one input at a time and recomputed the maps' classes from the saved emulator and hut-model draws:
+We varied one input at a time and recomputed, from the saved emulator and hut-model draws, the classes of the averaged map and of the two pinned maps:
 - **settings:** only the settings with high, or low, human biting; likewise for indoor biting and for seasonality;
 - **prevalence:** every cell at PfPR2–10 5%, or at 60%;
 - **break-even e\*(D):** 0.80 or 0.90, against 0.829 in Fig. 5; and 0.855, about the break-even when freight and procurement fees are added to both net prices, or when cases averted rise less than in proportion to the number of nets;
 - **dual-AI product:** PermaNet Dual alone, in place of the survey-weighted mix of dual-AI products;
-- **dual-AI decay:** the dual-AI net's insecticidal decay set to the pyrethroid-only net's, as MINT assumes;
+- **dual-AI decay:** the dual-AI net's insecticidal decay set to the pyrethroid-only net's, as malariasimulation assumes;
 - **emulator error:** a normal error with the emulator's held-out root mean square error added to the log ratio of cases with and without nets, independently for each setting, prevalence level, hut-model draw and net type, the same in both regions;
 - **resistance scalings:** the East's curves everywhere, or West and Central's everywhere.
+
+We ranked the inputs by the mean class in the averaged map. Each class was scored from −2 (pyrethroid-only nets most cost-effective, p ≥ 0.9) through −1, 0 (uncertain) and 1 to 2 (dual-AI nets, 1 − p ≥ 0.9), and the scores were weighted by the classes' shares of the population at risk in 2025.
 
 ## Figure captions
 
@@ -91,19 +93,15 @@ We varied one input at a time and recomputed the maps' classes from the saved em
 
 Ribbons in A and C are 95% credible intervals from the posterior of the IR cube model. Costs: Global Fund 2026 reference prices and the mean delivery cost of two mass campaigns in Mali (Scates et al. 2020).
 
-### Supplementary: two maps (`figures/epi_impact_pinned.png`)
+### Supplementary: two maps (`figures/epi_impact/epi_impact_pinned.png`)
 
-**The impact of pyrethroid resistance on insecticide-treated nets across Africa, with the hut-trial model held at percentiles of its posterior in the maps.**
+**The most cost-effective net type in 2025, with the hazard model at the bounds of its 95% interval.**
 
-**(A, B, C)** As in Fig. 5.
+**(A)** The hazard model at the 2.5th percentile of the advantage of pyrethroid-only nets. **(B)** At the 97.5th percentile. Colours show the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget: ≥ 90% or ≥ 75%, likewise for dual-AI nets, and uncertain where neither reaches 75%. The maps are masked to the limits of stable transmission.
 
-**(D, E)** The most cost-effective net type in 2025, by the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget (≥ 90% or ≥ 75%; likewise for dual-AI nets; uncertain where neither reaches 75%), with the hut-trial model at the 10th (D) and 90th (E) percentile of the advantage of pyrethroid-only nets. The probability is over the posterior of susceptibility, averaged over the settings of biting and seasonality. The maps are masked to the limits of stable transmission.
+### Supplementary: sensitivity of the maps (`figures/epi_impact/tornado.png`; `tornado.R`)
 
-Ribbons in A and C are 95% credible intervals from the posterior of the IR cube model. Costs: Global Fund 2026 reference prices and the mean delivery cost of two mass campaigns in Mali (Scates et al. 2020).
-
-### Supplementary: sensitivity of the maps (`tornado.png`; `tornado.R`)
-
-**Sensitivity of the most cost-effective net type in 2025 to one input at a time.** Each bar shows the shares of the population at risk in 2025, within the limits of transmission, in the maps' five classes, from pyrethroid-only nets most cost-effective (≥ 90%, left) to dual-AI nets (≥ 90%, right). Columns: the map with the hut-trial model at its 10th percentile, the map averaged over it, and the map at its 90th percentile. Rows: one input changed (Methods), ranked by the mean class in the averaged map (pyrethroid-only ≥ 90% scored −2 to dual-AI ≥ 90% scored 2, weighted by the shares), with dual-AI nets most cost-effective at the top. Bold: Fig. 5.
+**Sensitivity of the most cost-effective net type in 2025 to one input at a time.** Each bar shows the shares of the population at risk in 2025 in the maps' five classes, within the limits of transmission. The classes run from pyrethroid-only nets most cost-effective (≥ 90%, left) to dual-AI nets most cost-effective (≥ 90%, right). The left column is the marginal map. It averages over the distribution of relative effectiveness, and corresponds to the populations at risk in Fig. 5. The other columns, in lighter colours, are the maps with the hazard model at the 2.5th and 97.5th percentiles of its posterior. Each row changes one input (Methods). Rows are ranked by the mean class in the marginal map, with dual-AI nets most cost-effective at the top. The row in bold, with the taller bars, is Fig. 5.
 
 ## Numbers for the text
 

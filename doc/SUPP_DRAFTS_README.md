@@ -4,8 +4,8 @@ Draft text for the paper and supplement. An agent compiling `supp.qmd` should re
 
 | File | Content |
 |---|---|
-| `supp_epi_impact_methods_captions.md` | Fig. 5 methods (effectiveness, regions, prevalence, break-even, panels, maps, uncertainty, sensitivity), captions of the single-map and two-map figures and of the sensitivity figure (`tornado.png`), numbers for the text |
-| `supp_net_simulation_draft.md` | The transmission simulations: malariasimulation settings, net retention, nets from the hut model, insecticidal decay, design, emulator, effectiveness curves and k*; captions of `curves_<region>.png` and `emulator_validation.png` |
+| `supp_epi_impact_methods_captions.md` | Fig. 5 methods (effectiveness, regions, prevalence, break-even, panels, maps, uncertainty, sensitivity), captions of the single-map figure and of the supplement's two-map and sensitivity figures (`figures/epi_impact/epi_impact_pinned.png`, `tornado.png`), numbers for the text |
+| `supp_net_simulation_draft.md` | The transmission simulations: malariasimulation settings, net retention, nets from the hut model, insecticidal decay, design, emulator, effectiveness curves and k*; caption of `figures/epi_impact/emulator_validation.png` |
 | `supp_hut_trial_model.md` | Hut-trial model of killing, blood feeding and entry, with bioassays (likelihood, hazards, resistance scalings, bioassay model, priors, checks, probabilities for malariasimulation) |
 | `supp_hut_model_figures.md` | Captions and methods text of the hut-model figures made by `analysis/hut_model/checks/` (fit, population deviation, resistance, age, net composition, prior against posterior, check panel); figures in `figures/hut_model/` |
 | `supp_net_composition_comparison.md` | Methods of the comparison of net composition with Nash et al. (2021) (`net_composition_vs_nash.png`): how each row is built, malariasimulation's classes and decay |

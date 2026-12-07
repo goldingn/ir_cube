@@ -12,10 +12,6 @@
 #   writes figures/epi_impact/net_decay.png and outputs/epi_impact/net_decay_misfit.csv
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages(library(tidyverse))
-epi_file <- function(root, name) {   # Fig. 5's supplementary figures (figures/epi_impact) and statistics (outputs/epi_impact)
-  d <- file.path(dirname(dirname(HUT)), root, "epi_impact"); dir.create(d, recursive = TRUE, showWarnings = FALSE)
-  file.path(d, name)
-}
 cv <- read_csv(file.path(fig5_dir, "net_decay_curves_east.csv"), show_col_types = FALSE) %>%
   filter(type != "dual_product")
 # the approximation: dn0 exp(-t / gamman), (rn0 - rnm) exp(-t / gamman) + rnm, s = 1 - r - d
@@ -45,7 +41,7 @@ fig <- ggplot(sm, aes(t)) +
   theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 9),
         strip.placement = "outside", panel.spacing.x = unit(1.2, "lines"), panel.spacing.y = unit(0.8, "lines"),
         legend.position = "bottom", legend.key.width = unit(2, "lines"), plot.margin = margin(5.5, 14, 5.5, 5.5))
-out <- epi_file("figures", "net_decay.png")
+out <- file.path(epi_dir("figures"), "net_decay.png")
 ggsave(out, fig, width = 8, height = 6.4, dpi = 300, bg = "white"); cat("wrote", out, "\n")
 
 # the misfit table
@@ -57,7 +53,7 @@ rms <- bind_rows(long(cv, "hut"), long(ms, "ms")) %>% pivot_wider(names_from = m
   summarise(rms = sqrt(sum(w * (ms - hut)^2)), at3 = last(ms - hut), .groups = "drop") %>%
   group_by(type, k, outcome = part) %>% summarise(rms = mean(rms), at_3y = mean(at3), .groups = "drop") %>%
   mutate(type = factor(type, names(nets)), outcome = factor(outcome, parts)) %>% arrange(type, k, outcome)
-out <- epi_file("outputs", "net_decay_misfit.csv")
+out <- file.path(epi_dir("outputs"), "net_decay_misfit.csv")
 write_csv(rms, out); cat("wrote", out, "\n")
 print(rms %>% mutate(across(c(rms, at_3y), ~ round(.x, 3))) %>%
         pivot_wider(names_from = outcome, values_from = c(rms, at_3y)), width = 200)

@@ -7,7 +7,8 @@
 # Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
 # branches predicted from the fit without it. Reported held-out errors: in y; in the share of cases averted,
 # A = 1 - exp(y); and in logit prevalence.
-# Writes <HUT_OUT>/sim/emulator.rds, emulator_validation.csv and emulator_validation.png.
+# Writes <HUT_OUT>/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv and
+# figures/epi_impact/emulator_validation.png.
 #   Rscript analysis/hut_model/simulation/emulator.R
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages({
@@ -94,7 +95,7 @@ validation <- cv %>%
     prevalence_logit_rmse = rmse((prevalence_z_hat - qlogis(.data[[prevalence_measure]]))[branch == 1]),
     .groups = "drop"
   )
-write_csv(validation, file.path(sim_dir, "emulator_validation.csv"))
+write_csv(validation, file.path(epi_dir("outputs"), "emulator_validation.csv"))
 cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with nets / without), no units; a: share of cases averted,",
     "1 - exp(y), no units; prevalence: logit PfPR2-10:\n")
 print(as.data.frame(validation), digits = 3, row.names = FALSE)
@@ -126,6 +127,6 @@ p_h <- ggplot(cv, aes(half_life_years, y_hat - y, colour = s_n0)) +
        title = "Error by half-life") +
   theme_minimal(base_size = 8)
 fig <- (p_y | p_a) / p_e / p_h + plot_layout(heights = c(1, 1.1, 0.7))
-file <- file.path(sim_dir, "emulator_validation.png")
+file <- file.path(epi_dir("figures"), "emulator_validation.png")
 ggsave(file, fig, width = 9, height = 10, dpi = 200, bg = "white")
 cat("wrote", file, "\n")
