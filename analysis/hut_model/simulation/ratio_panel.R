@@ -1,7 +1,7 @@
 # The data of Fig. 5's ratio panel (B; drawn by R/fig_ento_epi_impact.R): the ratio of the effective coverage of
 # dual-AI to pyrethroid-only nets, e_d(k) / e(k), against bioassay mortality k, at one pre-intervention prevalence: the
-# mean PfPR2-10 in 2000 over the population at risk in 2025 (population in 2025 times PfPR in 2000, within the 2025
-# resistance map, as Fig. 5's map shares), read as prevalence without nets. Curves from the emulator (emulator.R) at
+# mean PfPR2-10 in 2000 over the population at risk in 2025 (population in 2025 times PfPR in 2000, at the cells in a
+# country within the 2025 resistance map, as Fig. 5's map shares), read as prevalence without nets. Curves from the emulator (emulator.R) at
 # the log EIR giving that prevalence, with the history's nets at each k, for the 200 hut-model draws of each region's
 # nets (net_draws.R), clamped to the design and with the 8 strata averaged with equal weight, as curves.R; the
 # regions' e and e_d mixed by the East's share of the population at risk in 2025 (UN M49 Eastern and Southern Africa,
@@ -26,9 +26,12 @@ par_2025 <- mask(pop[["2025"]] * pr2000, ir)
 people <- values(par_2025, mat = FALSE)   # the population at risk in 2025, by raster cell
 pfpr <- values(pr2000, mat = FALSE)
 at_risk <- !is.na(people) & !is.na(pfpr) & people > 0
+country <- as.character(terra::extract(rast("data/clean/country_raster.tif"), which(at_risk))$country_name)
+# only cells in a country, as Fig. 5's (compute_epi_draws(), R/fig_ento_epi_impact.R)
+at_risk[which(at_risk)[is.na(country)]] <- FALSE
+country <- country[!is.na(country)]
 prev <- sum(people[at_risk] * pfpr[at_risk]) / sum(people[at_risk])
 cat(sprintf("mean PfPR2-10 in 2000 over the population at risk in 2025: %.4f\n", prev))
-country <- as.character(terra::extract(rast("data/clean/country_raster.tif"), which(at_risk))$country_name)
 # the UN M49 regions (country_region_lookup(), R/functions.R, read into its own environment for this one function)
 functions <- new.env()
 sys.source("R/functions.R", envir = functions)
