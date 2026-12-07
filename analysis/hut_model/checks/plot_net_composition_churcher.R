@@ -108,7 +108,7 @@ sim <- imap_dfr(c(`Pyrethroid-only` = "pyr", PBO = "pbo_east", `PBO, West and Ce
     ms_comp(colMeans(dn0 * E), colMeans((rn0 - rnm) * E + rnm)) %>% mutate(net = nm)
   })
 cat("draws:", nrow(nd), "\n")
-vs_age <- bind_rows(published %>% mutate(row = "Churcher et al. (2024) & malariasimulation"), sim %>% mutate(row = "Hazard model"))
+vs_age <- bind_rows(published %>% mutate(row = "Churcher et al. (2024)"), sim %>% mutate(row = "Hazard model"))
 
 # --- figure: hut-figure theme, muted colours, direct labels; layers as ribbons between cumulative boundaries --------
 # one part (two rows); column titles in the top part only
@@ -167,7 +167,7 @@ plot_comp <- function(comp, parts, rows, xlab, strips) {
 fig <- plot_comp(vs_bioassay, ms_parts, c("Hazard model", "Churcher et al. (2024)"),
                  scale_x_continuous(labels = scales::percent, expand = c(0, 0), name = "Bioassay survival"), TRUE) /
   plot_spacer() /
-  plot_comp(vs_age, ms_parts, c("Hazard model", "Churcher et al. (2024) & malariasimulation"),
+  plot_comp(vs_age, ms_parts, c("Hazard model", "Churcher et al. (2024)"),
             scale_x_continuous(breaks = 0:3, expand = c(0, 0), name = "Net age (years)"), FALSE) +
   plot_layout(heights = c(1, 0.08, 1))
 ggsave(fig_file("net_composition_vs_churcher.png"), fig, width = 7.2, height = 9.2, dpi = 300, bg = "white")
