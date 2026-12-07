@@ -1,4 +1,4 @@
-# Hut-trial model and Fig. 5 (#75)
+# Hazard model of the hut trials, and Fig. 5 (#75)
 
 The joint model of experimental hut trials and the bioassays of their mosquitoes, which gives the killing, feeding
 and entry of pyrethroid-only, PBO and dual-AI nets against bioassay mortality k, and the transmission simulations
@@ -10,7 +10,7 @@ simulations in `doc/supp_net_simulation_draft.md`.
 Run every script from the repository root, with the environment variable `HUT_OUT` set: `paths.R` stops if it is not.
 `paths.R` sets `HUT` (this folder), `HUT_OUT` (large outputs, not in git: model data, fits, marginal likelihoods,
 simulations, and the tables one step passes to the next, in `HUT_OUT/results` and `HUT_OUT/fig5`), `FIGS` (the
-supplement's hut-model figures, in git: `figures/hut_model/`) and `STATS` (the statistics and logs the documents quote,
+supplement's hazard-model figures, in git: `figures/hut_model/`) and `STATS` (the statistics and logs the documents quote,
 not in git: `outputs/hut_model/`). `write_step()` writes a table passed between steps to `HUT_OUT` and a copy to
 `outputs/` for the documents; the next step reads it from `HUT_OUT` (`step_file()`). The fits are `final` (the
 final model) and the five k-form fits in `KFORM_FITS`. Run R jobs in a memory-capped scope (`systemd-run --user
