@@ -75,6 +75,8 @@ We varied one input at a time and recomputed, from the saved emulator and hazard
 - **emulator error:** a normal error with the emulator's held-out root mean square error added to the log ratio of cases with and without nets, independently for each setting, prevalence level, hazard-model draw and net type, the same in both regions;
 - **resistance scalings:** the East's curves everywhere, or West and Central's everywhere.
 
+We also drew the marginal map under the dual-AI decay item.
+
 We ranked the inputs by the mean class in the marginal map. Each class was scored from −2 (pyrethroid-only nets most cost-effective, p ≥ 0.9) through −1, 0 (uncertain) and 1 to 2 (dual-AI nets, 1 − p ≥ 0.9), and the scores were weighted by the classes' shares of the population at risk in 2025.
 
 ## Figure captions
@@ -102,6 +104,10 @@ A shows posterior means. The ribbon in C is the 95% credible interval from the p
 ### Supplementary: sensitivity of the maps (`figures/epi_impact/tornado.png`; `tornado.R`)
 
 **Sensitivity of the most cost-effective net type in 2025 to one input at a time.** Each bar shows the shares of the population at risk in 2025 in the maps' five classes, within the limits of transmission. The classes run from pyrethroid-only nets most cost-effective (≥ 90%, left) to dual-AI nets most cost-effective (≥ 90%, right). The left column is the marginal map. It is the map of Fig. 5, panel D. The other columns, in lighter colours, are the maps with the hazard model at the 2.5th and 97.5th percentiles of its posterior. Each row changes one input (Methods). Rows are ranked by the mean class in the marginal map, with dual-AI nets most cost-effective at the top. The row in bold, with the taller bars, changes no input: only its marginal column is the map of Fig. 5, and its percentile columns are the maps of the two-map figure.
+
+### Supplementary: the map with Churcher et al. (2024)'s dual-AI decay (`figures/epi_impact/sensitivity_dual_decay_map.png`; `sensitivity_dual_decay_map.R`)
+
+**The most cost-effective net type in 2025, with the dual-AI net's insecticidal lifetime from Churcher et al. (2024).** The map of Fig. 5, panel D, recomputed with this lifetime (Methods). Colours show the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget: ≥ 90% or ≥ 75%, likewise for dual-AI nets, and uncertain where neither reaches 75%. The map is masked to the limits of transmission.
 
 ## Numbers for the text
 
