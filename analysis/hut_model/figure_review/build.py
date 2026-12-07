@@ -3,7 +3,7 @@
 #   python3 analysis/hut_model/figure_review/build.py <docs dir> (default: the greta worktree's doc/)
 import hashlib, json, os, re, shutil, sys
 HOME = os.path.expanduser("~")
-DOC = sys.argv[1] if len(sys.argv) > 1 else f"{HOME}/Dropbox/github/ir_cube_greta_final/doc"
+DOC = sys.argv[1] if len(sys.argv) > 1 else f"{HOME}/Dropbox/github/ir_cube_nashcomp/doc"   # greta branch docs + the Nash figure caption
 G = f"{HOME}/ir_cube_checks/hut_model_greta"     # greta fits: hut-model figures
 S = f"{HOME}/ir_cube_checks/hut_model_final"     # Stan fit, 60% use: Fig. 5 and simulation figures (rerun pending)
 OUT = f"{HOME}/ir_cube_checks/figure_review"
@@ -17,6 +17,7 @@ cp = ["arm", "against_control", "between_nets", "aged_vs_new", "counts_left_out"
 figs = ([("hut", f"{G}/figures/{n}_final.png", f"{n}_final.png", n, GRETA) for n in ["fit", "popdev", "resistance", "age"]] +
         [("hut", f"{G}/figures/{n}.png", n.replace("_final", "") , "net_composition_final" if n.startswith("net_composition_final") else "net_composition_age_final", GRETA)
          for n in ["net_composition_final", "net_composition_age_final"]] +
+        [("hut", f"{G}/figures/net_composition_vs_nash_final.png", "net_composition_vs_nash_final.png", "net_composition_vs_nash", GRETA)] +
         [("hut", f"{G}/figures/prior_post_{g}_final.png", "prior_post_\\<group\\>_final.png", f"prior_post_{g}", GRETA) for g in pp] +
         [("hut", f"{G}/figures/check_panel_{n}_final.png", f"check_panel_{n}_final.png", f"check_panel_{n}", GRETA) for n in ["primary", "grid", "all"]] +
         [("hut", f"{G}/figures/check_panel_{f}_final.png", "check_panel_\\<family\\>_final.png", f"check_panel_{f}", GRETA) for f in cp] +
