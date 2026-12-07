@@ -2,8 +2,8 @@
 # steps drawn from 30-60 afresh for each batch of 10 iterations, greta's default initial values. Used by fit.R and
 # stepping_stones.R, after start_greta() (the repository's R/greta_setup.R).
 #   draws <- sample_hut_model(m, n_samples, seed)   m from hut_model(); greta draws of m's parameters
-#   q <- draws_of(chains_of(arrays, draws), names(arrays))   named greta arrays at every draw: draws first, scalars
-#                                                              as vectors
+#   q <- draws_of(chains_of(m, arrays, draws), names(arrays))   named greta arrays at every draw: draws first,
+#                                                                 scalars as vectors
 #   fit <- fit_hut_model(d, name)                   2000 draws, seed 2026: the saved fit, below
 # The saved fit: draws (hut_model()'s m$draws: the parameters, the bioassay mortality k and site trajectories, the
 # random effects, the 72 h hazard L72 and logit 24 h share lf of every arm and the net hazards Hn, Hc, Hf, Hd; and the
@@ -22,10 +22,12 @@ sample_hut_model <- function(m, n_samples, seed) {
 # proposals rejected while sampling for a non-finite log density or gradient
 numerical_rejections <- function(draws) attr(draws, "model_info")$samplers[[1]]$numerical_rejections
 
-# named greta arrays (vectors) at every draw: per chain a matrix, iterations x elements, columns "name" or "name[i]".
-# One calculate() for all of them; greta names its results by the expressions in its call, so it is called with one
-# name per array
-chains_of <- function(arrays, draws) {
+# named greta arrays (vectors) of hut model m at every draw: per chain a matrix, iterations x elements, columns "name"
+# or "name[i]". One calculate() for all of them, with m's parameters, so that the calculation's free state is the
+# model's (a parameter the arrays do not depend on would otherwise be missing from it); greta names its results by the
+# expressions in its call, so it is called with one name per array
+chains_of <- function(m, arrays, draws) {
+  arrays <- c(arrays, m$parameters[setdiff(names(m$parameters), names(arrays))])
   call <- as.call(c(quote(greta::calculate), lapply(names(arrays), as.name), list(values = quote(.draws))))
   lapply(eval(call, c(arrays, list(.draws = draws))), function(x) {
     x <- as.matrix(x)
@@ -49,7 +51,7 @@ fit_hut_model <- function(d, name) {
   m <- hut_model(d)
   draws <- sample_hut_model(m, n_samples = 2000, seed = 2026)
   minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
-  chains <- chains_of(c(m$draws, m$likelihood[setdiff(names(m$likelihood), names(m$draws))]), draws)
+  chains <- chains_of(m, c(m$draws, m$likelihood[setdiff(names(m$likelihood), names(m$draws))]), draws)
   # the parameters: what is saved but the arrays by population, arm, product and random effect, and constants (m of
   # the reference pyrethroid), as iterations x chains x elements
   per_unit <- c("k", "lev_s", "slope_s", "L72", "lf", "Hn", "Hc", "Hf", "Hd", grep("^z_", names(m$draws), value = TRUE))
