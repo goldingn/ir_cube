@@ -1,5 +1,5 @@
 # Effectiveness curves from the emulator (emulator.R), shared by curves.R, ratio_panel.R and tornado.R. Needs the
-# tidyverse and mgcv, and settings.R.
+# tidyverse and mgcv, and settings.R. log EIR is the log no-intervention EIR (malariasimulation's init_EIR; emulator.R).
 
 # the net draws of a region's file (net_draws.R) in long form: one row per draw, k and net type, with the new net's
 # feeding success s_n0, killed share of blocked attempts q_kill, log gamman and rnm

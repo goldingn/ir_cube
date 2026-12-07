@@ -1,4 +1,6 @@
-# The emulator of the simulations (design.R; runs in <HUT_OUT>/sim/runs), per stratum:
+# The emulator of the simulations (design.R; runs in <HUT_OUT>/sim/runs), per stratum. EIR is the no-intervention EIR
+# throughout: malariasimulation's init_EIR, the EIR at equilibrium without vector control, which fixes the mosquito
+# population for the whole run (the EIR during and after the history is lower, an output)
 #   effect      y = log(cases with the switch's campaign / cases without it, branch 0 of the same burn-in), a
 #               tensor-product smooth of log EIR, the bioassay mortality k (which sets the history's nets), the new
 #               net's feeding success s = s_n0, the share of blocked attempts killed q = dn0 / (dn0 + rn0), log gamman

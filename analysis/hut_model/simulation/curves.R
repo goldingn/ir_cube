@@ -3,10 +3,10 @@
 # q = dn0 / (dn0 + rn0), insecticidal decay gamman and rnm against bioassay mortality k (net_draws.R; types pyr,
 # pbo_east, pbo_west, dual). The draws are clamped to the design's ranges (settings.R: s <= s_max, q <= q_max,
 # half-life in half_life_range, rnm in rnm_range), as the emulator is not extrapolated; the shares clamped are
-# reported. At each prevalence level, read as the annual mean PfPR2-10 without nets, each stratum's log EIR giving
-# that prevalence (the inverse of its no-net prevalence smooth), and there, with the history's nets at each k, the
-# share of cases averted by the switch's campaign, A = 1 - exp(y), relative to pyrethroid-only nets against
-# susceptible mosquitoes (k = 1):
+# reported. At each prevalence level, read as the annual mean PfPR2-10 without nets, each stratum's log
+# no-intervention EIR (emulator.R) giving that prevalence (the inverse of its no-net prevalence smooth), and there,
+# with the history's nets at each k, the share of cases averted by the switch's campaign, A = 1 - exp(y), relative to
+# pyrethroid-only nets against susceptible mosquitoes (k = 1):
 #   e(k)          = A(pyr(k)) / A(pyr(1))         pyrethroid-only nets
 #   e_d(k)        = A(dual(k)) / A(pyr(1))        dual-AI nets
 #   e_pbo_east(k) = A(pbo_east(k)) / A(pyr(1))    pyrethroid-PBO nets, East

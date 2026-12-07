@@ -1,11 +1,12 @@
 # The supplement's map of the expected PfPR2-10 just before the switch under the simulations' history of
-# pyrethroid-only nets (campaigns to 40% use every 3 years). Each map cell's PfPR2-10 in 2000, read as prevalence
-# without vector control, goes to log EIR by each stratum's relation without nets (the emulator's prevalence smooth,
-# emulator.R; cells outside the relation's range of log EIR are set to its nearest end, and counted); then the
-# stratum's smooth of prevalence before the switch with the history (prevalence_history) gives PfPR2-10 at that
-# log EIR and the cell's bioassay mortality k in 2025 (the posterior mean of the two-stage model's LLIN pyrethroid
-# susceptibility, outputs/two_stage/ir_maps/llin_effective/ir_2025_susceptibility.tif). The 8 strata are averaged
-# with equal weight, as Fig. 5's settings. Masked to the limits of transmission and water bodies
+# pyrethroid-only nets (campaigns to 40% use every 3 years). Each map cell's PfPR2-10 in 2000, taken as its prevalence
+# at the no-intervention equilibrium, goes to the log no-intervention EIR (malariasimulation's init_EIR) by each
+# stratum's relation without nets (the emulator's prevalence smooth, emulator.R; cells outside the relation's range of
+# log EIR are set to its nearest end, and counted); then the stratum's smooth of prevalence before the switch with the
+# history (prevalence_history) gives PfPR2-10 at that log EIR and the cell's bioassay mortality k in 2025 (the
+# posterior mean of the two-stage model's LLIN pyrethroid susceptibility,
+# outputs/two_stage/ir_maps/llin_effective/ir_2025_susceptibility.tif). The 8 strata are averaged with equal weight,
+# as Fig. 5's settings. Masked to the limits of transmission and water bodies
 # (data/clean/pfpr_water_mask.tif).
 # Writes figures/epi_impact/prevalence_under_history.png.
 #   Rscript analysis/hut_model/simulation/prevalence_under_history.R   (from the repository root, after emulator.R)
