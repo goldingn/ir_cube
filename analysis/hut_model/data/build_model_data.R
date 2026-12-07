@@ -2,7 +2,7 @@
 # build_tables.R and build_nearby.R. Writes <HUT_OUT>/model_data/<fit>.rds (fields: FIELDS.md).
 #   Rscript analysis/hut_model/data/build_model_data.R   (from the repository root)
 # The k-form fits are mortality only: PBO arms carry no likelihood (pbo_likelihood 0) and the feeding and entering arrays
-# are empty; their k form is k_form, and the prior mean of the spline's c_1 is log 0.1.
+# are empty; their k form is k_form.
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/spline.R"))
 suppressMessages(library(tidyverse))
@@ -73,8 +73,7 @@ stopifnot(!anyNA(d$lat_a), !anyNA(d$lat_b), all(d$x24[d$has24 & d$has72] >= d$x7
 
 # ------------------------------------------------------------------------------------------------ k form
 # spline k form: 12 cubic B-splines on clamped knots over [0, 1]; prior mean of c_1 (log pyrethroid hazard at k = 0): a
-# hazard of about 0.1, which alone kills about 10% of mosquitoes: -2.297 (-0.99 + 1.02 qnorm(0.1), the value taken from
-# an early exploratory fit) in the final fit, log 0.1 = -2.303 in the k-form fits. Churcher et al. 2024's curves
+# hazard of 0.1, which alone kills about 10% of mosquitoes, log 0.1 = -2.303. Churcher et al. 2024's curves
 # (k_form 3, 4): their medians of the pyrethroid-only log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
 NBS <- 12L
 ch <- read_csv(file.path(HUT, "data/churcher_scenario.csv"), show_col_types = FALSE)
@@ -108,7 +107,7 @@ no_beh <- list(NBK = 0L, NF = 0L, a_f = integer(0), blk_f = integer(0), n_f = in
 # k_form: 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted, 5 Nash et al. logistic (the order
 # of KFORM_FITS)
 fit_data <- function(k_form, final) {
-  c(d, list(k_form = k_form, c1_mean = if (final) -0.99 + 1.02 * qnorm(0.1) else log(0.1),
+  c(d, list(k_form = k_form, c1_mean = log(0.1),
             pbo_likelihood = if (final) 1 else 0), if (final) beh else no_beh)
 }
 save <- function(x, fit) { f <- file.path(out_dir("model_data"), paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through

@@ -62,8 +62,8 @@ block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`
   scaling.
 - `NBS` number of spline basis functions (12)
 - `knots_s[NBS + 4]` clamped knot vector on [0, 1]
-- `c1_mean` prior mean of c_1, the log pyrethroid hazard at k = 0 of the spline (final -0.99 + 1.02 qnorm(0.1) =
-  -2.297; k-form fits log 0.1; read only by the spline form)
+- `c1_mean` prior mean of c_1, the log pyrethroid hazard at k = 0 of the spline (log 0.1 =
+  -2.303, a hazard of 0.1; read only by the spline form)
 - `chf_v[4]` Churcher et al.'s medians: a, b (pyrethroid-only log-logistic), alpha_1, alpha_2 (dual-AI)
 - `pbo_likelihood` 1: PBO arms in the likelihood (final); 0: PBO arms carry no likelihood (k-form fits)
 
