@@ -65,11 +65,19 @@ textarea{width:100%;min-height:110px;font:16px/1.4 Inter,sans-serif;padding:10px
 </nav>
 <main class="band" id="list"><p class="note">Loading the figures…</p></main>
 <div id="box" role="dialog" aria-label="Full-size figure"><img alt=""></div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const md = s => (window.marked ? marked.parse(String(s ?? "")) : "<pre>" + esc(s) + "</pre>");
+const tex = (t, display) => { try { return window.katex ? katex.renderToString(t, {displayMode: display, throwOnError: false}) : esc(t); } catch (e) { return esc(t); } };
+const md = s => {   // maths out before markdown (underscores), rendered by KaTeX, back in after
+  const keep = [];
+  const t = String(s ?? "").replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, d, i) => { keep.push(tex(d ?? i, d != null)); return `@@M${keep.length - 1}@@`; });
+  const h = window.marked ? marked.parse(t) : "<pre>" + esc(t) + "</pre>";
+  return h.replace(/@@M(\d+)@@/g, (m, n) => keep[+n]);
+};
 let items = [], marks = {}, db = null, ready = false;
 const views = {hut: i => i.kind === "figure" && i.supp === "hut", epi: i => i.kind === "figure" && i.supp === "epi", stats: i => i.kind === "stat"};
 const view = () => (views[location.hash.slice(1)] ? location.hash.slice(1) : "hut");

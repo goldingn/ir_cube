@@ -42,6 +42,7 @@ def caption(key):
     return None, "No caption in the drafts."
 
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(f"{OUT}/img")
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"), OUT)   # the page
 items = []
 for sup, path, key, fid, source in figs:
     if not os.path.exists(path):
