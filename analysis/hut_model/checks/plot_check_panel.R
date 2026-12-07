@@ -1,4 +1,4 @@
-# Figures of the check panel (check_panel.R) of the final model, from its results (STATS/check_panel.csv): grids of the
+# Figures of the check panel (check_panel.R) of the final model, from its results (HUT_OUT/results/check_panel.csv): grids of the
 # tests' Kolmogorov-Smirnov p-values, printed in square cells; cells of a grid with no test are outlined in light grey.
 #   check_panel_primary.png: the primary tests, one grid per model component (rows the test's grouping, columns the
 #     outcomes).
@@ -7,7 +7,7 @@
 #   Rscript analysis/hut_model/checks/plot_check_panel.R
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-tests <- read_csv(stat_file("check_panel.csv"), show_col_types = FALSE)
+tests <- read_csv(step_file("check_panel.csv"), show_col_types = FALSE)
 thr_adj <- tests$thr_adj[1]
 fams <- c("Counts left out", "Arm", "Against control", "Between nets", "Aged vs new"); outs <- c("Mortality", "24 h share", "Feeding", "Entering", "Feeding success")
 vlab <- c(untreated_hut = "Untreated, hut design", type = "Net type / pair", region = "Region", hut = "Hut design", era = "Era", species = "Species", source = "Source",
@@ -53,7 +53,10 @@ dims <- pt %>% group_by(component) %>% summarise(nc = n_distinct(outcome), nr = 
 pad <- dims %>% mutate(off = cumsum(npad) - npad) %>% filter(npad > 0) %>%
   reframe(prow = strrep(" ", off + seq_len(npad)), .by = component) %>%
   mutate(outcome = factor("Mortality", levels(pt$outcome)))   # a label of blanks unique to each padding row
-rlev <- c(sort(unique(pad$prow)), sort(unique(pt$prow)))     # bottom up: padding, then the rows alphabetically
+# rows top down: the net types in their order, then the other rows in reverse alphabetical order; bottom up, the padding
+# first
+types <- c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")
+rlev <- c(sort(unique(pad$prow)), rev(c(intersect(types, pt$prow), sort(setdiff(unique(pt$prow), types), decreasing = TRUE))))
 empty <- pt %>% distinct(component, outcome) %>% inner_join(distinct(pt, component, prow), by = "component", relationship = "many-to-many") %>%
   anti_join(pt, by = c("component", "outcome", "prow"))
 fy <- function(x) mutate(x, prow = factor(prow, rlev))

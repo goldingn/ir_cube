@@ -27,20 +27,27 @@ starting_values <- list(
 # greta's model() names its target arrays by the expressions in its call, so it is called with one name per array
 model_of <- function(arrays) eval(as.call(c(quote(greta::model), lapply(names(arrays), as.name))), arrays)
 
-# The starting values of each chain: `values`, with the jitter greta gives the other variables' starting values,
-# N(0, 0.1^2) on the free scale (the log scale for positive values)
-chain_initials <- function(values, chains) {
+# The starting values of each chain: `values` of the variables `vars` (hut_model()'s m$start), with the jitter greta
+# gives the other variables' starting values, N(0, 0.1^2) on the free scale, which each variable's constraint sets:
+# log(v - lower) for a variable bounded below, v for an unbounded one
+chain_initials <- function(values, vars, chains) {
+  lower <- lapply(names(values), function(name) {
+    node <- attr(vars[[name]], "node")
+    stopifnot(all(node$upper == Inf), all(node$lower == -Inf) || all(is.finite(node$lower)))
+    as.vector(node$lower)
+  })
   lapply(seq_len(chains), function(chain) {
-    do.call(initials, lapply(values, function(v) {
-      if (all(v > 0)) v * exp(rnorm(length(v), 0, 0.1)) else v + rnorm(length(v), 0, 0.1)
-    }))
+    do.call(initials, Map(function(v, lo) {
+      e <- rnorm(length(v), 0, 0.1)
+      if (all(lo == -Inf)) v + e else lo + (v - lo) * exp(e)
+    }, values, lower))
   })
 }
 
 sample_hut_model <- function(m, arrays, start, n_samples, seed) {
   set.seed(seed)
   model <- model_of(arrays)
-  inits <- chain_initials(start, chains = 4)
+  inits <- chain_initials(start, m$start, chains = 4)
   # greta finds the variables named in initials() where mcmc() is called: among m$start
   with(m$start, mcmc(model, sampler = hmc(Lmin = 30, Lmax = 60), chains = 4, warmup = 1000, n_samples = n_samples,
                      initial_values = inits, pb_update = 10, verbose = FALSE))

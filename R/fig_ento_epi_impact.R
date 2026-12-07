@@ -11,7 +11,8 @@
 #                                  97.5th (B) percentiles of the break-even
 #                                  difference
 # The numbers for the text are printed after the panels' data; the maps' class
-# shares are written to outputs/epi_impact/class_shares.csv.
+# shares are written to <HUT_OUT>/fig5/class_shares.csv, for the tornado, with
+# a copy in outputs/epi_impact/.
 
 
 # load packages and functions
@@ -723,7 +724,7 @@ class_shares <- map_dfr(names(map_variants), function(map) {
   mutate(share = people / sum(people)) %>%
   ungroup() %>%
   complete(map, class, fill = list(people = 0, share = 0))
-write_csv(class_shares, file.path(epi_dir("outputs"), "class_shares.csv"))
+write_step(class_shares, "class_shares.csv", "fig5", epi_dir("outputs"))
 cat(sprintf(paste0("\nClasses of the maps, at posterior probability %.2f",
                    " and %.2f (share: %% of the population at risk in 2025,",
                    " within the limits of transmission):\n"),

@@ -1,6 +1,6 @@
 # malariasimulation: what was calibrated to what, and what it means for our net parameters (5 Dec 2026)
 
-Background review for the methods section and discussion (not supplement text as is). Question: our hut-trial model
+Background review for the methods section and discussion (not supplement text as is). Question: our hazard model
 gives much higher feeding success through nets (and less repelling) than Churcher et al.'s mapping from hut mortality
 to malariasimulation's per-attempt probabilities (killed dn, repelled rn, fed sn = 1 - dn - rn). Could other
 malariasimulation parameters have been calibrated to epidemiological data under the default net assumptions, so that

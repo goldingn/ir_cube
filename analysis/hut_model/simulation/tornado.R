@@ -12,7 +12,7 @@
 # Outcomes: the maps' class shares (% of the 2025 population at risk within the limits of transmission) of the
 # averaged map, "Marginal" in the figure (every stratum and hut-model draw a setting), and of the maps pinned at the
 # 2.5th and 97.5th percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against
-# the shares of Fig. 5's render (outputs/epi_impact/class_shares.csv).
+# the shares of Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
 # Writes outputs/epi_impact/tornado.csv (averaged map, k*) and tornado_pinned.csv (pinned maps), and
 # figures/epi_impact/tornado.png: one figure of three columns (marginal, 2.5th percentile, 97.5th percentile), each a
 # horizontal 100% stacked bar per item of the shares in the maps' five classes, left to right pyrethroid-only >= 90%,
@@ -133,7 +133,7 @@ pinned <- map_dfr(items, function(x) {
                                               class_cols(classes(x$sc$east, x$sc$west, x$estar, x$band_prev, q))))
 })
 # the baseline against Fig. 5's render
-rendered <- read_csv(file.path(epi_dir("outputs"), "class_shares.csv"), show_col_types = FALSE)
+rendered <- read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FALSE)
 render_shares <- function(m) with(filter(rendered, map == m), setNames(100 * share, class)[class_names])
 b <- unlist(tab[1, class_names])
 bp <- as.matrix(pinned[pinned$item == "Baseline", class_names])

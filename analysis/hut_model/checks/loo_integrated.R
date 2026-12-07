@@ -1,5 +1,5 @@
 # Integrated leave-one-out PITs for the error-model checks: each count whose PSIS leave-one-out is unreliable (Pareto
-# k > 0.7 in psis_pit.csv, which must exist) scored against its predictive distribution with that count left out,
+# k > 0.7 in HUT_OUT/results/psis_pit.csv, which must exist) scored against its predictive distribution with that count left out,
 # so it is not scored against effects fitted partly from itself (integrated importance sampling, Li et al. 2016).
 # For each of S posterior draws, each trial t (site g) and each outcome, M proposals of the site, trial (and block)
 # effects that outcome depends on:
@@ -14,7 +14,7 @@
 # against the S x RR replicates. Proposals whose weight is not finite get weight 0.
 # Check (mode "full"): the same weights with the left-out count included target the fitted-effects posterior, so they
 # should reproduce the fitted-effects PITs, and their weighted mean z_eps0[t], z_epsx[t] the MCMC posterior means.
-#   Rscript analysis/hut_model/checks/loo_integrated.R [S=400] [M=4000] [RR=5]   writes STATS/loo_integrated.csv
+#   Rscript analysis/hut_model/checks/loo_integrated.R [S=400] [M=4000] [RR=5]   writes HUT_OUT/results/loo_integrated.csv (and a copy in STATS)
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "checks/R/model_sim.R"))
 args <- commandArgs(TRUE); num <- function(i, d) if (length(args) >= i) as.integer(args[i]) else d
@@ -24,12 +24,11 @@ RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the pa
 sim <- model_sim(); sd <- sim$sd; dr <- sim$dr; A <- sd$A
 ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
 o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1; bd <- both & n - sd$x72 > 0
-row <- function(v, M) matrix(v, M, length(v), byrow = TRUE)
 # units scored: mortality (arms), 24 h share (arms reporting both), feeding and entering observations
 sha <- which(both)
 K <- bind_rows(tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)), tibble(outcome = "24 h share", a = sha, j = sha),
                tibble(outcome = "Feeding", a = af, j = seq_len(sd$NF)), tibble(outcome = "Entering", a = ad, j = seq_len(sd$ND))) %>% mutate(k = row_number())
-need <- read_csv(stat_file("psis_pit.csv"), show_col_types = FALSE) %>%
+need <- read_csv(step_file("psis_pit.csv"), show_col_types = FALSE) %>%
   filter(k > 0.7) %>% mutate(key = paste(outcome, a))   # counts to score
 K <- K %>% mutate(need = paste(outcome, a) %in% need$key | (outcome == "Mortality" & paste("24 h share", a) %in% need$key))
 cat("counts to score:", sum(K$need), "of", nrow(K), "\n")
@@ -49,33 +48,33 @@ one_draw <- function(s) {
   zv <- list(r0 = dr("z_r0", s), e0 = dr("z_eps0", s), rx = dr("z_rx", s), ex = dr("z_epsx", s), f = dr("z_f", s), r0f = dr("z_r0f", s),
              e0f = dr("z_eps0f", s), c0 = dr("z_c0", s), cs = dr("z_cs", s), ct = dr("z_ct", s))
   # one effect for units with group ids `ids` (site, trial or block): fitted, except the group `gid` takes proposal column nm
-  eff <- function(Z, nm, ids, gid) { x <- row(sg[nm] * zv[[nm]][ids], M); if (nm %in% colnames(Z)) { i <- ids == gid; x[, i] <- sg[nm] * Z[, nm] }; x }
+  eff <- function(Z, nm, ids, gid) { x <- by_draw(sg[nm] * zv[[nm]][ids], M); if (nm %in% colnames(Z)) { i <- ids == gid; x[, i] <- sg[nm] * Z[, nm] }; x }
   # log-likelihood of every count at site g under proposals Z (columns named by effect) for trial t, block b
   site_ll <- function(Z, g, t, b) {
     ag <- which(si == g); jf <- which(si[af] == g); jd <- which(si[ad] == g)
     E <- exp(eff(Z, "rx", si[ag], g) + eff(Z, "ex", tr[ag], t))
-    m72 <- -expm1(-(exp(al + eff(Z, "r0", si[ag], g) + eff(Z, "e0", tr[ag], t)) + E * row(Hn0[ag], M)))
-    f <- plogis(row(lf0[ag], M) + eff(Z, "f", tr[ag], t))
-    nn <- row(n[ag], M); X72 <- row(sd$x72[ag], M); X24 <- row(sd$x24[ag], M)
+    m72 <- -expm1(-(exp(al + eff(Z, "r0", si[ag], g) + eff(Z, "e0", tr[ag], t)) + E * by_draw(Hn0[ag], M)))
+    f <- plogis(by_draw(lf0[ag], M) + eff(Z, "f", tr[ag], t))
+    nn <- by_draw(n[ag], M); X72 <- by_draw(sd$x72[ag], M); X24 <- by_draw(sd$x24[ag], M)
     llm <- matrix(0, M, length(ag)); k1 <- !o24[ag]; k2 <- bd[ag]; k3 <- o24[ag]
     if (any(k1)) llm[, k1] <- lbb(X72[, k1], nn[, k1], 1 - m72[, k1], kap)
     if (any(k2)) llm[, k2] <- llm[, k2] + lbb(nn[, k2] - X24[, k2], nn[, k2] - X72[, k2], f[, k2], kap * m72[, k2])
     if (any(k3)) llm[, k3] <- lbb(X24[, k3], nn[, k3], 1 - f[, k3] * m72[, k3], kap)
     pf <- llf <- matrix(0, M, length(jf)); mud <- lld <- matrix(0, M, length(jd))
     if (length(jf)) { Ej <- E[, match(af[jf], ag), drop = FALSE]
-      B <- exp(row(aF[jf], M) + eff(Z, "r0f", si[af[jf]], g) + eff(Z, "e0f", tr[af[jf]], t))
-      pf <- exp(-(B + lam * powz(Ej * row(Pf0[af[jf]], M), zfc[1]) + lamc * powz(Ej * row(Hc0[af[jf]], M), zfc[2])))
-      llf <- lbb(row(sd$y_f[jf], M), row(sd$n_f[jf], M), pf, row((1 - rf[jf]) / rf[jf], M)) }
+      B <- exp(by_draw(aF[jf], M) + eff(Z, "r0f", si[af[jf]], g) + eff(Z, "e0f", tr[af[jf]], t))
+      pf <- exp(-(B + lam * powz(Ej * by_draw(Pf0[af[jf]], M), zfc[1]) + lamc * powz(Ej * by_draw(Hc0[af[jf]], M), zfc[2])))
+      llf <- lbb(by_draw(sd$y_f[jf], M), by_draw(sd$n_f[jf], M), pf, by_draw((1 - rf[jf]) / rf[jf], M)) }
     if (length(jd)) { Ej <- E[, match(ad[jd], ag), drop = FALSE]
       recd <- eff(Z, "c0", sd$blk_d[jd], b) + eff(Z, "cs", si[ad[jd]], g) + eff(Z, "ct", tr[ad[jd]], t)
-      mud <- exp(mc0 + recd + row(sd$off_d[jd], M) - (lamd * powz(Ej * row(Pd0[ad[jd]], M), zdc[1]) + lamdc * powz(Ej * row(Hc0[ad[jd]], M), zdc[2])))
-      lld <- matrix(dnbinom(row(sd$y_d[jd], M), size = phid, mu = mud, log = TRUE), M) }
+      mud <- exp(mc0 + recd + by_draw(sd$off_d[jd], M) - (lamd * powz(Ej * by_draw(Pd0[ad[jd]], M), zdc[1]) + lamdc * powz(Ej * by_draw(Hc0[ad[jd]], M), zdc[2])))
+      lld <- matrix(dnbinom(by_draw(sd$y_d[jd], M), size = phid, mu = mud, log = TRUE), M) }
     list(ag = ag, jf = jf, jd = jd, m72 = m72, f = f, pf = pf, mud = mud, llm = llm, llf = llf, lld = lld,
          tot = rowSums(llm) + rowSums(llf) + rowSums(lld))
   }
   prop <- function(fz) { pick <- matrix(runif(M * length(fz)) < 0.5, M)
-    Z <- ifelse(pick, matrix(rnorm(M * length(fz)), M), row(fz, M) + 0.5 * matrix(rnorm(M * length(fz)), M)); colnames(Z) <- names(fz)
-    list(Z = Z, lw0 = rowSums(dnorm(Z, log = TRUE)) - rowSums(log(0.5 * dnorm(Z) + 0.5 * dnorm(Z, row(fz, M), 0.5)))) }
+    Z <- ifelse(pick, matrix(rnorm(M * length(fz)), M), by_draw(fz, M) + 0.5 * matrix(rnorm(M * length(fz)), M)); colnames(Z) <- names(fz)
+    list(Z = Z, lw0 = rowSums(dnorm(Z, log = TRUE)) - rowSums(log(0.5 * dnorm(Z) + 0.5 * dnorm(Z, by_draw(fz, M), 0.5)))) }
   # validation: the fitted effects as the only proposal reproduce the fitted quantities
   Yr <- array(NA_real_, c(nrow(K), RR, 2)); ess <- matrix(NA_real_, nrow(K), 2); zm <- matrix(NA_real_, sd$T, 2)
   pick <- function(P, L, ll_unit, kk, sim1) for (mi in 1:2) {
@@ -87,7 +86,7 @@ one_draw <- function(s) {
   for (t in unique(tr)) {
     g <- si[which(tr == t)[1]]; at <- which(tr == t)
     if (t == tr[1]) {   # decomposition check on the first trial: fitted effects reproduce dist()
-      fz <- c(r0 = zv$r0[g], rx = zv$rx[g], e0 = zv$e0[t], ex = zv$ex[t], f = zv$f[t]); Z1 <- row(fz, M); colnames(Z1) <- names(fz)
+      fz <- c(r0 = zv$r0[g], rx = zv$rx[g], e0 = zv$e0[t], ex = zv$ex[t], f = zv$f[t]); Z1 <- by_draw(fz, M); colnames(Z1) <- names(fz)
       L1 <- site_ll(Z1, g, t, NA); stopifnot(max(abs(L1$m72[1, ] - qf$m72[L1$ag])) < 1e-9, max(abs(L1$f[1, ] - qf$f[L1$ag])) < 1e-9,
                                              !length(L1$jf) || max(abs(L1$pf[1, ] - qf$pf[L1$jf])) < 1e-9,
                                              !length(L1$jd) || max(abs(L1$mud[1, ] / qf$mud[L1$jd] - 1)) < 1e-9)
@@ -125,7 +124,7 @@ res <- map_dfr(1:2, function(mi) {
   K %>% mutate(mode = c("loo", "full")[mi], pit = vapply(seq_len(nrow(K)), function(i) if (K$need[i]) pit_of(yobs[i], Y[i, ]) else NA_real_, numeric(1)),
                ess_med = apply(E, 1, median, na.rm = TRUE), ess_p05 = apply(E, 1, quantile, 0.05, na.rm = TRUE))
 }) %>% filter(need) %>% select(-need)
-write_csv(res, stat_file("loo_integrated.csv"))
+write_step(res, "loo_integrated.csv")
 z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))
 options(width = 200)
 print(res %>% group_by(outcome, mode) %>% summarise(units = n(), sd_z = round(sd(z(pit)), 2), ks_p = signif(suppressWarnings(ks.test(pit, "punif")$p.value), 2),

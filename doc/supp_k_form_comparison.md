@@ -4,21 +4,23 @@ Draft text and caption for a supplementary section comparing forms of the relati
 
 ## Forms compared
 
-The pyrethroid hazard of an unused net, $g(k)$, sets how hut killing depends on the bioassay mortality $k$ of the local population (Section Sx, "Insecticide hazards"). We compared the monotone penalised spline of the main model with a linear form, with the relationship of Churcher et al. (2024), both at their published values and refitted to our data, and with their model refitted with the logistic curve of Nash et al. (2021) in place of the log-logistic.
+The pyrethroid hazard of an unused net against a population of bioassay mortality $k$, $\lambda^{\mathrm{pyr}} e^{\Delta(k)}$, sets how hut killing depends on $k$ (Section Sx, "Insecticide hazards"). Here $\lambda^{\mathrm{pyr}}$ is the hazard against fully susceptible mosquitoes and $\Delta(k) \le 0$ the change in its log caused by resistance. We compared the monotone penalised spline of the main model with a linear form, with the relationship of Churcher et al. (2024), both at their published values and refitted to our data, and with their model refitted with the logistic curve of Nash et al. (2021) in place of the log-logistic.
+
+Sherrard-Smith et al. (2022) preferred the log-logistic form, which MINT and malariasimulation use, because it fitted slightly better when both of Nash et al.'s (2021) forms were run through a transmission model and compared with prevalence in 13 cluster-randomised trials (adjusted R² 0.95 against 0.93). However, the authors noted no statistical reason to prefer either form. The hut data extend to near-complete resistance, and so test the forms directly.
 
 Spline, as in the main model (Section Sx):
 
 $$
-\log g(k) = \sum_{b=1}^{12} B_{b}(k)\, c_{b}, \qquad c_{b} = c_{b-1} + \tau\, \delta_{b}, \quad b = 2, \ldots, 12
+\log \lambda^{\mathrm{pyr}} + \Delta(k) = \sum_{l=1}^{12} \mathcal{B}_{l}(k)\, \eta_{l}, \qquad \eta_{l} = \eta_{l-1} + \tau\, \delta_{l}, \quad l = 2, \ldots, 12
 $$
 
 Linear:
 
 $$
-g(k) = \eta_{0} + \eta_{1}\, k
+\lambda^{\mathrm{pyr}} e^{\Delta(k)} = \lambda^{\mathrm{pyr}}_{0} + \left(\lambda^{\mathrm{pyr}} - \lambda^{\mathrm{pyr}}_{0}\right) k
 $$
 
-where $\eta_0 \ge 0$ is the hazard against a fully resistant population ($k = 0$) and $\eta_1 \ge 0$ the gain in hazard from $k = 0$ to $k = 1$, each with prior $\mathrm{N}^{+}(0, 1.5^2)$, whose 95% upper bound, 2.9, is a hazard that alone kills 95% of mosquitoes. In both forms the PBO hazard restores a fraction $\phi$ of $g(1) - g(k)$, and the resistance scaling by region and dominant species acts on $\log g(k) - \log g(1)$ as in the main model.
+where $\lambda^{\mathrm{pyr}}_0 \ge 0$ is the hazard against a fully resistant population ($k = 0$) and $\lambda^{\mathrm{pyr}} - \lambda^{\mathrm{pyr}}_0 \ge 0$ the gain in hazard from $k = 0$ to $k = 1$, each with prior $\mathrm{N}^{+}(0, 1.5^2)$, whose 95% upper bound, 2.9, is a hazard that alone kills 95% of mosquitoes. In both forms the PBO hazard restores a fraction $\phi_g$ of $\lambda^{\mathrm{pyr}} \left(1 - e^{\Delta(k)}\right)$ in region $g$, and the resistance scaling by region and dominant species multiplies $\Delta(k)$ as in the main model.
 
 Churcher et al. (2024) relate pyrethroid-only hut mortality $P$ to bioassay mortality by a log-logistic curve (Nash et al. 2021), and dual-AI hut mortality $D$ to $P$ by a logistic curve:
 

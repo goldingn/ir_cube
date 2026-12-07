@@ -41,8 +41,9 @@
 #
 # Writes <HUT_OUT>/fig5/net_draws_<region>.csv (draw, k, s_<type>, q_<type>, dn0_<type>, rn0_<type>, gamman_<type>,
 # days, rnm_<type>), and net_draws_<region>_permanet_dual.csv, the same with the dual-AI net as PermaNet Dual alone (its
-# nu), for the tornado; and net_decay_curves_<region>.csv, the hut model's dn, rn and s at k = 0.2, 0.5, 0.8 every
-# 0.05 years with each draw's dn0, rn0, gamman and rnm, for the decay-fit figure (plot_net_decay.R).
+# nu), for the tornado; and, for east only, net_decay_curves_east.csv, the hut model's dn, rn and s of the four net
+# types at k = 0.2, 0.5, 0.8 every 0.05 years with each draw's dn0, rn0, gamman and rnm, for the decay-fit figure
+# (plot_net_decay.R).
 #   Rscript analysis/hut_model/simulation/net_draws.R <east | west>
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
@@ -130,7 +131,8 @@ fit_gr <- function(dn0, rn0, x, y) {
 wrms <- function(e) sqrt(sum(w * e^2))
 
 out <- list(); chk <- list(); curves <- list()
-# the hut model's decay curves at three bioassay mortalities, every 0.05 years, for the decay-fit figure (plot_net_decay.R)
+# the hut model's decay curves at three bioassay mortalities, every 0.05 years, for the decay-fit figure (plot_net_decay.R:
+# East African settings, the four net types)
 k_cv <- match(c(0.2, 0.5, 0.8), round(k_grid, 2)); a_cv <- seq(1, nt, by = 5)
 r_cv <- as.vector(outer(seq_len(nd), (k_cv - 1) * nd, "+"))
 for (ty in names(types)) {
@@ -151,10 +153,12 @@ for (ty in names(types)) {
   })), mc.cores = cores))
   out[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, s = S[, 1], dn0 = Dn[, 1], rn0 = Rn[, 1],
                       q = Dn[, 1] / (Dn[, 1] + Rn[, 1]), gamman = res[, 1], rnm = res[, 2])
-  cv <- expand_grid(r = r_cv, a = a_cv); di <- (cv$r - 1) %% nd + 1
-  curves[[ty]] <- tibble(draw = i[di], k = round(k_grid[(cv$r - 1) %/% nd + 1], 2), type = ty, t = t_y[cv$a],
-                         dn = Dn[cbind(cv$r, cv$a)], rn = Rn[cbind(cv$r, cv$a)], s = S[cbind(cv$r, cv$a)],
-                         dn0 = Dn[cv$r, 1], rn0 = Rn[cv$r, 1], gamman = res[cv$r, 1], rnm = res[cv$r, 2])
+  if (region == "east" && ty != "dual_product") {
+    cv <- expand_grid(r = r_cv, a = a_cv); di <- (cv$r - 1) %% nd + 1
+    curves[[ty]] <- tibble(draw = i[di], k = round(k_grid[(cv$r - 1) %/% nd + 1], 2), type = ty, t = t_y[cv$a],
+                           dn = Dn[cbind(cv$r, cv$a)], rn = Rn[cbind(cv$r, cv$a)], s = S[cbind(cv$r, cv$a)],
+                           dn0 = Dn[cv$r, 1], rn0 = Rn[cv$r, 1], gamman = res[cv$r, 1], rnm = res[cv$r, 2])
+  }
   chk[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, rms_dn = res[, 3], max_dn = res[, 4],
                       rms_rn = res[, 5], rms_s = res[, 6], dn_3y = Dn[, nt], dn_max = apply(Dn, 1, max),
                       g_at_bound = res[, 1] <= 1.001 | res[, 1] >= 0.999e6,
@@ -172,7 +176,7 @@ write_draws <- function(dual_type, suffix) {
 }
 write_draws("dual", "")
 write_draws("dual_product", "_permanet_dual")
-write_csv(bind_rows(curves), file.path(fig5_dir, paste0("net_decay_curves_", region, ".csv")))
+if (region == "east") write_csv(bind_rows(curves), file.path(fig5_dir, "net_decay_curves_east.csv"))
 ck <- bind_rows(chk); write_csv(ck, file.path(fig5_dir, paste0("net_draws_", region, "_check.csv")))
 
 # report

@@ -1,24 +1,24 @@
-# Supplementary methods: hut-trial model of net killing, blood feeding and entry (draft text)
+# Supplementary methods: hazard model of net killing, blood feeding and entry in hut trials (draft text)
 
 Draft text for `doc/supp.qmd`, for the section on the relationship between bioassay mortality and the effects of nets in experimental hut trials.
 
 ## Joint model of hut trials and bioassays
 
-We model the outcomes of experimental hut trials and the bioassays of the local mosquitoes jointly, in a hazard framework. For each hut arm we use three outcomes: the numbers of mosquitoes dead 24 and 72 hours after collection (killing), the number blood-fed (feeding), and the number collected (entry). For each of these, a mosquito escapes the event (death, failure to feed, or being deterred from entering) only if it escapes two independent hazards: a baseline hazard, present under an untreated net, and the hazard of the insecticides on the net, to which mosquitoes in different arms are exposed to different degrees. The insecticide hazard of a net is built from the hazards of its insecticides, and the pyrethroid hazard is reduced by resistance, measured by the bioassay mortality of the local mosquitoes, which the model estimates from the bioassays.
+We model the outcomes of experimental hut trials and the bioassays of the local mosquitoes jointly, in a hazard framework. We call this the hazard model. For each hut arm we use three outcomes: the numbers of mosquitoes dead 24 and 72 hours after collection (killing), the number blood-fed (feeding), and the number collected (entry). For each of these, a mosquito escapes the event (death, failure to feed, or being deterred from entering) only if it escapes two independent hazards: a baseline hazard, present under an untreated net, and the hazard of the insecticides on the net, to which mosquitoes in different arms are exposed to different degrees. The insecticide hazard of a net is built from the hazards of its insecticides, and the pyrethroid hazard is reduced by resistance, measured by the bioassay mortality of the local mosquitoes, which the model estimates from the bioassays.
 
-Throughout, $\lambda$ denotes a component of a hazard, at any level of aggregation: the hazard of an insecticide, of the insecticide on a net, or a baseline hazard ($\lambda^0$). $H$ denotes the overall insecticide hazard of a net for one outcome, the sum of its components. A mosquito in arm $a$ escapes a baseline hazard $\lambda^0$ with probability $\exp(-\lambda^0)$ and the insecticides with probability $\exp(-E_a H)$, where $E_a$ is its exposure to the net.
+Throughout, $\lambda$ denotes a component of a hazard, at any level of aggregation: the hazard of an insecticide, of the insecticide on a net, or a baseline hazard ($\lambda^0$). $H$ denotes the overall insecticide hazard of a net for one outcome, the sum of its components. A mosquito in arm $a$ escapes a baseline hazard $\lambda^0$ with probability $\exp(-\lambda^0)$. $E_a$ is its exposure to the net. For killing, exposure multiplies the insecticide hazard, and the mosquito escapes the insecticides with probability $\exp(-E_a H_{\mathrm{kill},\, a})$. For feeding and entry, exposure multiplies each insecticide's hazard inside a power (Blood feeding and Entry, below).
 
 The model is described in that order: the sampling distributions of the data; the exposure and the hazards of each outcome; the hazards of each type of net; the hazards of the insecticides and the effect of resistance; and the model of bioassay mortality.
 
 ### Notation
 
-Each hut arm $a$ belongs to trial $j = j(a)$, a set of arms tested together at one site $s = s(j)$ and time, and has net type $t(a)$: untreated ($U$); pyrethroid-only ($P$); pyrethroid-PBO ($B$); or pyrethroid-chlorfenapyr, hereafter dual-AI ($D$). Treated nets are product $p(a)$, carry pyrethroid $i(a)$ and had been used in households for $A_a$ years ($A_a = 0$ for unused nets). Each trial used West African or East African huts, design $h(j)$; the three trials in Ifakara huts were classed as East African, because all three were at one site (Lupiro, Tanzania), where an Ifakara-hut effect could not be separated from the site effect. Each site is in region $g$: West and Central Africa (Benin, Burkina Faso, Cameroon, Côte d'Ivoire, Nigeria, Togo) or East Africa (Ethiopia, Tanzania, Uganda). Thirteen unpublished trials compiled by Churcher et al. (2024) have no recorded location; two of them used East African huts (their appendix, Fig. S7B) and are placed in East Africa, the others in West and Central Africa. Each trial has a dominant vector species $v(j)$: the *An. funestus* group, or otherwise the *An. gambiae* complex, to which trials with mixed or unrecorded species are assigned. Trials conducted before 2015 have $e_j = 1$, later trials $e_j = 0$. The outcomes are indexed by $\omega$: killing, feeding or entry.
+Each hut arm $a$ belongs to trial $j = j(a)$, a set of arms tested together at one site $s = s(j)$ and time, and has net type $t(a)$: untreated, pyrethroid-only, pyrethroid-PBO, or pyrethroid-chlorfenapyr, hereafter dual-AI. Treated nets are product $p(a)$, carry pyrethroid $i(a)$ and had been used in households for $A_a$ years ($A_a = 0$ for unused nets). Each trial used West African or East African huts, design $h(j)$; the three trials in Ifakara huts were classed as East African, because all three were at one site (Lupiro, Tanzania), where an Ifakara-hut effect could not be separated from the site effect. Each site is in region $g$: West and Central Africa (Benin, Burkina Faso, Cameroon, Côte d'Ivoire, Nigeria, Togo) or East Africa (Ethiopia, Tanzania, Uganda). Thirteen unpublished trials compiled by Churcher et al. (2024) have no recorded location; two of them used East African huts (their appendix, Fig. S7B) and are placed in East Africa, the others in West and Central Africa. Each trial has a dominant vector species $v(j)$: the *An. funestus* group, or otherwise the *An. gambiae* complex, to which trials with mixed or unrecorded species are assigned. Trials conducted before 2015 have $e_j = 1$, later trials $e_j = 0$. The outcomes are indexed by $\omega$: killing, feeding or entry.
 
 ### Sampling distributions
 
 #### Deaths
 
-For hut arm $a$, $N_a$ mosquitoes were collected and $D^{(h)}_a$ of them were dead $h$ hours later, with $h \in \{24, 72\}$. Each mosquito has one of three outcomes: dead by 24 hours, dead between 24 and 72 hours, or alive at 72 hours. The counts of these outcomes were modelled as Dirichlet-multinomial, the overdispersed form of the multinomial, which accounts for the clustering of mosquitoes within huts and nights:
+For hut arm $a$, $N_a$ mosquitoes were collected, and $D^{(24)}_a$ and $D^{(72)}_a$ of them were dead 24 and 72 hours later. Each mosquito has one of three outcomes: dead by 24 hours, dead between 24 and 72 hours, or alive at 72 hours. The counts of these outcomes were modelled as Dirichlet-multinomial, the overdispersed form of the multinomial, which accounts for the clustering of mosquitoes within huts and nights:
 
 $$
 \left(D^{(24)}_{a},\ D^{(72)}_{a} - D^{(24)}_{a},\ N_{a} - D^{(72)}_{a}\right) \sim \mathrm{DirMult}\left(N_{a};\ \kappa f_{a} m_{a},\ \kappa (1 - f_{a}) m_{a},\ \kappa (1 - m_{a})\right)
@@ -62,7 +62,7 @@ $$
 
 #### Exposure
 
-The exposure $E_a$ of the mosquitoes in a treated arm to its net multiplies the overall insecticide hazard of every outcome. It represents variation in the contact of mosquitoes with the net, for example from vector species and behaviour, hut design or sleepers:
+The exposure $E_a$ of the mosquitoes in a treated arm to its net multiplies the insecticide hazard of killing, and each insecticide's hazard inside the powers of feeding and entry. It represents variation in the contact of mosquitoes with the net, for example from vector species and behaviour, hut design or sleepers:
 
 $$
 E_{a} = \exp\left(\mu_{x}\, e_{j} + r^{x}_{s} + \varepsilon^{x}_{j}\right)
@@ -93,10 +93,10 @@ $$
 Mosquitoes are exposed to the net during the night in the hut, and are then held away from the net for up to 72 hours. Of the deaths by 72 hours, from any cause, a share $f_a$ occurred within 24 hours. The share depends on the net type, changes with years of use, and varies between trials:
 
 $$
-\mathrm{logit}\, f_{a} = \beta_{t(a)} + \gamma_{t(a)} A_{a} + \mu_{f}\, e_{j} + v_{j}
+\mathrm{logit}\, f_{a} = \beta^{24}_{t(a)} + \gamma^{24}_{t(a)} A_{a} + \mu_{24}\, e_{j} + \varepsilon^{24}_{j}
 $$
 
-where $\beta_t$ is the logit share for an unused net of type $t$ (untreated included), $\gamma_t$ the change per year of household use for treated type $t$, $v_j$ the effect of trial $j$, shared by all arms of the trial, and $\mu_f$ the difference in trials conducted before 2015. Hut trials before 2015 killed more mosquitoes, and a larger share of them within 24 hours, than later trials at the same bioassay mortality, in both West and East African hut designs; $\mu_f$ and $\mu_x$ allow for this difference in trial practice. Predictions are for current trials ($e = 0$).
+where $\beta^{24}_t$ is the logit share for an unused net of type $t$ (untreated included), $\gamma^{24}_t$ the change per year of household use for treated type $t$, $\varepsilon^{24}_j$ the effect of trial $j$, shared by all arms of the trial, and $\mu_{24}$ the difference in trials conducted before 2015. Hut trials before 2015 killed more mosquitoes, and a larger share of them within 24 hours, than later trials at the same bioassay mortality, in both West and East African hut designs; $\mu_{24}$ and $\mu_x$ allow for this difference in trial practice. Predictions are for current trials ($e = 0$).
 
 #### Blood feeding
 
@@ -137,13 +137,13 @@ $$
 The expected number collected is the number that would enter a hut with an untreated net, times this probability:
 
 $$
-\mu^{e}_{a} = w_{a}\, c_{a}\, p^{\mathrm{enter}}_{a}
+\mu^{e}_{a} = w_{a}\, \mu^{0}_{a}\, p^{\mathrm{enter}}_{a}
 $$
 
-where $c_a$ is the rate at which mosquitoes enter a hut with an untreated net, per hut-night. It reflects mosquito density, which differs between sites, trials and experiments $b$ within a trial (rounds or seasons):
+where $\mu^{0}_a$ is the expected number of mosquitoes that enter a hut with an untreated net per hut-night. It reflects mosquito density, which differs between sites, trials and experiments $b$ within a trial (rounds or seasons):
 
 $$
-c_{a} = \exp\left(\mu_{c} + r^{c}_{s} + \varepsilon^{c}_{j} + o_{b(a)}\right)
+\mu^{0}_{a} = \exp\left(\mu_{c} + r^{c}_{s} + \varepsilon^{c}_{j} + z_{b(a)}\right)
 $$
 
 The number of mosquitoes that attempted to enter is not observed, so there is no baseline hazard of deterrence.
@@ -171,7 +171,7 @@ where $\lambda^{\mathrm{pyr}}$ and $\lambda^{\mathrm{chl}}$, without subscripts,
 
 The pyrethroid hazard halves every $T_{\mathrm{pyr}}$ years of use, and chlorfenapyr's every $T_{\mathrm{chl}}$ years. Each half-life describes the decline of that chemical's effect in huts, including any decline common to all chemicals, such as from physical damage to the net, soiling or reduced contact with it. The hut data cannot separate a common decline from the loss of each chemical; doing so would require measurements of the chemical degradation of aged nets.
 
-PBO is not an insecticide: it inhibits the enzymes that detoxify pyrethroids, and so partially undoes resistance. On PBO nets it restores a fraction $\phi_g$ of the pyrethroid hazard lost to resistance, $1 - R_{\omega, g, v}(k)$, and its effect halves every $T_{\mathrm{PBO}}$ years. For an unused net with $\ell_B = 1$ the term in brackets is $(1 - \phi_g)\, R_{\omega, g, v}(k) + \phi_g$: PBO moves the pyrethroid hazard a fraction $\phi_g$ of the way from that against the local population to that against a fully susceptible one. PBO counters metabolic resistance but not target-site resistance, so its share may differ between the regions. The share in West and Central Africa is $\phi$, and the East's deviates from it on the logit scale, with a prior centred on no difference:
+PBO is not an insecticide: it inhibits the enzymes that detoxify pyrethroids, and so partially undoes resistance. On PBO nets it restores a fraction $\phi_g$ of the pyrethroid hazard lost to resistance, $1 - R_{\omega, g, v}(k)$, and its effect halves every $T_{\mathrm{PBO}}$ years. For an unused PBO net with $\ell_B = 1$, the factor that multiplies $\lambda^{\mathrm{pyr}}\, e^{\nu_p}$ is $(1 - \phi_g)\, R_{\omega, g, v}(k) + \phi_g$: PBO moves the pyrethroid hazard a fraction $\phi_g$ of the way from that against the local population to that against a fully susceptible one. PBO counters metabolic resistance but not target-site resistance, so its share may differ between the regions. The share in West and Central Africa is $\phi$, and the East's deviates from it on the logit scale, with a prior centred on no difference:
 
 $$
 \phi_{\mathrm{WC}} = \phi, \qquad \mathrm{logit}\, \phi_{\mathrm{E}} = \mathrm{logit}\, \phi + \delta_{\mathrm{E}}
@@ -179,7 +179,7 @@ $$
 
 The pyrethroid on PBO nets is applied at higher concentrations than on pyrethroid-only nets, so its hazard is scaled by a factor $\ell_B > 0$. The pyrethroid on dual-AI nets has the hazard of the pyrethroid on pyrethroid-only nets: products differ in both directions (Interceptor G2 carries half the alpha-cypermethrin of Interceptor, PermaNet Dual more deltamethrin than PermaNet 2.0), and the hut data cannot estimate a separate level.
 
-$\nu_p$ is the log effectiveness of product $p$ relative to its net type, a property of the net that applies to all of its chemicals. Predictions for a net type average over its products, weighted by their shares among nets of that type in the Demographic and Health Surveys and Malaria Indicator Surveys of 2017–2022; products not in the hut data take $\nu$ from its distribution.
+$\nu_p$ is the log effectiveness of product $p$ relative to its net type, a property of the net that applies to all of its chemicals. Predictions for a net type average its products' predicted probabilities, weighted by their shares among nets of that type in the Demographic and Health Surveys and Malaria Indicator Surveys of 2017–2022; products not in the hut data take $\nu$ from its distribution.
 
 As a net ages, its insecticide hazard components decline towards zero and the outcomes approach those under an untreated net.
 
@@ -197,7 +197,7 @@ $$
 R_{\omega, g, v}(k) = \exp\left(\psi_{\omega, g, v}\, \Delta(k)\right)
 $$
 
-$\Delta(k)$ is the change in the log pyrethroid hazard caused by resistance. It is non-decreasing in $k$, with $\Delta(1) = 0$, so $R_{\omega, g}$ rises from near 0 to 1 as $k$ goes from 0 to 1. $\Delta$ is a monotone cubic spline. The log pyrethroid hazard for killing in West and Central Africa, $\log \lambda^{\mathrm{pyr}} + \Delta(k)$, is a sum of 12 cubic B-spline basis functions $\mathcal{B}_l(k)$ on $[0, 1]$, with clamped knots and 8 equally spaced interior knots, whose coefficients $\eta_l$ do not decrease:
+$\Delta(k)$ is the change in the log pyrethroid hazard caused by resistance. It is non-decreasing in $k$, with $\Delta(1) = 0$, so $R_{\omega, g, v}$ rises from near 0 to 1 as $k$ goes from 0 to 1. $\Delta$ is a monotone cubic spline. The log pyrethroid hazard for killing in West and Central Africa, $\log \lambda^{\mathrm{pyr}} + \Delta(k)$, is a sum of 12 cubic B-spline basis functions $\mathcal{B}_l(k)$ on $[0, 1]$, with clamped knots and 8 equally spaced interior knots, whose coefficients $\eta_l$ do not decrease:
 
 $$
 \log \lambda^{\mathrm{pyr}} + \Delta(k) = \sum_{l=1}^{12} \mathcal{B}_{l}(k)\, \eta_{l}, \qquad \eta_{l} = \eta_{l-1} + \tau\, \delta_{l}, \qquad \delta_{l} \ge 0
@@ -218,10 +218,10 @@ At $k = 1$, $R_{\omega, g, v} = 1$ for every outcome, region and species: fully 
 The bioassay mortality $k_{ji}$ of the population of trial $j$ to pyrethroid $i$ is a property of the population, distinct from the result of any single bioassay. The latent logit bioassay survival of the mosquitoes at site $s$ in year $y$ exposed to pyrethroid $i$ is:
 
 $$
-u_{si}(y) = \mu_{r(s)} + m_{i} + \left(\beta_{r(s)} + b_{s}\right) \frac{y - 2015}{10} + a_{s}
+u_{si}(y) = \mu_{r(s)} + \xi_{i} + \left(\beta_{r(s)} + b_{s}\right) \frac{y - 2015}{10} + a_{s}
 $$
 
-where $\mu_r$ is the level in 2015 in region $r$ of the site, $m_i$ the deviation of pyrethroid $i$ ($m_i = 0$ for deltamethrin), $\beta_r$ the change per decade in region $r$, and $a_s$ and $b_s$ the deviations of the level and change at site $s$. The regions are West of Ghana (Côte d'Ivoire, Burkina Faso), East of Ghana (Benin, Nigeria, Togo), Cameroon, East Africa (Tanzania, Uganda) and Ethiopia. The regional levels and trends stand in for differences in vector species and resistance mechanisms between areas, both of which are too sparsely recorded in the data to model directly. The latent logit bioassay survival of the population of trial $j$, at site $s(j)$ in year $y_j$, and the corresponding bioassay mortality, are:
+where $\mu_r$ is the level in 2015 in region $r$ of the site, $\xi_i$ the deviation of pyrethroid $i$ ($\xi_i = 0$ for deltamethrin), $\beta_r$ the change per decade in region $r$, and $a_s$ and $b_s$ the deviations of the level and change at site $s$. The regions are West of Ghana (Côte d'Ivoire, Burkina Faso), East of Ghana (Benin, Nigeria, Togo), Cameroon, East Africa (Tanzania, Uganda) and Ethiopia. The regional levels and trends stand in for differences in vector species and resistance mechanisms between areas, both of which are too sparsely recorded in the data to model directly. The latent logit bioassay survival of the population of trial $j$, at site $s(j)$ in year $y_j$, and the corresponding bioassay mortality, are:
 
 $$
 u_{ji} = u_{s(j)\, i}(y_{j}) + c_{j}, \qquad k_{ji} = 1 - \mathrm{logit}^{-1}\left(u_{ji}\right)
@@ -250,11 +250,11 @@ c_{j} \sim \mathrm{N}(0, \sigma_{c}^{2}), \qquad a_{s} \sim \mathrm{N}(0, \sigma
 $$
 
 $$
-r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), \qquad v_{j} \sim \mathrm{N}(0, \sigma_{v}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
+r^{0}_{s} \sim \mathrm{N}(0, \sigma_{0}^{2}), \qquad \varepsilon^{0}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 0}^{2}), \qquad r^{x}_{s} \sim \mathrm{N}(0, \sigma_{x}^{2}), \qquad \varepsilon^{x}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon x}^{2}), \qquad \varepsilon^{24}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon 24}^{2}), \qquad \nu_{p} \sim \mathrm{N}(0, \sigma_{\nu}^{2})
 $$
 
 $$
-r^{f}_{s} \sim \mathrm{N}(0, \sigma_{f0}^{2}), \qquad \varepsilon^{f}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon f}^{2}), \qquad r^{c}_{s} \sim \mathrm{N}(0, \sigma_{cs}^{2}), \qquad \varepsilon^{c}_{j} \sim \mathrm{N}(0, \sigma_{ct}^{2}), \qquad o_{b} \sim \mathrm{N}(0, \sigma_{cb}^{2})
+r^{f}_{s} \sim \mathrm{N}(0, \sigma_{f0}^{2}), \qquad \varepsilon^{f}_{j} \sim \mathrm{N}(0, \sigma_{\varepsilon f}^{2}), \qquad r^{c}_{s} \sim \mathrm{N}(0, \sigma_{cs}^{2}), \qquad \varepsilon^{c}_{j} \sim \mathrm{N}(0, \sigma_{ct}^{2}), \qquad z_{b} \sim \mathrm{N}(0, \sigma_{cb}^{2})
 $$
 
 ### Priors
@@ -262,8 +262,8 @@ $$
 | Parameter | Prior | Basis |
 |---|---|---|
 | $\alpha$ | $\mathrm{N}(-2.8, 1.5^2)$ | median 72-hour background mortality 6%; 95% prior interval 0.3–68% |
-| $\beta_t$ | $\mathrm{N}(1.5, 1)$, each net type | median share of 72-hour deaths within 24 hours 82%; 95% prior interval 39–97% |
-| $\gamma_t$ | $\mathrm{N}(0, 1)$, each treated net type | change in the logit share per year of use |
+| $\beta^{24}_t$ | $\mathrm{N}(1.5, 1)$, each net type | median share of 72-hour deaths within 24 hours 82%; 95% prior interval 39–97% |
+| $\gamma^{24}_t$ | $\mathrm{N}(0, 1)$, each treated net type | change in the logit share per year of use |
 | $\eta_1$ | $\mathrm{N}(-2.30, 1.5^2)$ | log pyrethroid hazard at $k = 0$, centred on a hazard of 0.10, which alone kills 10% of mosquitoes; 95% prior interval of the hazard 0.005–1.9 |
 | $\delta_l$, $l = 2, \dots, 12$ | $\mathrm{N}^{+}(0, 1)$ | standardised increments of the spline coefficients, so the curve does not decrease |
 | $\tau$ | $\mathrm{N}^{+}(0, 1)$ | scale of the increments; shrinks the curve towards a flat one. $\lambda^{\mathrm{pyr}} = e^{\eta_{12}}$ has no prior of its own |
@@ -274,11 +274,11 @@ $$
 | $\ell_B$ | $\mathrm{LogNormal}(0, 0.5^2)$ | centred on the pyrethroid level of pyrethroid-only nets; 95% prior interval 0.38–2.7 times |
 | $T_{\mathrm{pyr}}$, $T_{\mathrm{PBO}}$, $T_{\mathrm{chl}}$ | $\mathrm{LogNormal}(\log 3, 1.5^2)$ | median 3 years, the life WHO expects of a net's insecticide; wide on the log scale, 95% prior interval 0.16–57 years |
 | $\mu_r$ | $\mathrm{N}(0, 2^2)$, each region | 95% prior interval of bioassay survival 2–98% |
-| $m_i$, $i \ne$ deltamethrin | $\mathrm{N}(0, 1)$ | differences between pyrethroids on the logit scale |
+| $\xi_i$, $i \ne$ deltamethrin | $\mathrm{N}(0, 1)$ | differences between pyrethroids on the logit scale |
 | $\beta_r$ | $\mathrm{N}(0, 2^2)$, each region | change in logit bioassay survival per decade |
-| $\sigma_c$, $\sigma_a$, $\sigma_d$, $\sigma_0$, $\sigma_{\varepsilon 0}$, $\sigma_x$, $\sigma_{\varepsilon x}$, $\sigma_v$ | $\mathrm{N}^{+}(0, 1)$ | standard deviations on the logit or log scale |
+| $\sigma_c$, $\sigma_a$, $\sigma_d$, $\sigma_0$, $\sigma_{\varepsilon 0}$, $\sigma_x$, $\sigma_{\varepsilon x}$, $\sigma_{\varepsilon 24}$ | $\mathrm{N}^{+}(0, 1)$ | standard deviations on the logit or log scale |
 | $\sigma_g$ | $\mathrm{N}^{+}(0, 2^2)$ | standard deviation of the sites' changes in logit bioassay survival per decade |
-| $\mu_x$, $\mu_f$ | $\mathrm{N}(0, 1)$ | difference of trials before 2015 in log exposure and logit share |
+| $\mu_x$, $\mu_{24}$ | $\mathrm{N}(0, 1)$ | difference of trials before 2015 in log exposure and logit share |
 | $\sigma_\nu$ | $\mathrm{N}^{+}(0, 0.5^2)$ | standard deviation of the products' log effectiveness |
 | $\rho_h$ | $\mathrm{logit}\, \rho \sim \mathrm{N}(\mathrm{logit}\, 0.15, 1)$ | the prior of the mean intra-class correlation in the model of replicate bioassays |
 | $\rho_{f,h}$ | $\mathrm{logit}\, \rho \sim \mathrm{N}(\mathrm{logit}\, 0.15, 1)$, each hut design | as $\rho_h$ |
@@ -294,26 +294,26 @@ $\mathrm{N}^{+}$ denotes a normal distribution truncated at zero.
 
 ### Fitting
 
-The model was fitted in greta 0.6 (Golding 2019), with TensorFlow, by Hamiltonian Monte Carlo (greta's `hmc()`: the number of leapfrog steps drawn uniformly from 30 to 60, step size and diagonal mass matrix tuned during warm-up): 4 chains of 1000 warm-up iterations and 2000 draws each. Warm-up started a few parameters near their posterior means ($\alpha$, $\mathrm{logit}\, \rho_h$, $\mathrm{logit}\, \rho_{f,h}$, $\tau$, $\varphi_e^{-1/2}$, $\zeta_d$ and $\zeta_{dc}$), each chain at its own small perturbation of them, and the rest at greta's default, near zero on the unconstrained scale. The sampler works with reparameterisations that leave the model unchanged: each pair of site and trial standard deviations as their total variance and the site's share of it, with the same prior, and at sites with a single trial the two effects rotated so that one coordinate carries their sum, the only part the data identify; and the spline coefficients through their fourth coefficient. Convergence was judged by the rank-normalised $\hat{R}$ and bulk effective sample size of every parameter (Vehtari et al. 2021).
+The model was fitted in greta 0.6 (Golding 2019), with TensorFlow, by Hamiltonian Monte Carlo with greta's `hmc()`. The number of leapfrog steps was drawn uniformly from 30 to 60, and the step size and diagonal mass matrix were tuned during warm-up. We ran 4 chains of 1000 warm-up iterations and 2000 draws each. Warm-up started a few parameters near their posterior means ($\alpha$, $\mathrm{logit}\, \rho_h$, $\mathrm{logit}\, \rho_{f,h}$, $\tau$, $\varphi_e^{-1/2}$, $\zeta_d$ and $\zeta_{dc}$), each chain at its own small perturbation of them. The rest started at greta's default, near zero on the unconstrained scale. The sampler works with reparameterisations that leave the model unchanged. Each pair of site and trial standard deviations is sampled as their total variance and the site's share of it, with the same prior. At sites with a single trial, the two effects are rotated so that one coordinate carries their sum, the only part the data identify. The spline coefficients are sampled through their fourth coefficient. Convergence was judged by the rank-normalised $\hat{R}$ and bulk effective sample size of every parameter (Vehtari et al. 2021).
 
 ### Model checks
 
 We checked the fitted model against the hut data with posterior predictive checks at the level of a new trial: for each of 2000 posterior draws, new site, trial and experiment effects were drawn from their fitted distributions, and every count of every arm simulated. The same statistics were computed from the observed data and from each replicate dataset, on the hazard scale of the model:
 
-- arm: each arm's killing hazard, minus the log of the share surviving to 72 hours (24 hours where only that was reported), its hazard of failing to feed, and its log number of mosquitoes entering per hut-night;
+- arm: each arm's killing hazard, minus the log of the share surviving to 72 hours (24 hours where only that was reported), its hazard of failing to feed, its log number of mosquitoes entering per hut-night, and its log feeding success, the number of mosquitoes that fed and survived per hut-night;
 - against control: each treated arm's statistic minus that of its experiment's untreated arm;
-- between nets: for two unused treated arms of different types in the same trial, the log ratio of their insecticide hazards (each the arm's hazard minus its control's, floored at 0.02); exposure multiplies both and cancels;
+- between nets: for two treated arms of different types in the same trial and of the same net age, the log ratio of their insecticide hazards (each the arm's hazard minus its control's, floored at 0.02); exposure multiplies both and cancels;
 - aged against new: the same log ratio, for an aged arm over an unused arm of the same product in the same trial.
 
-Statistics from one site share its effects, so each test averages them within sites and takes one probability integral transform (PIT) per site, uniform if the model is right. The observation model was checked separately, with each count against its leave-one-out predictive distribution: by Pareto-smoothed importance sampling (Vehtari et al. 2017) where the Pareto shape is at most 0.7, and otherwise by integrated leave-one-out, in which the count's trial and experiment effects are redrawn and weighted by the likelihood of the site's other counts.
+Statistics from one site share its effects, so each test averages them within sites and takes one probability integral transform (PIT) per site, uniform if the model is right. The error model was checked separately, with each count against its leave-one-out predictive distribution: by Pareto-smoothed importance sampling (Vehtari et al. 2017) where the Pareto shape is at most 0.7, and otherwise by integrated leave-one-out, in which the count's trial and experiment effects are redrawn and weighted by the likelihood of the site's other counts.
 
-Each family of PITs was tested for uniformity (Kolmogorov–Smirnov), for each outcome, overall and within every grouping of the arms: net type or pair, region, hut design, era, dominant species, data source, pyrethroid, net age, timepoints reported and bioassay mortality in thirds. The tests overlap and the PITs of one dataset are not independent, so the thresholds came from 500 datasets simulated from the model. Each test has its own 5% threshold, the 5% quantile of its p-values over these datasets. A primary set of 51 tests covers each part of the model (observation model, baseline, exposure and net structure); for these, the 5% quantile of the smallest p-value over the set holds the familywise error rate at 5%. No primary test falls below the familywise threshold. At the 0.05 level, 1 of the 51 primary tests falls below its own 5% threshold, against 2.55 expected by chance (51 × 0.05, since each calibrated threshold is crossed with probability 0.05 under the model). For the 355 exploratory tests the numbers are 8 observed and 17.75 expected (355 × 0.05).
+Each family of PITs was tested for uniformity (Kolmogorov–Smirnov), for each outcome, overall and within every grouping of the arms: net type or pair, region, hut design, era, dominant species, data source, pyrethroid, net age, timepoints reported and bioassay mortality in thirds. The tests overlap and the PITs of one dataset are not independent, so the thresholds came from 500 datasets simulated from the model. Each test has its own 5% threshold, the 5% quantile of its p-values over these datasets. A primary set of 51 tests covers each part of the model: error model, baseline, exposure and net structure. For these, the 5% quantile of the smallest p-value over the set holds the familywise error rate at 5%. No primary test falls below the familywise threshold. At the 0.05 level, 1 of the 51 primary tests falls below its own 5% threshold. Each calibrated threshold is crossed with probability 0.05 under the model, so 2.55 (51 × 0.05) are expected by chance. For the 355 exploratory tests the numbers are 8 observed and 17.75 expected (355 × 0.05).
 
 ### Probabilities that a net kills, repels or allows feeding
 
-malariasimulation represents a net by the probabilities that a mosquito attempting to feed on a person under a new net is killed ($d_{n0}$), repelled ($r_{n0}$), meaning it leaves and tries again elsewhere, or feeds successfully ($s_{n0}$), relative to a person without a net. Churcher et al. (2016) derived these from hut mortality, through relationships between mortality, feeding and deterrence in hut trials. Our hut model estimates feeding and deterrence directly, so we compute them from its hazards for East African huts at a typical site. These huts' exit traps record the outcome of a single entry, which is what malariasimulation's per-attempt probabilities describe.
+malariasimulation represents a net by the probabilities that a mosquito attempting to feed on a person under a new net is killed ($d_{n0}$), repelled ($r_{n0}$), meaning it leaves and tries again elsewhere, or feeds successfully ($s_{n0}$), relative to a person without a net. Churcher et al. (2016) derived these from hut mortality, through relationships between mortality, feeding and deterrence in hut trials. Our hazard model estimates feeding and deterrence directly, so we compute them from its hazards for East African huts at a typical site. These huts' exit traps record the outcome of a single entry, which is what malariasimulation's per-attempt probabilities describe.
 
-For a new net of type $t$ at a typical site (exposure $E = 1$, $A = 0$, averaged over products), the overall insecticide hazards give three probabilities for a mosquito coming to the hut, as in the outcome hazards above. The probability that the insecticides do not deter it from entering:
+For a new net of type $t$, with one of its products, at a typical site (exposure $E = 1$, $A = 0$), the overall insecticide hazards give three probabilities for a mosquito coming to the hut, as in the outcome hazards above. The probability that the insecticides do not deter it from entering:
 
 $$
 p^{\text{enter}}_{t} = \exp\left(-H_{\mathrm{enter},\, t}\right)
@@ -349,10 +349,6 @@ $$
 s_{n0} = \frac{p^{\text{succeed-itn}}_{t}}{p^{\text{succeed-no-net}}}, \qquad d_{n0} = p^{\text{enter}}_{t} \left(1 - p^{\text{survive-insecticide}}_{t}\right), \qquad r_{n0} = 1 - s_{n0} - d_{n0}
 $$
 
-In the posterior samples $s_{n0}$ never exceeds 0.8.
+A net type's $d_{n0}$, $r_{n0}$ and $s_{n0}$ are the averages of those of its products, weighted by their shares in the surveys (Net hazards).
 
-Churcher et al. divide the blocked attempts, $1 - s_{n0}$, between killed and repelled in proportion to all the mosquitoes that died in the hut, from any cause, and those that left alive without feeding. That counts background deaths, which also occur without a net, as killing by the net: an untreated net gets $d_{n0} = 0.07$, although malariasimulation's nets lose all their killing as the insecticide decays. An untreated net would therefore begin with a killing effect and lose it as it aged. We count as killed only mosquitoes killed by the insecticides; background deaths and failures to feed are part of the no-net reference. An untreated net therefore only repels, and its $r_{n0}$ is the minimum repelling of an old net. Deterrence is measured against an untreated net, because entry without a net was not observed.
-
-## Choice of functional form
-
-Sherrard-Smith et al. (2022) preferred the log-logistic form, which MINT and malariasimulation use, because it fitted slightly better when both of Nash et al.'s (2021) forms were run through a transmission model and compared with prevalence in 13 cluster-randomised trials (adjusted R² 0.95 against 0.93). However, the authors noted no statistical reason to prefer either form. The hut-trial data, which extend to near-complete resistance, give a more direct test.
+Churcher et al. divide the blocked attempts, $1 - s_{n0}$, between killed and repelled in proportion to all the mosquitoes that died in the hut, from any cause, and those that left alive without feeding. That counts background deaths, which also occur without a net, as killing by the net: an untreated net gets $d_{n0} = 0.07$, although malariasimulation's nets lose all their killing as the insecticide decays. An untreated net would therefore begin with a killing effect and lose it as it aged. We count as killed only mosquitoes killed by the insecticides. Background deaths and failures to feed are part of the no-net reference. An untreated net therefore only repels. Its repelling is the end point of the hazard model's repelling as a net's insecticides decay. The repelling the simulations' nets decay to, $r_{nm}$, is described in Supplementary methods, transmission simulations, "Insecticidal decay". Deterrence is measured against an untreated net, because entry without a net was not observed.

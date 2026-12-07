@@ -4,16 +4,15 @@
 # and Central's, dual-AI; rows: bioassay mortality k = 20, 50 and 80%. Lines: posterior means over the 200 draws of
 # the hut model (solid) and of each draw's approximation (dashed); bands: the hut model's pointwise 95% intervals.
 # Colours: the net-composition figures' (checks/plot_net_composition.R; fed in full red).
-# Also writes the misfit of the approximation, per net type, k and outcome: rms, the RMS over age of approximation
-# minus hut model, weighted by the share of nets still held, S(t) of the simulations' logistic retention (settings.R),
-# on the curves' grid t = 0, 0.05, ..., 3 years, per draw then averaged over the draws; at_3y, approximation minus hut
-# model at 3 years, the mean over the draws. Both in probability per feeding attempt.
+# Also writes the misfit of the approximation, per net type, k and outcome: rms_median and rms_q975, the median and
+# 97.5% quantile over the draws of net_draws.R's weighted RMS over age of approximation minus hut model
+# (net_draws_east_check.csv: t = 0, 0.01, ..., 3 years, trapezoid weights times the share of nets still held); at_3y,
+# approximation minus hut model at 3 years, the mean over the draws. All in probability per feeding attempt.
 #   Rscript analysis/hut_model/simulation/plot_net_decay.R   (after net_draws.R east)
 #   writes figures/epi_impact/net_decay.png and outputs/epi_impact/net_decay_misfit.csv
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages(library(tidyverse))
-cv <- read_csv(file.path(fig5_dir, "net_decay_curves_east.csv"), show_col_types = FALSE) %>%
-  filter(type != "dual_product")
+cv <- read_csv(file.path(fig5_dir, "net_decay_curves_east.csv"), show_col_types = FALSE)
 # the approximation: dn0 exp(-t / gamman), (rn0 - rnm) exp(-t / gamman) + rnm, s = 1 - r - d
 ms <- cv %>% mutate(e = exp(-t * year / gamman), dn = dn0 * e, rn = (rn0 - rnm) * e + rnm, s = 1 - rn - dn)
 models <- c("Hazard model", "Approximation for malariasimulation")
@@ -44,16 +43,19 @@ fig <- ggplot(sm, aes(t)) +
 out <- file.path(epi_dir("figures"), "net_decay.png")
 ggsave(out, fig, width = 8, height = 6.4, dpi = 300, bg = "white"); cat("wrote", out, "\n")
 
-# the misfit table
-ret_h <- net_retention_half_life_days / year; l_ret <- ret_h / sqrt(log(2) / (net_retention_k + log(2)))
-S_ret <- function(t) { u <- pmin(t / l_ret, 1); ifelse(u >= 1, 0, exp(net_retention_k * (1 - 1 / (1 - u^2)))) }
-w <- S_ret(sort(unique(cv$t))); w <- w / sum(w)
-rms <- bind_rows(long(cv, "hut"), long(ms, "ms")) %>% pivot_wider(names_from = model, values_from = value) %>%
-  group_by(k, type, part, draw) %>% arrange(t, .by_group = TRUE) %>%
-  summarise(rms = sqrt(sum(w * (ms - hut)^2)), at3 = last(ms - hut), .groups = "drop") %>%
-  group_by(type, k, outcome = part) %>% summarise(rms = mean(rms), at_3y = mean(at3), .groups = "drop") %>%
+# the misfit table: net_draws.R's weighted RMS of each draw, and the difference at 3 years from the curves
+at_3y <- bind_rows(long(cv, "hut"), long(ms, "ms")) %>% filter(near(t, 3)) %>%
+  pivot_wider(names_from = model, values_from = value) %>%
+  group_by(type, k, outcome = part) %>% summarise(at_3y = mean(ms - hut), .groups = "drop")
+rms <- read_csv(file.path(fig5_dir, "net_draws_east_check.csv"), show_col_types = FALSE) %>%
+  mutate(k = round(k, 2)) %>% filter(type %in% names(nets), k %in% unique(cv$k)) %>%
+  pivot_longer(c(rms_dn, rms_rn, rms_s), names_to = "outcome", values_to = "rms") %>%
+  mutate(outcome = c(rms_dn = "Killed", rms_rn = "Repelled", rms_s = "Fed")[outcome]) %>%
+  group_by(type, k, outcome) %>% summarise(rms_median = median(rms), rms_q975 = quantile(rms, 0.975), .groups = "drop") %>%
+  left_join(at_3y, by = c("type", "k", "outcome")) %>%
   mutate(type = factor(type, names(nets)), outcome = factor(outcome, parts)) %>% arrange(type, k, outcome)
+stopifnot(nrow(rms) == length(nets) * 3 * length(parts), !anyNA(rms))
 out <- file.path(epi_dir("outputs"), "net_decay_misfit.csv")
 write_csv(rms, out); cat("wrote", out, "\n")
-print(rms %>% mutate(across(c(rms, at_3y), ~ round(.x, 3))) %>%
-        pivot_wider(names_from = outcome, values_from = c(rms, at_3y)), width = 200)
+print(rms %>% mutate(across(c(rms_median, rms_q975, at_3y), ~ signif(.x, 2))) %>%
+        pivot_wider(names_from = outcome, values_from = c(rms_median, rms_q975, at_3y)), width = 250)

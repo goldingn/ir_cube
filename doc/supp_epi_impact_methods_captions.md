@@ -1,21 +1,21 @@
 # Fig. 5 (#75, PR #76): methods text and figure captions
 
-Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figures/epi_impact.png`); the two-map figure (`figures/epi_impact/epi_impact_pinned.png`) and the sensitivity figure (`figures/epi_impact/tornado.png`) are supplementary. The text describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`). The hut-trial model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`, `class_shares.csv`, `tornado.csv`, `tornado_pinned.csv`).
+Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figures/epi_impact.png`); the two-map figure (`figures/epi_impact/epi_impact_pinned.png`) and the sensitivity figure (`figures/epi_impact/tornado.png`) are supplementary. The text describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`). The hazard model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`, `class_shares.csv`, `tornado.csv`, `tornado_pinned.csv`).
 
 ## Methods
 
 ### Effectiveness of nets against resistance
 
-We took the effectiveness of each type of net against resistance from our own simulations with malariasimulation, the transmission model behind MINT (Churcher et al. 2024), with the nets described by our hut-trial model (Supplementary methods). Effectiveness is the share of clinical cases a net averts over the 3 years after a mass distribution to 70% use, relative to the cases a pyrethroid-only net averts against a fully susceptible mosquito population in the same setting.
+We took the effectiveness of each type of net against resistance from our own simulations with malariasimulation, the transmission model behind MINT (Churcher et al. 2024), with the nets described by our hazard model (Supplementary methods). Effectiveness is the share of clinical cases a net averts over the 3 years after a mass distribution to 70% use, relative to the cases a pyrethroid-only net averts against a fully susceptible mosquito population in the same setting.
 - e(k): pyrethroid-only nets at bioassay mortality k, 1 at k = 1.
 - `e_d(k)`: dual-AI (pyrethroid-chlorfenapyr) nets.
 - `e_B(k)`: pyrethroid-PBO nets.
 
-There are eight settings at each prevalence: human biting high or low, indoor biting high or low, and seasonal or perennial transmission, as in MINT. Each curve is computed for 200 draws from the hut-model posterior, at k = 0, 0.01, …, 1, and taken as linear between these points.
+There are eight settings at each prevalence: human biting high or low, indoor biting high or low, and seasonal or perennial transmission, as in MINT. Each curve is computed for 200 draws from the hazard-model posterior, at k = 0, 0.01, …, 1, and taken as linear between these points.
 
 ### Regions
 
-The hut model estimates how much of the pyrethroid's effect resistance removes separately for East Africa and for West and Central Africa, and the share of it that PBO restores. Each map cell therefore takes the curves of its region: East is Eastern and Southern Africa (UN M49 intermediate regions) and Sudan; West and Central is the rest. In the panels over Africa, the two regions' curves are mixed within each prevalence band in proportion to the band's weights in each region: its net use of each type (panel A) or its population at risk (panel C).
+The hazard model estimates how much of the pyrethroid's effect resistance removes separately for East Africa and for West and Central Africa, and the share of it that PBO restores. Each map cell therefore takes the curves of its region: East is Eastern and Southern Africa (UN M49 intermediate regions) and Sudan; West and Central is the rest. In the panels over Africa, the two regions' curves are mixed within each prevalence band in proportion to the band's weights in each region: its net use of each type (panel A) or its population at risk (panel C).
 
 ### Conditioning on prevalence
 
@@ -23,15 +23,15 @@ The effect of resistance on nets depends on transmission intensity. We therefore
 
 ### Break-even
 
-For a fixed budget, a net of price P with delivery cost D buys budget / (P + D) nets. A pyrethroid-only net then gives more effective coverage than a dual-AI net where
+For a fixed budget, a net of price `p_net` with delivery cost `c_del` buys budget / (`p_net` + `c_del`) nets. A pyrethroid-only net then gives more effective coverage than a dual-AI net where
 
 $$
-e(k) > e^{*}(D)\, e_{d}(k), \qquad e^{*}(D) = \frac{P_{\mathrm{pyr}} + D}{P_{\mathrm{dual}} + D}
+e(k) > e^{*}\, e_{d}(k), \qquad e^{*} = \frac{p_{\mathrm{net,\, pyr}} + c_{\mathrm{del}}}{p_{\mathrm{net,\, dual}} + c_{\mathrm{del}}}
 $$
 
-where `P_pyr` and `P_dual` are the prices of pyrethroid-only and dual-AI nets and D the cost of delivering a net, excluding the net. The rule assumes a fixed budget, the same delivery cost for every net type, and effective coverage as the outcome. We used Global Fund reference prices for 2026 (USD 1.63 for a pyrethroid-only net and USD 2.35 for a pyrethroid-chlorfenapyr net) and the mean delivery cost of two mass campaigns in Mali in 2015 (Scates et al. 2020), USD 1.87 per net in 2026 dollars, so e*(D) = 0.829.
+where `p_net,pyr` and `p_net,dual` are the prices of pyrethroid-only and dual-AI nets, `c_del` is the cost of delivering a net, excluding the net, and e* is the break-even effectiveness. The rule assumes a fixed budget, the same delivery cost for every net type, and effective coverage as the outcome. We used Global Fund reference prices for 2026 (USD 1.63 for a pyrethroid-only net and USD 2.35 for a pyrethroid-chlorfenapyr net) and the mean delivery cost of two mass campaigns in Mali in 2015 (Scates et al. 2020), USD 1.87 per net in 2026 dollars, so e* = 0.829.
 
-The break-even bioassay mortality k* is where e(k) = e*(D) `e_d(k)`: above it pyrethroid-only nets are more cost-effective. At PfPR2–10 30%, its posterior median over the hut-model draws was 51.9% (95% interval 7.4–74.5%) with the East's curves and 54.4% (36.3–76.4%) with West and Central's.
+The break-even bioassay mortality k* is where e(k) = e* `e_d(k)`: above it pyrethroid-only nets are more cost-effective. At PfPR2–10 30%, its posterior median over the hazard-model draws was 51.9% (95% interval 7.4–74.5%) with the East's curves and 54.4% (36.3–76.4%) with West and Central's.
 
 ### Effective coverage (panel A)
 
@@ -39,15 +39,15 @@ Effective coverage is net use times effectiveness, summed over three groups of n
 
 ### Ratio of dual-AI to pyrethroid-only nets (panel B)
 
-Panel B shows `e_d(k)` / e(k), the effective coverage dual-AI nets give relative to the same number of pyrethroid-only nets, against bioassay mortality. It is drawn at one prevalence, PfPR2–10 50.4%, the mean PfPR in 2000 over the population at risk in 2025, with the two regions' curves mixed draw by draw by their shares of that population (East 29.9%). Dual-AI nets are more cost-effective where the ratio exceeds 1 / e*(D) = 1.21. The posterior mean of the ratio crosses this break-even at 58% bioassay mortality (95% interval 37–79%).
+Panel B shows `e_d(k)` / e(k), the effective coverage dual-AI nets give relative to the same number of pyrethroid-only nets, against bioassay mortality. It is drawn at one prevalence, PfPR2–10 50.4%, the mean PfPR in 2000 over the population at risk in 2025, with the two regions' curves mixed draw by draw by their shares of that population (East 29.9%). Dual-AI nets are more cost-effective where the ratio exceeds 1 / e* = 1.21. The posterior mean of the ratio crosses this break-even at 58% bioassay mortality. The edges of its 95% credible band cross it at 37% and 79%.
 
 ### Effectiveness over time (panel C)
 
-Panel C shows the effectiveness that a pyrethroid-only LLIN would have for each person at risk, whether or not nets are in use there, so that its trend is that of resistance alone. It is averaged over the population at risk in 2000, held fixed over time, and projected to 2030 from the two-stage model's forecasts. The break-even e*(D) `e_d(k)` is averaged in the same way. Its 95% credible interval over the hut-trial model is taken after the averaging, as panel B's band is: for each hut-model draw, the difference e(k) − e*(D) `e_d(k)` is averaged as the panel's lines are (over each band's eight settings, the two regions mixed, over the population at risk in 2000, at the posterior mean over susceptibility); the interval's lines are the posterior-mean effectiveness minus the 97.5% and 2.5% quantiles of this average over the draws.
+Panel C shows the effectiveness that a pyrethroid-only LLIN would have for each person at risk, whether or not nets are in use there, so that its trend is that of resistance alone. It is averaged over the population at risk in 2000, held fixed over time, and projected to 2030 from the two-stage model's forecasts. The break-even e* `e_d(k)` is averaged in the same way. Its 95% credible interval over the hazard model is taken after the averaging, as panel B's band is. For each hazard-model draw, the difference e(k) − e* `e_d(k)` is averaged as the panel's lines are: over each band's eight settings, with the two regions mixed, over the population at risk in 2000, and at the posterior mean over susceptibility. The interval's lines are the posterior-mean effectiveness minus the 97.5% and 2.5% quantiles of this average over the draws.
 
 ### Most cost-effective net (maps)
 
-For each cell we computed the posterior probability p that pyrethroid-only nets are more cost-effective than dual-AI nets in 2025, that is, that e(k) > e*(D) `e_d(k)`, averaged over the cell's settings. We computed it from the 1000 posterior draws of the cell's 2025 susceptibility, with k taken as uniform within each 1% interval.
+For each cell we computed the posterior probability p that pyrethroid-only nets are more cost-effective than dual-AI nets in 2025, that is, that e(k) > e* `e_d(k)`, averaged over the cell's settings. We computed it from the 1000 posterior draws of the cell's 2025 susceptibility, with k taken as uniform within each 1% interval.
 
 We classed cells as follows:
 - pyrethroid-only nets most cost-effective where p ≥ 0.9, or probably so where p ≥ 0.75;
@@ -55,27 +55,27 @@ We classed cells as follows:
 - uncertain otherwise.
 
 There are two versions of the map:
-- **Averaged** (Fig. 5, panel D; the marginal map of the sensitivity figure). Each of the 200 hut-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hut-trial model.
-- **Pinned** (the supplementary two-map figure). The hut model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e*(D) `e_d(k)` at its 2.5th or 97.5th percentile over the hut-model draws, pointwise in k. These are the bounds of the 95% interval, as in panel B of Fig. 5. p then comes from the posterior of susceptibility alone, averaged over the cell's settings. The 2.5th percentile is the hut model's lower bound on the advantage of pyrethroid-only nets, the 97.5th its upper bound.
+- **Marginal** (Fig. 5, panel D; the left column of the sensitivity figure). Each of the 200 hazard-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hazard model.
+- **Pinned** (the supplementary two-map figure). The hazard model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e* `e_d(k)` at its 2.5th or 97.5th percentile over the hazard-model draws, pointwise in k. These are the bounds of the 95% interval, as in panel B of Fig. 5. p then comes from the posterior of susceptibility alone, averaged over the cell's settings. The 2.5th percentile is the hazard model's lower bound on the advantage of pyrethroid-only nets, the 97.5th its upper bound.
 
 The maps are masked to the limits of transmission.
 
 ### Uncertainty
 
-The ribbons are 95% credible intervals from the posterior of the IR cube two-stage model: the 1000 joint draws of each LLIN pyrethroid that the published maps summarise. The three pyrethroids are combined as perfectly correlated, as in the published standard deviation map of susceptibility to the pyrethroids used in LLINs. In panels A and C, the effectiveness curves are their posterior means over the hut-model draws, taken as known. Panel B and the break-even's interval in panel C show the uncertainty of the hut-trial model alone.
+Panel A shows posterior means. The ribbon in panel C is the 95% credible interval from the posterior of the IR cube two-stage model: the 1000 joint draws of each LLIN pyrethroid that the published maps summarise. The three pyrethroids are combined as perfectly correlated, as in the published standard deviation map of susceptibility to the pyrethroids used in LLINs. In panels A and C, the effectiveness curves are their posterior means over the hazard-model draws, taken as known. Panel B and the break-even's interval in panel C show the uncertainty of the hazard model alone.
 
 ### Sensitivity
 
-We varied one input at a time and recomputed, from the saved emulator and hut-model draws, the classes of the averaged map and of the two pinned maps:
+We varied one input at a time and recomputed, from the saved emulator and hazard-model draws, the classes of the marginal map and of the two pinned maps:
 - **settings:** only the settings with high, or low, human biting; likewise for indoor biting and for seasonality;
 - **prevalence:** every cell at PfPR2–10 5%, or at 60%;
-- **break-even e\*(D):** 0.80 or 0.90, against 0.829 in Fig. 5; and 0.855, about the break-even when freight and procurement fees are added to both net prices, or when cases averted rise less than in proportion to the number of nets;
+- **break-even e\*:** 0.80 or 0.90, against 0.829 in Fig. 5; and 0.855, about the break-even when freight and procurement fees are added to both net prices, or when cases averted rise less than in proportion to the number of nets;
 - **dual-AI product:** PermaNet Dual alone, in place of the survey-weighted mix of dual-AI products;
 - **dual-AI decay:** the dual-AI net's insecticidal decay set to the pyrethroid-only net's, as malariasimulation assumes;
-- **emulator error:** a normal error with the emulator's held-out root mean square error added to the log ratio of cases with and without nets, independently for each setting, prevalence level, hut-model draw and net type, the same in both regions;
+- **emulator error:** a normal error with the emulator's held-out root mean square error added to the log ratio of cases with and without nets, independently for each setting, prevalence level, hazard-model draw and net type, the same in both regions;
 - **resistance scalings:** the East's curves everywhere, or West and Central's everywhere.
 
-We ranked the inputs by the mean class in the averaged map. Each class was scored from −2 (pyrethroid-only nets most cost-effective, p ≥ 0.9) through −1, 0 (uncertain) and 1 to 2 (dual-AI nets, 1 − p ≥ 0.9), and the scores were weighted by the classes' shares of the population at risk in 2025.
+We ranked the inputs by the mean class in the marginal map. Each class was scored from −2 (pyrethroid-only nets most cost-effective, p ≥ 0.9) through −1, 0 (uncertain) and 1 to 2 (dual-AI nets, 1 − p ≥ 0.9), and the scores were weighted by the classes' shares of the population at risk in 2025.
 
 ## Figure captions
 
@@ -83,25 +83,25 @@ We ranked the inputs by the mean class in the averaged map. Each class was score
 
 **The impact of pyrethroid resistance on insecticide-treated nets across Africa.**
 
-**(A)** Effective coverage of insecticide-treated nets, 2000–2025: the fraction of the population at risk using a net, weighted by the net's effectiveness, averaged over the population at risk of each year (population × *Pf*PR in 2000). Effective coverage is stacked by net type: dual-AI, PBO, then pyrethroid-only nets. Each type's effectiveness against resistance is from our transmission simulations, with nets from the hut-trial model. Dotted lines show effective coverage without resistance; the gap between the top dotted line and the stack is the coverage lost to resistance.
+**(A)** Effective coverage of insecticide-treated nets, 2000–2025: the fraction of the population at risk using a net, weighted by the net's effectiveness, averaged over the population at risk of each year (population × *Pf*PR in 2000). Effective coverage is stacked by net type: dual-AI, PBO, then pyrethroid-only nets. Each type's effectiveness against resistance is from our transmission simulations, with nets from the hazard model. Dotted lines show effective coverage without resistance. The top dotted line is all nets; the gap between it and the stack is the coverage lost to resistance. The lower dotted lines are the tops of the dual-AI and PBO layers without resistance, where those nets are in use.
 
-**(B)** Effective coverage of dual-AI nets relative to the same number of pyrethroid-only nets, against bioassay mortality, at *Pf*PR 50%, the mean over the population at risk in 2025. Line: posterior mean; band: 95% credible interval over the hut-trial model. The horizontal line is the break-even (1.21), above which dual-AI nets give more effective coverage than pyrethroid-only nets for the same budget. Dashed and dotted drop lines: where the mean and the edges of the band cross it.
+**(B)** Effective coverage of dual-AI nets relative to the same number of pyrethroid-only nets, against bioassay mortality, at *Pf*PR 50%, the mean over the population at risk in 2025. Line: posterior mean; band: 95% credible interval over the hazard model. The horizontal line is the break-even (1.21), above which dual-AI nets give more effective coverage than pyrethroid-only nets for the same budget. Dashed and dotted drop lines: where the mean and the edges of the band cross it.
 
-**(C)** Effectiveness of a pyrethroid-only LLIN, relative to a fully susceptible mosquito population, averaged over the population at risk in 2000, 2000–2030 (2026–2030 projected, faded). Effectiveness is the share of clinical cases averted that the net keeps against resistance, from our transmission simulations for each cell's prevalence and region. The dashed line is the break-even, above which pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget; dotted lines: its 95% credible interval over the hut-trial model.
+**(C)** Effectiveness of a pyrethroid-only LLIN, relative to a fully susceptible mosquito population, averaged over the population at risk in 2000, 2000–2030 (2026–2030 projected, faded). Effectiveness is the share of clinical cases averted that the net keeps against resistance, from our transmission simulations for each cell's prevalence and region. The dashed line is the break-even, above which pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget; dotted lines: its 95% credible interval over the hazard model.
 
-**(D)** The most cost-effective net type in 2025, by the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget (≥ 90% or ≥ 75%; likewise for dual-AI nets; uncertain where neither reaches 75%). The probability averages over the posteriors of susceptibility and of the hut-trial model, and over the settings of biting and seasonality. The map is masked to the limits of stable transmission.
+**(D)** The most cost-effective net type in 2025, by the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget (≥ 90% or ≥ 75%; likewise for dual-AI nets; uncertain where neither reaches 75%). The probability averages over the posteriors of susceptibility and of the hazard model, and over the settings of biting and seasonality. The map is masked to the limits of transmission.
 
-Ribbons in A and C are 95% credible intervals from the posterior of the IR cube model. Costs: Global Fund 2026 reference prices and the mean delivery cost of two mass campaigns in Mali (Scates et al. 2020).
+A shows posterior means. The ribbon in C is the 95% credible interval from the posterior of the IR cube model. Costs: Global Fund 2026 reference prices and the mean delivery cost of two mass campaigns in Mali (Scates et al. 2020).
 
 ### Supplementary: two maps (`figures/epi_impact/epi_impact_pinned.png`)
 
 **The most cost-effective net type in 2025, with the hazard model at the bounds of its 95% interval.**
 
-**(A)** The hazard model at the 2.5th percentile of the advantage of pyrethroid-only nets. **(B)** At the 97.5th percentile. Colours show the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget: ≥ 90% or ≥ 75%, likewise for dual-AI nets, and uncertain where neither reaches 75%. The maps are masked to the limits of stable transmission.
+**(A)** The hazard model at the 2.5th percentile of the advantage of pyrethroid-only nets. **(B)** At the 97.5th percentile. Colours show the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget: ≥ 90% or ≥ 75%, likewise for dual-AI nets, and uncertain where neither reaches 75%. The maps are masked to the limits of transmission.
 
 ### Supplementary: sensitivity of the maps (`figures/epi_impact/tornado.png`; `tornado.R`)
 
-**Sensitivity of the most cost-effective net type in 2025 to one input at a time.** Each bar shows the shares of the population at risk in 2025 in the maps' five classes, within the limits of transmission. The classes run from pyrethroid-only nets most cost-effective (≥ 90%, left) to dual-AI nets most cost-effective (≥ 90%, right). The left column is the marginal map. It averages over the distribution of relative effectiveness, and corresponds to the populations at risk in Fig. 5. The other columns, in lighter colours, are the maps with the hazard model at the 2.5th and 97.5th percentiles of its posterior. Each row changes one input (Methods). Rows are ranked by the mean class in the marginal map, with dual-AI nets most cost-effective at the top. The row in bold, with the taller bars, is Fig. 5.
+**Sensitivity of the most cost-effective net type in 2025 to one input at a time.** Each bar shows the shares of the population at risk in 2025 in the maps' five classes, within the limits of transmission. The classes run from pyrethroid-only nets most cost-effective (≥ 90%, left) to dual-AI nets most cost-effective (≥ 90%, right). The left column is the marginal map. It is the map of Fig. 5, panel D. The other columns, in lighter colours, are the maps with the hazard model at the 2.5th and 97.5th percentiles of its posterior. Each row changes one input (Methods). Rows are ranked by the mean class in the marginal map, with dual-AI nets most cost-effective at the top. The row in bold, with the taller bars, changes no input: only its marginal column is the map of Fig. 5, and its percentile columns are the maps of the two-map figure.
 
 ## Numbers for the text
 
@@ -121,19 +121,19 @@ From `fig5_render.log` and `fig5_ratio_panel.log`.
 
 **Effectiveness of a pyrethroid-only LLIN (panel C)**, % (posterior mean [95% credible interval]): 71.3 [69.5, 73.0] in 2017; 63.8 [60.9, 67.1] in 2024; 61.2 [56.1, 67.3] in 2030.
 
-**Break-even of panel C**, % (posterior mean [95% credible interval over the hut-trial model]): 70.3 [64.7, 78.0] in 2017; 67.2 [61.5, 75.1] in 2024; 66.2 [60.9, 74.2] in 2030.
+**Break-even of panel C**, % (posterior mean [95% credible interval over the hazard model]): 70.3 [64.7, 78.0] in 2017; 67.2 [61.5, 75.1] in 2024; 66.2 [60.9, 74.2] in 2030.
 
 **Classes of the maps**
 
 | Map | Pyrethroid-only ≥ 90% | ≥ 75% | Uncertain | Dual-AI ≥ 75% | ≥ 90% |
 |---|---|---|---|---|---|
-| Averaged | 6.3 | 6.0 | 36.6 | 20.3 | 30.8 |
-| Pinned, 10th percentile | 2.8 | 3.1 | 14.7 | 14.7 | 64.7 |
-| Pinned, 90th percentile | 19.8 | 12.2 | 35.3 | 12.8 | 19.9 |
+| Marginal | 6.3 | 6.0 | 36.6 | 20.3 | 30.8 |
+| Pinned, 2.5th percentile | 1.7 | 1.1 | 9.0 | 10.0 | 78.3 |
+| Pinned, 97.5th percentile | 29.7 | 16.2 | 35.8 | 14.2 | 4.0 |
 
 - Each class's share of the population at risk in 2025 (2025 population × PfPR in 2000) within the limits of transmission, %.
 
-**Ratio panel (B).** Break-even ratio 1 / e*(D) = 1.206. The posterior mean crosses it at 58.3% bioassay mortality, the 95% band's edges at 36.8% and 79.4%.
+**Ratio panel (B).** Break-even ratio 1 / e* = 1.206. The posterior mean crosses it at 58.3% bioassay mortality, the 95% band's edges at 36.8% and 79.4%.
 
 ## References
 
