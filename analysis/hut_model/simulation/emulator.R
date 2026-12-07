@@ -121,8 +121,8 @@ validation <- cv %>%
     .groups = "drop"
   )
 write_csv(validation, file.path(epi_dir("outputs"), "emulator_validation.csv"))
-cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with nets / without), no units; a: share of cases averted,",
-    "1 - exp(y), no units; prevalence: logit PfPR2-10:\n")
+cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with the campaign / without), no units; a: share of cases",
+    "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10:\n")
 print(as.data.frame(validation), digits = 3, row.names = FALSE)
 
 # the figure: held-out against simulated (y, a), and the error in y against log EIR and against the half-life
