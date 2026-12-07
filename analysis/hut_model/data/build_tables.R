@@ -32,7 +32,7 @@
 #     Tungu 2021 trial 1 Interceptor 72 h dead 34 (Table 2)
 #   - 24 h / 72 h counts: dual_w13 and dual_w15 dropped (Churcher rows 19, 21: Martin 2024a's mosquitoes, already in
 #     dual_w26, dual_w27); Camara 2018 (dual_w1) 24 h and 72 h read from Fig. 3; N'Guessan 2016 (Nash trial 13) 24 h =
-#     deaths at collection (S1 dataset) for U13, P20; new 24 h counts for arms without one; Sovegnon 2024 trial 1
+#     deaths at collection (S1 Table) for U13, P20; new 24 h counts for arms without one; Sovegnon 2024 trial 1
 #     (dual_w10) 72 h counts dropped (holding die-off: untreated 2/325 dead by 24 h, 167/325 by 72 h), 24 h kept
 #   - the full-text check: values set (fulltext_set.csv) and arms added (fulltext_new_arms.csv)
 #  Trials
@@ -174,7 +174,7 @@ a34 <- arms %>% filter(trial == "Nash trial 34") %>%
 arms <- arms %>% filter(!arm_id %in% a34$arm_id[!is.na(a34$arm15)], trial != "Nash trial 36") %>%
   mutate(trial = if_else(arm_id %in% a34$arm_id, "Nash trial 15", trial))
 trials <- trials %>% filter(!trial %in% c("Nash trial 34", "Nash trial 36"))
-# Bayili 2017 dual-AI arm: 488 = 78% x 626 (abstract) is the 24 h count; WHOPES 2017 Table 2.3: 80% at 72 h
+# Bayili 2017 dual-AI arm: 488 = 78% (abstract) x 626 (Table 1) is the 24 h count; WHOPES 2017 Table 2.3: 80% at 72 h
 k_bayili <- da %>% filter(key == "bayili2017")
 i <- which(arms$sources == paste("dual-AI arm", k_bayili$k))
 stopifnot(nrow(k_bayili) == 1, length(i) == 1, arms$n[i] == 626, is.na(arms$d24[i]), arms$d72[i] == 488)
@@ -199,7 +199,7 @@ stopifnot(arms$n[!is.na(arms$tp_n)] == arms$tp_n[!is.na(arms$tp_n)], identical(c
 arms <- arms %>%
   mutate(d24 = case_when(is.na(tp_n) ~ d24,
                          trial == "dual_w1" ~ tp_d24,                                        # Camara 2018 Fig. 3
-                         trial == "Nash trial 13" & arm_id %in% c("U13", "P20") ~ d_immediate, # N'Guessan 2016 S1
+                         trial == "Nash trial 13" & arm_id %in% c("U13", "P20") ~ d_immediate, # N'Guessan 2016 S1 Table
                          TRUE ~ coalesce(d24, tp_d24)),
          d72 = case_when(trial == "dual_w10" ~ NA_real_,                                       # Sovegnon 2024 trial 1
                          !is.na(tp_n) & trial == "dual_w1" ~ tp_d72, TRUE ~ d72))
@@ -292,8 +292,8 @@ bioassays <- bio %>% left_join(rho, by = "insecticide") %>%
 # ------------------------------------------------------------------------------------------------ feeding and entering
 # per arm, from the hut-outcome extraction (extraction/feeding/group_<k>_arms.csv; arms of unpublished trials have
 # none): mosquitoes collected and hut-nights (entering), blood-fed (alive + dead) and its denominator (feeding).
-# Fagbohoun 2026 S2: A29 and A30 swapped, as their mortality (the full-text check). Not used for feeding or entering
-# (kept in mortality): U12 (Mosha 2008's control is an untreated bed sheet, not a net, so not the untreated-net
+# Fagbohoun 2026 S2 Table: A29 and A30 swapped, as their mortality (the full-text check). Not used for feeding or
+# entering (kept in mortality): U12 (Mosha 2008's control is an untreated bed sheet, not a net, so not the untreated-net
 # reference); B44, Q57 (Yewhalaw 2022: the per-hut fed % may be human-blood-fed only, 19 fed against 26 in the text).
 # Experiment block: the trial, except trials pooling separate experiments with their own untreated controls, nights
 # and seasons (decisions/experiment_blocks.csv); the block carries the untreated feeding and entry.
