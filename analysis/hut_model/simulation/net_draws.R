@@ -106,7 +106,10 @@ t_d <- t_y * year
 fit_g <- function(dn0, x) exp(optimize(function(lg) sum(w * (dn0 * exp(-t_d / exp(lg)) - x)^2), log(c(1, 1e6)), tol = 1e-8)$minimum)
 wrms <- function(e) sqrt(sum(w * e^2))
 
-out <- list(); chk <- list()
+out <- list(); chk <- list(); curves <- list()
+# the hut model's decay curves at three bioassay mortalities, every 0.05 years, for the decay-fit figure (plot_net_decay.R)
+k_cv <- match(c(0.2, 0.5, 0.8), round(k_grid, 2)); a_cv <- seq(1, nt, by = 5)
+r_cv <- as.vector(outer(seq_len(nd), (k_cv - 1) * nd, "+"))
 for (ty in names(types)) {
   t0 <- Sys.time(); x <- types[[ty]]; nu <- NU[[x$nu]]
   Dn <- 0; S <- 0
@@ -124,6 +127,10 @@ for (ty in names(types)) {
   })), mc.cores = cores))
   out[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, s = S[, 1], dn0 = Dn[, 1], rn0 = Rn[, 1],
                       q = Dn[, 1] / (Dn[, 1] + Rn[, 1]), gamman = res[, 1])
+  cv <- expand_grid(r = r_cv, a = a_cv); di <- (cv$r - 1) %% nd + 1
+  curves[[ty]] <- tibble(draw = i[di], k = round(k_grid[(cv$r - 1) %/% nd + 1], 2), type = ty, t = t_y[cv$a],
+                         dn = Dn[cbind(cv$r, cv$a)], rn = Rn[cbind(cv$r, cv$a)], s = S[cbind(cv$r, cv$a)],
+                         dn0 = Dn[cv$r, 1], rn0 = Rn[cv$r, 1], gamman = res[cv$r, 1], rnm = 1 - p_succ_u[di] / K0)
   chk[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, rms_dn = res[, 2], max_dn = res[, 3],
                       rms_rn = res[, 4], dn_3y = Dn[, nt], dn_max = apply(Dn, 1, max),
                       at_bound = res[, 1] <= 1.001 | res[, 1] >= 0.999e6)
@@ -140,6 +147,7 @@ write_draws <- function(dual_type, suffix) {
 }
 write_draws("dual", "")
 write_draws("dual_product", "_permanet_dual")
+write_csv(bind_rows(curves), file.path(fig5_dir, paste0("net_decay_curves_", region, ".csv")))
 ck <- bind_rows(chk); write_csv(ck, file.path(fig5_dir, paste0("net_draws_", region, "_check.csv")))
 
 # report
