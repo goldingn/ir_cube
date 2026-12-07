@@ -46,7 +46,7 @@ Panel B shows `e_d(k)` / e(k), the effective coverage dual-AI nets give relative
 
 ### Effectiveness over time (panel C)
 
-Panel C shows the effectiveness that a pyrethroid-only LLIN would have for each person at risk, whether or not nets are in use there, so that its trend is that of resistance alone. It is averaged over the population at risk in 2000, held fixed over time, and projected to 2030 from the two-stage model's forecasts. The break-even e*(D) `e_d(k)` is averaged in the same way.
+Panel C shows the effectiveness that a pyrethroid-only LLIN would have for each person at risk, whether or not nets are in use there, so that its trend is that of resistance alone. It is averaged over the population at risk in 2000, held fixed over time, and projected to 2030 from the two-stage model's forecasts. The break-even e*(D) `e_d(k)` is averaged in the same way. Its 95% credible interval over the hut-trial model is taken after the averaging, as panel B's band is: for each hut-model draw, the difference e(k) − e*(D) `e_d(k)` is averaged as the panel's lines are (over each band's eight settings, the two regions mixed, over the population at risk in 2000, at the posterior mean over susceptibility); the interval's lines are the posterior-mean effectiveness minus the 97.5% and 2.5% quantiles of this average over the draws.
 
 ### Most cost-effective net (maps)
 
@@ -129,6 +129,8 @@ From `fig5_render.log` and `fig5_ratio_panel.log`.
 - Brackets: 95% credible intervals.
 
 **Effectiveness of a pyrethroid-only LLIN (panel C)**, % (posterior mean [95% credible interval]): 71.3 [69.5, 73.0] in 2017; 63.8 [60.9, 67.1] in 2024; 61.2 [56.1, 67.3] in 2030.
+
+**Break-even of panel C (single map)**, % (posterior mean [95% credible interval over the hut-trial model]): 70.3 [64.7, 78.0] in 2017; 67.2 [61.5, 75.1] in 2024; 66.2 [60.9, 74.2] in 2030.
 
 **Classes of the maps**
 
