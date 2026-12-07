@@ -71,7 +71,7 @@ We varied one input at a time and recomputed, from the saved emulator and hazard
 - **prevalence:** every cell at PfPR2–10 5%, or at 60%;
 - **break-even e\*:** 0.80 or 0.90, against 0.829 in Fig. 5; and 0.855, about the break-even when freight and procurement fees are added to both net prices, or when cases averted rise less than in proportion to the number of nets;
 - **dual-AI product:** PermaNet Dual alone, in place of the survey-weighted mix of dual-AI products;
-- **dual-AI decay:** the dual-AI net's insecticidal decay set to the pyrethroid-only net's, as malariasimulation assumes;
+- **dual-AI decay:** the dual-AI net's insecticidal lifetime set to Churcher et al. (2024)'s value for pyrethroid-pyrrole nets at the same bioassay mortality (their appendix 5), which they take to wane as a pyrethroid-only net's with the same hut-trial mortality;
 - **emulator error:** a normal error with the emulator's held-out root mean square error added to the log ratio of cases with and without nets, independently for each setting, prevalence level, hazard-model draw and net type, the same in both regions;
 - **resistance scalings:** the East's curves everywhere, or West and Central's everywhere.
 

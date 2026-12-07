@@ -5,15 +5,17 @@
 # caches (temporary/fig_ento_epi_impact_draws.rds and _regions.rds).
 # Items: the strata (biting on people, indoor biting, seasonality: the strata with one level only); prevalence (every
 # cell at PfPR 5% or 60%); the break-even e* (0.80, 0.90, 0.855); the dual-AI product (PermaNet Dual, its nu alone:
-# net_draws_<region>_permanet_dual.csv); the dual-AI net's decay as malariasimulation's (the dual-AI net's gamman =
-# the pyrethroid-only net's, same draw and k); emulator error (one N(0, RMSE^2) residual on y per stratum, prevalence
+# net_draws_<region>_permanet_dual.csv); the dual-AI net's decay as Churcher et al. (2024)'s (the dual-AI net's
+# gamman = their pyrethroid-pyrrole net's at the same bioassay mortality k, every draw: data/churcher2024/, appendix 5;
+# its other inputs unchanged); emulator error (one N(0, RMSE^2) residual on y per stratum, prevalence
 # level, hut draw and net type, the stratum's held-out RMSE of y, emulator_validation.csv; the same residuals in both
 # regions); and the resistance scalings (the East's everywhere, or West and Central's everywhere).
 # Outcomes: the maps' class shares (% of the 2025 population at risk within the limits of transmission) of the
 # averaged map, "Marginal" in the figure (every stratum and hut-model draw a setting), and of the maps pinned at the
 # 2.5th and 97.5th percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against
 # the shares of Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
-# Writes outputs/epi_impact/tornado.csv (averaged map, k*) and tornado_pinned.csv (pinned maps), and
+# Writes outputs/epi_impact/tornado.csv (averaged map, k*) and tornado_pinned.csv (pinned maps), the dual-AI decay
+# item's curves for its map (sensitivity_dual_decay_map.R) to <HUT_OUT>/fig5/curves_dual_decay.rds, and
 # figures/epi_impact/tornado.png: one figure of three columns (marginal, 2.5th percentile, 97.5th percentile), each a
 # horizontal 100% stacked bar per item of the shares in the maps' five classes, left to right pyrethroid-only >= 90%,
 # >= 75%, uncertain, dual-AI >= 75%, >= 90%, in the maps' colours, washed out (blended 35% towards white) in the
@@ -89,7 +91,22 @@ classes <- function(scE, scW, estar = estar0, band_prev = prevalence_levels, q =
   round(100 * out, 1)
 }
 # the items' curves
-sc_decay <- lapply(hut0, function(h) curves_from(mutate(h, gamman_dual = gamman_pyr)))
+# dual-AI decay: Churcher et al. (2024)'s mean lifetime of the insecticidal effect of pyrethroid-pyrrole nets
+# (appendix 5: gamman in years, by resistance = 1 - bioassay mortality), in days at each k
+churcher <- read_csv(file.path(HUT, "data/churcher2024/pyrethroid_pyrrole_nets.csv"), show_col_types = FALSE)
+churcher_gamman <- function(k) year * churcher$gamman[match(round(100 * (1 - k)), round(100 * churcher$resistance))]
+stopifnot(!anyNA(churcher_gamman(k_grid)))
+# TODO: the emulator does not take rnm yet; once it does, the dual-AI net keeps its own fitted rnm_dual here
+hut_decay <- lapply(hut0, function(h) mutate(h, gamman_dual = churcher_gamman(k)))
+log_g_range <- emulator[[1]]$log_g_range
+cat("Dual-AI decay item: Churcher et al. (2024) half-life", paste(sprintf("%.2f", range(churcher$gamman) * log(2)),
+    collapse = "-"), "years; rows (draw, k) with the dual-AI gamman outside the design, clamped (of",
+    nrow(hut_decay$east), "per region):\n")
+print(map_dfr(hut_decay, function(h) {
+  tibble(below = sum(log(h$gamman_dual) < log_g_range[1]), above = sum(log(h$gamman_dual) > log_g_range[2]))
+}, .id = "region"))
+sc_decay <- lapply(hut_decay, curves_from)
+saveRDS(sc_decay, file.path(fig5_dir, "curves_dual_decay.rds"))
 sc_product <- lapply(regions, function(r) curves_from(hut_of(paste0(r, "_permanet_dual"))))
 validation <- read_csv(file.path(epi_dir("outputs"), "emulator_validation.csv"), show_col_types = FALSE) %>%
   filter(stratum != "all") %>% mutate(stratum = as.integer(stratum))
@@ -119,7 +136,7 @@ items <- list(
   item("Break-even e*", "0.90", sc0, estar = 0.90),
   item("Break-even e*", "0.855", sc0, estar = 0.855),
   item("Dual-AI product", "PermaNet Dual", sc_product),
-  item("Dual-AI decay", "malariasimulation: pyrethroid-only gamman", sc_decay),
+  item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", sc_decay),
   item("Emulator error", "added", sc_err),
   item("Resistance scalings", "East everywhere", list(east = sc0$east, west = sc0$east)),
   item("Resistance scalings", "West and Central everywhere", list(east = sc0$west, west = sc0$west))
@@ -173,7 +190,7 @@ labels <- tribble(
   "Break-even e*", "0.855", "Break-even e*: 0.855",
   "Break-even e*", "0.90", "Break-even e*: 0.90",
   "Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual",
-  "Dual-AI decay", "malariasimulation: pyrethroid-only gamman", "Dual-AI decay: as malariasimulation's",
+  "Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
   "Emulator error", "added", "Emulator error: added",
   "Resistance scalings", "East everywhere", "Resistance scalings: East everywhere",
   "Resistance scalings", "West and Central everywhere", "Resistance scalings: West/Central everywhere"
