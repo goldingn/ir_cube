@@ -8,7 +8,7 @@ lbb_m <- function(x, n, p, phi) {   # beta-binomial log pmf, draws x arms matric
   sweep(lbeta(sweep(a, 2, x, "+"), sweep(b, 2, n - x, "+")) - lbeta(a, b), 2, lchoose(n, x), "+")
 }
 mort_ll <- function(d, sd) {
-  m <- 1 - exp(-d$L72); f <- plogis(d$lf); rh <- as.vector(d$rho_h); kap <- (1 - rh) / rh
+  m <- -expm1(-d$L72); f <- plogis(d$lf); rh <- as.vector(d$rho_h); kap <- (1 - rh) / rh
   phi <- matrix(kap, nrow(m), ncol(m))
   both <- sd$has24 == 1 & sd$has72 == 1; o72 <- sd$has72 == 1 & sd$has24 == 0; o24 <- sd$has24 == 1 & sd$has72 == 0
   ll <- matrix(0, nrow(m), ncol(m))

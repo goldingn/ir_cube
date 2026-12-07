@@ -35,8 +35,8 @@ half_normal <- function(sd, dim = 1) normal(0, sd, truncation = c(0, Inf), dim =
 # 2^(-age / half_life)
 decay <- function(age, half_life) exp(-log(2) * age / half_life)
 
-# the elementwise minimum of two greta arrays
-elementwise_min <- function(a, b) (a + b - abs(a - b)) / 2
+# max(x, 0), elementwise: exactly 0 where x <= 0 (greta has no pmax)
+positive_part <- function(x) (x + abs(x)) / 2
 
 # -log(1 - inv_logit(x)), the hazard of a probability given on the logit scale, as softplus: finite where the
 # probability rounds to 1 (at the extremes of the Churcher and Nash forms' priors, which the stepping stones reach)
@@ -219,11 +219,12 @@ hut_model <- function(d, weight = 1) {
     }
     H_P <- hazard_of_logit(logit_P)
     H_D <- hazard_of_logit(alpha_1 + alpha_2 * ilogit(logit_P))
-    H_PD <- elementwise_min(H_P, H_D)
     # pyrethroid-only nets H_P, PBO nets ell_B H_P, dual-AI nets min(H_P, H_D), decaying at T_pyr, and the rest of the
-    # dual-AI hazard at T_chl. The curves are total hut mortality: treated arms have no background hazard
-    pyr <- (is_type(1) * H_P + is_type(2) * ell_B * H_P + is_type(3) * H_PD) * decay(age, T_half[1])
-    chl <- is_type(3) * (H_D - H_PD) * decay(age, T_half[3])
+    # dual-AI hazard, max(H_D - H_P, 0), at T_chl (exactly 0 where H_D <= H_P, so no hazard is negative). The curves
+    # are total hut mortality: treated arms have no background hazard
+    H_rest <- positive_part(H_D - H_P)
+    pyr <- (is_type(1) * H_P + is_type(2) * ell_B * H_P + is_type(3) * (H_D - H_rest)) * decay(age, T_half[1])
+    chl <- is_type(3) * H_rest * decay(age, T_half[3])
     Hn <- exp(log_exposure) * (pyr + chl)
     Hc <- exp(log_exposure) * chl
     Hf <- Hn
