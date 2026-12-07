@@ -155,7 +155,7 @@ $$
 
 where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The fit of rₙₘ to the hazard model's nets was bounded to the same range (Insecticidal decay), which includes Churcher et al.'s (2024) value of 0.24. In all, the design has 30,720 simulations with nets.
 
-**Prevalence without nets.** A map cell enters the simulations through its prevalence without vector control, PfPR2–10 in 2000 (Fig. 5 methods). The burn-ins are indexed by the no-intervention EIR, which measures the setting's receptivity. A cell's PfPR2–10 in 2000 is taken as its prevalence at the no-intervention equilibrium. So we ran simulations without any nets to relate the EIR to prevalence at that equilibrium. Each started from equilibrium without nets and ran for 6 years, with the same settings, treatment and seasonality as the burn-ins. Its prevalence is the annual mean PfPR2–10 in the last year. Each setting has 50 such simulations, at EIRs evenly spaced in log from 0.02 to 1000 infectious bites per person per year. This is wider than the burn-ins' range, because prevalence without nets is higher than under the history at the same EIR. The settings of each seasonality share their EIRs and random numbers. Biting on people and indoor biting change prevalence without nets at the same EIR, so each setting has its own relation. [Drift in logit prevalence between the last two years: `no_nets.log`.] Each prevalence level's EIR lies within the burn-ins' range. [EIR at 5%, 10% and 60% without nets: `fig5_emulator.log`.]
+**Prevalence without nets.** A map cell enters the simulations through its prevalence without vector control, PfPR2–10 in 2000 (Fig. 5 methods). The burn-ins are indexed by the no-intervention EIR, which measures the setting's receptivity. A cell's PfPR2–10 in 2000 is taken as its prevalence at the no-intervention equilibrium. So we ran simulations without any nets to relate the EIR to prevalence at that equilibrium. Each started from equilibrium without nets and ran for 6 years, with the same settings, treatment and seasonality as the burn-ins. Its prevalence is the annual mean PfPR2–10 in the last year. Each setting has 50 such simulations, at EIRs evenly spaced in log from 0.02 to 1000 infectious bites per person per year. This is wider than the burn-ins' range, because prevalence without nets is higher than under the history at the same EIR. The settings of each seasonality share their EIRs and random numbers. Biting on people changes prevalence without nets at the same EIR (indoor biting alone does not, without nets), so each setting has its own relation. Between the last two years, logit prevalence changed by −0.008 on average (SD 0.041, largest absolute change 0.23). Each prevalence level's EIR lies within the burn-ins' range. Without nets, PfPR2–10 is 5% at EIRs of 0.38–0.65 across the settings, 10% at 1.0–1.6 and 60% at 47–92; the burn-ins' EIRs start at 0.30–0.43 and end at 553–988.
 
 ## Emulator
 
@@ -172,9 +172,11 @@ Here C₁ is the clinical cases per person per year over the 3 years after the s
 Prevalence without nets was emulated for each setting on the logit scale as a cubic regression spline of log EIR (basis dimension 10), fitted by restricted maximum likelihood to the simulations without nets. It takes prevalence without vector control to log EIR.
 
 In 5-fold cross-validation, each fold leaving out a fifth of the burn-ins with all their branches, or a fifth of the simulations without nets, the held-out root mean square error was:
-- [`fig5_emulator.log`] in y over all settings ([…] by setting);
-- […] in the share of cases averted, 1 − exp(y), with 95% of absolute errors below […] and the largest […];
-- […] in logit prevalence without nets.
+- 0.071 in y over all settings (0.037–0.143 by setting);
+- 0.016 in the share of cases averted, 1 − exp(y), with 95% of absolute errors below 0.030 and the largest 0.74;
+- 0.060 in logit prevalence without nets (0.046–0.068 by setting).
+
+The largest errors are in one setting (perennial, high biting on people and indoors) at its lowest EIRs, below the EIR of its 5% prevalence level, which the curves do not use.
 
 ## Effectiveness curves
 
@@ -204,17 +206,17 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 
 | PfPR2–10 | k*, East | k*, West and Central |
 |---|---|---|
-| 5 | [`k_star_east.csv`] | [`k_star_west.csv`] |
-| 10 | […] | […] |
-| 20 | […] | […] |
-| 30 | […] | […] |
-| 40 | […] | […] |
-| 50 | […] | […] |
-| 60 | […] | […] |
+| 5 | 26.0 (0.0–57.3) | 32.2 (10.6–53.5) |
+| 10 | 38.3 (0.0–62.5) | 41.6 (22.4–61.1) |
+| 20 | 46.8 (6.9–72.3) | 50.6 (31.4–74.2) |
+| 30 | 51.8 (15.3–80.3) | 55.3 (34.8–82.7) |
+| 40 | 54.9 (18.2–85.6) | 58.3 (37.7–85.8) |
+| 50 | 57.0 (23.0–86.7) | 60.3 (38.7–87.2) |
+| 60 | 58.6 (25.2–86.8) | 61.3 (39.6–87.9) |
 
 - PfPR2–10: the prevalence level, %.
 - k*: break-even bioassay mortality, %: the posterior median over the hazard-model draws (eight settings averaged), with its 95% interval.
-- [The share of draws in which dual-AI nets are more cost-effective at every k: `k_star_<region>.csv`.]
+- In no draw were dual-AI nets more cost-effective at every k.
 
 ## Figure captions
 

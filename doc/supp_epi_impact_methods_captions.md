@@ -31,15 +31,15 @@ $$
 
 where `p_net,pyr` and `p_net,dual` are the prices of pyrethroid-only and dual-AI nets, `c_del` is the cost of delivering a net, excluding the net, and e* is the break-even effectiveness. The rule assumes a fixed budget, the same delivery cost for every net type, and effective coverage as the outcome. Churcher et al. (2024) instead ranked nets by cost per case averted. We used Global Fund reference prices for 2026 (USD 1.63 for a pyrethroid-only net and USD 2.35 for a pyrethroid-chlorfenapyr net) and the mean delivery cost of two mass campaigns in Mali in 2015 (Scates et al. 2020), USD 1.87 per net in 2026 dollars, so e* = 0.829.
 
-The break-even bioassay mortality k* is where e(k) = e* `e_d(k)`: above it pyrethroid-only nets are more cost-effective. At PfPR2–10 30%, its posterior median over the hazard-model draws was 51.9% (95% interval 7.4–74.5%) with the East's curves and 54.4% (36.3–76.4%) with West and Central's.
+The break-even bioassay mortality k* is where e(k) = e* `e_d(k)`: above it pyrethroid-only nets are more cost-effective. At PfPR2–10 30%, its posterior median over the hazard-model draws was 51.8% (95% interval 15.3–80.3%) with the East's curves and 55.3% (34.8–82.7%) with West and Central's.
 
 ### Effective coverage (panel A)
 
-Effective coverage is net use times effectiveness, summed over three groups of nets: pyrethroid-only nets (LLINs, and conventional ITNs counting as 0.25 of an LLIN), PBO nets and dual-AI nets. Net use is that of the Malaria Atlas Project's net model, divided between the groups by their shares of the net crop in each first-level administrative unit. Each group's effectiveness is its own curve at the cell's susceptibility. Effective coverage is averaged across Africa over the population at risk of each year: that year's population times PfPR in 2000. The counterfactual without resistance takes every net at its effectiveness against fully susceptible mosquitoes (1 for pyrethroid-only nets, 1.00–1.04 for PBO and dual-AI nets).
+Effective coverage is net use times effectiveness, summed over three groups of nets: pyrethroid-only nets (LLINs, and conventional ITNs counting as 0.25 of an LLIN), PBO nets and dual-AI nets. Net use is that of the Malaria Atlas Project's net model, divided between the groups by their shares of the net crop in each first-level administrative unit. Each group's effectiveness is its own curve at the cell's susceptibility. Effective coverage is averaged across Africa over the population at risk of each year: that year's population times PfPR in 2000. The counterfactual without resistance takes every net at its effectiveness against fully susceptible mosquitoes (1 for pyrethroid-only nets, 1.00–1.03 for PBO and dual-AI nets).
 
 ### Ratio of dual-AI to pyrethroid-only nets (panel B)
 
-Panel B shows `e_d(k)` / e(k), the effective coverage dual-AI nets give relative to the same number of pyrethroid-only nets, against bioassay mortality. It is drawn at one prevalence, PfPR2–10 50.4%, the mean PfPR in 2000 over the population at risk in 2025, with the two regions' curves mixed draw by draw by their shares of that population (East 29.9%). Dual-AI nets are more cost-effective where the ratio exceeds 1 / e* = 1.21. The posterior mean of the ratio crosses this break-even at 58% bioassay mortality. The edges of its 95% credible band cross it at 37% and 79%.
+Panel B shows `e_d(k)` / e(k), the effective coverage dual-AI nets give relative to the same number of pyrethroid-only nets, against bioassay mortality. It is drawn at one prevalence, PfPR2–10 50.4%, the mean PfPR in 2000 over the population at risk in 2025, with the two regions' curves mixed draw by draw by their shares of that population (East 29.9%). Dual-AI nets are more cost-effective where the ratio exceeds 1 / e* = 1.21. The posterior mean of the ratio crosses this break-even at 61% bioassay mortality. The edges of its 95% credible band cross it at 41% and 87%.
 
 ### Effectiveness over time (panel C)
 
@@ -122,29 +122,29 @@ From `fig5_render.log` and `fig5_ratio_panel.log`.
 
 | Year | Pyrethroid-only | PBO | Dual-AI | Total | No resistance | Lost (points) | Lost (%) |
 |---|---|---|---|---|---|---|---|
-| 2017 | 28.3 | 0.0 | 0.0 | 28.3 [27.6, 29.0] | 40.3 | 12.0 [11.3, 12.7] | 29.8 [28.1, 31.5] |
-| 2024 | 11.3 | 8.1 | 4.1 | 23.4 [22.6, 24.4] | 34.7 | 11.3 [10.3, 12.1] | 32.5 [29.7, 34.9] |
+| 2017 | 28.9 | 0.0 | 0.0 | 28.9 [28.2, 29.5] | 40.3 | 11.4 [10.7, 12.1] | 28.4 [26.7, 30.1] |
+| 2024 | 11.5 | 8.2 | 4.2 | 24.0 [23.1, 24.9] | 34.6 | 10.6 [9.6, 11.4] | 30.7 [27.9, 33.1] |
 
 - Pyrethroid-only, PBO, Dual-AI: each group's effective coverage, % of the population at risk; posterior means.
 - Total: their sum, %. No resistance: the same with every net at its effectiveness against susceptible mosquitoes, %.
 - Lost (points): No resistance − Total, percentage points. Lost (%): Lost (points) as % of No resistance.
 - Brackets: 95% credible intervals.
 
-**Effectiveness of a pyrethroid-only LLIN (panel C)**, % (posterior mean [95% credible interval]): 71.3 [69.5, 73.0] in 2017; 63.8 [60.9, 67.1] in 2024; 61.2 [56.1, 67.3] in 2030.
+**Effectiveness of a pyrethroid-only LLIN (panel C)**, % (posterior mean [95% credible interval]): 72.7 [70.8, 74.4] in 2017; 65.1 [62.1, 68.4] in 2024; 62.5 [57.3, 68.7] in 2030.
 
-**Break-even of panel C**, % (posterior mean [95% credible interval over the hazard model]): 70.3 [64.7, 78.0] in 2017; 67.2 [61.5, 75.1] in 2024; 66.2 [60.9, 74.2] in 2030.
+**Break-even of panel C**, % (posterior mean [95% credible interval over the hazard model]): 72.4 [66.4, 80.4] in 2017; 69.6 [63.5, 77.4] in 2024; 68.7 [63.0, 76.4] in 2030.
 
 **Classes of the maps**
 
 | Map | Pyrethroid-only ≥ 90% | ≥ 75% | Uncertain | Dual-AI ≥ 75% | ≥ 90% |
 |---|---|---|---|---|---|
-| Marginal | 6.3 | 6.0 | 36.6 | 20.3 | 30.8 |
-| Pinned, 2.5th percentile | 1.7 | 1.1 | 9.0 | 10.0 | 78.3 |
-| Pinned, 97.5th percentile | 29.7 | 16.2 | 35.8 | 14.2 | 4.0 |
+| Marginal | 5.7 | 5.2 | 33.6 | 19.6 | 35.9 |
+| Pinned, 2.5th percentile | 1.4 | 1.1 | 5.9 | 6.6 | 85.0 |
+| Pinned, 97.5th percentile | 29.5 | 14.4 | 31.6 | 7.7 | 16.7 |
 
 - Each class's share of the population at risk in 2025 (2025 population × PfPR in 2000) within the limits of transmission, %.
 
-**Ratio panel (B).** Break-even ratio 1 / e* = 1.206. The posterior mean crosses it at 58.3% bioassay mortality, the 95% band's edges at 36.8% and 79.4%.
+**Ratio panel (B).** Break-even ratio 1 / e* = 1.206. The posterior mean crosses it at 60.9% bioassay mortality, the 95% band's edges at 40.5% and 87.0%.
 
 ## References
 
