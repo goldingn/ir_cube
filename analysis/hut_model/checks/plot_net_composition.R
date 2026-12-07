@@ -1,11 +1,11 @@
 # Composition of feeding attempts under a new net (stacked areas, after Nash et al. 2021's outcome stacks), from the
 # final hut model: East African huts, typical site and trial, p_succeed_no_net = 0.699, the split into
 # malariasimulation's probabilities of doc/supp_hut_trial_model.md, products averaged with survey weights. Per draw the
-# attempts partition into, bottom up (the order of Nash et al.'s outcome stack: Fed, Repelled, Deterred, Killed): fed
-# successfully s_n0; entered and survived but blocked p_enter p_survive (1 - p_feed p_succeed_untreated_net / 0.699);
-# repelled from entering 1 - p_enter; entered but killed p_enter (1 - p_survive). Colours: muted versions of Nash's hues
-# for the closest class (Fed red, Repelled orange = blocked, Deterred green = repelled from entering, Killed blue =
-# killed). Direct labels in the Mean row's pyrethroid-only panel, no legend.
+# attempts partition into, bottom up: fed successfully s_n0; entered and survived but blocked p_enter p_survive (1 -
+# p_feed p_succeed_untreated_net / 0.699); entered but killed p_enter (1 - p_survive); repelled from entering 1 -
+# p_enter. Colours: Nash's hues for the closest class (Fed red, Repelled orange = blocked, Deterred green = repelled from
+# entering, Killed blue = killed), muted except fed, the main contrast, in full red. Direct labels in the Mean row's
+# pyrethroid-only panel, no legend.
 # Columns: pyrethroid-only, PBO (fills East, phi_E; dashed boundaries West and Central, phi), dual-AI. Rows:
 #   Mean (top): posterior means of the four parts;
 #   Upper 95% / Lower 95% (of feeding prevented, 1 - s_n0): at each x separately, the draws ranked by 1 - s_n0, and each
@@ -13,12 +13,12 @@
 #   0.025 with SD BW = 0.01 (all 8000 draws, about 280 effective draws): the expected composition given feeding
 #   prevented at its pointwise 97.5% / 2.5% quantile. The parts sum to 1 by construction; the fed / blocked boundary is
 #   the kernel-weighted mean of 1 - s_n0, checked against the pointwise quantile.
-# Two figures: against bioassay mortality k, new nets (net_composition_<FIT>); and against net age t (years of household
-# use, 0-3 y) at k = 50% (net_composition_age_<FIT>), hazards decayed with age as plot_fit.R's age figure: pyrethroid
+# Two figures: against bioassay mortality k, new nets (net_composition.png); and against net age t (years of household
+# use, 0-3 y) at k = 50% (net_composition_age.png), hazards decayed with age as plot_fit.R's age figure: pyrethroid
 # 2^(-t/T_pyr), PBO-restored 2^(-t/T_PBO), chlorfenapyr 2^(-t/T_chl); the bound rows ranked by feeding prevented at
 # each age.
 #   Rscript analysis/hut_model/checks/plot_net_composition.R
-#   writes figures/net_composition{,_age}_<FIT>.{png,pdf}
+#   writes FIGS/net_composition{,_age}.png
 suppressMessages({library(tidyverse)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
@@ -45,10 +45,10 @@ k_age <- 0.5
 lr <- d$lrc[i, , drop = FALSE]
 rho <- list(East = list(kill = exp(lr[, 3]), feed = exp(lr[, 7]), enter = exp(lr[, 11])),
             WC = list(kill = rep(1, n_i), feed = exp(lr[, 5]), enter = exp(lr[, 9])))
-parts <- c("Fed successfully", "Entered and survived but blocked", "Repelled from entering", "Entered but killed")   # bottom up
+parts <- c("Fed successfully", "Entered and survived but blocked", "Entered but killed", "Repelled from entering")   # bottom up
 np <- length(parts)
 fed_part <- parts[1]
-part_cols <- setNames(c("#C0625A", "#E0A85E", "#86AE6E", "#6A93BA"), parts)
+part_cols <- setNames(c("#E41A1C", "#E0A85E", "#6A93BA", "#86AE6E"), parts)
 line_col <- "#404040"   # PBO West and Central boundaries: dark grey, washed out like the fills in the bound rows
 wash <- function(cl, a = 0.35) { x <- col2rgb(cl) / 255; rgb(t(1 - (1 - a) * (1 - x))) }   # vectorised over colours
 lab_size <- 2.4                                         # mm; about 0.024 of the panel width per character, 0.06 of its height
@@ -71,14 +71,14 @@ for (AGE in c(FALSE, TRUE)) {
                PBO = list(tk = "pbo", Hp = hp(ell_B, "East", v(d$phi_E)), Hc = 0 * R),
                `PBO, West and Central` = list(tk = "pbo", Hp = hp(ell_B, "WC", v(d$phi)), Hc = 0 * R),
                `Dual-AI` = list(tk = "dual", Hp = hp(1, "East"), Hc = Chl))
-  tag <- paste0("net_composition_", if (AGE) "age_")
+  tag <- paste0("net_composition", if (AGE) "_age")
   # product-weighted parts (draws x x), bottom up
   probs <- function(n) {
     out <- rep(list(0), np); nu <- NU[[n$tk]]; w <- W[[n$tk]]
     for (q in seq_along(w)) {
       f <- exp(nu[, q]); Hk <- f * n$Hp$kill; Hf <- f * n$Hp$feed; He <- f * n$Hp$enter; Hc <- f * n$Hc
       pe <- exp(-(lam_det * He^zd[, 1] + lam_det_c * Hc^zd[, 2])); ps <- exp(-(Hk + Hc)); pf <- exp(-(lam_fed * Hf^zf[, 1] + lam_fed_c * Hc^zf[, 2]))
-      x <- list(pe * ps * pf * p_succ_u / K0, pe * ps * (1 - pf * p_succ_u / K0), 1 - pe, pe * (1 - ps))
+      x <- list(pe * ps * pf * p_succ_u / K0, pe * ps * (1 - pf * p_succ_u / K0), pe * (1 - ps), 1 - pe)
       out <- map2(out, x, \(a, b) a + w[q] * b)
     }
     setNames(out, parts)
@@ -111,7 +111,7 @@ for (AGE in c(FALSE, TRUE)) {
     summarise(rough = mean(abs(diff(value, differences = 2))), .groups = "drop") %>%
     group_by(row) %>% summarise(mean_abs_2nd_diff = signif(mean(rough), 3), max = signif(max(rough), 3))
   print(rough)
-  # figure: hut-figure theme, muted colours, direct labels. Layers as ribbons between cumulative boundaries (bottom
+  # figure: hut-figure theme, muted colours (fed in full red), direct labels. Layers as ribbons between cumulative boundaries (bottom
   # up); Upper / Lower 95% rows washed out (fills blended 35% towards white), the Mean row in full colour. PBO column:
   # fills PBO East; dark grey dashed lines (washed out in the bound rows) the three internal layer boundaries of PBO West
   # and Central (same definitions, ranked by its own feeding prevented)
@@ -166,8 +166,7 @@ for (AGE in c(FALSE, TRUE)) {
     theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 9),
           strip.placement = "outside", panel.spacing.x = unit(1.8, "lines"), panel.spacing.y = unit(0.8, "lines"),
           legend.position = "none", plot.margin = margin(5.5, 14, 5.5, 5.5))
-  for (ext in c("png", "pdf")) ggsave(file.path(out_dir("figures"), paste0(tag, FIT, ".", ext)), fig,
-                                      width = 7.2, height = 6.6, dpi = 300, bg = "white")
+  ggsave(fig_file(paste0(tag, ".png")), fig, width = 7.2, height = 6.6, dpi = 300, bg = "white")
   print(comp %>% filter(abs(k - if (AGE) 1 else 0.5) < 1e-9) %>% mutate(value = round(value, 3)) %>% pivot_wider(names_from = part, values_from = value) %>%
           select(net, row, all_of(parts)) %>% arrange(net, row), width = 200)
 }

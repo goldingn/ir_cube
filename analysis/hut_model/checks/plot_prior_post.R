@@ -4,7 +4,7 @@
 # model states them, simulated (derived parameters through their definitions: sigma = sqrt(V s) etc.; spline
 # coefficients c_spl = c1 + tau cumsum(dz); product effects nu_p = sigma_nu z_p; phi_E = logit^-1(logit phi + delta_E)).
 # Posteriors from the fit's summary (nu_p from its draws). Left out: standardised random effects (z).
-#   Rscript analysis/hut_model/checks/plot_prior_post.R   writes results/prior_post_<FIT>.csv, figures/prior_post_<group>_<FIT>.png
+#   Rscript analysis/hut_model/checks/plot_prior_post.R   writes STATS/prior_post.csv, FIGS/prior_post_<group>.png
 suppressMessages(library(tidyverse))
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "R/tables.R"))
 source(file.path(HUT, "R/draws.R"))
@@ -58,7 +58,7 @@ tab <- map_dfr(P, function(p) {
   tibble(group = p$group, label = p$label, pr_m = mean(p$prior), pr_lo = quantile(p$prior, 0.025), pr_hi = quantile(p$prior, 0.975),
          po_m = post[[1]], po_lo = post[[2]], po_hi = post[[3]])
 }) %>% mutate(shrink = (po_hi - po_lo) / (pr_hi - pr_lo))   # posterior / prior 95% width
-write_csv(tab, file.path(out_dir("results"), paste0("prior_post_", FIT, ".csv")))
+write_csv(tab, stat_file("prior_post.csv"))
 for (g in unique(tab$group)) {
   x <- tab %>% filter(group == g) %>% mutate(label = factor(label, rev(unique(label))))
   pl <- ggplot(x, aes(y = 1)) +
@@ -66,10 +66,10 @@ for (g in unique(tab$group)) {
     geom_segment(aes(x = po_lo, xend = po_hi, yend = 1), colour = grey(0.3), linewidth = 2.2) + geom_point(aes(x = po_m), colour = "black", size = 2) +
     scale_y_continuous(limits = c(0.6, 2)) +
     facet_wrap(~ label, ncol = 1, scales = "free_x", strip.position = "left") +
-    labs(x = NULL, y = NULL, title = sprintf("%s: %s", FIT, g)) +
+    labs(x = NULL, y = NULL, title = g) +
     theme_minimal(base_size = 8) + theme(axis.text.y = element_blank(), panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
                                          strip.text.y.left = element_text(angle = 0, hjust = 1), strip.placement = "outside", panel.spacing.y = unit(0.15, "lines"))
-  ggsave(file.path(out_dir("figures"), paste0("prior_post_", str_replace_all(tolower(g), "[^a-z]+", "_"), "_", FIT, ".png")), pl,
+  ggsave(fig_file(paste0("prior_post_", str_replace_all(tolower(g), "[^a-z]+", "_"), ".png")), pl,
          width = 7, height = 0.9 + 0.42 * nrow(x), dpi = 200, bg = "white", limitsize = FALSE)
 }
 options(width = 200); print(tab %>% mutate(across(where(is.numeric), ~ signif(.x, 2))) %>% as.data.frame())

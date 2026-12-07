@@ -36,7 +36,7 @@
 # Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
 # the 5% quantile of the smallest null p-value over the primary tests (below), the others being exploratory.
 #   Rscript analysis/hut_model/checks/check_panel.R [R=2000] [RN=500] [M=300]
-#   writes results/check_panel_<FIT>.csv, .rds (with each test's site PITs) and check_panel_units_<FIT>.csv
+#   writes STATS/check_panel.csv and check_panel_units.csv
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "checks/R/model_sim.R"))
@@ -178,8 +178,8 @@ agg <- function(v, t) { i <- tests$idx[[t]]; g <- tests$site[[t]]; rowsum(v[i, ,
 pit_of <- function(y, Yref) (rowSums(Yref < y) + runif(length(y)) * rowSums(Yref == y)) / ncol(Yref)
 set.seed(7)
 # leave-one-out PITs of the error-model units: PSIS where Pareto k <= 0.7, else integrated
-lp <- read_csv(file.path(HUT_OUT, "results", paste0("psis_pit_", FIT, ".csv")), show_col_types = FALSE)
-li <- read_csv(file.path(HUT_OUT, "results", paste0("loo_integrated_", FIT, ".csv")), show_col_types = FALSE) %>% filter(mode == "loo")
+lp <- read_csv(stat_file("psis_pit.csv"), show_col_types = FALSE)
+li <- read_csv(stat_file("loo_integrated.csv"), show_col_types = FALSE) %>% filter(mode == "loo")
 lk <- lp %>% left_join(li %>% select(outcome, a, pit_i = pit), by = c("outcome", "a")) %>%
   mutate(pit_loo = if_else(k <= 0.7, pit, pit_i), method = if_else(k <= 0.7, "PSIS", "integrated"))
 stopifnot(!anyNA(lk$pit_loo))
@@ -205,13 +205,11 @@ tests <- tests %>% mutate(fail = factor(case_when(primary & p < thr_adj ~ "Fails
                           mean_z = vapply(pit, \(u) mean(qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))), numeric(1)))
 pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
 pit_obs[U$family == GF] <- lpit[U$family == GF]   # error-model units: leave-one-out
-res <- out_dir("results")
-write_csv(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), file.path(res, paste0("check_panel_", FIT, ".csv")))
-saveRDS(tests %>% mutate(site = map(site, levels), thr_adj = thr_adj) %>% select(-idx), file.path(res, paste0("check_panel_", FIT, ".rds")))   # with each test's site PITs
+write_csv(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), stat_file("check_panel.csv"))
 write_csv(U %>% select(family, outcome, a1, a2, tp, type, region, hut, era, species, source, pyrethroid, age, reported, kband) %>%
             mutate(arm1 = arms$arm_id[a1], arm2 = arms$arm_id[a2], trial = arms$trial[a1], y = y_obs, pit = pit_obs,
                    pred = apply(Y, 1, median), pred_lo = apply(Y, 1, quantile, 0.025), pred_hi = apply(Y, 1, quantile, 0.975)),
-          file.path(res, paste0("check_panel_units_", FIT, ".csv")))
+          stat_file("check_panel_units.csv"))
 cat("\n==", FIT, ": familywise threshold", signif(thr_adj, 3), "over", sum(tests$primary), "primary tests\n")
 options(width = 200)
 print(tests %>% filter(primary) %>% transmute(component, family, outcome, var, level, sites = n, p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())

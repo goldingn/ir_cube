@@ -3,13 +3,16 @@
 The joint model of experimental hut trials and the bioassays of their mosquitoes, which gives the killing, feeding
 and entry of pyrethroid-only, PBO and dual-AI nets against bioassay mortality k, and the transmission simulations
 that turn it into Fig. 5. The model is described in `doc/supp_hut_trial_model.md`, its figures in
-`doc/supp_hut_model_figures.md`, the comparison of k forms in `doc/supp_k_form_comparison.md`, and the simulations in
-`doc/supp_net_simulation_draft.md`.
+`doc/supp_hut_model_figures.md` (the comparison of net composition with Nash et al.'s in
+`doc/supp_net_composition_comparison.md`), the comparison of k forms in `doc/supp_k_form_comparison.md`, and the
+simulations in `doc/supp_net_simulation_draft.md`.
 
-Run every script from the repository root. `paths.R` sets `HUT` (this folder) and `HUT_OUT` (outputs, not in git;
-environment variable `HUT_OUT`, default `~/ir_cube_checks/hut_model_final`). The fits are `final` (the final model)
-and the five k-form fits in `KFORM_FITS`. Run R jobs in a memory-capped scope (`systemd-run --user --scope -p
-MemoryMax=...`).
+Run every script from the repository root. `paths.R` sets `HUT` (this folder), `HUT_OUT` (large outputs, not in git:
+model data, fits, marginal likelihoods, simulations; environment variable `HUT_OUT`, default
+`~/ir_cube_checks/hut_model_final`), `FIGS` (the supplement's hut-model figures, in git: `figures/hut_model/`) and
+`STATS` (the statistics and logs the documents quote, not in git: `outputs/hut_model/`). The fits are `final` (the
+final model) and the five k-form fits in `KFORM_FITS`. Run R jobs in a memory-capped scope (`systemd-run --user
+--scope -p MemoryMax=...`).
 
 ## 1. Data (`data/`)
 
@@ -43,7 +46,7 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
   `bash /workspace/hut_model/pod_run.sh /workspace/hut_model/jobs/<job>` (`runpod/pod_run.sh`), which runs the job's
   copy of `runpod/fit_job.sh`, and `runpod/s3.sh` fetches the results. A fit or rung needs about 2.4 cores; the pod runs one per 3 vCPUs at a time.
 - `kform_evidence.R`: the k-form evidence table (log marginal likelihoods, differences, posterior model
-  probabilities) -> `HUT_OUT/results/kform_evidence.csv`.
+  probabilities) -> `outputs/hut_model/kform_evidence.csv`.
 
 ## 3. Checks and supplement figures (`checks/`)
 
@@ -52,12 +55,15 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
 1. `psis_pit.R`, then `loo_integrated.R`: leave-one-out PITs of every count, by PSIS where Pareto k <= 0.7 and by
    integrated leave-one-out elsewhere.
 2. `check_panel.R`: new-trial posterior predictive checks: 51 primary tests with a familywise min-p threshold and 355
-   exploratory tests, with thresholds calibrated on 500 simulated datasets. Figures: `plot_check_panel.R`.
+   exploratory tests, with thresholds calibrated on 500 simulated datasets. Figures: `plot_check_panel.R` (grids of the
+   primary and of the exploratory tests).
 3. `plot_prior_post.R` (prior against posterior), `plot_fit.R` (fit, population deviation, resistance and age
-   figures), `plot_net_composition.R` (composition of feeding attempts against k and net age).
+   figures), `plot_net_composition.R` (composition of feeding attempts against k and net age),
+   `plot_net_composition_nash.R` (against Nash et al., after `simulation/net_draws.R east`).
 4. `model/kform_evidence.R` and `plot_kform_panels.R`: the k-form comparison.
 
-Outputs: `HUT_OUT/results` and `HUT_OUT/figures`. `checks/R/model_sim.R` holds the model in R for simulation.
+Outputs: figures in `figures/hut_model/` (PNG; listed in `doc/supp_hut_model_figures.md`), statistics and each
+script's log in `outputs/hut_model/`. `checks/R/model_sim.R` holds the model in R for simulation.
 
 ## 4. Simulations and Fig. 5 (`simulation/`)
 
@@ -82,7 +88,8 @@ the fits (`fit_job.sh`) and the S3 access to the network volume (`s3.sh`).
 
 ## Not in the repository
 
-- Outputs: model data, fits, marginal likelihoods, results, figures and simulations (`HUT_OUT`).
+- Outputs: model data, fits, marginal likelihoods and simulations (`HUT_OUT`); statistics and logs
+  (`outputs/hut_model/`).
 - Licensed or third-party data, read from the repository root's `data/` and `outputs/` (run from a checkout that
   holds the IR cube's data and outputs): the IR cube bioassay records and raster mask behind the nearby
   bioassays (`data/clean/`), the bioassay overdispersion estimates (`outputs/bioassay_rho_hierarchical.csv`), the
