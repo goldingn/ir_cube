@@ -40,7 +40,7 @@ $$
 P(k) = \mathrm{logit}^{-1}\!\left(\beta_{N} \left(k - \alpha_{N}\right)\right)
 $$
 
-where $\beta_N > 0$ is the slope and $\alpha_N$ the bioassay mortality at which $P = 1/2$, with Nash et al.'s priors $\beta_N \sim \mathrm{Cauchy}^{+}(0, 1)$ and $\alpha_N \sim \mathrm{N}(0, 2^2)$. The dual-AI logistic and its priors are as in the refitted model: $\alpha_1, \alpha_2 \sim \mathrm{N}(0, 10^2)$, tighter than the $\mathrm{N}(0, 100^2)$ of Churcher et al.'s published code, with posteriors much narrower than either prior (posterior standard deviation of $\alpha_2$ 5.1).
+where $\beta_N > 0$ is the slope and $\alpha_N$ the bioassay mortality at which $P = 1/2$, with Nash et al.'s priors $\beta_N \sim \mathrm{Cauchy}^{+}(0, 1)$ and $\alpha_N \sim \mathrm{N}(0, 2^2)$. The dual-AI logistic and its priors are as in the refitted model: $\alpha_1, \alpha_2 \sim \mathrm{N}(0, 10^2)$, tighter than the $\mathrm{N}(0, 100^2)$ of Churcher et al.'s published code, with posteriors much narrower than either prior (posterior standard deviation of $\alpha_2$ 4.6).
 
 ## Comparison
 
@@ -48,11 +48,11 @@ We compared the five models by their marginal likelihoods for the hut mortality 
 
 | Model | Log marginal likelihood | Monte Carlo SE | Difference from spline | Posterior probability |
 |---|---|---|---|---|
-| Spline | −1445.9 | 0.6 | 0 | 99.1% |
-| Linear | −1450.6 | 0.6 | −4.7 | 0.88% |
-| Nash et al. logistic | −1462.0 | 0.4 | −16.1 | < 0.1% |
-| Churcher et al., refitted | −1465.6 | 0.4 | −19.7 | < 0.1% |
-| Churcher et al., fixed | −1468.4 | 0.3 | −22.5 | < 0.1% |
+| Spline | −1446.0 | 0.4 | 0 | 98.3% |
+| Linear | −1450.1 | 0.6 | −4.1 | 1.7% |
+| Nash et al. logistic | −1462.1 | 0.4 | −16.1 | < 0.1% |
+| Churcher et al., refitted | −1465.7 | 0.4 | −19.7 | < 0.1% |
+| Churcher et al., fixed | −1467.8 | 0.4 | −21.7 | < 0.1% |
 
 Log marginal likelihoods and their differences are in natural-log units; posterior probabilities assume equal prior odds over the five models.
 
