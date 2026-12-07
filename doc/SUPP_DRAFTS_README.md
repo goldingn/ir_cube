@@ -4,7 +4,7 @@ Draft text for the paper and supplement. An agent compiling `supp.qmd` should re
 
 | File | Content |
 |---|---|
-| `supp_epi_impact_methods_captions.md` | Fig. 5 methods (effectiveness, regions, prevalence, break-even, panels, maps, uncertainty, sensitivity), captions of the single-map figure and of the supplement's two-map and sensitivity figures (`figures/epi_impact/epi_impact_pinned.png`, `tornado.png`), numbers for the text |
+| `supp_epi_impact_methods_captions.md` | Fig. 5 methods (effectiveness, regions, prevalence, break-even, panels, maps, uncertainty, sensitivity), captions of the single-map figure and of the supplement's two-map and sensitivity figures (`figures/epi_impact/epi_impact_pinned.png`, `tornado.png`, `sensitivity_dual_decay_map.png`, `sensitivity_churcher_nets_map.png`), numbers for the text |
 | `supp_net_simulation_draft.md` | The transmission simulations: malariasimulation settings, net retention, nets from the hazard model, insecticidal decay, design, emulator, effectiveness curves and k*; captions of `figures/epi_impact/emulator_validation.png` (`emulator.R`) and `figures/epi_impact/net_decay.png` (`plot_net_decay.R`) |
 | `supp_hut_trial_model.md` | Hazard model of killing, blood feeding and entry in hut trials, with bioassays (likelihood, hazards, resistance scalings, bioassay model, priors, checks, probabilities for malariasimulation) |
 | `supp_hut_model_figures.md` | Captions and methods text of the hazard-model figures made by `analysis/hut_model/checks/` (fit, population deviation, resistance, age, net composition, prior against posterior, check panel); figures in `figures/hut_model/` |
