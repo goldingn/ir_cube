@@ -2,7 +2,7 @@
 
 We follow Churcher et al. (2024). Where their description is unclear, we follow MINT's current simulation code (CosmoNaught/MINT, `src/simulation_controller/set_bednets.R`, commit d1bef8d).
 
-Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `no_nets.R`, `emulator.R`, `curves.R`, `plot_net_decay.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`no_nets.log`, `fig5_emulator.log`, `emulator_validation.csv`, `net_decay_misfit.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
+Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `no_nets.R`, `emulator.R`, `curves.R`, `plot_net_decay.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`no_nets.log`, `fig5_emulator.log`, `emulator_validation.csv`, `emulator_validation_bands.csv`, `net_decay_misfit.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
 
 ## Transmission model and settings
 
@@ -74,7 +74,7 @@ $$
 These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution (US President's Malaria Initiative; Kilian et al. 2021). We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys. Churcher et al. (2024) instead assumed that about half as many people use nets 3 years after the campaign as just after it (appendix 6), and MINT's code loses nets at a constant rate, with a mean of 2.1 years.
 - **Loss.** A net was counted as lost when it was no longer in the household for any reason: given away, discarded or used otherwise, used by family elsewhere, or lost. Nets in households that moved away or refused were censored.
 - **Fit.** Each loss time is interval-censored between the last round at which the net was present and the round at which it was found gone. S(t) was fitted to them by maximum likelihood, pooling the sites.
-- **Values.** h is the median of the pooled fit, rounded to 2.5 years. The pooled fit is steeper than κ = 20; with h = 2.5 years, κ = 20 reproduces the cohorts' shares of nets held at 1, 2 and 3 years within 0.01.
+- **Values.** h is the median of the pooled fit, rounded to 2.5 years. The pooled fit's κ runs to the top of its range, where the curve becomes exp(−log 2 (t/h)²), with no time at which all nets are lost; κ = 20 is within 0.005 of that curve up to 3 years, and with h = 2.5 years reproduces the cohorts' shares of nets held at 1, 2 and 3 years within 0.01.
 
 ## Net efficacy
 
@@ -177,6 +177,8 @@ In 5-fold cross-validation, each fold leaving out a fifth of the burn-ins with a
 - 0.060 in logit prevalence without nets (0.046–0.068 by setting).
 
 The largest errors are in one setting (perennial, high biting on people and indoors) at its lowest EIRs, below the EIR of its 5% prevalence level, which the curves do not use.
+
+By prevalence band (each burn-in at its prevalence without nets, in the band of the nearest prevalence level, as the map's cells take them; the settings pooled), the root mean square error in the share of cases averted was 0.029 in the 5% band (74 burn-ins; 95% of absolute errors below 0.054), 0.009–0.015 in the bands from 10% to 60%, and 0.016 above 65% (173 burn-ins). No burn-in is below 2.5%.
 
 ## Effectiveness curves
 

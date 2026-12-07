@@ -15,9 +15,11 @@
 # Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
 # branches predicted from the fit without it, and by no-net run within each stratum (fold = run number mod 5).
 # Reported held-out errors: in y; in the share of cases averted, A = 1 - exp(y); and in logit prevalence without
-# nets.
-# Writes <HUT_OUT>/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv and
-# figures/epi_impact/emulator_validation.png.
+# nets. The errors in A also by prevalence band: each burn-in's prevalence without nets at its EIR (the stratum's
+# prevalence smooth), in the band of its nearest prevalence level (breaks at the levels' midpoints, as the map's
+# cells), from 2.5% to 65% (half a band beyond the lowest and highest levels), the strata pooled.
+# Writes <HUT_OUT>/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv,
+# outputs/epi_impact/emulator_validation_bands.csv and figures/epi_impact/emulator_validation.png.
 #   Rscript analysis/hut_model/simulation/emulator.R
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages({
@@ -174,6 +176,23 @@ write_csv(validation, file.path(epi_dir("outputs"), "emulator_validation.csv"))
 cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with the campaign / without), no units; a: share of cases",
     "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10 without nets:\n")
 print(as.data.frame(validation), digits = 3, row.names = FALSE)
+
+# by prevalence band
+mids <- (head(prevalence_levels, -1) + tail(prevalence_levels, -1)) / 2
+edges <- c(0, 0.025, mids, 0.65, 1)
+band_names <- c("below 2.5%", paste0(100 * prevalence_levels, "%"), "above 65%")
+cv_bands <- cv %>%
+  group_by(stratum) %>%
+  mutate(prevalence = plogis(as.vector(predict(emulator[[stratum[1]]]$prevalence, tibble(log_eir = log_eir))))) %>%
+  ungroup() %>%
+  mutate(band = factor(band_names[findInterval(prevalence, edges, rightmost.closed = TRUE)], band_names)) %>%
+  group_by(band, .drop = FALSE) %>%
+  summarise(burn_ins = n_distinct(burn_in), a_rmse = rmse(a_hat - a), a_q95_abs = quantile(abs(a_hat - a), 0.95),
+            a_max_abs = max(abs(a_hat - a)), .groups = "drop")
+write_csv(cv_bands, file.path(epi_dir("outputs"), "emulator_validation_bands.csv"))
+cat("\nHeld-out error in a by prevalence band (PfPR2-10 without nets at the burn-in's EIR; bands of the prevalence",
+    "levels, as the map's cells), the strata pooled:\n")
+print(as.data.frame(cv_bands), digits = 3, row.names = FALSE)
 
 # the figure: held-out against simulated (y, a), and the error in y against log EIR and against the half-life
 blues <- c("#C6DBEF", "#08306B")
