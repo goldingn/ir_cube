@@ -1,8 +1,8 @@
 # Model data fields
 
 The fields of `HUT_OUT/model_data/<fit>.rds`, for the final fit (`final`) and the five k-form fits (`KFORM_FITS`),
-written by `build_model_data.R` and read by `model/hut_model.R`. Every fit has every field; the k-form fits have empty feeding and entering arrays
-(`NF = ND = 0`, `NBK = NH = 0`). The data tables behind them are in `HUT_OUT/model_data/tables/`: `trials.csv` (with
+written by `build_model_data.R` and read by `model/hut_model.R`. Every fit has every field but those of feeding and
+entering, which only the final fit has. The data tables behind them are in `HUT_OUT/model_data/tables/`: `trials.csv` (with
 each trial's hut design and dominant species), `arms.csv` (with each arm's feeding and entering counts and experiment
 block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`.
 
@@ -22,23 +22,20 @@ block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`
 - `I` number of pyrethroids (permethrin, deltamethrin, alpha-cypermethrin, lambda-cyhalothrin)
 - `ref_i` reference pyrethroid (deltamethrin), whose pyrethroid offset is 0
 - `R` number of bioassay regions
-- `r_s[S]` region of each site (0: unlocated Churcher compilation site, the mean of the regions)
+- `region_s[S, R]` region of each site, one-hot (unlocated Churcher compilation sites: 1 / R in each region, the mean
+  of the regions)
 - `free_a[S]` 0: site level fixed at 0 (Ethiopia)
 - `free_b[S]` 0: site slope fixed at 0 (Ethiopia; Churcher sites)
-- `L` number of latent (population, pyrethroid) pairs
-- `pop_l[L]`, `pyr_l[L]` population and pyrethroid of each pair
-- `NB` number of trial bioassays
-- `lat_b[NB]` pair of each bioassay
+- `pop_l[L]`, `pyr_l[L]` population and pyrethroid of each latent (population, pyrethroid) pair, L pairs
+- `lat_b[NB]` pair of each trial bioassay, NB bioassays
 - `N_b[NB]` mosquitoes tested
 - `X_b[NB]` survivors
 - `rho_b[NB]` overdispersion of the bioassay's insecticide
 
 ## Nearby IR cube bioassays (25 km, within 3 years of a population at the site)
-- `NN` number of nearby bioassays
 - `NLOC` number of IR cube grid cells
-- `NG` number of site groups (a site, or sites tied for nearest)
-- `W_g[NG, S]` equal weights over each group's sites
-- `grp_n[NN]`, `loc_n[NN]`, `pyr_n[NN]` group, cell and pyrethroid of each bioassay
+- `W_g[NG, S]` equal weights over the sites of each of NG site groups (a site, or sites tied for nearest)
+- `grp_n[NN]`, `loc_n[NN]`, `pyr_n[NN]` group, cell and pyrethroid of each of NN bioassays
 - `t_n[NN]` (year - 2015) / 10
 - `N_n[NN]` mosquitoes tested
 - `X_n[NN]` survivors
@@ -57,17 +54,15 @@ block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`
 - `prod_a[A]` product of each arm (0: untreated)
 
 ## k form and likelihood
-- `k_form` 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted, 5 Nash et al. logistic; the
-  order of `KFORM_FITS`. The final fit is 1. The Churcher and Nash forms have no product effects and no resistance
-  scaling.
+- `k_form` the k form: `spline`, `linear`, `churcher_fixed` (Churcher et al., fixed), `churcher_refit` (Churcher et
+  al., refitted) or `nash_logistic` (Nash et al. logistic), the names of `KFORM_FITS`. The final fit is `spline`. The
+  Churcher and Nash forms have no product effects and no resistance scaling.
 - `NBS` number of spline basis functions (12)
 - `knots_s[NBS + 4]` clamped knot vector on [0, 1]
-- `c1_mean` prior mean of c_1, the log pyrethroid hazard at k = 0 of the spline (log 0.1 =
-  -2.303, a hazard of 0.1; read only by the spline form)
 - `chf_v[4]` Churcher et al.'s medians: a, b (pyrethroid-only log-logistic), alpha_1, alpha_2 (dual-AI)
 - `pbo_likelihood` 1: PBO arms in the likelihood (final); 0: PBO arms carry no likelihood (k-form fits)
 
-## Feeding and entering (final fit; empty in the k-form fits)
+## Feeding and entering (final fit only)
 - `NBK` number of experiment blocks
 - `NF` number of arms with blood-fed counts
 - `a_f[NF]`, `blk_f[NF]` arm and block of each

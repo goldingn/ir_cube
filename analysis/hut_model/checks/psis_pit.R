@@ -7,7 +7,7 @@
 #   Rscript analysis/hut_model/checks/psis_pit.R   writes results/psis_pit_<FIT>.csv
 suppressMessages({library(tidyverse); library(loo); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
-source(file.path(HUT, "checks/R/model_sim.R")); source(file.path(HUT, "checks/R/mort_ll.R"))
+source(file.path(HUT, "checks/R/model_sim.R"))
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
 sim <- model_sim(); sd <- sim$sd; d <- sim$D; A <- sd$A; n <- sd$n_a

@@ -1,8 +1,8 @@
 # Model data of the final fit (FIT) and of the five k-form comparison fits (KFORM_FITS), from the tables of
 # build_tables.R and build_nearby.R. Writes <HUT_OUT>/model_data/<fit>.rds (fields: FIELDS.md).
 #   Rscript analysis/hut_model/data/build_model_data.R   (from the repository root)
-# The k-form fits are mortality only: PBO arms carry no likelihood (pbo_likelihood 0) and the feeding and entering arrays
-# are empty; their k form is k_form.
+# The k-form fits are mortality only: PBO arms carry no likelihood (pbo_likelihood 0) and they have no feeding and
+# entering fields; their k form is k_form.
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/spline.R"))
 suppressMessages(library(tidyverse))
@@ -32,6 +32,9 @@ region_of_country <- c(Cotedivoire = "West of Ghana", BurkinaFaso = "West of Gha
 region <- unname(region_of_country[sub(".*_", "", sites)])
 region[str_detect(sites, "^churcher_")] <- NA
 stopifnot(!any(is.na(region) & !str_detect(sites, "^churcher_")))
+# sites x regions: one-hot, or 1 / R in each region at the unlocated sites
+region_s <- 1 * outer(match(region, regions), seq_along(regions), "==")
+region_s[is.na(region), ] <- 1 / length(regions)
 # East African sites (Ethiopia, Tanzania, Uganda, Kenya), and the two anonymous Churcher compilation sites whose huts
 # Churcher et al. 2024 (appendix 1, Fig S7B) plot as East African (rows 20 and 22: dual_w14, dual_w16)
 east_s <- as.integer(str_detect(sites, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$") |
@@ -43,10 +46,10 @@ d <- list(
   east_s = east_s,
   P = nrow(pops), year_p = (pops$year - 2015) / 10, site_p = match(pops$site, sites),
   I = length(pyrethroids), ref_i = match("deltamethrin", pyrethroids),
-  R = length(regions), r_s = coalesce(match(region, regions), 0L),
+  R = length(regions), region_s = region_s,
   free_a = as.integer(region != "Ethiopia" | is.na(region)), free_b = as.integer(!is.na(region) & region != "Ethiopia"),
-  L = nrow(lat), pop_l = match(lat$population, pops$population), pyr_l = match(lat$pyrethroid, pyrethroids),
-  NB = nrow(bio), lat_b = lat_id(bio$trial, bio$insecticide), N_b = bio$N, X_b = bio$N - bio$D, rho_b = bio$rho)
+  pop_l = match(lat$population, pops$population), pyr_l = match(lat$pyrethroid, pyrethroids),
+  lat_b = lat_id(bio$trial, bio$insecticide), N_b = bio$N, X_b = bio$N - bio$D, rho_b = bio$rho)
 
 # ------------------------------------------------------------------------------------------------ nearby bioassays
 groups <- unique(nb$site_group)
@@ -55,7 +58,7 @@ locs <- unique(nb$cell)
 rho_tbl <- bio %>% distinct(insecticide, rho)
 stopifnot(!anyDuplicated(rho_tbl$insecticide), all(nb$insecticide %in% rho_tbl$insecticide), all(unlist(str_split(groups, ";")) %in% sites))
 d <- c(d, list(
-  NN = nrow(nb), NLOC = length(locs), NG = length(groups), W_g = matrix(W, nrow = length(groups)),
+  NLOC = length(locs), W_g = matrix(W, nrow = length(groups)),
   grp_n = match(nb$site_group, groups), loc_n = match(nb$cell, locs), pyr_n = match(nb$insecticide, pyrethroids),
   t_n = (nb$year - 2015) / 10, N_n = as.integer(nb$N), X_n = as.integer(nb$N - nb$D),
   rho_n = rho_tbl$rho[match(nb$insecticide, rho_tbl$insecticide)]))
@@ -72,9 +75,8 @@ d <- c(d, list(
 stopifnot(!anyNA(d$lat_a), !anyNA(d$lat_b), all(d$x24[d$has24 & d$has72] >= d$x72[d$has24 & d$has72]))
 
 # ------------------------------------------------------------------------------------------------ k form
-# spline k form: 12 cubic B-splines on clamped knots over [0, 1]; prior mean of c_1 (log pyrethroid hazard at k = 0): a
-# hazard of 0.1, which alone kills about 10% of mosquitoes, log 0.1 = -2.303. Churcher et al. 2024's curves
-# (k_form 3, 4): their medians of the pyrethroid-only log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
+# spline k form: 12 cubic B-splines on clamped knots over [0, 1]. Churcher et al. 2024's curves (k form
+# churcher_fixed): their medians of the pyrethroid-only log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
 NBS <- 12L
 ch <- read_csv(file.path(HUT, "data/churcher_scenario.csv"), show_col_types = FALSE)
 d <- c(d, list(NBS = NBS, knots_s = spline_knots(NBS),
@@ -97,21 +99,16 @@ stopifnot(all(fe$y <= fe$n))
 hut_lv <- c("West African", "East African")
 hut_f <- match(str_replace(trials$hut_design[match(fe$trial, trials$trial)], "^Ifakara$", "East African"), hut_lv)
 stopifnot(!anyNA(hut_f))
-beh <- list(NBK = max(x$b), NF = nrow(fe), a_f = fe$a, blk_f = fe$b, n_f = fe$n, y_f = fe$y,
+feeding_entering <- list(NBK = max(x$b), NF = nrow(fe), a_f = fe$a, blk_f = fe$b, n_f = fe$n, y_f = fe$y,
             NH = length(hut_lv), hut_f = hut_f, ND = nrow(de), a_d = de$a, blk_d = de$b, y_d = de$y, off_d = de$off)
-no_beh <- list(NBK = 0L, NF = 0L, a_f = integer(0), blk_f = integer(0), n_f = integer(0), y_f = integer(0),
-               NH = 0L, hut_f = integer(0), ND = 0L, a_d = integer(0), blk_d = integer(0), y_d = integer(0),
-               off_d = numeric(0))
 
 # ------------------------------------------------------------------------------------------------ the fits
-# k_form: 1 spline, 2 linear, 3 Churcher et al. fixed, 4 Churcher et al. refitted, 5 Nash et al. logistic (the order
-# of KFORM_FITS)
+# k_form: the k form, a name of KFORM_FITS (spline, linear, churcher_fixed, churcher_refit, nash_logistic)
 fit_data <- function(k_form, final) {
-  c(d, list(k_form = k_form, c1_mean = log(0.1),
-            pbo_likelihood = if (final) 1 else 0), if (final) beh else no_beh)
+  c(d, list(k_form = k_form, pbo_likelihood = if (final) 1 else 0), if (final) feeding_entering)
 }
 save <- function(x, fit) { f <- file.path(out_dir("model_data"), paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through
-save(fit_data(1L, TRUE), FIT)
-for (k in seq_along(KFORM_FITS)) save(fit_data(k, FALSE), KFORM_FITS[[k]])
-cat("T", d$T, "S", d$S, "P", d$P, "L", d$L, "NB", d$NB, "NN", d$NN, "A", d$A, "| feeding", nrow(fe), "entering", nrow(de),
-    "blocks", beh$NBK, "\n")
+save(fit_data("spline", TRUE), FIT)
+for (k in names(KFORM_FITS)) save(fit_data(k, FALSE), KFORM_FITS[[k]])
+cat("T", d$T, "S", d$S, "P", d$P, "L", nrow(lat), "NB", nrow(bio), "NN", nrow(nb), "A", d$A, "| feeding", nrow(fe),
+    "entering", nrow(de), "blocks", feeding_entering$NBK, "\n")

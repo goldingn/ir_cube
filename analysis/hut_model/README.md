@@ -39,8 +39,8 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
   `HUT_OUT/ml/<fit>.csv`.
 - On RunPod: `RUNPOD_VOLUME=<volume id> analysis/hut_model/model/launch_runpod.sh <job> <fit> ...` packages a job of
   fits (with `ML=1`, each with its stepping-stone rungs) on the network volume; the pod's start command is
-  `bash /workspace/hut_model/pod_run.sh /workspace/hut_model/jobs/<job>` (`runpod/pod_run.sh`), and `runpod/s3.sh`
-  fetches the results. A fit or rung needs about 2.4 cores; the pod runs one per 3 vCPUs at a time.
+  `bash /workspace/hut_model/pod_run.sh /workspace/hut_model/jobs/<job>` (`runpod/pod_run.sh`), which runs the job's
+  copy of `runpod/fit_job.sh`, and `runpod/s3.sh` fetches the results. A fit or rung needs about 2.4 cores; the pod runs one per 3 vCPUs at a time.
 - `kform_evidence.R`: the k-form evidence table (log marginal likelihoods, differences, posterior model
   probabilities) -> `HUT_OUT/results/kform_evidence.csv`.
 
@@ -56,8 +56,7 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
    figures), `plot_net_composition.R` (composition of feeding attempts against k and net age).
 4. `model/kform_evidence.R` and `plot_kform_panels.R`: the k-form comparison.
 
-Outputs: `HUT_OUT/results` and `HUT_OUT/figures`. `checks/R/` holds the model in R for simulation (`model_sim.R`) and
-the pointwise mortality log-likelihood (`mort_ll.R`).
+Outputs: `HUT_OUT/results` and `HUT_OUT/figures`. `checks/R/model_sim.R` holds the model in R for simulation.
 
 ## 4. Simulations and Fig. 5 (`simulation/`)
 
@@ -75,9 +74,10 @@ the pointwise mortality log-likelihood (`mort_ll.R`).
 ## Shared helpers (`R/`)
 
 `tables.R` (`hut_tables()`: the data tables of the final fit), `spline.R` (the spline basis of the k form),
-`draws.R` (`read_draws()`: a fit's posterior draws; `product_nu()`: the product effects of a net type's products) and
-`loglik.R` (the hut-trial log-likelihoods of a fit's draws, for the fits and the stepping stones).
-`runpod/` holds a pod's start command (`pod_run.sh`) and the S3 access to the network volume (`s3.sh`).
+`draws.R` (`read_fit()`, `read_draws()`: a fit and its posterior draws; `product_nu()`: the product effects of a net
+type's products) and `loglik.R` (the beta-binomial log pmf and the hut-trial log-likelihoods of a fit's draws, for the
+fits, the stepping stones and the checks). `runpod/` holds a pod's start command (`pod_run.sh`), the job script of
+the fits (`fit_job.sh`) and the S3 access to the network volume (`s3.sh`).
 
 ## Not in the repository
 
