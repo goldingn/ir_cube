@@ -8,10 +8,11 @@
 # The saved fit: draws (hut_model()'s m$draws: the parameters, the bioassay mortality k and site trajectories, the
 # random effects, the 72 h hazard L72 and logit 24 h share lf of every arm and the net hazards Hn, Hc, Hf, Hd; and the
 # log-likelihoods of R/loglik.R: mortality summed by net type, ll_untr, ll_pyr, ll_pbo, ll_dual, and, with feeding and
-# entry, ll_fed_i, ll_det_i pointwise), minutes, rejections (numerical rejections while sampling), max_rhat, min_ess,
-# diag (one row of these) and summary (mean, sd, 2.5% and 97.5% quantiles, bulk ESS and R-hat of each parameter
-# element, rows "name" or "name[i]").
+# entry, ll_fed_i, ll_det_i pointwise), diag (one row: name, minutes, rejections (numerical rejections while
+# sampling), max_rhat, min_ess and the parameter of min_ess, worst) and summary (mean, sd, 2.5% and 97.5% quantiles,
+# bulk ESS and R-hat of each parameter element, rows "name" or "name[i]").
 source(file.path(HUT, "model/hut_model.R")); source(file.path(HUT, "R/loglik.R"))
+CHAINS <- 4
 
 # Starting values near the posterior, by fit, of the variables of hut_model()'s m$start: warm-up starts there rather
 # than at greta's default (the free state near 0). They do not change the model.
@@ -47,9 +48,9 @@ chain_initials <- function(values, vars, chains) {
 sample_hut_model <- function(m, arrays, start, n_samples, seed) {
   set.seed(seed)
   model <- model_of(arrays)
-  inits <- chain_initials(start, m$start, chains = 4)
+  inits <- chain_initials(start, m$start, chains = CHAINS)
   # greta finds the variables named in initials() where mcmc() is called: among m$start
-  with(m$start, mcmc(model, sampler = hmc(Lmin = 30, Lmax = 60), chains = 4, warmup = 1000, n_samples = n_samples,
+  with(m$start, mcmc(model, sampler = hmc(Lmin = 30, Lmax = 60), chains = CHAINS, warmup = 1000, n_samples = n_samples,
                      initial_values = inits, pb_update = 10, verbose = FALSE))
 }
 
@@ -102,6 +103,5 @@ fit_hut_model <- function(d, name) {
          if (!is.null(d$y_f)) list(ll_fed_i = fed_ll(q, d), ll_det_i = entry_ll(q, d)))
   print(diag)
   print(round(summary[, c("mean", "2.5%", "97.5%", "ess_bulk", "rhat")], 3))
-  list(draws = q, minutes = minutes, rejections = diag$rejections, max_rhat = diag$max_rhat, min_ess = diag$min_ess,
-       diag = diag, summary = summary)
+  list(draws = q, diag = diag, summary = summary)
 }

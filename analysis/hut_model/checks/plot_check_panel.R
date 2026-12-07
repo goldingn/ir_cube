@@ -16,6 +16,7 @@ vlab <- c(untreated_hut = "Untreated, hut design", type = "Net type / pair", reg
 lab_p <- function(p) if_else(p < 0.01, sub("e-0", "e-", formatC(p, format = "e", digits = 0)), sprintf("%.2f", p))
 text_size <- function(cell) 0.8 * cell * 10 / (4 * 0.56)   # mm: four characters of about 0.56 em across 80% of the cell
 blank <- grey(0.82)                                        # outline of a cell with no test
+blues <- colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101)    # passing cells, by shade (0 to 1 in steps of 0.01)
 # the figure's size (inches) from its fixed panel sizes
 fig_size <- function(g) {
   pdf(NULL); on.exit(dev.off())
@@ -48,7 +49,7 @@ pt <- gt %>% filter(primary) %>% mutate(
                    family == "Aged vs new" ~ "Aged vs new", var == "era" ~ paste("Era:", level), TRUE ~ level),
   outcome = fct_drop(outcome),
   fillc = case_when(cls == "adj" ~ "#C03A2B", cls == "c05" ~ "#E8952F",
-                    TRUE ~ colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101)[round(100 * shade) + 1]))
+                    TRUE ~ blues[round(100 * shade) + 1]))
 dims <- pt %>% group_by(component) %>% summarise(nc = n_distinct(outcome), nr = n_distinct(prow)) %>% mutate(npad = max(nr) - nr)
 pad <- dims %>% mutate(off = cumsum(npad) - npad) %>% filter(npad > 0) %>%
   reframe(prow = strrep(" ", off + seq_len(npad)), .by = component) %>%
@@ -82,7 +83,7 @@ hot <- colorRampPalette(c("#E8952F", "#C03A2B"))(101)
 et <- et %>% mutate(row = factor(row, rev(rows)),
                     heat = pmin(pmax((log(p) - log(thr05)) / (log(thr_adj) - log(thr05)), 0), 1),
                     fillc = case_when(cls != "pass" ~ hot[round(100 * heat) + 1],
-                                      TRUE ~ colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101)[round(100 * shade) + 1]))
+                                      TRUE ~ blues[round(100 * shade) + 1]))
 empty <- et %>% distinct(family, outcome) %>% cross_join(tibble(row = factor(rows, levels(et$row)))) %>%
   anti_join(et, by = c("family", "outcome", "row"))
 g <- ggplot(et, aes(outcome, row)) +

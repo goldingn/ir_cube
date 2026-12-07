@@ -76,20 +76,16 @@ net_pyrethroid <- function(x) case_when(
   TRUE ~ NA_character_)
 
 # ------------------------------------------------------------------------------------------------ compiled arms
-arms <- list(); trials <- list()
-add_arm <- function(arm_id, trial, type, product, pyrethroid, n, d24 = NA, d72 = NA, source) {
-  arms[[length(arms) + 1]] <<- tibble(arm_id, trial, type, product, pyrethroid, n, d24, d72, source)
-}
+# one row per arm and source (an arm repeated across sources is merged below)
+arm_columns <- function(x) select(x, arm_id, trial, type, product, pyrethroid, n, d24, d72, source)
 # pyrethroid-only rows: an arm is a (trial, net, n, dead) combination
 pyr <- rd(EX, "data_pyr.csv") %>% filter(source != "source") %>%
   mutate(tp = coalesce(hut_timepoint_h, 24), arm_key = paste(trial, net, N_h, D_h),
          arm_id = paste0("P", match(arm_key, arm_key)))
-for (a in split(pyr, pyr$arm_id)) {
-  a <- a[1, ]
-  add_arm(a$arm_id, a$trial, "pyrethroid", a$net, net_pyrethroid(a$net), a$N_h,
-          d24 = if (a$tp == 24) a$D_h else NA, d72 = if (a$tp == 72) a$D_h else NA, source = paste0(a$source, ": ", a$trial))
-}
-trials[["pyr"]] <- pyr %>% distinct(trial, site = site_label, year)
+pyr_arms <- pyr %>% distinct(arm_id, .keep_all = TRUE) %>%
+  transmute(arm_id, trial, type = "pyrethroid", product = net, pyrethroid = net_pyrethroid(net), n = N_h,
+            d24 = if_else(tp == 24, D_h, NA), d72 = if_else(tp == 72, D_h, NA), source = paste0(source, ": ", trial))
+trials <- list(pyr = pyr %>% distinct(trial, site = site_label, year))
 row_arm <- pyr$arm_id; row_trial <- pyr$trial
 # dual-AI trials: a comparator linked to a pyrethroid-only row is that row's arm; the others are new arms of the trial
 comp <- rd(EX, "dual_ai_eht_comparisons.csv") %>%
@@ -102,49 +98,43 @@ dt <- rd(EX, "data_dual_trials.csv") %>%
          site = if_else(is.na(trial_id) & source == "Churcher 26", paste0("churcher_dual_", churcher_row), site_label),
          product = coalesce(pyr_product, "Interceptor (assumed)"),
          arm_id = if_else(link > 0, row_arm[pmax(link, 1)], paste0("D", j)))
-dual_arm_of_j <- set_names(dt$arm_id, dt$j); dual_trial_of_j <- set_names(dt$trial, dt$j)
-for (r in seq_len(nrow(dt))) {
-  x <- dt[r, ]
-  d24 <- if (x$tp == 24) x$d1 else if (!is.na(x$pyr_dead_24h) && coalesce(x$pyr_n, -1) == x$n1) x$pyr_dead_24h else NA
-  d72 <- if (x$tp == 72) x$d1 else NA
-  add_arm(x$arm_id, x$trial, "pyrethroid", x$product, net_pyrethroid(x$product), x$n1, d24, d72,
-          source = paste0("dual-AI ", x$source, ": ", coalesce(x$trial_id, paste("row", x$churcher_row))))
-}
+dual_comparators <- dt %>%
+  mutate(type = "pyrethroid", pyrethroid = net_pyrethroid(product), n = n1,
+         d24 = case_when(tp == 24 ~ d1, !is.na(pyr_dead_24h) & coalesce(pyr_n, -1) == n1 ~ pyr_dead_24h),
+         d72 = if_else(tp == 72, d1, NA),
+         source = paste0("dual-AI ", source, ": ", coalesce(trial_id, paste("row", churcher_row)))) %>%
+  arm_columns()
 trials[["dual"]] <- dt %>% filter(link == 0) %>% group_by(trial) %>%
   summarise(site = first(site), year = mean(year), .groups = "drop")
 da <- rd(EX, "data_dual_arms.csv") %>%
   mutate(product = coalesce(dual_product, "Interceptor G2 (assumed)"),
          pyrethroid = if_else(str_detect(product, regex("permanet", TRUE)), "deltamethrin", "alpha-cypermethrin"))
-for (r in seq_len(nrow(da))) {
-  x <- da[r, ]
-  add_arm(paste0("A", x$k), dual_trial_of_j[[as.character(x$j)]], "dual", x$product, x$pyrethroid, x$n2, d72 = x$d2,
-          source = paste0("dual-AI arm ", x$k))
-}
+dual_arms <- da %>%
+  mutate(arm_id = paste0("A", k), trial = dt$trial[match(j, dt$j)], type = "dual", n = n2, d24 = NA, d72 = d2,
+         source = paste0("dual-AI arm ", k)) %>%
+  arm_columns()
 # PBO trials: a comparator linked to a pyrethroid-only row or a dual-AI trial is that arm; the others are new
 pt <- rd(EX, "data_pbo_trials.csv") %>%
   mutate(arm_id = case_when(link > 0 ~ row_arm[pmax(link, 1)],
-                            !is.na(dual_link) ~ unname(dual_arm_of_j[as.character(dual_link)]),
+                            !is.na(dual_link) ~ dt$arm_id[match(dual_link, dt$j)],
                             TRUE ~ paste0("B", j)),
          trial = case_when(link > 0 ~ row_trial[pmax(link, 1)],
-                           !is.na(dual_link) ~ unname(dual_trial_of_j[as.character(dual_link)]),
+                           !is.na(dual_link) ~ dt$trial[match(dual_link, dt$j)],
                            TRUE ~ paste0("pbo_", trial_id)),
          year = coalesce(as.numeric(substr(trial_start, 1, 4)), b_year))
-for (r in seq_len(nrow(pt))) {
-  x <- pt[r, ]
-  add_arm(x$arm_id, x$trial, "pyrethroid", x$pyr_net_label, x$pyr_pyrethroid, x$n1, x$d1_24h, x$d1_72h,
-          source = paste0("PBO trial: ", x$trial_id))
-}
+pbo_comparators <- pt %>%
+  mutate(type = "pyrethroid", product = pyr_net_label, pyrethroid = pyr_pyrethroid, n = n1, d24 = d1_24h,
+         d72 = d1_72h, source = paste0("PBO trial: ", trial_id)) %>%
+  arm_columns()
 trials[["pbo"]] <- pt %>% filter(str_starts(trial, "pbo_")) %>% group_by(trial) %>%
   summarise(site = first(site_label), year = mean(year), .groups = "drop")
-pa <- rd(EX, "data_pbo_arms.csv")
-pbo_trial_of_j <- set_names(pt$trial, pt$j)
-for (r in seq_len(nrow(pa))) {
-  x <- pa[r, ]
-  add_arm(paste0("Q", x$k), pbo_trial_of_j[[as.character(x$j)]], "pbo", x$pbo_product, x$pbo_pyrethroid, x$n2,
-          x$d2_24h, x$d2_72h, source = paste0("PBO arm ", x$k))
-}
+pbo_arms <- rd(EX, "data_pbo_arms.csv") %>%
+  mutate(arm_id = paste0("Q", k), trial = pt$trial[match(j, pt$j)], type = "pbo", product = pbo_product,
+         pyrethroid = pbo_pyrethroid, n = n2, d24 = d2_24h, d72 = d2_72h, source = paste0("PBO arm ", k)) %>%
+  arm_columns()
 # merge repeated arms: every record of one arm must agree on n and on each time point it prints
-arms_raw <- bind_rows(arms)
+arms_raw <- bind_rows(pyr_arms, dual_comparators, dual_arms, pbo_comparators, pbo_arms)
+stopifnot(!anyNA(arms_raw$trial))
 stopifnot(arms_raw %>% group_by(arm_id) %>%
             summarise(ok = n_distinct(n) == 1 & n_distinct(na.omit(d24)) <= 1 & n_distinct(na.omit(d72)) <= 1) %>%
             pull(ok) %>% all())

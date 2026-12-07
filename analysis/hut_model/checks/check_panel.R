@@ -41,11 +41,10 @@
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "checks/R/model_sim.R"))
-args <- commandArgs(TRUE); R <- if (length(args) > 0) as.integer(args[1]) else 2000
-RN <- if (length(args) > 1) as.integer(args[2]) else 500; M <- if (length(args) > 2) as.integer(args[3]) else 300
+args <- commandArgs(TRUE); num <- function(i, d) if (length(args) >= i) as.integer(args[i]) else d
+R <- num(1, 2000); RN <- num(2, 500); M <- num(3, 300)
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
-ks_p <- function(u) suppressWarnings(ks.test(u, "punif")$p.value)
 sim <- model_sim(); sd <- sim$sd; A <- sd$A
 sim$check(c(1, 4000))
 
@@ -58,7 +57,7 @@ att <- arms %>% transmute(a = row_number(), arm_id, trial, product, pyrethroid =
                           type = c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")[sd$type_a + 1], age = if_else(sd$age_a > 0, "Aged", "New"),
                           reported = case_when(sd$has24 == 1 & sd$has72 == 1 ~ "24 and 72 h", sd$has72 == 1 ~ "72 h only", TRUE ~ "24 h only"),
                           kband = case_when(is.na(kbar) ~ "untreated", kbar < kcut[1] ~ "k lowest third", kbar < kcut[2] ~ "k middle third", TRUE ~ "k highest third")) %>%
-  left_join(tb$trials %>% select(trial, site, year), by = "trial") %>% left_join(tb$hut, by = "trial") %>% left_join(tb$species, by = "trial") %>%
+  left_join(tb$trials %>% select(trial, site, year, hut_design, dominant_species), by = "trial") %>%
   mutate(region = if_else(sd$east_s[sd$site_t[sd$trial_a]] == 1, "East", "West and Central"), hut = coalesce(hut_design, "Not known"), era = if_else(year < 2015, "Before 2015", "2015 on"),
          species = coalesce(dominant_species, "Not known"), source = if_else(str_detect(trial, "^Nash"), "Nash et al.", "Later"))
 blk <- rep(NA_integer_, A); blk[sd$a_f] <- sd$blk_f; blk[sd$a_d] <- sd$blk_d
@@ -69,11 +68,11 @@ di <- rep(NA_integer_, A); di[sd$a_d] <- seq_len(sd$ND)   # arm -> entering obse
 # arm-level raw statistics from counts (d24, d72 deaths; fed; entered), NA where not reported
 arm_stats <- function(d24, d72, fed, ent) {
   n <- sd$n_a
-  H72 <- ifelse(sd$has72 == 1, -log((n - d72 + 0.5) / (n + 1)), NA)
-  H24 <- ifelse(sd$has24 == 1, -log((n - d24 + 0.5) / (n + 1)), NA)
-  Fh <- rep(NA, A); Fh[sd$a_f] <- -log((fed + 0.5) / (sd$n_f + 1))
-  Er <- rep(NA, A); Er[sd$a_d] <- log(ent + 0.5) - sd$off_d
-  Sh <- ifelse(sd$has24 == 1 & sd$has72 == 1, log((d24 + 0.5) / (d72 - d24 + 0.5)), NA)
+  H72 <- ifelse(sd$has72 == 1, hazard_stat(n - d72, n), NA)
+  H24 <- ifelse(sd$has24 == 1, hazard_stat(n - d24, n), NA)
+  Fh <- rep(NA, A); Fh[sd$a_f] <- hazard_stat(fed, sd$n_f)
+  Er <- rep(NA, A); Er[sd$a_d] <- entry_stat(ent, sd$off_d)
+  Sh <- ifelse(sd$has24 == 1 & sd$has72 == 1, share_stat(d24, d72 - d24), NA)
   list(H72 = H72, H24 = H24, Fh = Fh, Er = Er, Sh = Sh)
 }
 obs <- arm_stats(sd$n_a - sd$x24, sd$n_a - sd$x72, sd$y_f, sd$y_d)
@@ -94,10 +93,9 @@ for (a in seq_len(A)) {
   units[[length(units) + 1]] <- add(GF, a) %>% filter(outcome != "Feeding success")
   if (sd$has24[a] == 1 && sd$has72[a] == 1) units[[length(units) + 1]] <- tibble(family = GF, a1 = a, a2 = NA_integer_, tp = "72", outcome = "24 h share")
 }
-for (a in which(sd$type_a > 0)) {
-  c0 <- which(blk == blk[a] & sd$type_a == 0)
-  if (length(c0) == 1) units[[length(units) + 1]] <- add("Against control", a, c0)
-}
+# each arm's own experiment control: the untreated arm of its block, if it has exactly one
+ctl <- function(a) { c0 <- which(blk == blk[a] & sd$type_a == 0); if (length(c0) == 1) c0 else NA_integer_ }
+for (a in which(sd$type_a > 0)) if (!is.na(ctl(a))) units[[length(units) + 1]] <- add("Against control", a, ctl(a))
 pairs <- list(c(2, 1), c(3, 1), c(3, 2))
 for (j in unique(sd$trial_a)) for (pp in pairs) {
   a1s <- which(sd$trial_a == j & sd$type_a == pp[1]); a2s <- which(sd$trial_a == j & sd$type_a == pp[2])
@@ -108,7 +106,6 @@ for (a1 in which(sd$type_a > 0 & sd$age_a > 0)) {
   for (a2 in a2s) units[[length(units) + 1]] <- add("Aged vs new", a1, a2)
 }
 # ratio families: each arm's own experiment control, which must report the same mortality timepoint and the outcome
-ctl <- function(a) { c0 <- which(blk == blk[a] & sd$type_a == 0); if (length(c0) == 1) c0 else NA_integer_ }
 U <- bind_rows(units) %>% mutate(c1 = map_int(a1, ctl), c2 = map_int(a2, \(a) if (is.na(a)) NA_integer_ else ctl(a)))
 rat <- c("Between nets", "Aged vs new")
 okc <- function(c, outcome, tp) !is.na(c) & case_when(outcome == "Mortality" ~ if_else(tp == "72", sd$has72[c] == 1, sd$has24[c] == 1),
@@ -150,8 +147,7 @@ cat("replicates:", R, "in", round(as.numeric(difftime(Sys.time(), t0, units = "m
 # independent values, one per site
 vars <- c("type", "region", "hut", "era", "species", "source", "pyrethroid", "age", "reported", "kband", "untreated_hut")
 U <- U %>% left_join(att %>% rename_with(~ paste0(.x, "1"), -a), by = c(a1 = "a")) %>%
-  mutate(pair = if_else(family == "Between nets", paste(type1, "/", att$type[a2]), type1),
-         type = if_else(family == "Between nets", pair, type1))
+  mutate(type = if_else(family == "Between nets", paste(type1, "/", att$type[a2]), type1))   # net type, or pair
 for (v in setdiff(vars, c("type", "untreated_hut"))) U[[v]] <- U[[paste0(v, "1")]]
 U$untreated_hut <- if_else(U$family == "Arm" & U$type1 == "Untreated", U$hut1, NA_character_)   # baseline by hut design
 tests <- U %>% group_by(family, outcome) %>% group_modify(function(g, k) {
@@ -203,7 +199,7 @@ tests$thr05 <- apply(Pnull, 1, quantile, 0.05)
 thr_adj <- unname(quantile(apply(Pnull[tests$primary, , drop = FALSE], 2, min), 0.05))   # familywise over the primary tests
 tests <- tests %>% mutate(fail = factor(case_when(primary & p < thr_adj ~ "Fails (adjusted)", p < thr05 ~ "Fails (0.05, calibrated)", TRUE ~ "Passes"),
                                         c("Passes", "Fails (0.05, calibrated)", "Fails (adjusted)")),
-                          mean_z = vapply(pit, \(u) mean(qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))), numeric(1)))
+                          mean_z = vapply(pit, \(u) mean(pit_z(u)), numeric(1)))
 pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
 pit_obs[U$family == GF] <- lpit[U$family == GF]   # error-model units: leave-one-out
 write_step(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), "check_panel.csv")

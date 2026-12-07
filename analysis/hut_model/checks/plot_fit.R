@@ -51,20 +51,19 @@ k_behaviour <- 0.5
 # bioassays for the net's pyrethroid (else all)
 arms <- tb$arms; trials <- tb$trials
 stopifnot(nrow(arms) == sd$A, all(arms$age_years == sd$age_a))
-arms <- arms %>% mutate(east = sd$east_s[sd$site_t[sd$trial_a]] == 1, lat = sd$lat_a, a = row_number())
-bio <- tb$bioassays %>% mutate(population = trials$population[match(trial, trials$trial)])
+population_of <- function(trial) trials$population[match(trial, trials$trial)]
+arms <- arms %>% mutate(east = sd$east_s[sd$site_t[sd$trial_a]] == 1, lat = sd$lat_a, a = row_number(),
+                        population = population_of(trial),
+                        net = factor(nets[if_else(type == "pbo", if_else(east, "pbo_east", "pbo_west"), type)], levels = nets))
+bio <- tb$bioassays %>% mutate(population = population_of(trial))
 k_same <- bio %>% group_by(population, insecticide) %>% summarise(k = sum(D) / sum(N), .groups = "drop")
 k_any <- bio %>% group_by(population) %>% summarise(k_any = sum(D) / sum(N), .groups = "drop")
 obs <- arms %>% filter(!is.na(d72), type != "untreated") %>%
-  mutate(population = trials$population[match(trial, trials$trial)], m = d72 / n,
-         net = factor(nets[if_else(type == "pbo", if_else(east, "pbo_east", "pbo_west"), type)], levels = nets)) %>%
+  mutate(m = d72 / n) %>%
   left_join(k_same, by = c("population", "pyrethroid" = "insecticide")) %>% left_join(k_any, by = "population") %>%
   mutate(k = coalesce(k, k_any))
 # the new-net arms, with their latent bioassay index
-new_all <- arms %>% filter(type != "untreated", age_years == 0) %>%
-  mutate(population = trials$population[match(trial, trials$trial)],
-         net = factor(nets[if_else(type == "pbo", if_else(east, "pbo_east", "pbo_west"), type)], levels = nets),
-         has_bio = lat %in% sd$lat_b)
+new_all <- arms %>% filter(type != "untreated", age_years == 0) %>% mutate(has_bio = lat %in% sd$lat_b)
 # the new-net arms reporting time point h (24 or 72), at their fitted k (draws x latents)
 new_points <- function(k_draws, h) {
   new_all %>% filter(!is.na(.data[[paste0("d", h)]])) %>%
@@ -78,11 +77,6 @@ k_age <- median(age_arms$k, na.rm = TRUE)
 age_points <- age_arms %>% group_by(trial, product, net, x = age_years) %>%
   summarise(dd = sum(d72), m = sum(d72) / sum(n), n = sum(n), has_bio = !all(is.na(k)), .groups = "drop")
 
-wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
-  mutate(tk = c(`Pyrethroid-only` = "pyr", PBO = "pbo", `Dual-AI` = "dual")[type])
-pidx <- tb$index
-stopifnot(all(wts$product[wts$in_huts] %in% pidx$product))
-W <- map(split(wts, wts$tk), \(w) w$weight / sum(w$weight))
 # weighted proportion killed, background B: sum_p w_p (1 - exp(-B - exp(nu_p) H))
 wkill <- function(draw, B, H, tk) {
   nu <- NU[[tk]]; w <- W[[tk]]; out <- 0
@@ -213,7 +207,7 @@ p <- tibble(draw = seq_along(i), Background = exp(d$alpha)[i],
 L72 <- d$L72[i, ]; lf <- d$lf[i, ]   # arms' fitted 72 h hazard and logit share, all effects (popdev figure)
 # product effects per draw for each net type's survey products (columns in the order of W)
 set.seed(11)
-NU <- map(split(wts, wts$tk), \(w) product_nu(d, i, w, pidx))
+products <- net_type_products(tb, d, i); W <- products$W; NU <- products$NU
 rm(d); invisible(gc())
 h_k <- hazards(p, k_grid, 0); h_age <- hazards(p, k_age, t_grid); h_t <- hazards(p, k_behaviour, t_grid)
 

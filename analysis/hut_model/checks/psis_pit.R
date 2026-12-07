@@ -24,7 +24,7 @@ ps <- suppressWarnings(psis(-LL, r_eff = NA)); W <- exp(weights(ps, log = TRUE, 
 pit <- vapply(seq_len(nrow(K)), function(i) sum(W[, i] * (Y[i, ] < yobs[i])) + runif(1) * sum(W[, i] * (Y[i, ] == yobs[i])), numeric(1))
 res <- K %>% mutate(pit = pit, k = pareto_k_values(ps))
 write_step(res, "psis_pit.csv")
-z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4)); ks <- function(u) signif(suppressWarnings(ks.test(u, "punif")$p.value), 2)
+ks <- function(u) signif(ks_p(u), 2)
 options(width = 200)
-print(res %>% group_by(outcome) %>% summarise(units = n(), k_over_0.7 = sum(k > 0.7), k_over_1 = sum(k > 1), sd_z = round(sd(z(pit)), 2), ks_p = ks(pit),
-                                              sd_z_k_ok = round(sd(z(pit[k <= 0.7])), 2), ks_p_k_ok = ks(pit[k <= 0.7])) %>% as.data.frame())
+print(res %>% group_by(outcome) %>% summarise(units = n(), k_over_0.7 = sum(k > 0.7), k_over_1 = sum(k > 1), sd_z = round(sd(pit_z(pit)), 2), ks_p = ks(pit),
+                                              sd_z_k_ok = round(sd(pit_z(pit[k <= 0.7])), 2), ks_p_k_ok = ks(pit[k <= 0.7])) %>% as.data.frame())
