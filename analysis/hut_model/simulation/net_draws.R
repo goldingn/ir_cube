@@ -26,17 +26,23 @@
 # and pbo_west (PBO, West and Central's psi and phi) in both regions' files. Regions: east (UN M49 Eastern and
 # Southern Africa, and Sudan) and west (West and Central Africa: the rest), as Fig. 5's maps.
 #
-# Decay: the hazards at net age t decay as above, giving the hut model's d_n0(t); gamman is the least-squares value of
-# sum_t w(t) (dn0 exp(-t/gamman) - d_n0(t))^2 over t = 0, 0.01, ..., 3 years, dn0 fixed, w(t) trapezoid weights times
-# the share of nets still held, S(t) of the simulations' logistic retention (settings.R). d_n0(t) is insecticide
-# killing only (no background mortality, which malariasimulation has separately), so no floor is subtracted. Checks
-# (printed, and in net_draws_<region>_check.csv): the weighted RMS over age of the misfit of dn; that of
-# malariasimulation's rn(t) = (rn0 - rnm) exp(-t/gamman) + rnm against the hut model's r_n0(t) (reported, not fitted);
-# and s, q against the design's ranges.
+# Decay: the hazards at net age t decay as above, giving the hut model's d_n0(t) and r_n0(t). malariasimulation has one
+# exponential per net, dn(t) = dn0 exp(-t/gamman) and rn(t) = (rn0 - rnm) exp(-t/gamman) + rnm, which cannot follow a
+# net whose insecticides decay at different rates; so gamman and rnm, the net's own end point, are fitted together, by
+# least squares on both killing and repelling,
+#   sum_t w(t) [(dn(t) - d_n0(t))^2 + (rn(t) - r_n0(t))^2],   t = 0, 0.01, ..., 3 years,
+# dn0 and rn0 fixed at the new net's, w(t) trapezoid weights times the share of nets still held, S(t) of the
+# simulations' logistic retention (settings.R). For a given gamman the best rnm is the weighted least-squares value,
+# clamped to rnm_range, the design's range of rnm; gamman (searched over 1-1e6 days) is the minimum of that profile,
+# from the best of a grid of 61 values refined by optimize(). d_n0(t) is insecticide killing only (no background
+# mortality, which malariasimulation has separately), so no floor is subtracted. Checks (printed, and in
+# net_draws_<region>_check.csv): the weighted RMS over age of the misfit of dn, rn and s = 1 - rn - dn; fits at a
+# bound of gamman or rnm; and s, q against the design's ranges.
 #
 # Writes <HUT_OUT>/fig5/net_draws_<region>.csv (draw, k, s_<type>, q_<type>, dn0_<type>, rn0_<type>, gamman_<type>,
-# days), and net_draws_<region>_permanet_dual.csv, the same with the dual-AI net as PermaNet Dual alone (its nu), for
-# the tornado.
+# days, rnm_<type>), and net_draws_<region>_permanet_dual.csv, the same with the dual-AI net as PermaNet Dual alone (its
+# nu), for the tornado; and net_decay_curves_<region>.csv, the hut model's dn, rn and s at k = 0.2, 0.5, 0.8 every
+# 0.05 years with each draw's dn0, rn0, gamman and rnm, for the decay-fit figure (plot_net_decay.R).
 #   Rscript analysis/hut_model/simulation/net_draws.R <east | west>
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
@@ -44,6 +50,7 @@ suppressMessages({library(tidyverse); library(parallel)})
 region <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(region %in% c("east", "west"))
 K0 <- 0.699; hE <- 2; n_draws <- 200; t_y <- seq(0, 3, by = 0.01); cores <- 4
+rnm_range <- c(0.25, 0.95)   # the simulation design's range of rnm
 dual_product <- "PermaNet Dual"
 
 # retention weights: malariasimulation's logistic retention
@@ -103,7 +110,23 @@ lam_det <- col_d(d$lam_det); lam_det_c <- col_d(d$lam_det_c); lam_fed <- col_d(d
 zf1 <- col_d(d$zeta_fc[, 1]); zf2 <- col_d(d$zeta_fc[, 2]); zd1 <- col_d(d$zeta_dc[, 1]); zd2 <- col_d(d$zeta_dc[, 2])
 psu <- col_d(p_succ_u)
 t_d <- t_y * year
-fit_g <- function(dn0, x) exp(optimize(function(lg) sum(w * (dn0 * exp(-t_d / exp(lg)) - x)^2), log(c(1, 1e6)), tol = 1e-8)$minimum)
+# the joint fit of gamman and rnm to the hut model's killing x and repelling y (ages): for each log gamman, rnm is the
+# weighted least-squares value, clamped to rnm_range; log gamman minimises the profile, from the best of a grid
+lg_lim <- log(c(1, 1e6)); lg_grid <- seq(lg_lim[1], lg_lim[2], length.out = 61)
+E_grid <- exp(-outer(1 / exp(lg_grid), t_d))                       # grid x ages
+rnm_of <- function(e, rn0, y) {
+  num <- as.vector(((1 - e) * (rep(y, each = nrow(e)) - rn0 * e)) %*% w); den <- as.vector((1 - e)^2 %*% w)
+  pmin(pmax(num / den, rnm_range[1]), rnm_range[2])
+}
+fit_gr <- function(dn0, rn0, x, y) {
+  sse <- function(e, rm) as.vector(((dn0 * e - rep(x, each = nrow(e)))^2 +
+                                     ((rn0 - rm) * e + rm - rep(y, each = nrow(e)))^2) %*% w)
+  j <- which.min(sse(E_grid, rnm_of(E_grid, rn0, y)))
+  prof <- function(lg) { e <- matrix(exp(-t_d / exp(lg)), 1); sse(e, rnm_of(e, rn0, y)) }
+  lg <- optimize(prof, lg_grid[c(max(j - 1, 1), min(j + 1, length(lg_grid)))], tol = 1e-8)$minimum
+  if (prof(lg) > prof(lg_grid[j])) lg <- lg_grid[j]
+  c(exp(lg), rnm_of(matrix(exp(-t_d / exp(lg)), 1), rn0, y))
+}
 wrms <- function(e) sqrt(sum(w * e^2))
 
 out <- list(); chk <- list(); curves <- list()
@@ -122,25 +145,27 @@ for (ty in names(types)) {
   Rn <- 1 - S - Dn                                                   # rows x ages
   rows <- seq_len(nd * nk)
   res <- do.call(rbind, mclapply(split(rows, cut(rows, cores, labels = FALSE)), function(rr) t(sapply(rr, function(r) {
-    gm <- fit_g(Dn[r, 1], Dn[r, ]); e <- exp(-t_d / gm)
-    c(gm, wrms(Dn[r, 1] * e - Dn[r, ]), max(abs(Dn[r, 1] * e - Dn[r, ])), wrms((Rn[r, 1] - net_rnm) * e + net_rnm - Rn[r, ]))
+    f <- fit_gr(Dn[r, 1], Rn[r, 1], Dn[r, ], Rn[r, ]); e <- exp(-t_d / f[1])
+    ed <- Dn[r, 1] * e - Dn[r, ]; er <- (Rn[r, 1] - f[2]) * e + f[2] - Rn[r, ]
+    c(f, wrms(ed), max(abs(ed)), wrms(er), wrms(ed + er))
   })), mc.cores = cores))
   out[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, s = S[, 1], dn0 = Dn[, 1], rn0 = Rn[, 1],
-                      q = Dn[, 1] / (Dn[, 1] + Rn[, 1]), gamman = res[, 1])
+                      q = Dn[, 1] / (Dn[, 1] + Rn[, 1]), gamman = res[, 1], rnm = res[, 2])
   cv <- expand_grid(r = r_cv, a = a_cv); di <- (cv$r - 1) %% nd + 1
   curves[[ty]] <- tibble(draw = i[di], k = round(k_grid[(cv$r - 1) %/% nd + 1], 2), type = ty, t = t_y[cv$a],
                          dn = Dn[cbind(cv$r, cv$a)], rn = Rn[cbind(cv$r, cv$a)], s = S[cbind(cv$r, cv$a)],
-                         dn0 = Dn[cv$r, 1], rn0 = Rn[cv$r, 1], gamman = res[cv$r, 1], rnm = 1 - p_succ_u[di] / K0)
-  chk[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, rms_dn = res[, 2], max_dn = res[, 3],
-                      rms_rn = res[, 4], dn_3y = Dn[, nt], dn_max = apply(Dn, 1, max),
-                      at_bound = res[, 1] <= 1.001 | res[, 1] >= 0.999e6)
+                         dn0 = Dn[cv$r, 1], rn0 = Rn[cv$r, 1], gamman = res[cv$r, 1], rnm = res[cv$r, 2])
+  chk[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, rms_dn = res[, 3], max_dn = res[, 4],
+                      rms_rn = res[, 5], rms_s = res[, 6], dn_3y = Dn[, nt], dn_max = apply(Dn, 1, max),
+                      g_at_bound = res[, 1] <= 1.001 | res[, 1] >= 0.999e6,
+                      rnm_at_bound = res[, 2] <= rnm_range[1] + 1e-9 | res[, 2] >= rnm_range[2] - 1e-9)
   cat(ty, "done in", round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
 }
 # the draw sets: the dual-AI net survey-weighted, or PermaNet Dual alone
 write_draws <- function(dual_type, suffix) {
   draws <- bind_rows(out[c("pyr", "pbo_east", "pbo_west", dual_type)]) %>%
     mutate(k = round(k, 2), type = if_else(type == dual_type, "dual", type)) %>%
-    pivot_wider(names_from = type, values_from = c(s, q, dn0, rn0, gamman)) %>% arrange(draw, k)
+    pivot_wider(names_from = type, values_from = c(s, q, dn0, rn0, gamman, rnm)) %>% arrange(draw, k)
   stopifnot(!anyNA(draws), n_distinct(draws$draw) == n_draws, n_distinct(draws$k) == nk)
   file <- file.path(fig5_dir, paste0("net_draws_", region, suffix, ".csv"))
   write_csv(draws, file); cat("wrote", file, ":", nrow(draws), "rows\n")
@@ -152,17 +177,28 @@ ck <- bind_rows(chk); write_csv(ck, file.path(fig5_dir, paste0("net_draws_", reg
 
 # report
 all_out <- bind_rows(out)
-cat("fits at a search bound:", sum(ck$at_bound), "; rows with dn(3 y) >= dn0:", sum(ck$dn_3y >= all_out$dn0),
+cat("fits with gamman at a search bound:", sum(ck$g_at_bound), "; rnm at a bound of rnm_range:", sum(ck$rnm_at_bound),
+    "(of", nrow(ck), "); rows with dn(3 y) >= dn0:", sum(ck$dn_3y >= all_out$dn0),
     "; rows with max dn(t) > dn0 + 0.001:", sum(ck$dn_max > all_out$dn0 + 0.001), "\n")
+print(bind_cols(ck, rnm = all_out$rnm) %>% group_by(type) %>%
+        summarise(rows = n(), both = sum(g_at_bound & rnm_at_bound), g_at_bound = sum(g_at_bound),
+                  rnm_at_low = sum(rnm_at_bound & rnm < 0.5), rnm_at_high = sum(rnm_at_bound & rnm > 0.5)), width = 200)
 qs <- function(x) sprintf("%.4f (%.4f)", median(x), quantile(x, 0.975))
-cat("Weighted RMS over age of the misfit of the exponential decay in dn and rn, median (97.5%) over draws:\n")
-print(ck %>% mutate(k = round(k, 2)) %>% filter(k %in% c(0.1, 0.5, 0.9)) %>% group_by(type, k) %>%
-        summarise(rms_dn = qs(rms_dn), max_dn = qs(max_dn), rms_rn = qs(rms_rn), .groups = "drop"), n = 20, width = 200)
+cat("Weighted RMS over age of the misfit of the exponential decay in dn, rn and s, median (97.5%) over draws:\n")
+print(ck %>% mutate(k = round(k, 2)) %>% filter(k %in% c(0.2, 0.5, 0.8)) %>% group_by(type, k) %>%
+        summarise(rms_dn = qs(rms_dn), max_dn = qs(max_dn), rms_rn = qs(rms_rn), rms_s = qs(rms_s), .groups = "drop"),
+      n = 20, width = 200)
+qi <- function(x, d = 3) sprintf(paste0("%.", d, "f (%.", d, "f-%.", d, "f)"), median(x), quantile(x, 0.025), quantile(x, 0.975))
+cat("Fitted rnm and gamman (days; H = gamman log 2 / 365 years), median (95% interval) over draws:\n")
+print(all_out %>% mutate(k = round(k, 2)) %>% filter(k %in% c(0.2, 0.5, 0.8)) %>% group_by(type, k) %>%
+        summarise(rnm = qi(rnm), H = qi(gamman * log(2) / year, 2), gamman = qi(gamman, 0), .groups = "drop"),
+      n = 20, width = 200)
 cat("untreated-net r (rn at full decay in the hut model), median (95%):",
     sprintf("%.3f (%.3f-%.3f)", median(1 - p_succ_u / K0), quantile(1 - p_succ_u / K0, 0.025),
-            quantile(1 - p_succ_u / K0, 0.975)), "; rnm", net_rnm, "\n")
+            quantile(1 - p_succ_u / K0, 0.975)), "\n")
 rng <- all_out %>% group_by(type) %>%
   summarise(s_min = min(s), s_max = max(s), q_min = min(q), q_max = max(q), n_s_out = sum(s > .env$s_max),
-            n_q_out = sum(q > .env$q_max), half_life_y_median = median(gamman * log(2) / year),
+            n_q_out = sum(q > .env$q_max), rnm_min = min(rnm), rnm_max = max(rnm),
+            half_life_y_median = median(gamman * log(2) / year),
             hl_min = min(gamman * log(2) / year), hl_max = max(gamman * log(2) / year), .groups = "drop")
 print(rng %>% mutate(across(where(is.double), ~ signif(.x, 3))), width = 200)

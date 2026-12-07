@@ -103,21 +103,25 @@ The resistance scalings differ between the regions, so pyrethroid-only and dual-
 
 ### Insecticidal decay
 
-In the hut model each chemical on a net loses its hazard at its own rate, so a net's killing does not decline exponentially. We approximated it by one exponential for each net type, bioassay mortality and posterior draw. The hazards at net age t (years), each decayed at its own half-life, give the hut model's killing d̃ₙ(t), with d̃ₙ(0) = dₙ₀. γₙ was fitted to it by least squares over the first 3 years, weighted by the share of nets still held:
+In the hut model each insecticide on a net loses its hazard at its own rate. The pyrethroid part of a net barely decays; chlorfenapyr and the PBO part decay faster. malariasimulation has one exponential per net, and one exponential cannot follow a net whose insecticides decay at different rates. Fitted to killing alone, with repelling decaying to the untreated net's value, a dual-AI or PBO net would decay towards an untreated net at the pace of its faster insecticide. In the hut model it decays towards a pyrethroid-only net. Repelling would then be too low and feeding too high as the net aged.
+
+So for each net type, bioassay mortality and posterior draw, we fitted γₙ and rₙₘ together, to both killing and repelling. rₙₘ is then each net type's own end point, not the untreated net's. Fitting both outcomes with each net's own end point keeps its repelling and feeding close to the hut model's.
+
+The hazards at net age t (years), each decayed at its own half-life, give the hut model's killing d̃ₙ(t) and repelling r̃ₙ(t), with d̃ₙ(0) = dₙ₀ and r̃ₙ(0) = rₙ₀. dₙ₀ and rₙ₀ were kept at these new-net values. γₙ and rₙₘ were fitted by least squares over the first 3 years:
 
 $$
-\hat{\gamma}_{n} = \underset{\gamma_{n}}{\arg\min} \sum_{t} w(t) \left(d_{n0}\, e^{-365 t / \gamma_{n}} - \tilde{d}_{n}(t)\right)^{2}
+\left(\hat{\gamma}_{n},\ \hat{r}_{nm}\right) = \underset{\gamma_{n},\ r_{nm}}{\arg\min} \sum_{t} w(t) \left[\left(d_{n}(365\, t) - \tilde{d}_{n}(t)\right)^{2} + \left(r_{n}(365\, t) - \tilde{r}_{n}(t)\right)^{2}\right]
 $$
 
 $$
 w(t) \propto \delta(t)\, S(t), \qquad \sum_{t} w(t) = 1
 $$
 
-with t = 0, 0.01, …, 3 years and δ(t) the trapezoid weights of that grid. d̃ₙ(t) counts only mosquitoes killed by the insecticides; malariasimulation has its own background mortality, so nothing is subtracted from it. Repelling then follows malariasimulation's rₙ(a) with the same γₙ; it was not fitted.
+where dₙ(a) and rₙ(a) are malariasimulation's killing and repelling at age a days (Net efficacy), t = 0, 0.01, …, 3 years, δ(t) are the trapezoid weights of that grid, and S(t) is the share of nets still held (Net retention). The fit is weighted towards the earlier years, in proportion to the share of nets still in use. rₙₘ was bounded to the simulation design's range, 0.25–0.95, and γₙ to 1–10⁶ days. d̃ₙ(t) counts only mosquitoes killed by the insecticides; malariasimulation has its own background mortality, so nothing is subtracted from it.
 
-The exponential follows the hut model's killing closely. At bioassay mortality 10%, 50% and 90%, the weighted root mean square difference over age had a median over posterior draws of at most 0.0095 for every net type (97.5% quantile at most 0.034, for PBO nets at 10%). For repelling, which follows from the fitted γₙ, the median was at most 0.057 (dual-AI nets at 10%).
+The fit follows the hut model closely (Supplementary Fig. Sx, `net_decay.png`). At bioassay mortality 20%, 50% and 80%, the weighted root mean square difference over age had a median over posterior draws of at most 0.013 in killing, 0.0082 in repelling and 0.0038 in feeding, for every net type and region (PBO nets with the PBO share of East Africa at 20%; 97.5% quantiles at most 0.046, 0.028 and 0.021).
 
-The fitted half-lives of insecticidal decay, H = γₙ log 2 / 365 years, had posterior medians of 16.4–16.7 years for pyrethroid-only nets, 5.1–5.3 years for PBO nets and 2.4–2.5 years for dual-AI nets (ranges over the regions and PBO versions).
+The fitted rₙₘ had posterior medians of 0.72–0.79 for pyrethroid-only nets and 0.77–0.81 for PBO and dual-AI nets at these bioassay mortalities, above the untreated net's 0.64. The fitted half-lives of insecticidal decay, H = γₙ log 2 / 365 years, had posterior medians at bioassay mortality 50% of 15.3–15.8 years for pyrethroid-only nets, 4.0–4.8 years for PBO nets and 2.4–2.5 years for dual-AI nets (ranges over the regions and PBO versions). rₙₘ was at a bound in 1.2% of fits, mostly at 0.25, all at bioassay mortality above 50% and most above 80%, where the hut model's killing barely declines over 3 years; γₙ was then at its upper bound in most of them.
 
 ## Simulation design
 
@@ -197,6 +201,8 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 **Supplementary Fig. Sx (`curves_east.png`, `curves_west.png`; `curves.R`).** Effectiveness of nets against bioassay mortality, by prevalence before distribution (PfPR2–10, panels), with the resistance scalings of East Africa (`curves_east.png`) or West and Central Africa (`curves_west.png`). Effectiveness is the share of clinical cases averted over 3 years after a mass distribution to 70% use, relative to a pyrethroid-only net against fully susceptible mosquitoes, with the eight settings of biting and seasonality averaged. Blue: pyrethroid-only nets. Maroon: the break-even, e*(D) times the effectiveness of dual-AI nets; where the blue line is above it, pyrethroid-only nets are more cost-effective. Violet: PBO nets, with the PBO share and resistance scalings of East Africa (dark) or West and Central Africa (light). Lines: posterior medians; bands (pyrethroid-only nets and the break-even): pointwise 95% intervals over the hut-model posterior. Panel labels: the break-even bioassay mortality k*, posterior median with its 95% interval.
 
 **Supplementary Fig. Sx (`emulator_validation.png`; `emulator.R`).** Held-out predictions of the emulator, in 5-fold cross-validation by simulation before distribution. Top: emulated against simulated log ratio of cases with nets to cases without (left) and share of cases averted (right); grey line: equality. Middle: held-out error in the log ratio against log EIR, by setting (1–8). Bottom: the same error against the half-life of insecticidal decay (log scale). Colour: feeding success under a new net, sₙ₀.
+
+**Supplementary Fig. Sx (`figures/epi_impact/net_decay.png`; `plot_net_decay.R`).** Decay of nets' killing, repelling and feeding with net age, East African settings: the hut model and its approximation for malariasimulation. Columns: pyrethroid-only nets; PBO nets with the PBO share and resistance scalings of East Africa, or of West and Central Africa; dual-AI nets. Rows: bioassay mortality 20%, 50% and 80%. Colours: killed (blue), repelled (orange), fed (red), as probabilities per feeding attempt. Solid lines: hut model; dashed lines: approximation for malariasimulation. Lines: posterior means of the hut model and of each draw's approximation; bands: the hut model's pointwise 95% intervals.
 
 ## References
 

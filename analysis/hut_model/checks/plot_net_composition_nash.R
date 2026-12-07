@@ -14,9 +14,9 @@
 #     column), deterred likewise merged into repelled.
 #   Bottom, against net age t (0-3 years) at bioassay mortality k = 50%, in malariasimulation's three per-attempt
 #     classes, fed s = 1 - dn - rn, repelled rn, killed dn, with its decay: dn(t) = dn0 exp(-t / gamman),
-#     rn(t) = (rn0 - rnm) exp(-t / gamman) + rnm. As simulated row: dn0, rn0 and gamman of the 200 draws of
-#     simulation/net_draws.R (east: East African settings; fig5/net_draws_east.csv), rnm of each draw the hut model's
-#     untreated net, 1 - exp(-exp(alpha_f[East])) exp(-exp(alpha)) / 0.699; the mean over the draws. Nash et al. &
+#     rn(t) = (rn0 - rnm) exp(-t / gamman) + rnm. As simulated row: dn0, rn0, gamman and rnm of each net type in the
+#     200 draws of simulation/net_draws.R (east: East African settings; fig5/net_draws_east.csv; gamman and rnm fitted
+#     together to the hut model's decay of killing and repelling); the mean over the draws. Nash et al. &
 #     malariasimulation row: their parameter tables (data/nash/pyrethroid_{only,pbo,pyrrole}_nets.csv, row bioassay_mortality 0.5,
 #     columns dn0_med, rn0_med, gamman_med; gamman_med is a half-life in years, passed as MINT did, gamman = 365
 #     gamman_med days; rnm 0.24).
@@ -25,7 +25,7 @@
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
-K0 <- 0.699; hE <- 2   # p_succeed_no_net; alpha_f[2]: East African huts
+hE <- 2   # alpha_f[2]: East African huts
 k_age <- 0.5
 tb <- hut_tables()
 d <- read_draws()
@@ -97,15 +97,16 @@ mint <- imap_dfr(c(`Pyrethroid-only` = "pyrethroid_only_nets.csv", PBO = "pyreth
     ms_comp(x$dn0_med * e, (x$rn0_med - 0.24) * e + 0.24) %>% mutate(net = nm)
   })
 nd <- read_csv(file.path(HUT_OUT, "fig5", "net_draws_east.csv"), show_col_types = FALSE) %>% filter(abs(k - k_age) < 1e-9)
-rnm <- 1 - exp(-exp(d$alpha_f[nd$draw, hE])) * exp(-exp(d$alpha[nd$draw])) / K0   # each draw's untreated net
 sim <- imap_dfr(c(`Pyrethroid-only` = "pyr", PBO = "pbo_east", `PBO, West and Central` = "pbo_west", `Dual-AI` = "dual"),
   function(ty, nm) {
     dn0 <- nd[[paste0("dn0_", ty)]]; rn0 <- nd[[paste0("rn0_", ty)]]; gm <- nd[[paste0("gamman_", ty)]]
+    rnm <- nd[[paste0("rnm_", ty)]]
+    cat(nm, ": rnm, posterior mean (95% interval):",
+        sprintf("%.3f (%.3f-%.3f)", mean(rnm), quantile(rnm, 0.025), quantile(rnm, 0.975)), "\n")
     E <- exp(-outer(1 / gm, t_grid * 365))
     ms_comp(colMeans(dn0 * E), colMeans((rn0 - rnm) * E + rnm)) %>% mutate(net = nm)
   })
-cat("draws:", nrow(nd), "; rnm, posterior mean (95% interval):",
-    sprintf("%.3f (%.3f-%.3f)", mean(rnm), quantile(rnm, 0.025), quantile(rnm, 0.975)), "\n")
+cat("draws:", nrow(nd), "\n")
 vs_age <- bind_rows(mint %>% mutate(row = "Nash et al. & malariasimulation"), sim %>% mutate(row = "Hazard Model"))
 
 # --- figure: hut-figure theme, muted colours, direct labels; layers as ribbons between cumulative boundaries --------

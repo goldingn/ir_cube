@@ -46,8 +46,8 @@ $$
 r_{n}(a) = \left(r_{n0} - r_{nm}\right) e^{-a / \gamma_{n}} + r_{nm}
 $$
 
-and the mosquito feeds and survives with probability sₙ(a) = 1 − rₙ(a) − dₙ(a). Here dₙ₀ and rₙ₀ are a new net's killing and repelling, γₙ is the mean lifetime of its insecticide (days), and rₙₘ is the repelling of an untreated net. Killing decays to zero and repelling to rₙₘ.
+and the mosquito feeds and survives with probability sₙ(a) = 1 − rₙ(a) − dₙ(a). Here dₙ₀ and rₙ₀ are a new net's killing and repelling, γₙ is the mean lifetime of its insecticide (days), and rₙₘ is the repelling the net decays to. Killing decays to zero and repelling to rₙₘ.
 
-**Hazard model.** The nets as simulated: dₙ₀, rₙ₀ and γₙ of the 200 posterior draws of the simulations for East African settings (`analysis/hut_model/simulation/net_draws.R`; Supplementary methods, transmission simulations). For each draw, rₙₘ is the hut model's untreated net, 1 − p^succeed-untreated-net / p^succeed-no-net, with p^succeed-no-net = 0.699. The row shows the mean over the draws.
+**Hazard model.** The nets as simulated: dₙ₀, rₙ₀, γₙ and rₙₘ of each net type in the 200 posterior draws of the simulations for East African settings (`analysis/hut_model/simulation/net_draws.R`; Supplementary methods, transmission simulations, "Insecticidal decay"). For each draw, γₙ and rₙₘ were fitted together to the hut model's decay of killing and repelling, so rₙₘ is each net type's own end point. The row shows the mean over the draws.
 
 **Nash et al. & malariasimulation.** Nash et al.'s parameter tables (`analysis/hut_model/data/nash/pyrethroid_only_nets.csv`, `pyrethroid_pbo_nets.csv` and `pyrethroid_pyrrole_nets.csv`), at bioassay mortality 0.5: the medians of dₙ₀, rₙ₀ and the half-life of insecticidal decay, H (years). γₙ = 365 H days, as MINT passes it to malariasimulation, and rₙₘ = 0.24.
