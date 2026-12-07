@@ -11,6 +11,7 @@
 #               to the stratum's no-net runs: s(log_eir), cubic regression spline, basis 10, REML.
 #               It takes prevalence without vector control (a map cell's PfPR in 2000, or a prevalence level) to the
 #               log EIR of the simulations
+# Also printed: the range of the burn-ins' annual mean PfPR2-10 in the year before the switch, with the history's nets.
 # Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
 # branches predicted from the fit without it, and by no-net run within each stratum (fold = run number mod 5).
 # Reported held-out errors: in y; in the share of cases averted, A = 1 - exp(y); and in logit prevalence without
@@ -24,16 +25,15 @@ suppressMessages({
   library(mgcv)
   library(patchwork)
 })
-# the runs, with each burn-in's prevalence
+# the runs, and the burn-ins' prevalence before the switch
 design <- read_csv(file.path(sim_dir, "design.csv"), show_col_types = FALSE)
 files <- file.path(sim_dir, "runs", paste0(design$run, ".rds"))
 burn_files <- file.path(sim_dir, "burn_ins", paste0(unique(design$burn_in), ".rds"))
 stopifnot(all(file.exists(c(files, burn_files))))
 runs <- map_dfr(files, readRDS) %>%
-  select(all_of(names(design)), starts_with("cases"), branch_seconds)
+  select(all_of(names(design)), starts_with("cases"))
 burn <- map_dfr(burn_files, readRDS) %>%
-  select(burn_in, starts_with("pfpr"), burn_seconds)
-runs <- inner_join(runs, burn, by = "burn_in")
+  select(stratum, burn_in, log_eir, k, pfpr_2_10_mean365)
 no_nets <- map_dfr(list.files(file.path(sim_dir, "no_nets"), "\\.rds$", full.names = TRUE), readRDS) %>%
   arrange(stratum, log_eir) %>%
   group_by(stratum) %>%
@@ -48,7 +48,7 @@ if (any(no_nets$pfpr_2_10_last == 0)) {
 # the net branches, with y = log(cases with the switch's campaign / cases without it), branch 0 of the same burn-in.
 # Cases are floored at one case in 3 years in 100,000 people (the simulated population), so that a branch without
 # cases keeps a finite y; reported when it happens
-floor_cases <- 1 / (100000 * post_years)
+floor_cases <- 1 / (malsim_population * post_years)
 if (any(runs$cases < floor_cases)) {
   message(sum(runs$cases < floor_cases), " runs with no cases: floored at ", signif(floor_cases, 3),
           " per person per year")
@@ -61,6 +61,18 @@ nets <- runs %>%
   mutate(y = log(pmax(cases, floor_cases) / pmax(cases_0, floor_cases)),
          log_g = log(gamman_days))
 cat(n_distinct(runs$burn_in), "burn-ins,", nrow(nets), "net branches\n")
+cat("Annual mean PfPR2-10 (%) in the year before the switch, with the history's nets, by stratum: lowest and highest",
+    "over the burn-ins, with their EIR (infectious bites per person per year) and bioassay mortality k:\n")
+burn %>%
+  group_by(stratum) %>%
+  summarise(lowest = 100 * min(pfpr_2_10_mean365),
+            eir_lowest = exp(log_eir[which.min(pfpr_2_10_mean365)]),
+            k_lowest = k[which.min(pfpr_2_10_mean365)],
+            highest = 100 * max(pfpr_2_10_mean365),
+            eir_highest = exp(log_eir[which.max(pfpr_2_10_mean365)]),
+            k_highest = k[which.max(pfpr_2_10_mean365)]) %>%
+  as.data.frame() %>%
+  print(digits = 3, row.names = FALSE)
 
 # the bases of the effect's margins: log EIR, k, s_n0, q_kill, log gamman, rnm (1,728 coefficients)
 effect_basis <- c(4, 3, 4, 3, 4, 3)

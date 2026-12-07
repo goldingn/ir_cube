@@ -14,10 +14,10 @@
 # emulator_validation.csv; the same residuals in both regions); and the resistance scalings (the East's everywhere,
 # or West and Central's everywhere).
 # Outcomes: the maps' class shares (% of the 2025 population at risk within the limits of transmission) of the
-# averaged map, "Marginal" in the figure (every stratum and hut-model draw a setting), and of the maps pinned at the
-# 2.5th and 97.5th percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against
-# the shares of Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
-# Writes outputs/epi_impact/tornado.csv (averaged map, k*) and tornado_pinned.csv (pinned maps), the dual-AI decay
+# marginal map (every stratum and hut-model draw a setting), and of the maps pinned at the 2.5th and 97.5th
+# percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against the shares of
+# Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
+# Writes outputs/epi_impact/tornado.csv (marginal map) and tornado_pinned.csv (pinned maps), the dual-AI decay
 # and Churcher et al. nets items' curves for their maps (sensitivity_maps.R) to <HUT_OUT>/fig5/curves_dual_decay.rds
 # and curves_churcher_nets.rds, and figures/epi_impact/tornado.png: one figure of three columns (marginal, 2.5th
 # percentile, 97.5th percentile), each a horizontal 100% stacked bar per item of the shares in the maps' five
@@ -31,6 +31,7 @@ suppressMessages({ library(tidyverse); library(mgcv); library(terra); library(gg
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 source(file.path(HUT, "simulation/emulator_curves.R"))
 source("R/net_effectiveness.R")
+source("R/cost_effective_maps.R")
 emulator <- readRDS(file.path(sim_dir, "emulator.rds"))
 regions <- c(east = "east", west = "west")
 base <- lapply(regions, function(r) readRDS(file.path(fig5_dir, paste0("curves_", r, ".rds"))))
@@ -39,30 +40,17 @@ levels_tab <- base$east$levels
 estar0 <- base$east$break_even
 sc0 <- lapply(base, function(b) select(b$stratum_curves, stratum, prevalence, draw, k, e, e_d))
 
-# the map cells (Fig. 5's caches): interval probabilities of k between knots, band, people, within the limits of
-# transmission, region
+# the map cells (Fig. 5's caches; map_cells(), R/cost_effective_maps.R)
 draws <- readRDS("temporary/fig_ento_epi_impact_draws.rds")$data
-cells <- list(ip = (draws$below[, -1] - draws$below[, -length(draws$knots)]) / draws$n_draws,
-              band = draws$cells$band, people = draws$cells$people_2025,
-              in_limits = !is.na(terra::values(rast("data/clean/pfpr_water_mask.tif"), mat = FALSE)[draws$cells$cell]))
+cells <- map_cells(draws, readRDS("temporary/fig_ento_epi_impact_regions.rds")$data$east)
 rm(draws)
-east <- readRDS("temporary/fig_ento_epi_impact_regions.rds")$data$east
-stopifnot(length(east) == nrow(cells$ip))
+stopifnot(length(cells$east) == length(cells$cell))
 
 # curves from net draws (as curves.R, pyrethroid-only and dual-AI nets; clamped to the design); eps: optional
 # residuals on y (stratum, prevalence, draw, type)
 hut_of <- function(set) read_csv(file.path(fig5_dir, paste0("net_draws_", set, ".csv")), show_col_types = FALSE)
 curves_from <- function(hut, eps = NULL) {
-  long <- clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator)
-  levels_tab %>% pmap_dfr(function(stratum, prevalence, log_eir) {
-    y <- emulated_y(emulator, stratum, long, log_eir)
-    if (!is.null(eps)) {
-      y <- y + left_join(mutate(select(long, draw, type), stratum = stratum, prevalence = prevalence), eps,
-                         by = c("stratum", "prevalence", "draw", "type"))$eps
-    }
-    relative_averted(long, y) %>%
-      transmute(stratum = stratum, prevalence = prevalence, draw, k, e = pyr, e_d = dual)
-  })
+  strata_curves(emulator, clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator), levels_tab, eps)
 }
 hut0 <- lapply(regions, hut_of)
 chk <- curves_from(hut0$east)
@@ -71,27 +59,14 @@ cat("curves_from vs saved curves (East), max |diff| e, e_d:", max(abs(chk$e - sc
 stopifnot(max(abs(chk$e - sc0$east$e)) < 1e-8, max(abs(chk$e_d - sc0$east$e_d)) < 1e-8)
 rm(chk)
 
-# the maps' classes: per prevalence level the share of each k interval where d > 0 averaged over the settings (every
-# stratum and draw; or, pinned, the q-quantile of d over draws per stratum), per cell its band's level, each cell its
-# region's curves
-level_shares <- function(sc, estar, q = NULL) {
-  sc <- mutate(sc, d = e - estar * e_d)
-  if (!is.null(q)) sc <- sc %>% group_by(prevalence, stratum, k) %>% summarise(d = quantile(d, q), .groups = "drop") %>% mutate(draw = 0)
-  sapply(prevalence_levels, function(p) {
-    m <- sc %>% filter(near(prevalence, p)) %>% arrange(stratum, draw, k)
-    D <- matrix(m$d, nrow = length(k_grid))
-    rowMeans(above_share(D[-length(k_grid), , drop = FALSE], D[-1, , drop = FALSE], 0))
-  })
-}
-classes <- function(scE, scW, estar = estar0, band_prev = prevalence_levels, q = NULL) {
-  col <- match(band_prev, prevalence_levels)[cells$band]
-  pE <- rowSums(cells$ip * t(level_shares(scE, estar, q))[col, ])
-  pW <- rowSums(cells$ip * t(level_shares(scW, estar, q))[col, ])
-  cl <- class_names[cost_effective_class(if_else(east, pE, pW))]
-  w <- cells$people * cells$in_limits
-  out <- tapply(w, factor(cl, class_names), sum) / sum(w)
-  out[is.na(out)] <- 0
-  round(100 * out, 1)
+# the classes' shares (%) of the map from the regions' stratum curves sc (east, west), as Fig. 5's maps
+# (R/cost_effective_maps.R): marginal over the hut-model draws, or pinned at their quantile q; each cell at the
+# prevalence level band_prev of its band
+classes <- function(sc, estar = estar0, band_prev = prevalence_levels, q = NULL) {
+  points <- function(s) if (is.null(q)) draw_points(s, estar) else pinned_points(s, estar, q)
+  band <- match(band_prev, prevalence_levels)[cells$band]
+  shares <- class_shares_table(cells, list(map = cell_classes(cells, points(sc$east), points(sc$west), band)))
+  round(100 * setNames(shares$share, shares$class)[class_names], 1)
 }
 # the items' curves
 # Churcher et al. (2024)'s nets (data/churcher2024/: appendix 3, pyrethroid-only nets; appendix 5, pyrethroid-pyrrole
@@ -139,45 +114,54 @@ eps_of <- function(seed) {
     mutate(eps = rnorm(n(), 0, y_rmse)) %>% select(-y_rmse)
 }
 sc_err <- lapply(hut0, curves_from, eps = eps_of(2026))
-strata_subset <- function(column, level) lapply(sc0, function(sc) filter(sc, stratum %in% strata$stratum[strata[[column]] == level]))
-
-item <- function(item, value, sc, estar = estar0, band_prev = prevalence_levels) {
-  list(item = item, value = value, sc = sc, estar = estar, band_prev = band_prev)
+# the strata with one level of a setting
+strata_subset <- function(column, level) {
+  lapply(sc0, function(sc) filter(sc, stratum %in% strata$stratum[strata[[column]] == level]))
 }
+
+# an item: its name and value (the tables' columns), its label in the figure, the regions' stratum curves (east, west),
+# the break-even e* and each band's prevalence level
+item <- function(item, value, label, sc, estar = estar0, band_prev = prevalence_levels) {
+  list(item = item, value = value, label = label, sc = sc, estar = estar, band_prev = band_prev)
+}
+every_band <- function(prevalence) rep(prevalence, length(prevalence_levels))
 items <- list(
-  item("Baseline", "as Fig. 5", sc0),
-  item("Biting on people", "high", strata_subset("biting_people", "high")),
-  item("Biting on people", "low", strata_subset("biting_people", "low")),
-  item("Indoor biting", "high", strata_subset("biting_indoors", "high")),
-  item("Indoor biting", "low", strata_subset("biting_indoors", "low")),
-  item("Seasonality", "seasonal", strata_subset("seasonality", "seasonal")),
-  item("Seasonality", "perennial", strata_subset("seasonality", "perennial")),
-  item("Prevalence", "every cell at PfPR 5%", sc0, band_prev = rep(0.05, 7)),
-  item("Prevalence", "every cell at PfPR 60%", sc0, band_prev = rep(0.6, 7)),
-  item("Break-even e*", "0.80", sc0, estar = 0.80),
-  item("Break-even e*", "0.90", sc0, estar = 0.90),
-  item("Break-even e*", "0.855", sc0, estar = 0.855),
-  item("Dual-AI product", "PermaNet Dual", sc_product),
-  item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", sc_decay),
-  item("Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", sc_churcher),
-  item("Emulator error", "added", sc_err),
-  item("Resistance scalings", "East everywhere", list(east = sc0$east, west = sc0$east)),
-  item("Resistance scalings", "West and Central everywhere", list(east = sc0$west, west = sc0$west))
+  item("Baseline", "as Fig. 5", "Baseline", sc0),
+  item("Biting on people", "high", "Biting on people: high", strata_subset("biting_people", "high")),
+  item("Biting on people", "low", "Biting on people: low", strata_subset("biting_people", "low")),
+  item("Indoor biting", "high", "Indoor biting: high", strata_subset("biting_indoors", "high")),
+  item("Indoor biting", "low", "Indoor biting: low", strata_subset("biting_indoors", "low")),
+  item("Seasonality", "seasonal", "Seasonality: seasonal", strata_subset("seasonality", "seasonal")),
+  item("Seasonality", "perennial", "Seasonality: perennial", strata_subset("seasonality", "perennial")),
+  item("Prevalence", "every cell at PfPR 5%", "Prevalence: all at PfPR 5%", sc0, band_prev = every_band(0.05)),
+  item("Prevalence", "every cell at PfPR 60%", "Prevalence: all at PfPR 60%", sc0, band_prev = every_band(0.6)),
+  item("Break-even e*", "0.80", "Break-even e*: 0.80", sc0, estar = 0.80),
+  item("Break-even e*", "0.90", "Break-even e*: 0.90", sc0, estar = 0.90),
+  item("Break-even e*", "0.855", "Break-even e*: 0.855", sc0, estar = 0.855),
+  item("Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual", sc_product),
+  item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
+       sc_decay),
+  item("Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", "Nets: Churcher et al.", sc_churcher),
+  item("Emulator error", "added", "Emulator error: added", sc_err),
+  item("Resistance scalings", "East everywhere", "Resistance scalings: East everywhere",
+       list(east = sc0$east, west = sc0$east)),
+  item("Resistance scalings", "West and Central everywhere", "Resistance scalings: West/Central everywhere",
+       list(east = sc0$west, west = sc0$west))
 )
 class_cols <- function(cl) as_tibble(as.list(cl[class_names]))
 tab <- map_dfr(items, function(x) {
-  bind_cols(tibble(item = x$item, value = x$value), class_cols(classes(x$sc$east, x$sc$west, x$estar, x$band_prev)))
+  bind_cols(tibble(item = x$item, value = x$value), class_cols(classes(x$sc, x$estar, x$band_prev)))
 })
 pinned <- map_dfr(items, function(x) {
   map_dfr(c(0.025, 0.975), function(q) bind_cols(tibble(item = x$item, value = x$value, quantile = q),
-                                              class_cols(classes(x$sc$east, x$sc$west, x$estar, x$band_prev, q))))
+                                              class_cols(classes(x$sc, x$estar, x$band_prev, q))))
 })
 # the baseline against Fig. 5's render
 rendered <- read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FALSE)
 render_shares <- function(m) with(filter(rendered, map == m), setNames(100 * share, class)[class_names])
 b <- unlist(tab[1, class_names])
 bp <- as.matrix(pinned[pinned$item == "Baseline", class_names])
-stopifnot(isTRUE(all.equal(b, render_shares("averaged"), check.attributes = FALSE, tolerance = 0.002)),
+stopifnot(isTRUE(all.equal(b, render_shares("marginal"), check.attributes = FALSE, tolerance = 0.002)),
           isTRUE(all.equal(bp[1, ], render_shares("pinned_lo"), check.attributes = FALSE, tolerance = 0.002)),
           isTRUE(all.equal(bp[2, ], render_shares("pinned_hi"), check.attributes = FALSE, tolerance = 0.002)))
 write_csv(tab, file.path(epi_dir("outputs"), "tornado.csv"))
@@ -198,29 +182,9 @@ class_labels <- c(pyrethroid = "Pyrethroid-only ≥90%", pyrethroid_probable = "
                   uncertain = "Uncertain", dual_ai_probable = "Dual-AI ≥75%", dual_ai = "Dual-AI ≥90%")
 class_values <- c(pyrethroid = -2, pyrethroid_probable = -1, uncertain = 0, dual_ai_probable = 1, dual_ai = 2)
 
-labels <- tribble(
-  ~item, ~value, ~label,
-  "Baseline", "as Fig. 5", "Baseline",
-  "Biting on people", "low", "Biting on people: low",
-  "Biting on people", "high", "Biting on people: high",
-  "Indoor biting", "low", "Indoor biting: low",
-  "Indoor biting", "high", "Indoor biting: high",
-  "Seasonality", "seasonal", "Seasonality: seasonal",
-  "Seasonality", "perennial", "Seasonality: perennial",
-  "Prevalence", "every cell at PfPR 5%", "Prevalence: all at PfPR 5%",
-  "Prevalence", "every cell at PfPR 60%", "Prevalence: all at PfPR 60%",
-  "Break-even e*", "0.80", "Break-even e*: 0.80",
-  "Break-even e*", "0.855", "Break-even e*: 0.855",
-  "Break-even e*", "0.90", "Break-even e*: 0.90",
-  "Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual",
-  "Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
-  "Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", "Nets: Churcher et al.",
-  "Emulator error", "added", "Emulator error: added",
-  "Resistance scalings", "East everywhere", "Resistance scalings: East everywhere",
-  "Resistance scalings", "West and Central everywhere", "Resistance scalings: West/Central everywhere"
-)
+labels <- map_dfr(items, function(x) tibble(item = x$item, value = x$value, label = x$label))
 
-# the rows ranked by the mean class in the averaged column; y with the baseline at 0 and a gap of half a row either
+# the rows ranked by the mean class in the marginal column; y with the baseline at 0 and a gap of half a row either
 # side
 long <- plot_tab %>%
   pivot_longer(all_of(class_names), names_to = "class", values_to = "share")

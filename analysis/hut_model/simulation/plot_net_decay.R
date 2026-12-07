@@ -12,25 +12,29 @@
 #   writes figures/epi_impact/net_decay.png and outputs/epi_impact/net_decay_misfit.csv
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages(library(tidyverse))
-cv <- read_csv(file.path(fig5_dir, "net_decay_curves_east.csv"), show_col_types = FALSE)
+hut_curves <- read_csv(file.path(fig5_dir, "net_decay_curves_east.csv"), show_col_types = FALSE)
 # the approximation: dn0 exp(-t / gamman), (rn0 - rnm) exp(-t / gamman) + rnm, s = 1 - r - d
-ms <- cv %>% mutate(e = exp(-t * year / gamman), dn = dn0 * e, rn = (rn0 - rnm) * e + rnm, s = 1 - rn - dn)
+approx_curves <- hut_curves %>%
+  mutate(e = exp(-t * year / gamman), dn = dn0 * e, rn = (rn0 - rnm) * e + rnm, s = 1 - rn - dn)
 models <- c("Hazard model", "Approximation for malariasimulation")
-long <- function(x, model) x %>% select(draw, k, type, t, Killed = dn, Repelled = rn, Fed = s) %>%
+long_parts <- function(x, model) x %>% select(draw, k, type, t, Killed = dn, Repelled = rn, Fed = s) %>%
   pivot_longer(Killed:Fed, names_to = "part") %>% mutate(model = model)
-sm <- bind_rows(long(cv, models[1]), long(ms, models[2])) %>%
+curve_summary <- bind_rows(long_parts(hut_curves, models[1]), long_parts(approx_curves, models[2])) %>%
   group_by(model, k, type, t, part) %>%
   summarise(mean = mean(value), lo = quantile(value, 0.025), hi = quantile(value, 0.975), .groups = "drop")
 nets <- c(pyr = "Pyrethroid-only", pbo_east = "PBO, East", pbo_west = "PBO, West and Central", dual = "Dual-AI")
 parts <- c("Repelled", "Killed", "Fed")
 part_cols <- setNames(c("#E0A85E", "#6A93BA", "#E41A1C"), parts)
-sm <- sm %>% mutate(net = factor(nets[type], nets), part = factor(part, parts), model = factor(model, models),
-                    kl = factor(paste0("Bioassay mortality ", 100 * k, "%")))
-labs <- sm %>% filter(model == models[1], t == 3, type == "pyr", k == 0.2)
-fig <- ggplot(sm, aes(t)) +
-  geom_ribbon(data = filter(sm, model == models[1]), aes(ymin = lo, ymax = hi, fill = part), alpha = 0.25) +
+curve_summary <- curve_summary %>%
+  mutate(net = factor(nets[type], nets), part = factor(part, parts), model = factor(model, models),
+         kl = factor(paste0("Bioassay mortality ", 100 * k, "%")))
+part_labels <- curve_summary %>% filter(model == models[1], t == 3, type == "pyr", k == 0.2)
+fig <- ggplot(curve_summary, aes(t)) +
+  geom_ribbon(data = filter(curve_summary, model == models[1]), aes(ymin = lo, ymax = hi, fill = part),
+              alpha = 0.25) +
   geom_line(aes(y = mean, colour = part, linetype = model), linewidth = 0.6) +
-  geom_text(data = labs, aes(x = 2.95, y = mean, label = part), colour = "grey10", hjust = 1, vjust = -0.6, size = 2.8) +
+  geom_text(data = part_labels, aes(x = 2.95, y = mean, label = part), colour = "grey10", hjust = 1, vjust = -0.6,
+            size = 2.8) +
   facet_grid(kl ~ net) +
   scale_colour_manual(values = part_cols, guide = "none") + scale_fill_manual(values = part_cols, guide = "none") +
   scale_linetype_manual(values = setNames(c("solid", "22"), models), name = NULL) +
@@ -44,11 +48,12 @@ out <- file.path(epi_dir("figures"), "net_decay.png")
 ggsave(out, fig, width = 8, height = 6.4, dpi = 300, bg = "white"); cat("wrote", out, "\n")
 
 # the misfit table: net_draws.R's weighted RMS of each draw, and the difference at 3 years from the curves
-at_3y <- bind_rows(long(cv, "hut"), long(ms, "ms")) %>% filter(near(t, 3)) %>%
+at_3y <- bind_rows(long_parts(hut_curves, "hut_model"), long_parts(approx_curves, "approximation")) %>%
+  filter(near(t, 3)) %>%
   pivot_wider(names_from = model, values_from = value) %>%
-  group_by(type, k, outcome = part) %>% summarise(at_3y = mean(ms - hut), .groups = "drop")
+  group_by(type, k, outcome = part) %>% summarise(at_3y = mean(approximation - hut_model), .groups = "drop")
 rms <- read_csv(file.path(fig5_dir, "net_draws_east_check.csv"), show_col_types = FALSE) %>%
-  mutate(k = round(k, 2)) %>% filter(type %in% names(nets), k %in% unique(cv$k)) %>%
+  mutate(k = round(k, 2)) %>% filter(type %in% names(nets), k %in% unique(hut_curves$k)) %>%
   pivot_longer(c(rms_dn, rms_rn, rms_s), names_to = "outcome", values_to = "rms") %>%
   mutate(outcome = c(rms_dn = "Killed", rms_rn = "Repelled", rms_s = "Fed")[outcome]) %>%
   group_by(type, k, outcome) %>% summarise(rms_median = median(rms), rms_q975 = quantile(rms, 0.975), .groups = "drop") %>%

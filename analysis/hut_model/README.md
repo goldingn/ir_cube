@@ -85,7 +85,7 @@ simulations and PIT summaries the checks share; `checks/R/composition.R` the hel
   (one map) and the two-map figure; `tornado.R`; and `sensitivity_maps.R`. Figures: `figures/epi_impact.png`
   (Fig. 5) and `figures/epi_impact/` (`epi_impact_pinned.png`, `tornado.png`, `sensitivity_dual_decay_map.png`,
   `sensitivity_churcher_nets_map.png`, `emulator_validation.png`, `net_decay.png`); the logs and tables
-  the docs quote: `outputs/epi_impact/`; the large intermediates: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`.
+  the docs quote: `outputs/epi_impact/`; the large intermediates: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`; the maps' probabilities, class shares and map panel, which Fig. 5, `tornado.R` and `sensitivity_maps.R` share, in `R/cost_effective_maps.R`.
 
 ## Shared helpers (`R/`)
 

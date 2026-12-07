@@ -4,8 +4,8 @@
 # captions: doc/supp_epi_impact_methods_captions.md. Two figures:
 #   figures/epi_impact.png         Fig. 5: A effective coverage, B the ratio
 #                                  of dual-AI to pyrethroid-only effectiveness,
-#                                  C effectiveness over time, D the map
-#                                  averaged over the hut-model posterior
+#                                  C effectiveness over time, D the marginal
+#                                  map, over the hut-model posterior
 #   figures/epi_impact/epi_impact_pinned.png  the supplement's: the maps with
 #                                  the hut model pinned at the 2.5th (A) and
 #                                  97.5th (B) percentiles of the break-even
@@ -24,6 +24,8 @@ source("R/two_stage_predictions.R")
 source("R/figure_cache.R")
 # the break-even (net prices and delivery costs)
 source("R/net_effectiveness.R")
+# the maps of the more cost-effective net
+source("R/cost_effective_maps.R")
 # the outputs of the hut-model analysis (HUT_OUT): the effectiveness curves
 source("analysis/hut_model/paths.R")
 fig5_dir <- out_dir("fig5")
@@ -33,9 +35,6 @@ fig5_dir <- out_dir("fig5")
 
 # years to plot for
 years_plot <- 2000:2030
-
-# load admin borders for plotting
-borders <- readRDS("data/clean/country_borders.RDS")
 
 
 # The two-stage posterior of llin_effective susceptibility k as the panels
@@ -336,20 +335,17 @@ latest_nets <- max(as.numeric(str_remove(
   names(rast(net_type_files[["pyrethroid"]])), "^nets_")))
 
 # Each region's curves as the points of piecewise linear curves, each stratum
-# at each prevalence level a setting (curve_points[[<region><variant>]]):
+# at each prevalence level a setting (curve_points[[<region><variant>]];
+# band_curves(), R/cost_effective_maps.R):
 #   <region>             the posterior-mean curves over the hut-model draws:
 #                        effectiveness (e), threshold (the break-even
 #                        e*(D) e_d), dual, pbo_east, pbo_west
-#   <region>_draws       every hut-model draw of every stratum a setting,
-#                        equally likely, so that the single map's probability
-#                        also averages over the curves' posterior
+#   <region>_draws       every hut-model draw of every stratum a setting
+#                        (draw_points()), for the single map
 #   <region>_pinned_<q>  for the two maps: each setting's break-even
-#                        difference d(k) = e(k) - e*(D) e_d(k) at a quantile
-#                        over the hut-model draws, pointwise in k, so that the
-#                        maps' probabilities come from the posterior of
-#                        susceptibility only: the 2.5th percentile (lo) and
-#                        the 97.5th (hi), the 95% interval of panel B; stored
-#                        as effectiveness d and threshold 0
+#                        difference at a quantile over the hut-model draws
+#                        (pinned_points()): the 2.5th percentile (lo) and the
+#                        97.5th (hi), the 95% interval of panel B
 pinned_quantiles <- c(lo = 0.025, hi = 0.975)
 curve_points <- list()
 for (region in regions) {
@@ -360,30 +356,12 @@ for (region in regions) {
     summarise(effectiveness = mean(e), threshold = mean(threshold),
               dual = mean(e_d), pbo_east = mean(e_pbo_east),
               pbo_west = mean(e_pbo_west), .groups = "drop")
-  curve_points[[paste0(region, "_draws")]] <- sc %>%
-    transmute(prevalence, setting = paste(stratum, draw),
-              susceptibility = k, effectiveness = e, threshold)
+  curve_points[[paste0(region, "_draws")]] <- draw_points(sc, break_even)
   for (quantile_name in names(pinned_quantiles)) {
-    curve_points[[paste0(region, "_pinned_", quantile_name)]] <- sc %>%
-      group_by(prevalence, setting = stratum, susceptibility = k) %>%
-      summarise(effectiveness = quantile(e - threshold,
-                                         pinned_quantiles[[quantile_name]]),
-                .groups = "drop") %>%
-      mutate(threshold = 0)
+    curve_points[[paste0(region, "_pinned_", quantile_name)]] <-
+      pinned_points(sc, break_even, pinned_quantiles[[quantile_name]])
   }
   stopifnot(!anyNA(curve_points[[region]]))
-}
-
-# a set of curves (its column `column`) at k, for each prevalence band: k x
-# the band's settings
-band_curves <- function(set, k, column = "effectiveness") {
-  points <- curve_points[[set]]
-  lapply(prevalence_levels, function(level) {
-    band <- filter(points, prevalence == level)
-    vapply(split(band, band$setting), function(curve) {
-      approx(curve$susceptibility, curve[[column]], xout = k)$y
-    }, numeric(length(k)))
-  })
 }
 
 # The nets' effectiveness depends on region (PBO nets: East phi_E, West and
@@ -467,8 +445,10 @@ use_shares <- region_shares$east_share
 # west_column of West and Central's (west_set). draws x years
 mixed_curve_draws <- function(basis, east_set, west_set, east_column,
                               west_column, east_share) {
-  east <- sapply(band_curves(east_set, draws$knots, east_column), rowMeans)
-  west <- sapply(band_curves(west_set, draws$knots, west_column), rowMeans)
+  east <- sapply(band_curves(curve_points[[east_set]], draws$knots,
+                             east_column), rowMeans)
+  west <- sapply(band_curves(curve_points[[west_set]], draws$knots,
+                             west_column), rowMeans)
   `colnames<-`(sapply(seq_along(years_plot), function(j) {
     e_knots <- sweep(east, 2, east_share[, j], "*") +
       sweep(west, 2, 1 - east_share[, j], "*")
@@ -496,13 +476,14 @@ pbo_curve_draws <- function(basis) {
 hut_draw_differences <- function(basis, east_share) {
   basis <- colMeans(basis)   # knots x bands x years
   # each band's d of a region's curves: hut-model draws x knots, the strata
-  # averaged (the settings of "<region>_draws" are "<stratum> <draw>")
+  # (the settings with the same draw) averaged
   region_differences <- function(region) {
-    set <- paste0(region, "_draws")
-    map2(band_curves(set, draws$knots),
-         band_curves(set, draws$knots, "threshold"),
+    points <- curve_points[[paste0(region, "_draws")]]
+    setting_draws <- distinct(points, setting, draw)
+    map2(band_curves(points, draws$knots),
+         band_curves(points, draws$knots, "threshold"),
          function(e, threshold) {
-           draw <- as.integer(str_remove(colnames(e), "^\\S+ "))
+           draw <- setting_draws$draw[match(colnames(e), setting_draws$setting)]
            rowsum(t(e - threshold), draw) / as.vector(table(draw))
          })
   }
@@ -519,20 +500,17 @@ hut_draw_differences <- function(basis, east_share) {
 
 # the coverage of a net type without resistance, every net at its curve's
 # value at k = 1 (its band's settings averaged): the band's use (the sum of
-# its hat functions, the same in every draw) times that value, the regions'
-# values mixed as above (PBO: pbo_curve_draws()): a vector over years
-no_resistance_coverage <- function(basis, column, east_share = NULL) {
+# its hat functions, the same in every draw) times that value, east_column of
+# the East's posterior-mean curves and west_column of West and Central's mixed
+# by east_share (bands x years), as mixed_curve_draws(): a vector over years
+no_resistance_coverage <- function(basis, east_column, west_column,
+                                   east_share) {
   use <- apply(basis[1, , , , drop = FALSE], c(3, 4), sum)   # bands x years
   at_1 <- function(column, region) {
-    sapply(band_curves(region, 1, column), mean)
+    sapply(band_curves(curve_points[[region]], 1, column), mean)
   }
-  if (column == "pbo") {
-    e_1 <- at_1("pbo_east", "east") * use_shares$pbo +
-      at_1("pbo_west", "west") * (1 - use_shares$pbo)
-  } else {
-    e_1 <- at_1(column, "east") * east_share +
-      at_1(column, "west") * (1 - east_share)
-  }
+  e_1 <- at_1(east_column, "east") * east_share +
+    at_1(west_column, "west") * (1 - east_share)
   colSums(use * e_1)
 }
 
@@ -563,8 +541,9 @@ coverage_pyrethroid <- curve_draws(draws$basis_use, use_shares$pyrethroid)
 coverage_pbo <- pbo_curve_draws(draws$basis_use_pbo)
 coverage_dual <- curve_draws(draws$basis_use_dual_ai, use_shares$dual_ai,
                              "dual")
-pbo_no_ir <- no_resistance_coverage(draws$basis_use_pbo, "pbo")
-dual_no_ir <- no_resistance_coverage(draws$basis_use_dual_ai, "dual",
+pbo_no_ir <- no_resistance_coverage(draws$basis_use_pbo, "pbo_east",
+                                    "pbo_west", use_shares$pbo)
+dual_no_ir <- no_resistance_coverage(draws$basis_use_dual_ai, "dual", "dual",
                                      use_shares$dual_ai)
 coverage_total <- coverage_pyrethroid + coverage_pbo + coverage_dual
 break_even_differences <- hut_draw_differences(draws$basis_2000,
@@ -602,48 +581,17 @@ panel_data <- list(
 stopifnot(max(abs(colMeans(break_even_differences) -
                     (panel_data$c$mean - panel_data$c$threshold))) < 1e-9)
 
-# The maps: the posterior probability p that pyrethroid-only nets are more
-# cost-effective in each cell in 2025, that their effectiveness is above the
-# break-even, averaged over its band's settings of its region's curves. From
-# each cell's counts of draws at or below the knots k = 0, 0.01, ..., 1
-# (compute_epi_draws()), k taken as uniform between knots: the probability of
-# each interval between knots, times the share of the interval where the
-# curve is above the break-even (their difference linear across it). The
-# maps: averaged over the hut-model posterior (variant "_draws"), and pinned
-# at its quantiles ("_pinned_lo", "_pinned_hi")
-interval_probability <- (draws$below[, -1] -
-                           draws$below[, -length(draws$knots)]) /
-  draws$n_draws
-region_probability <- function(set) {
-  differences <- map2(band_curves(set, draws$knots),
-                      band_curves(set, draws$knots, "threshold"), `-`)
-  shares <- sapply(differences, function(d) {
-    rowMeans(above_share(d[-nrow(d), , drop = FALSE], d[-1, , drop = FALSE],
-                         0))
-  })
-  band <- draws$cells$band
-  (interval_probability %*% shares)[cbind(seq_along(band), band)]
-}
-cost_effective_probability <- function(variant) {
-  if_else(region_shares$east, region_probability(paste0("east", variant)),
-          region_probability(paste0("west", variant)))
-}
-# the classes (cost_effective_class(), R/net_effectiveness.R); the map, and the
-# numbers for the text, are within the limits of transmission (in_limits)
-variant_class <- function(variant) {
-  cost_effective_class(cost_effective_probability(variant))
-}
-limits_mask <- rast("data/clean/pfpr_water_mask.tif")
-in_limits <- !is.na(terra::values(limits_mask, mat = FALSE)[draws$cells$cell])
-cost_effective_map <- function(variant) {
-  classes <- rast(rast("data/clean/raster_mask.tif"))
-  classes[draws$cells$cell] <- variant_class(variant)
-  levels(classes) <- data.frame(id = seq_along(class_names),
-                                band = class_names)
-  terra::mask(classes, limits_mask)
-}
-map_variants <- c(averaged = "_draws", pinned_lo = "_pinned_lo",
+# The maps (R/cost_effective_maps.R): each cell's class of the more
+# cost-effective net in 2025, from its region's curves at its band. The maps:
+# marginal over the hut-model posterior (variant "_draws"), and pinned at its
+# quantiles ("_pinned_lo", "_pinned_hi")
+cells <- map_cells(draws, region_shares$east)
+map_variants <- c(marginal = "_draws", pinned_lo = "_pinned_lo",
                   pinned_hi = "_pinned_hi")
+map_classes <- lapply(map_variants, function(variant) {
+  cell_classes(cells, curve_points[[paste0("east", variant)]],
+               curve_points[[paste0("west", variant)]])
+})
 
 
 # numbers for the text --------------------------------------------------------
@@ -713,17 +661,7 @@ cat(sprintf(paste0("Mean of the two sites, D: %.2f (2026 USD); break-even",
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, on each map; written for the tornado's check of its baseline
 # (analysis/hut_model/simulation/tornado.R)
-class_shares <- map_dfr(names(map_variants), function(map) {
-  tibble(map = map,
-         class = factor(class_names[variant_class(map_variants[[map]])],
-                        levels = class_names),
-         people = draws$cells$people_2025)[in_limits, ]
-}) %>%
-  group_by(map, class) %>%
-  summarise(people = sum(people), .groups = "drop_last") %>%
-  mutate(share = people / sum(people)) %>%
-  ungroup() %>%
-  complete(map, class, fill = list(people = 0, share = 0))
+class_shares <- class_shares_table(cells, map_classes)
 write_step(class_shares, "class_shares.csv", "fig5", epi_dir("outputs"))
 cat(sprintf(paste0("\nClasses of the maps, at posterior probability %.2f",
                    " and %.2f (share: %% of the population at risk in 2025,",
@@ -1024,80 +962,14 @@ coverage_panel <- function(y_max = 0.55) {
   panel_a
 }
 
-# The maps: the classes of 2025 susceptibility by the more cost-effective net
-
-# grey background for Africa
-africa_bg <- geom_sf(data = borders,
-                     linewidth = 0,
-                     fill = grey(0.75))
-
-border_col <- grey(0.4)
-
-cost_effective_panel <- function(variant) {
-  ggplot() +
-    africa_bg +
-    geom_spatraster(
-      data = cost_effective_map(variant)
-    ) +
-    geom_sf(data = borders,
-            col = border_col,
-            linewidth = 0.1,
-            fill = "transparent") +
-    scale_fill_manual(
-      values = class_colours,
-      na.value = "transparent",
-      guide = "none"
-    ) +
-    # no padding around Africa, so it fills the panel
-    coord_sf(expand = FALSE) +
-    theme_ir_maps() +
-    theme(
-      plot.margin = unit(rep(0, 4), "cm")
-    )
-}
-
-# the maps' legend, drawn as a plot so that the net types are left-aligned
-# and the probabilities right-aligned: the text at the size of the map
-# legends' (theme_ir_maps(), 0.7 and 0.8 of 11 pt), in npc of the inset
-cost_effective_legend <- function(text_scale = 1) {
-  rows <- tibble(
-    class = factor(names(class_colours), levels = names(class_colours)),
-    y = rev(seq_along(class_colours)),
-    type = c("Pyrethroid-only", "", "Uncertain", "", "Dual-AI"),
-    probability = c("\u226590%", "\u226575%", "<75%", "\u226575%",
-                    "\u226590%")
-  )
-  ggplot(rows, aes(y = y)) +
-    geom_tile(aes(x = 0.93, fill = class), width = 0.14, height = 1) +
-    geom_text(aes(x = 0.12, label = type), hjust = 0,
-              size = text_scale * 0.7 * 11 / .pt) +
-    geom_text(aes(x = 0.83, label = probability), hjust = 1,
-              size = text_scale * 0.62 * 11 / .pt, colour = grey(0.4)) +
-    annotate("text", x = 1, y = 5.7, label = "Most cost-effective",
-             hjust = 1, vjust = 0, size = text_scale * 0.8 * 11 / .pt) +
-    scale_fill_manual(values = class_colours, guide = "none") +
-    scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
-    scale_y_continuous(limits = c(0.5, 6.4), expand = c(0, 0)) +
-    coord_cartesian(clip = "off") +
-    theme_void() +
-    # masking the islet of Annobon, which would sit among the labels
-    theme(plot.background = element_rect(fill = "white", colour = NA))
-}
-
 # the two-map figure (the supplement's): the two maps with the hut model
 # pinned side by side (A at the lower quantile, B at the upper), the maps'
-# legend in the Atlantic of map A. Sizes in inches on the device (at ggsave()'s
-# scale of 0.75): each map 4.46 wide, after a column of 0.3 that clears the
-# legend's overhang to the left of map A. The legend's place is set so that it
-# has the size and place relative to the map that it has in the single-map
-# figure
-pinned_map_width <- 4.46
+# legend in the Atlantic of map A (pinned_legend_inset(),
+# R/cost_effective_maps.R)
 epi_impact_pinned_figure <- function() {
-  cost_effective_panel("_pinned_lo") +
-    inset_element(cost_effective_legend(), left = -0.0716, bottom = 0.1446,
-                  right = 0.2713, top = 0.3988, align_to = "panel",
-                  ignore_tag = TRUE) +
-    cost_effective_panel("_pinned_hi") +
+  cost_effective_panel(cells, map_classes$pinned_lo) +
+    pinned_legend_inset() +
+    cost_effective_panel(cells, map_classes$pinned_hi) +
     plot_layout(
       design = "#AB",
       widths = unit(c(0.3, pinned_map_width, pinned_map_width), "in")
@@ -1110,13 +982,13 @@ epi_impact_pinned_figure <- function() {
 # the single-map figure: three panels above, each 3.5 by 2.7: coverage (A, its
 # y axis to 50%), the ratio with its posterior mean (B) and effectiveness over
 # time (C, from 50 to 100%, with the break-even's 95% interval); and the map
-# averaged over the hut-model posterior (D) below, 10.5 by 10.5, its legend in
+# marginal over the hut-model posterior (D) below, 10.5 by 10.5, its legend in
 # the Atlantic, scaled with the map (its text 1.5 times as large)
 epi_impact_figure <- function() {
   coverage_panel(y_max = 0.5) +
     ratio_panel() +
     effectiveness_panel() +
-    cost_effective_panel("_draws") +
+    cost_effective_panel(cells, map_classes$marginal) +
     inset_element(cost_effective_legend(text_scale = 1.5), left = -0.085,
                   bottom = 0.14, right = 0.275, top = 0.405,
                   align_to = "panel", ignore_tag = TRUE) +

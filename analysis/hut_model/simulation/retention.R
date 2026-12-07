@@ -35,58 +35,63 @@ read_dm <- function(path) {
   stopifnot(ncol(d) == length(strsplit(x[1], ",")[[1]]))
   as.data.frame(d)
 }
-lab2code <- c("net present" = 0, "given away to others" = 1, "discarded or used otherwise" = 2,
-              "used by family elsewhere" = 3, "hh moved away or refused" = 4, "net lost unknown reason" = 5,
-              "unknown" = 9)
-to_code <- function(x) if (is.numeric(x)) x else unname(lab2code[trimws(x)])
+# the status codes of a net at a round, from codes or their labels; a net fails (is lost) with codes fail_codes
+status_codes <- c("net present" = 0, "given away to others" = 1, "discarded or used otherwise" = 2,
+                  "used by family elsewhere" = 3, "hh moved away or refused" = 4, "net lost unknown reason" = 5,
+                  "unknown" = 9)
+to_code <- function(x) if (is.numeric(x)) x else unname(status_codes[trimws(x)])
 fail_codes <- c(1, 2, 3, 5)
 
-# per net: (l, r] in years; r = Inf for right-censored
+# per net: the interval (l, r] of its loss, in years since distribution (r = Inf if it was not seen lost), and the
+# code of the loss (0 if present when last seen and not seen lost; NA if never seen present or lost)
 net_intervals <- function(d) {
-  R <- 0:3; R <- R[paste0("attr", R) %in% names(d)]
-  A <- sapply(R, function(r) to_code(d[[paste0("attr", r)]]))
-  Tm <- sapply(R, function(r) d[[paste0("tdistr", r)]])
-  med <- apply(Tm, 2, median, na.rm = TRUE)
-  for (j in seq_along(R)) Tm[is.na(Tm[, j]), j] <- med[j]
-  out <- t(sapply(seq_len(nrow(d)), function(i) {
-    a <- A[i, ]; pres <- which(a == 0)
-    L <- if (length(pres)) max(pres) else 0
-    l <- if (L > 0) Tm[i, L] else 0
-    after <- if (L < length(R)) (L + 1):length(R) else integer(0)
-    lost <- after[!is.na(a[after]) & a[after] %in% fail_codes]
-    if (length(lost)) return(c(l, Tm[i, lost[1]], a[lost[1]]))
-    c(l, Inf, if (L > 0) 0 else NA)
-  }))
+  rounds <- (0:3)[paste0("attr", 0:3) %in% names(d)]
+  status <- sapply(rounds, function(r) to_code(d[[paste0("attr", r)]]))     # nets x rounds
+  months <- sapply(rounds, function(r) d[[paste0("tdistr", r)]])            # nets x rounds, since distribution
+  round_median <- apply(months, 2, median, na.rm = TRUE)
+  for (j in seq_along(rounds)) months[is.na(months[, j]), j] <- round_median[j]
+  one_net <- function(status, months) {
+    present <- which(status == 0)
+    last_present <- if (length(present)) max(present) else 0
+    l <- if (last_present > 0) months[last_present] else 0
+    lost <- which(seq_along(status) > last_present & !is.na(status) & status %in% fail_codes)
+    if (length(lost)) return(c(l, months[lost[1]], status[lost[1]]))
+    c(l, Inf, if (last_present > 0) 0 else NA)
+  }
+  out <- t(sapply(seq_len(nrow(d)), function(i) one_net(status[i, ], months[i, ])))
   data.frame(l = out[, 1] / 12, r = out[, 2] / 12, code = out[, 3])
 }
 
-S_sc <- function(t, lk, lt) { k <- exp(lk); tau <- exp(lt); u <- pmin(t / tau, 1)
-  ifelse(u >= 1, 0, exp(k - k / (1 - u^2))) }
-nll <- function(p, x) {
-  Sl <- S_sc(x$l, p[1], p[2]); Sr <- ifelse(is.finite(x$r), S_sc(x$r, p[1], p[2]), 0)
-  pr <- ifelse(is.finite(x$r), Sl - Sr, Sl)
-  -sum(log(pmax(pr, 1e-300)))
+# the retention with log shape and log end p = (log k, log l), l in years (compact_sigmoid(), settings.R); the
+# negative log-likelihood of the nets' intervals; the maximum likelihood fit, the best of three starts; its median
+retention_of <- function(t, p) compact_sigmoid(t, exp(p[1]), exp(p[2]))
+negative_log_likelihood <- function(p, x) {
+  held_l <- retention_of(x$l, p)
+  held_r <- ifelse(is.finite(x$r), retention_of(x$r, p), 0)
+  probability <- ifelse(is.finite(x$r), held_l - held_r, held_l)
+  -sum(log(pmax(probability, 1e-300)))
 }
-fit <- function(x) {
+fit_retention <- function(x) {
   best <- NULL
-  for (s in list(c(log(2), log(5)), c(log(10), log(8)), c(log(0.5), log(3)))) {
-    o <- try(optim(s, nll, x = x, method = "Nelder-Mead", control = list(maxit = 2000)), silent = TRUE)
+  for (start in list(c(log(2), log(5)), c(log(10), log(8)), c(log(0.5), log(3)))) {
+    o <- try(optim(start, negative_log_likelihood, x = x, method = "Nelder-Mead", control = list(maxit = 2000)),
+             silent = TRUE)
     if (!inherits(o, "try-error") && (is.null(best) || o$value < best$value)) best <- o
   }
   best$par
 }
-median_sc <- function(p) exp(p[2]) * sqrt(log(2) / (exp(p[1]) + log(2)))
+median_of <- function(p) exp(p[2]) * sqrt(log(2) / (exp(p[1]) + log(2)))
 
+# the nets with an interval: seen present at some round, or seen lost
 nets <- do.call(rbind, lapply(names(files), function(country) {
   x <- net_intervals(read_dm(file.path(root, files[[country]])))
   x[!is.na(x$code) | x$l > 0, ]
 }))
-p <- fit(nets)
+p <- fit_retention(nets)
 h <- net_retention_half_life_days / year
-lk20 <- log(net_retention_k)
-lt20 <- log(h / sqrt(log(2) / (net_retention_k + log(2))))
+simulations <- c(log(net_retention_k), log(compact_sigmoid_end(h, net_retention_k)))
 cat(sprintf("%d nets, %d failed; pooled fit: k %.3g, tau %.3g years, median %.3f years\n", nrow(nets),
-            sum(is.finite(nets$r)), exp(p[1]), exp(p[2]), median_sc(p)))
-cat("Shares held at 1, 2, 3 years: fit", sprintf("%.3f", S_sc(1:3, p[1], p[2])),
-    sprintf("; simulations (half-life %.2f years, k %g)", h, net_retention_k), sprintf("%.3f", S_sc(1:3, lk20, lt20)),
-    "\n")
+            sum(is.finite(nets$r)), exp(p[1]), exp(p[2]), median_of(p)))
+cat("Shares held at 1, 2, 3 years: fit", sprintf("%.3f", retention_of(1:3, p)),
+    sprintf("; simulations (half-life %.2f years, k %g)", h, net_retention_k),
+    sprintf("%.3f", retention_of(1:3, simulations)), "\n")

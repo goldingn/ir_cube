@@ -10,6 +10,8 @@ sim_dir <- out_dir("sim")     # design, simulation runs and burn-ins, emulator
 fig5_dir <- out_dir("fig5")   # net draws, effectiveness curves, ratio panel, tornado
 
 year <- 365
+# the simulated population (malariasimulation.R)
+malsim_population <- 100000
 
 # --- timing ------------------------------------------------------------------
 # From malariasimulation's equilibrium without nets at the burn-in's EIR (day 1 = 1 January of year 0): pyrethroid-only
@@ -112,11 +114,16 @@ net_use <- 0.7
 net_retention_half_life_days <- 2.5 * year
 net_retention_k <- 20
 
+# Bhatt et al. (2015)'s compact sigmoid, malariasimulation's logistic retention: the share of nets still held at time t
+# after distribution, with shape k, all nets lost by time l (in t's units), and l for a half-life h
+compact_sigmoid <- function(t, k, l) {
+  u <- pmin(t / l, 1)
+  ifelse(u >= 1, 0, exp(k * (1 - 1 / (1 - u^2))))
+}
+compact_sigmoid_end <- function(h, k) h / sqrt(log(2) / (k + log(2)))
 # the share of nets still held t days after distribution: malariasimulation's logistic_net_retention_time()
 net_retained <- function(t) {
-  l <- net_retention_half_life_days / sqrt(log(2) / (net_retention_k + log(2)))
-  u <- pmin(t / l, 1)
-  ifelse(u >= 1, 0, exp(net_retention_k * (1 - 1 / (1 - u^2))))
+  compact_sigmoid(t, net_retention_k, compact_sigmoid_end(net_retention_half_life_days, net_retention_k))
 }
 
 # the share of people given nets at campaigns on days times, each to bring use to its target (MINT's top-up rule). A
@@ -141,9 +148,8 @@ campaign_cov <- campaign_coverages(campaign_days, c(rep(history_use, length(hist
 # Per stratum, n_burn_ins burn-ins placed by a scrambled 2-D Sobol sequence (the first two dimensions of
 # sobol_4d_owen()) over
 #   log EIR  the stratum's log_eir_range (seasonal: EIR 0.4-1000 infectious bites per person per year; perennial:
-#            0.3-600), so that the annual mean PfPR2-10 before the switch spans the curves' prevalence levels: at the
-#            lowest EIR with k = 0 it was 2.5-2.6% (low human and indoor biting), and at the highest with k = 1 it was
-#            73-76% (high human and indoor biting, where the history's nets lower prevalence most)
+#            0.3-600), so that the annual mean PfPR2-10 before the switch spans the curves' prevalence levels: over
+#            each stratum's burn-ins it was 0.02-0.85% at the lowest and 77-83% at the highest (emulator.R prints it)
 #   k        the bioassay mortality of the setting's mosquitoes, uniform on [0, 1], which sets the history's nets
 # Each burn-in branches into no campaign at the switch (branch 0) and n_nets nets placed by a scrambled 4-D Sobol
 # sequence (the first n_nets of n_sobol points, so that the design can be extended with the next points of the same
@@ -218,12 +224,11 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
 # --- outputs -----------------------------------------------------------------
 # cases: mean clinical cases per person per year, all ages, over days t_dist to t_end. Prevalence (detected by
 # microscopy) in ages 2-10 (the PfPR2-10 maps) and 0-5 (MINT's measure), before the switch: on day t_dist - 1, and
-# averaged over the 30 and 365 days before it. The emulator and curves use the annual mean PfPR2-10. Net use (the share
-# of people using a net) the day after each campaign, just before the switch, and averaged over t_dist to t_end
+# averaged over the 30 and 365 days before it (emulator.R prints the range of the annual mean PfPR2-10). Net use (the
+# share of people using a net) the day after each campaign, just before the switch, and averaged over t_dist to t_end
 prevalence_windows <- list(point = t_dist - 1,
                            mean30 = (t_dist - 30):(t_dist - 1),
                            mean365 = (t_dist - 365):(t_dist - 1))
-prevalence_measure <- "pfpr_2_10_mean365"
 
 # --- curves ------------------------------------------------------------------
 # MINT's prevalence levels, read as PfPR2-10 (each map cell takes the level nearest its PfPR in 2000); the grid of

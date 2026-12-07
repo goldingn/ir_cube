@@ -46,6 +46,15 @@ inverse_prevalence <- function(fit, range, p) {
   uniroot(f, range, tol = 1e-8)$root
 }
 
+# each stratum's log EIR at each prevalence level: the inverse of its no-net prevalence smooth (NA outside the
+# burn-ins' range)
+eir_levels <- function(emulator, prevalence) {
+  expand_grid(stratum = strata$stratum, prevalence = prevalence) %>%
+    mutate(log_eir = map2_dbl(stratum, prevalence, function(s, p) {
+      inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, p)
+    }))
+}
+
 # the emulated y = log(cases with the switch's campaign / without) of a stratum at a log EIR, for every row of long.
 # Exact, not discretised, prediction, so that a row's prediction does not depend on the other rows; in blocks of
 # 10,000 rows (each a 10,000 x 1,728 model matrix)
@@ -66,4 +75,23 @@ relative_averted <- function(long, y) {
     ungroup() %>%
     mutate(across(-c(draw, k, reference), ~ .x / reference)) %>%
     select(-reference)
+}
+
+# The effectiveness curves of every stratum and prevalence level of levels (eir_levels()): each net type's share of
+# cases averted relative to the draw's pyrethroid-only net at k = 1 (relative_averted()), with residuals on y if eps is
+# given (columns stratum, prevalence, draw, type, eps). One row per stratum, prevalence, draw and k; e (pyr), e_d
+# (dual), e_pbo_east and e_pbo_west (where long has those types)
+strata_curves <- function(emulator, long, levels, eps = NULL) {
+  levels %>%
+    pmap_dfr(function(stratum, prevalence, log_eir) {
+      y <- emulated_y(emulator, stratum, long, log_eir)
+      if (!is.null(eps)) {
+        y <- y + left_join(mutate(select(long, draw, type), stratum = stratum, prevalence = prevalence), eps,
+                           by = c("stratum", "prevalence", "draw", "type"))$eps
+      }
+      relative_averted(long, y) %>%
+        mutate(stratum = stratum, prevalence = prevalence) %>%
+        select(stratum, prevalence, draw, k,
+               any_of(c(e = "pyr", e_d = "dual", e_pbo_east = "pbo_east", e_pbo_west = "pbo_west")))
+    })
 }
