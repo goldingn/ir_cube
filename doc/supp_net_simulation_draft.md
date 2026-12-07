@@ -55,7 +55,7 @@ $$
 h = 2.5, \qquad \kappa = 20
 $$
 
-These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution. We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys.
+These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution (US President's Malaria Initiative; Kilian et al. 2021). We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys.
 - **Loss.** A net was counted as lost when it was no longer in the household for any reason: given away, discarded or used otherwise, used by family elsewhere, or lost. Nets in households that moved away or refused were censored.
 - **Fit.** Each loss time is interval-censored between the last round at which the net was present and the round at which it was found gone. S(t) was fitted to them by maximum likelihood, pooling the sites.
 - **Values.** h is the median of the pooled fit, rounded to 2.5 years. The pooled fit is steeper than κ = 20; with h = 2.5 years, κ = 20 reproduces the cohorts' shares of nets held at 1, 2 and 3 years within 0.01.
@@ -202,6 +202,7 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 
 - Bhatt S, Weiss DJ, Mappin B, et al. Coverage and system efficiencies of insecticide-treated nets in Africa from 2000 to 2017. eLife 2015; 4: e09672.
 - Churcher TS, Stopard IJ, Hamlet A, et al. The epidemiological benefit of pyrethroid–pyrrole insecticide treated nets against malaria: an individual-based malaria transmission dynamics modelling study. Lancet Glob Health 2024; 12: e1973–e1983.
+- Kilian A, Obi E, Mansiangi P, et al. Variation of physical durability between LLIN products and net use environments: summary of findings from four African countries. Malar J 2021; 20: 26.
 - Owen AB. Randomly permuted (t,m,s)-nets and (t,s)-sequences. In: Niederreiter H, Shiue PJ-S, eds. Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing. Lecture Notes in Statistics 106. New York: Springer, 1995: 299–317.
+- US President's Malaria Initiative. ITN durability monitoring: protocols, questionnaires and data for completed studies. https://www.durabilitymonitoring.org (registered access).
 - Wood SN. Generalized Additive Models: An Introduction with R, 2nd edn. Boca Raton: Chapman and Hall/CRC, 2017.
-- [PMI durability-monitoring cohorts: reference to be added.]
