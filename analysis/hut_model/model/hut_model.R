@@ -39,7 +39,7 @@ decay <- function(age, half_life) exp(-log(2) * age / half_life)
 elementwise_min <- function(a, b) (a + b - abs(a - b)) / 2
 
 # -log(1 - inv_logit(x)), the hazard of a probability given on the logit scale, as softplus: finite where the
-# probability rounds to 1 (at the extremes of the Churcher and Nash priors, which the stepping stones reach)
+# probability rounds to 1 (at the extremes of the Churcher and Nash forms' priors, which the stepping stones reach)
 hazard_of_logit <- function(x) log1pe(x)
 
 # x^g for x >= 0, with 0 where `positive` (data, 0 or 1) is 0, from log x: x^g at a hazard that underflows to 0 has an
@@ -200,18 +200,18 @@ hut_model <- function(d, weight = 1) {
       alpha_1 <- d$chf_v[3]
       alpha_2 <- d$chf_v[4]
     } else {
-      chf_al1 <- normal(0, 10)
+      chf_al1 <- normal(0, 10)                   # the dual-AI logistic: our priors, N(0, 10^2)
       chf_al2 <- normal(0, 10)
       alpha_1 <- chf_al1
       alpha_2 <- chf_al2
       parameters <- c(parameters, list(chf_al1 = chf_al1, chf_al2 = chf_al2))
       if (k_form == "churcher_refit") {
-        chf_a <- half_normal(2)
+        chf_a <- half_normal(2)                  # Churcher et al.'s priors
         chf_b <- cauchy(0, 1, truncation = c(0, Inf))
         logit_P <- chf_a * (log(ka) - log(chf_b))
         parameters <- c(parameters, list(chf_a = chf_a, chf_b = chf_b))
       } else {
-        nash_beta <- cauchy(0, 1, truncation = c(0, Inf))
+        nash_beta <- cauchy(0, 1, truncation = c(0, Inf))   # Nash et al.'s priors
         nash_alpha <- normal(0, 2)
         logit_P <- nash_beta * (ka - nash_alpha)
         parameters <- c(parameters, list(nash_beta = nash_beta, nash_alpha = nash_alpha))
