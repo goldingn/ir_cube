@@ -3,7 +3,7 @@
 #   python3 analysis/hut_model/figure_review/build.py <docs dir> (default: the greta worktree's doc/)
 import hashlib, json, os, re, shutil, sys
 HOME = os.path.expanduser("~")
-DOC = sys.argv[1] if len(sys.argv) > 1 else f"{HOME}/Dropbox/github/ir_cube_nashcomp/doc"   # greta branch docs + the Nash figure caption
+DOC = sys.argv[1] if len(sys.argv) > 1 else f"{HOME}/Dropbox/github/ir_cube_greta_final/doc"
 G = f"{HOME}/ir_cube_checks/hut_model_greta"     # greta fits: hut-model figures
 S = f"{HOME}/ir_cube_checks/hut_model_final"     # Stan fit, 60% use: Fig. 5 and simulation figures (rerun pending)
 OUT = f"{HOME}/ir_cube_checks/figure_review"
