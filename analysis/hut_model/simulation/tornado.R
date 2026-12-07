@@ -23,8 +23,8 @@
 # percentile, 97.5th percentile), each a horizontal 100% stacked bar per item of the shares in the maps' five
 # classes, left to right pyrethroid-only >= 90%, >= 75%, uncertain, dual-AI >= 75%, >= 90%, in the maps' colours,
 # washed out (blended 35% towards white) in the percentile columns as the bound rows of the hut-model net-composition
-# figures; one row order for all three, ranked by the mean class in the marginal column (pyrethroid-only >= 90% = -2, >= 75% = -1, uncertain 0, dual-AI >= 75% = 1,
-# >= 90% = 2, weighted by the shares), highest at the top; the baseline in its place in that ranking, in bold, its bar
+# figures; one row order for all three, ranked by the mean class in the marginal column (pyrethroid-only >= 90% = -2,
+# >= 75% = -1, uncertain 0, dual-AI >= 75% = 1, >= 90% = 2, weighted by the shares), highest at the top; the baseline in its place in that ranking, in bold, its bar
 # taller than the others', with a gap either side.
 #   Rscript analysis/hut_model/simulation/tornado.R   (from the repository root, after R/fig_ento_epi_impact.R)
 suppressMessages({ library(tidyverse); library(mgcv); library(terra); library(ggtext) })
