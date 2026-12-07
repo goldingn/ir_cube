@@ -9,7 +9,7 @@ The pyrethroid hazard of an unused net, $g(k)$, sets how hut killing depends on 
 Spline, as in the main model (Section Sx):
 
 $$
-\log g(k) = \sum_{b=1}^{12} B_{b}(k)\, c_{b}, \qquad c_{b} = c_{b-1} + \delta_{b}, \quad b = 2, \ldots, 12
+\log g(k) = \sum_{b=1}^{12} B_{b}(k)\, c_{b}, \qquad c_{b} = c_{b-1} + \tau\, \delta_{b}, \quad b = 2, \ldots, 12
 $$
 
 Linear:
