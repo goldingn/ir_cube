@@ -12,7 +12,7 @@ Each part has two rows. The first comes from our hazard model, the second from N
 
 The top part shows new nets against bioassay survival, 1 − k.
 
-**Hazard model.** New nets in East African huts at a typical site and trial (exposure 1; site, trial and arm effects zero), with the resistance scalings of the *An. gambiae* complex. Each net type's probabilities are averaged over its products with survey weights, as in the other hut-model figures, and the row shows their posterior mean. The classes follow Churcher et al.'s construction on hut-scale probabilities, which Nash et al. used for their Fig. 1. A mosquito enters with probability p^enter, the entry relative to an untreated net ("Probabilities that a net kills, repels or allows feeding", hut-trial model). Among the mosquitoes that enter, hut mortality by 72 hours, background deaths included, is
+**Hazard model.** New nets in East African huts at a typical site and trial (exposure 1; site, trial and arm effects zero), with the resistance scalings of the *An. gambiae* complex. Each net type's probabilities are averaged over its products with survey weights, as in the other hazard-model figures, and the row shows their posterior mean. The classes follow Churcher et al.'s construction on hut-scale probabilities, which Nash et al. used for their Fig. 1. A mosquito enters with probability p^enter, the entry relative to an untreated net ("Probabilities that a net kills, repels or allows feeding", hazard model). Among the mosquitoes that enter, hut mortality by 72 hours, background deaths included, is
 
 $$
 m^{\text{hut}} = 1 - e^{-\lambda^{0}_{\mathrm{kill}}}\, p^{\text{survive-insecticide}}
@@ -21,13 +21,13 @@ $$
 and the share that feed and survive is
 
 $$
-f^{\text{hut}} = e^{-\lambda^{0}_{\mathrm{kill}}}\, p^{\text{survive-insecticide}}\; e^{-\lambda^{0}_{\mathrm{feed}}}\, p^{\text{feed-insecticide}}
+p^{\text{fed-survived}} = e^{-\lambda^{0}_{\mathrm{kill}}}\, p^{\text{survive-insecticide}}\; e^{-\lambda^{0}_{\mathrm{feed}}}\, p^{\text{feed-insecticide}}
 $$
 
 where λ⁰_kill and λ⁰_feed are the baseline hazards of background death and of failing to feed in East African huts at a typical site. Then
 
 $$
-s_{n} = p^{\text{enter}} f^{\text{hut}}, \qquad d_{n} = p^{\text{enter}} m^{\text{hut}}, \qquad r_{n} = \left(1 - p^{\text{enter}}\right) + p^{\text{enter}} \left(1 - f^{\text{hut}} - m^{\text{hut}}\right)
+s_{n} = p^{\text{enter}} p^{\text{fed-survived}}, \qquad d_{n} = p^{\text{enter}} m^{\text{hut}}, \qquad r_{n} = \left(1 - p^{\text{enter}}\right) + p^{\text{enter}} \left(1 - p^{\text{fed-survived}} - m^{\text{hut}}\right)
 $$
 
 Repelled thus joins the mosquitoes deterred from entering and those that entered and left alive without feeding. Killed includes background deaths. The probabilities are not scaled by p^succeed-no-net.
@@ -48,6 +48,6 @@ $$
 
 and the mosquito feeds and survives with probability sₙ(a) = 1 − rₙ(a) − dₙ(a). Here dₙ₀ and rₙ₀ are a new net's killing and repelling, γₙ is the mean lifetime of its insecticide (days), and rₙₘ is the repelling the net decays to. Killing decays to zero and repelling to rₙₘ.
 
-**Hazard model.** The nets as simulated: dₙ₀, rₙ₀, γₙ and rₙₘ of each net type in the 200 posterior draws of the simulations for East African settings (`analysis/hut_model/simulation/net_draws.R`; Supplementary methods, transmission simulations, "Insecticidal decay"). For each draw, γₙ and rₙₘ were fitted together to the hut model's decay of killing and repelling, so rₙₘ is each net type's own end point. The row shows the mean over the draws.
+**Hazard model.** The nets as simulated: dₙ₀, rₙ₀, γₙ and rₙₘ of each net type in the 200 posterior draws of the simulations for East African settings (`analysis/hut_model/simulation/net_draws.R`; Supplementary methods, transmission simulations, "Insecticidal decay"). For each draw, γₙ and rₙₘ were fitted together to the hazard model's decay of killing and repelling, so rₙₘ is each net type's own end point. The row shows the mean over the draws.
 
-**Nash et al. & malariasimulation.** Nash et al.'s parameter tables (`analysis/hut_model/data/nash/pyrethroid_only_nets.csv`, `pyrethroid_pbo_nets.csv` and `pyrethroid_pyrrole_nets.csv`), at bioassay mortality 0.5: the medians of dₙ₀, rₙ₀ and the half-life of insecticidal decay, H (years). γₙ = 365 H days, as MINT passes it to malariasimulation, and rₙₘ = 0.24.
+**Nash et al. & malariasimulation.** Nash et al.'s parameter tables (`analysis/hut_model/data/nash/pyrethroid_only_nets.csv`, `pyrethroid_pbo_nets.csv` and `pyrethroid_pyrrole_nets.csv`), at bioassay mortality 0.5: the medians of dₙ₀, rₙ₀ and the half-life of insecticidal decay, H (years). γₙ = 365 H days, as MINT passes it to malariasimulation, and rₙₘ = 0.24. γₙ is a mean lifetime, so this decay has a half-life of H log 2 years, not H.
