@@ -1,7 +1,7 @@
 # malariasimulation: what was calibrated to what, and what it means for our net parameters (5 Dec 2026)
 
 Background review for the methods section and discussion (not supplement text as is). Question: our hazard model
-gives much higher feeding success through nets (and less repelling) than Churcher et al.'s mapping from hut mortality
+gives much higher feeding success through nets (and less repelling) than Churcher et al.'s (2024) mapping from hut mortality
 to malariasimulation's per-attempt probabilities (killed dn, repelled rn, fed sn = 1 - dn - rn). Could other
 malariasimulation parameters have been calibrated to epidemiological data under the default net assumptions, so that
 swapping in our values has unintended consequences?
@@ -13,7 +13,7 @@ working notes, outside the repository.
 
 Nothing in malariasimulation was fitted with nets in the model, so the default net parameters cannot have pushed other
 parameters up or down. Swapping in our feeding and repelling values does not conflict with any calibration. What we
-give up is that Churcher's net parameterisation has been compared with cluster-randomised trial (RCT) outcomes and ours
+give up is that Churcher et al.'s (2024) net parameterisation has been compared with cluster-randomised trial (RCT) outcomes and ours
 has not. In our pipeline, higher feeding success does not change the EIR inferred for a given PfPR2-10; it changes only
 the dynamics after the campaign, and the ratio of cases averted between net types is not invariant to that change.
 
@@ -47,7 +47,7 @@ not used to estimate vector parameters directly."
 | `dem` (extrinsic incubation) | 10 days | Griffin et al. 2010 Table S3.3 (Gu 2003) | No |
 | `del`, `dl`, `dpl`, `me`, `ml`, `mup`, `beta`, `gamma` (larval) | 6.64, 3.72, 0.643 d; 0.0338, 0.0348, 0.249 per day; 21.2 eggs/day; 13.25 | White et al. 2011 Parasit Vectors Table 1, posterior medians | Fitted to ENTOMOLOGICAL data (adult catches and rainfall in 8 Garki villages), not epidemiological |
 | `rnm` (minimum repelling of a net) | 0.24 | Griffin et al. 2010 Table S3.4, hut data for an untreated net with 6 holes (Curtis 1996, Lines 1987) | No. Griffin et al. used 0.10 for An. arabiensis; malariasimulation's example uses 0.24 for every species |
-| kp0 (feeding probability with no net, Churcher's chain) | 0.699 | Lines 1987, Curtis 1996 | No |
+| kp0 (feeding probability with no net, Churcher et al.'s (2024) chain) | 0.699 | Churcher et al. 2024 (Lines 1987, Curtis 1996, Mathenge 2001) | No |
 
 Citation note: malariasimulation's `SetSpecies` vignette credits the species defaults to Sherrard-Smith et al. 2018;
 the code (`R/vector_parameters.R`) gives the actual sources, Griffin et al. 2010 (Q0) and Sherrard-Smith et al. 2019
@@ -87,8 +87,8 @@ R(P0) = (C0 - Cd) / (C0 - Cp):
   nets end at different EIRs. A common shrinkage of both net effects moves R towards the linear ratio: up at high P0
   (cases averted concave, immunity saturates), down at low P0 (convex near the threshold). Unequal shrinkage also moves
   it: the share of feeding attempts eventually blocked, 1 - s/(1 - r), at 50% bioassay mortality is 0.44
-  (pyrethroid-only) and 0.82 (dual-AI) from our fitted relations (ratio 1.86) against 0.61 and 0.94 from Churcher's
-  mapping of our hut mortality (ratio 1.54); illustrative only (no community effects). Less repelling also weakens the
+  (pyrethroid-only) and 0.82 (dual-AI) from our fitted relations (ratio 1.86) against 0.61 and 0.94 from Churcher et al.'s
+  (2024) mapping of our hut mortality (ratio 1.54); illustrative only (no community effects). Less repelling also weakens the
   community effect through longer foraging, for both nets.
 
 ## 5. Recalibration and published sensitivity
@@ -98,7 +98,7 @@ R(P0) = (C0 - Cd) / (C0 - Cp):
 - No one-at-a-time or variance-based sensitivity analysis of dn0, rn0, rnm, gamman, kp0 or phi_bednets was found;
   published work propagates net-parameter uncertainty only (Churcher 2016 posterior draws; Sherrard-Smith 2022 min/max;
   Churcher 2024 binomial vs beta-binomial; MINT ITN/IRS uncertainty; Glover 2026 eLife covers net use and retention).
-- Cheapest informative check: our break-even under both parameterisations (Churcher's mapping vs our fitted relations)
+- Cheapest informative check: our break-even under both parameterisations (Churcher et al.'s (2024) mapping vs our fitted relations)
   in our own pipeline; shows how much the conclusion moves, not which is right. (An RCT re-prediction is possible with
   public code, IsaacStopard/RCT_prediction and Mosq-Net-Efficacy/validation, but has little power.)
 
@@ -108,7 +108,7 @@ R(P0) = (C0 - Cd) / (C0 - Cp):
 > model to age-stratified prevalence, incidence and mosquito-feeding data conditional on site-specific EIR (Griffin et
 > al. 2010, 2014, 2015). Its vector parameters come from entomological studies, so no net parameters entered these
 > fits, and in our simulations transmission intensity is set before any nets are deployed. Replacing the net
-> parameters therefore does not conflict with the model's calibration. However, the default net parameterisation has
+> parameters therefore does not conflict with the model's calibration. However, the net parameterisation of Churcher et al. (2024) has
 > been compared with cluster-randomised trial outcomes (Sherrard-Smith et al. 2022; Churcher et al. 2024) while our
 > hut-derived feeding and repelling probabilities have not, and because cases averted respond nonlinearly to
 > transmission reduction, the ratio of cases averted between net types depends on the absolute net effects as well as

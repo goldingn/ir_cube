@@ -11,7 +11,7 @@ We took the effectiveness of each type of net against resistance from our own si
 - `e_d(k)`: dual-AI (pyrethroid-chlorfenapyr) nets.
 - `e_B(k)`: pyrethroid-PBO nets.
 
-There are eight settings at each prevalence: human biting high or low, indoor biting high or low, and seasonal or perennial transmission, as in MINT. Each curve is computed for 200 draws from the hazard-model posterior, at k = 0, 0.01, …, 1, and taken as linear between these points.
+There are eight settings at each prevalence: human biting high or low, indoor biting high or low, and seasonal or perennial transmission, as in MINT's settings (Churcher et al. 2024, appendix 6). Each curve is computed for 200 draws from the hazard-model posterior, at k = 0, 0.01, …, 1, and taken as linear between these points.
 
 ### Regions
 
@@ -19,7 +19,7 @@ The hazard model estimates how much of the pyrethroid's effect resistance remove
 
 ### Conditioning on prevalence
 
-The effect of resistance on nets depends on transmission intensity. We therefore assigned each map cell the curves of the prevalence nearest its *P. falciparum* parasite rate in 2000 (PfPR2–10; Malaria Atlas Project), with breaks at the midpoints between the simulated levels of 5, 10, 20, 30, 40, 50 and 60%. PfPR in 2000, before nets were scaled up, stands in for prevalence without interventions; the simulations' prevalence is the annual mean PfPR2–10 in the year before the distribution. A cell's biting behaviour and seasonality are unknown, so we treated its prevalence band's eight settings as equally likely.
+The effect of resistance on nets depends on transmission intensity. We therefore assigned each map cell the curves of the prevalence nearest its *P. falciparum* parasite rate in 2000 (PfPR2–10; Malaria Atlas Project), with breaks at the midpoints between the simulated levels of 5, 10, 20, 30, 40, 50 and 60%. PfPR in 2000, before nets were scaled up, stands in for prevalence without interventions; the simulations' prevalence is the annual mean PfPR2–10 in the year before the distribution. Churcher et al. (2024) used prevalence in children under 5 years towards the end of the transmission season (appendix 6). A cell's biting behaviour and seasonality are unknown, so we treated its prevalence band's eight settings as equally likely.
 
 ### Break-even
 
@@ -29,7 +29,7 @@ $$
 e(k) > e^{*}\, e_{d}(k), \qquad e^{*} = \frac{p_{\mathrm{net,\, pyr}} + c_{\mathrm{del}}}{p_{\mathrm{net,\, dual}} + c_{\mathrm{del}}}
 $$
 
-where `p_net,pyr` and `p_net,dual` are the prices of pyrethroid-only and dual-AI nets, `c_del` is the cost of delivering a net, excluding the net, and e* is the break-even effectiveness. The rule assumes a fixed budget, the same delivery cost for every net type, and effective coverage as the outcome. We used Global Fund reference prices for 2026 (USD 1.63 for a pyrethroid-only net and USD 2.35 for a pyrethroid-chlorfenapyr net) and the mean delivery cost of two mass campaigns in Mali in 2015 (Scates et al. 2020), USD 1.87 per net in 2026 dollars, so e* = 0.829.
+where `p_net,pyr` and `p_net,dual` are the prices of pyrethroid-only and dual-AI nets, `c_del` is the cost of delivering a net, excluding the net, and e* is the break-even effectiveness. The rule assumes a fixed budget, the same delivery cost for every net type, and effective coverage as the outcome. Churcher et al. (2024) instead ranked nets by cost per case averted. We used Global Fund reference prices for 2026 (USD 1.63 for a pyrethroid-only net and USD 2.35 for a pyrethroid-chlorfenapyr net) and the mean delivery cost of two mass campaigns in Mali in 2015 (Scates et al. 2020), USD 1.87 per net in 2026 dollars, so e* = 0.829.
 
 The break-even bioassay mortality k* is where e(k) = e* `e_d(k)`: above it pyrethroid-only nets are more cost-effective. At PfPR2–10 30%, its posterior median over the hazard-model draws was 51.9% (95% interval 7.4–74.5%) with the East's curves and 54.4% (36.3–76.4%) with West and Central's.
 
