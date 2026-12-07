@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplement review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working review sheet, calm and exact, like an editor's proof desk.
+   IDEA: a proof contact sheet: each figure pinned with its caption and a mark-up slip beside it.
+   PICTURE: the figures themselves, large, each with its decision slip.
+   COLOUR and TYPE: white paper, ink, one red for "drop", slate for "change", green-grey for "keep"; Source Serif 4 + Inter.
+   LAYOUT: sticky tab row, then one card per item: figure left, slip right; stacked under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef0);--muted:light-dark(#5b6670,#9aa7ae);
+--rule:light-dark(#d9e0e4,#2a3a42);--panel:light-dark(#eef3f5,#16242b);--keep:#3d6b4f;--change:#2e6f8e;--drop:#e3120b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:22px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{border-top:6px solid var(--drop)}
+.lede{max-width:70ch;color:var(--muted);margin:.6em 0 0}
+.tally{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px}
+.tally b{font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px max(4vw,16px)}
+nav a{padding:10px 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--panel)}
+nav label{margin-left:auto;font-size:14px;display:flex;gap:8px;align-items:center;min-height:44px}
+.card{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px 28px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.card.stat{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.fig img{width:100%;height:auto;display:block;border:1px solid var(--rule);background:#fff;cursor:zoom-in}
+.meta{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.cap{font-size:14.5px}.cap p{margin:.4em 0}.cap table,.txt table{border-collapse:collapse;font-size:13.5px;margin:.4em 0}
+.cap td,.cap th,.txt td,.txt th{border-bottom:1px solid var(--rule);padding:3px 8px;text-align:right}
+.cap td:first-child,.txt td:first-child,.txt th:first-child{text-align:left}
+.txt{font-size:15px}.scroll{overflow-x:auto}
+.slip{background:var(--panel);border-radius:8px;padding:14px 16px;align-self:start;position:sticky;top:76px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.choices button{font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px;border-radius:6px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.choices button[data-v=keep][aria-pressed=true]{background:var(--keep);border-color:var(--keep);color:#fff}
+.choices button[data-v=change][aria-pressed=true]{background:var(--change);border-color:var(--change);color:#fff}
+.choices button[data-v=drop][aria-pressed=true]{background:var(--drop);border-color:var(--drop);color:#fff}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--change);outline-offset:2px}
+textarea{width:100%;min-height:110px;font:16px/1.4 Inter,sans-serif;padding:10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.state{font-size:13px;color:var(--muted);min-height:1.4em;margin-top:6px}
+.stale{color:var(--drop);font-weight:600}
+.note{font-size:14px;color:var(--muted)}
+#box{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;overflow:auto;z-index:10;cursor:zoom-out}
+#box img{display:block;margin:20px auto;max-width:none;width:min(1800px,180vw);background:#fff}
+@media(max-width:900px){.card,.card.stat{grid-template-columns:minmax(0,1fr)}.slip{position:static}}
+@media(max-width:600px){nav label{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>Supplement figures and statistics: review</h1>
+  <p class="lede">Every figure and reported number for the hut-model and epi-impact supplements, as they stand now. Mark each Keep, Change or Drop, and say what to change. Your marks save as you go; Claude reads them and revises, and a revised item shows that it has changed since your mark.</p>
+  <div class="tally" id="tally">Loading…</div>
+</header>
+<nav aria-label="Sections">
+  <a href="#hut">Hut-model figures</a><a href="#epi">Epi-impact figures</a><a href="#stats">Statistics</a>
+  <label><input type="checkbox" id="open"> Only unmarked or changed</label>
+</nav>
+<main class="band" id="list"><p class="note">Loading the figures…</p></main>
+<div id="box" role="dialog" aria-label="Full-size figure"><img alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = s => (window.marked ? marked.parse(String(s ?? "")) : "<pre>" + esc(s) + "</pre>");
+let items = [], marks = {}, db = null, ready = false;
+const views = {hut: i => i.kind === "figure" && i.supp === "hut", epi: i => i.kind === "figure" && i.supp === "epi", stats: i => i.kind === "stat"};
+const view = () => (views[location.hash.slice(1)] ? location.hash.slice(1) : "hut");
+const status = i => { const m = marks[i.id]; return !m || !m.decision ? "open" : (m.rev && m.rev !== i.rev ? "stale" : m.decision); };
+
+function tally() {
+  const c = {keep: 0, change: 0, drop: 0, open: 0, stale: 0};
+  items.forEach(i => c[status(i)]++);
+  document.getElementById("tally").innerHTML =
+    `<span>Keep <b>${c.keep}</b></span><span>Change <b>${c.change}</b></span><span>Drop <b>${c.drop}</b></span>` +
+    `<span>Unmarked <b>${c.open}</b></span><span>Revised since your mark <b>${c.stale}</b></span><span>${items.length} items</span>` +
+    (db ? "" : ready ? ` <span class="stale">Marks can't be saved in this view (sign in on claude.ai).</span>` : "");
+}
+
+function slip(i) {
+  const m = marks[i.id] || {};
+  const b = v => `<button data-v="${v}" aria-pressed="${m.decision === v}">${v[0].toUpperCase() + v.slice(1)}</button>`;
+  return `<div class="slip" data-id="${esc(i.id)}"><div class="choices">${b("keep")}${b("change")}${b("drop")}</div>
+    <textarea aria-label="What to change" placeholder="What to change, or why to drop">${esc(m.comment)}</textarea>
+    <div class="state">${status(i) === "stale" ? '<span class="stale">Revised since your mark.</span> ' : ""}${m.updated ? "Saved " + esc(new Date(m.updated).toLocaleString()) : ""}</div></div>`;
+}
+
+function render() {
+  const v = view(), only = document.getElementById("open").checked;
+  document.querySelectorAll("nav a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + v ? "page" : "false"));
+  const list = items.filter(views[v]).filter(i => !only || ["open", "stale"].includes(status(i)));
+  document.getElementById("list").innerHTML = list.length ? list.map(i => i.kind === "figure" ?
+    `<article class="card" id="${esc(i.id)}"><div class="fig"><h2>${esc(i.title)}</h2>
+      <div class="meta">From the ${esc(i.source)} · caption in ${esc(i.doc || "none")}</div>
+      <img src="${esc(i.img)}" alt="${esc(i.title)}" loading="lazy"><div class="cap">${md(i.caption)}</div></div>${slip(i)}</article>` :
+    `<article class="card stat" id="${esc(i.id)}"><div><h2>${esc(i.title)}</h2>
+      <div class="meta">${esc(i.doc)} · from the ${esc(i.source)}</div><div class="txt scroll">${md(i.text)}</div></div>${slip(i)}</article>`
+  ).join("") : `<p class="note">Nothing left to mark here.</p>`;
+  tally();
+}
+
+async function save(id, patch) {
+  const i = items.find(x => x.id === id);
+  marks[id] = {...(marks[id] || {}), ...patch, rev: i.rev, updated: new Date().toISOString()};
+  tally();
+  if (!db) return;
+  const st = document.querySelector(`.slip[data-id="${CSS.escape(id)}"] .state`);
+  try { await db.doc("review/" + id).set(marks[id]); if (st) st.textContent = "Saved " + new Date().toLocaleTimeString(); }
+  catch (e) { if (st) st.textContent = "Not saved: " + (e && e.message || e); }
+}
+
+const timers = {};
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".choices button");
+  if (btn) {
+    const id = btn.closest(".slip").dataset.id;
+    btn.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === btn));
+    save(id, {decision: btn.dataset.v});
+    return;
+  }
+  const img = e.target.closest(".fig img");
+  const box = document.getElementById("box");
+  if (img) { box.querySelector("img").src = img.src; box.style.display = "block"; return; }
+  if (e.target.closest("#box")) box.style.display = "none";
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("box").style.display = "none"; });
+document.addEventListener("input", e => {
+  const ta = e.target.closest(".slip textarea"); if (!ta) return;
+  const id = ta.closest(".slip").dataset.id;
+  clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id, {comment: ta.value}), 800);
+});
+document.getElementById("open").addEventListener("change", render);
+addEventListener("hashchange", render);
+
+fetch("data.json").then(r => r.json()).then(d => { items = d; render(); })
+  .catch(() => { document.getElementById("list").innerHTML = '<p class="note">The figure list did not load.</p>'; });
+
+(async () => {
+  const t = setTimeout(() => { ready = true; tally(); }, 10000);
+  try {
+    for (let w = 0; !window.claude && w < 50; w++) await new Promise(r => setTimeout(r, 200));
+    db = window.claude ? await window.claude.use("db") : null;
+    if (db) {
+      const snap = await db.collection("review").get();
+      (snap.docs || snap).forEach(d => { marks[d.id] = d.data ? d.data() : d; });
+    }
+  } catch (e) { db = null; }
+  clearTimeout(t); ready = true;
+  if (items.length) render(); else tally();
+})();
+}
+</script>
+</body>
+</html>
