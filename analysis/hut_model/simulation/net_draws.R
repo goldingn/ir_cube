@@ -51,158 +51,236 @@ source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); sour
 suppressMessages({library(tidyverse); library(parallel)})
 region <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(region %in% c("east", "west"))
-K0 <- 0.699; hE <- 2; n_draws <- 200; t_y <- seq(0, 3, by = 0.01); cores <- 4
+K0 <- 0.699                          # feeding success without a net
+hut_east <- 2                        # the column of East African huts in alpha_f
+n_draws <- 200
+age_years <- seq(0, 3, by = 0.01)    # net ages t of the decay fit
+cores <- 4
 dual_product <- "PermaNet Dual"
 
-# retention weights: malariasimulation's logistic retention
-ret_h <- net_retention_half_life_days / year
-l_ret <- ret_h / sqrt(log(2) / (net_retention_k + log(2)))
-S_ret <- function(t) { u <- pmin(t / l_ret, 1); ifelse(u >= 1, 0, exp(net_retention_k * (1 - 1 / (1 - u^2)))) }
-nt <- length(t_y); w <- c(0.5, rep(1, nt - 2), 0.5) * S_ret(t_y); w <- w / sum(w)
+# the decay fit's weights over age: trapezoid weights times the share of nets still held (malariasimulation's
+# logistic retention)
+retention_half_life_years <- net_retention_half_life_days / year
+retention_end <- retention_half_life_years / sqrt(log(2) / (net_retention_k + log(2)))
+retained <- function(t) {
+  u <- pmin(t / retention_end, 1)
+  ifelse(u >= 1, 0, exp(net_retention_k * (1 - 1 / (1 - u^2))))
+}
+n_ages <- length(age_years)
+age_weights <- c(0.5, rep(1, n_ages - 2), 0.5) * retained(age_years)
+age_weights <- age_weights / sum(age_weights)
 
-# posterior draws, 200 evenly spaced
-fd <- read_draws()
-i <- round(seq(1, length(fd$alpha), length.out = n_draws))
-d <- lapply(fd, function(x) if (is.matrix(x)) x[i, , drop = FALSE] else x[i])
-rm(fd); nd <- n_draws; nk <- length(k_grid)
-p_succ_u <- exp(-exp(d$alpha_f[, hE])) * exp(-exp(d$alpha))
+# posterior draws, n_draws evenly spaced
+all_draws <- read_draws()
+draw_index <- round(seq(1, length(all_draws$alpha), length.out = n_draws))
+draws <- lapply(all_draws, function(x) if (is.matrix(x)) x[draw_index, , drop = FALSE] else x[draw_index])
+rm(all_draws)
+n_k <- length(k_grid)
+p_succeed_untreated <- exp(-exp(draws$alpha_f[, hut_east])) * exp(-exp(draws$alpha))
+
+# The hazards, probabilities and fits below are on rows of (draw, k), draw fastest, then k; and, where they vary with
+# age, on columns of net age
+rows <- tibble(draw = rep(draw_index, n_k), k = rep(k_grid, each = n_draws))
+per_row <- function(x) rep(x, n_k)   # a per-draw vector on the rows
 
 # the spline k form: the pyrethroid hazard of an unused net, exp(sum_j B_j(k) c_j) (draws x k)
-pyr_h <- function(k) exp(d$c_spl %*% t(spline_basis(k, ncol(d$c_spl))))
+pyrethroid_hazard <- function(k) exp(draws$c_spl %*% t(spline_basis(k, ncol(draws$c_spl))))
 
-# product nu per draw (draws x products) and weights within each net type
-tb <- hut_tables(); wts <- tb$weights; pidx <- tb$index
+# each net type's products: their effects nu (draws x products) and their weights within the type
+tables <- hut_tables()
 set.seed(11)
-nu_of <- function(w) list(nu = product_nu(d, seq_len(nd), w, pidx), w = w$weight / sum(w$weight))
-NU <- list(pyr = nu_of(filter(wts, type == "Pyrethroid-only")), pbo = nu_of(filter(wts, type == "PBO")),
-           dual = nu_of(filter(wts, type == "Dual-AI")))
-stopifnot(dual_product %in% pidx$product)
-NU$dual_product <- nu_of(tibble(product = dual_product, in_huts = TRUE, weight = 1))
-
-# resistance scaling psi_o,r per draw
-psi <- function(o, r) {
-  j <- c(kill_east = 3, feed_west = 5, feed_east = 7, enter_west = 9, enter_east = 11)[paste(o, r, sep = "_")]
-  if (is.na(j)) rep(1, nd) else exp(d$lrc[, j])
+type_products <- function(weights) {
+  list(nu = product_nu(draws, seq_len(n_draws), weights, tables$index), w = weights$weight / sum(weights$weight))
 }
+products <- list(pyr = type_products(filter(tables$weights, type == "Pyrethroid-only")),
+                 pbo = type_products(filter(tables$weights, type == "PBO")),
+                 dual = type_products(filter(tables$weights, type == "Dual-AI")))
+stopifnot(dual_product %in% tables$index$product)
+products$dual_product <- type_products(tibble(product = dual_product, in_huts = TRUE, weight = 1))
+
+# resistance scaling psi_o,r per draw: exp(lrc) at the fit's An. gambiae complex cell (lrc_column(), R/draws.R),
+# except killing in West and Central Africa, the reference, 1
 outcomes <- c("kill", "feed", "enter")
-
-# hazards on rows (draw fastest, then k) x columns (age t)
-G <- matrix(pyr_h(k_grid), nd, nk); G1 <- as.vector(pyr_h(1))      # g(k) (draws x k), g(1) (per draw)
-dec <- function(Th) 2^(-outer(1 / rep(Th, nk), t_y))               # 2^(-t / T) per row (the row's draw's T)
-col_d <- function(x) rep(x, nk)                                      # per-draw vector -> rows
-dec_p <- dec(d$T_half[, 1]); dec_b <- dec(d$T_half[, 2])
-# the pyrethroid part of a net's hazard at age t for one outcome: g(1) R(k), R = exp(psi Delta(k)), times decay
-Hp_of <- function(net, psi_or, phi = NULL) {
-  gR <- as.vector(exp(log(G1) + psi_or * (log(G) - log(G1))))      # g(1) R(k), rows
-  switch(net,
-         pyr = gR * dec_p,
-         dual = gR * dec_p,
-         pbo = col_d(d$ell_B) * gR * dec_p + col_d(phi) * (col_d(G1) - gR) * dec_b)
+psi <- function(outcome, region) {
+  if (outcome == "kill" && region == "west") {
+    return(rep(1, n_draws))
+  }
+  exp(draws$lrc[, lrc_column(match(outcome, outcomes), east = region == "east")])
 }
-Hp_net <- function(net, r, phi = NULL) setNames(lapply(outcomes, \(o) Hp_of(net, psi(o, r), phi)), outcomes)
-Hc_dual <- col_d(d$eta_chl) * dec(d$T_half[, 3])
-types <- list(pyr = list(nu = "pyr", Hp = Hp_net("pyr", region), Hc = 0),
-              pbo_east = list(nu = "pbo", Hp = Hp_net("pbo", "east", d$phi_E), Hc = 0),
-              pbo_west = list(nu = "pbo", Hp = Hp_net("pbo", "west", d$phi), Hc = 0),
-              dual = list(nu = "dual", Hp = Hp_net("dual", region), Hc = Hc_dual),
-              dual_product = list(nu = "dual_product", Hp = Hp_net("dual", region), Hc = Hc_dual))
-rm(dec_p, dec_b)
-lam_det <- col_d(d$lam_det); lam_det_c <- col_d(d$lam_det_c); lam_fed <- col_d(d$lam_fed); lam_fed_c <- col_d(d$lam_fed_c)
-zf1 <- col_d(d$zeta_fc[, 1]); zf2 <- col_d(d$zeta_fc[, 2]); zd1 <- col_d(d$zeta_dc[, 1]); zd2 <- col_d(d$zeta_dc[, 2])
-psu <- col_d(p_succ_u)
-t_d <- t_y * year
-# the joint fit of gamman and rnm to the hut model's killing x and repelling y (ages): for each log gamman, rnm is the
-# weighted least-squares value, clamped to rnm_range; log gamman minimises the profile, from the best of a grid
-lg_lim <- log(c(1, 1e6)); lg_grid <- seq(lg_lim[1], lg_lim[2], length.out = 61)
-E_grid <- exp(-outer(1 / exp(lg_grid), t_d))                       # grid x ages
-rnm_of <- function(e, rn0, y) {
-  num <- as.vector(((1 - e) * (rep(y, each = nrow(e)) - rn0 * e)) %*% w); den <- as.vector((1 - e)^2 %*% w)
+
+# g(k) on the rows, and g(1) per draw
+g_k <- matrix(pyrethroid_hazard(k_grid), n_draws, n_k)
+g_1 <- as.vector(pyrethroid_hazard(1))
+# 2^(-t / T) on rows x ages, T per draw
+decay <- function(half_life) 2^(-outer(1 / rep(half_life, n_k), age_years))
+decay_pyrethroid <- decay(draws$T_half[, 1])
+decay_pbo <- decay(draws$T_half[, 2])
+# the pyrethroid part of a net's hazard at age t for one outcome: g(1) R(k), R = exp(psi Delta(k)), times decay
+pyrethroid_part <- function(net, psi_or, phi = NULL) {
+  g_r <- as.vector(exp(log(g_1) + psi_or * (log(g_k) - log(g_1))))      # g(1) R(k), rows
+  switch(net,
+         pyr = g_r * decay_pyrethroid,
+         dual = g_r * decay_pyrethroid,
+         pbo = per_row(draws$ell_B) * g_r * decay_pyrethroid +
+           per_row(phi) * (per_row(g_1) - g_r) * decay_pbo)
+}
+pyrethroid_parts <- function(net, region, phi = NULL) {
+  setNames(lapply(outcomes, function(o) pyrethroid_part(net, psi(o, region), phi)), outcomes)
+}
+chlorfenapyr_part <- per_row(draws$eta_chl) * decay(draws$T_half[, 3])
+types <- list(
+  pyr = list(products = "pyr", pyrethroid = pyrethroid_parts("pyr", region), chlorfenapyr = 0),
+  pbo_east = list(products = "pbo", pyrethroid = pyrethroid_parts("pbo", "east", draws$phi_E), chlorfenapyr = 0),
+  pbo_west = list(products = "pbo", pyrethroid = pyrethroid_parts("pbo", "west", draws$phi), chlorfenapyr = 0),
+  dual = list(products = "dual", pyrethroid = pyrethroid_parts("dual", region), chlorfenapyr = chlorfenapyr_part),
+  dual_product = list(products = "dual_product", pyrethroid = pyrethroid_parts("dual", region),
+                      chlorfenapyr = chlorfenapyr_part)
+)
+rm(decay_pyrethroid, decay_pbo)
+lam_det <- per_row(draws$lam_det)
+lam_det_c <- per_row(draws$lam_det_c)
+lam_fed <- per_row(draws$lam_fed)
+lam_fed_c <- per_row(draws$lam_fed_c)
+zeta_fed_pyrethroid <- per_row(draws$zeta_fc[, 1])
+zeta_fed_chlorfenapyr <- per_row(draws$zeta_fc[, 2])
+zeta_det_pyrethroid <- per_row(draws$zeta_dc[, 1])
+zeta_det_chlorfenapyr <- per_row(draws$zeta_dc[, 2])
+p_succeed_untreated_rows <- per_row(p_succeed_untreated)
+
+# The joint fit of gamman and rnm to the hut model's killing x and repelling y (at the ages): for each log gamman, rnm
+# is the weighted least-squares value, clamped to rnm_range; log gamman minimises that profile, from the best of a grid
+# refined by optimize()
+age_days <- age_years * year
+log_gamman_limits <- log(c(1, 1e6))
+log_gamman_grid <- seq(log_gamman_limits[1], log_gamman_limits[2], length.out = 61)
+decay_grid <- exp(-outer(1 / exp(log_gamman_grid), age_days))             # grid x ages
+# the best rnm for each row of e, exp(-t / gamman) (gamman values x ages)
+best_rnm <- function(e, rn0, y) {
+  num <- as.vector(((1 - e) * (rep(y, each = nrow(e)) - rn0 * e)) %*% age_weights)
+  den <- as.vector((1 - e)^2 %*% age_weights)
   pmin(pmax(num / den, rnm_range[1]), rnm_range[2])
 }
-fit_gr <- function(dn0, rn0, x, y) {
-  sse <- function(e, rm) as.vector(((dn0 * e - rep(x, each = nrow(e)))^2 +
-                                     ((rn0 - rm) * e + rm - rep(y, each = nrow(e)))^2) %*% w)
-  j <- which.min(sse(E_grid, rnm_of(E_grid, rn0, y)))
-  prof <- function(lg) { e <- matrix(exp(-t_d / exp(lg)), 1); sse(e, rnm_of(e, rn0, y)) }
-  lg <- optimize(prof, lg_grid[c(max(j - 1, 1), min(j + 1, length(lg_grid)))], tol = 1e-8)$minimum
-  if (prof(lg) > prof(lg_grid[j])) lg <- lg_grid[j]
-  c(exp(lg), rnm_of(matrix(exp(-t_d / exp(lg)), 1), rn0, y))
+# gamman and rnm of one net (row)
+fit_decay <- function(dn0, rn0, x, y) {
+  sse <- function(e, rnm) {
+    as.vector(((dn0 * e - rep(x, each = nrow(e)))^2 + ((rn0 - rnm) * e + rnm - rep(y, each = nrow(e)))^2) %*%
+                age_weights)
+  }
+  j <- which.min(sse(decay_grid, best_rnm(decay_grid, rn0, y)))
+  profile <- function(log_gamman) {
+    e <- matrix(exp(-age_days / exp(log_gamman)), 1)
+    sse(e, best_rnm(e, rn0, y))
+  }
+  log_gamman <- optimize(profile, log_gamman_grid[c(max(j - 1, 1), min(j + 1, length(log_gamman_grid)))],
+                         tol = 1e-8)$minimum
+  if (profile(log_gamman) > profile(log_gamman_grid[j])) log_gamman <- log_gamman_grid[j]
+  c(exp(log_gamman), best_rnm(matrix(exp(-age_days / exp(log_gamman)), 1), rn0, y))
 }
-wrms <- function(e) sqrt(sum(w * e^2))
+weighted_rms <- function(e) sqrt(sum(age_weights * e^2))
+# a row's fit and its misfit: the weighted RMS over age in dn, rn and s, and the largest absolute misfit in dn
+fit_row <- function(killed, repelled) {
+  fit <- fit_decay(killed[1], repelled[1], killed, repelled)
+  e <- exp(-age_days / fit[1])
+  error_dn <- killed[1] * e - killed
+  error_rn <- (repelled[1] - fit[2]) * e + fit[2] - repelled
+  c(gamman = fit[1], rnm = fit[2], rms_dn = weighted_rms(error_dn), max_dn = max(abs(error_dn)),
+    rms_rn = weighted_rms(error_rn), rms_s = weighted_rms(error_dn + error_rn))
+}
 
-out <- list(); chk <- list(); curves <- list()
-# the hut model's decay curves at three bioassay mortalities, every 0.05 years, for the decay-fit figure (plot_net_decay.R:
-# East African settings, the four net types)
-k_cv <- match(c(0.2, 0.5, 0.8), round(k_grid, 2)); a_cv <- seq(1, nt, by = 5)
-r_cv <- as.vector(outer(seq_len(nd), (k_cv - 1) * nd, "+"))
-for (ty in names(types)) {
-  t0 <- Sys.time(); x <- types[[ty]]; nu <- NU[[x$nu]]
-  Dn <- 0; S <- 0
+out <- list()
+check <- list()
+curves <- list()
+# the hut model's decay curves at three bioassay mortalities, every 0.05 years, for the decay-fit figure
+# (plot_net_decay.R: East African settings, the four net types)
+curve_rows <- which(round(rows$k, 2) %in% c(0.2, 0.5, 0.8))
+curve_ages <- seq(1, n_ages, by = 5)
+for (type in names(types)) {
+  t0 <- Sys.time()
+  net <- types[[type]]
+  nu <- products[[net$products]]
+  # the probabilities that a mosquito attempting to feed is killed or feeds, the survey-weighted average over the
+  # type's products (rows x ages)
+  killed <- 0
+  fed <- 0
   for (q in seq_along(nu$w)) {
-    f <- col_d(exp(nu$nu[, q])); Hc <- f * x$Hc
-    pe <- exp(-(lam_det * (f * x$Hp$enter)^zd1 + lam_det_c * Hc^zd2)); ps <- exp(-(f * x$Hp$kill + Hc))
-    pf <- exp(-(lam_fed * (f * x$Hp$feed)^zf1 + lam_fed_c * Hc^zf2))
-    Dn <- Dn + nu$w[q] * pe * (1 - ps); S <- S + nu$w[q] * pe * ps * pf * psu / K0
+    effect <- per_row(exp(nu$nu[, q]))
+    hazard_c <- effect * net$chlorfenapyr
+    p_enter <- exp(-(lam_det * (effect * net$pyrethroid$enter)^zeta_det_pyrethroid +
+                       lam_det_c * hazard_c^zeta_det_chlorfenapyr))
+    p_survive <- exp(-(effect * net$pyrethroid$kill + hazard_c))
+    p_feed <- exp(-(lam_fed * (effect * net$pyrethroid$feed)^zeta_fed_pyrethroid +
+                      lam_fed_c * hazard_c^zeta_fed_chlorfenapyr))
+    killed <- killed + nu$w[q] * p_enter * (1 - p_survive)
+    fed <- fed + nu$w[q] * p_enter * p_survive * p_feed * p_succeed_untreated_rows / K0
   }
-  Rn <- 1 - S - Dn                                                   # rows x ages
-  rows <- seq_len(nd * nk)
-  res <- do.call(rbind, mclapply(split(rows, cut(rows, cores, labels = FALSE)), function(rr) t(sapply(rr, function(r) {
-    f <- fit_gr(Dn[r, 1], Rn[r, 1], Dn[r, ], Rn[r, ]); e <- exp(-t_d / f[1])
-    ed <- Dn[r, 1] * e - Dn[r, ]; er <- (Rn[r, 1] - f[2]) * e + f[2] - Rn[r, ]
-    c(f, wrms(ed), max(abs(ed)), wrms(er), wrms(ed + er))
-  })), mc.cores = cores))
-  out[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, s = S[, 1], dn0 = Dn[, 1], rn0 = Rn[, 1],
-                      q = Dn[, 1] / (Dn[, 1] + Rn[, 1]), gamman = res[, 1], rnm = res[, 2])
-  if (region == "east" && ty != "dual_product") {
-    cv <- expand_grid(r = r_cv, a = a_cv); di <- (cv$r - 1) %% nd + 1
-    curves[[ty]] <- tibble(draw = i[di], k = round(k_grid[(cv$r - 1) %/% nd + 1], 2), type = ty, t = t_y[cv$a],
-                           dn = Dn[cbind(cv$r, cv$a)], rn = Rn[cbind(cv$r, cv$a)], s = S[cbind(cv$r, cv$a)],
-                           dn0 = Dn[cv$r, 1], rn0 = Rn[cv$r, 1], gamman = res[cv$r, 1], rnm = res[cv$r, 2])
+  repelled <- 1 - fed - killed
+  row_ids <- seq_len(nrow(rows))
+  res <- do.call(rbind, mclapply(split(row_ids, cut(row_ids, cores, labels = FALSE)), function(rr) {
+    t(sapply(rr, function(r) fit_row(killed[r, ], repelled[r, ])))
+  }, mc.cores = cores))
+  out[[type]] <- tibble(draw = rows$draw, k = rows$k, type = type, s = fed[, 1], dn0 = killed[, 1],
+                        rn0 = repelled[, 1], q = killed[, 1] / (killed[, 1] + repelled[, 1]),
+                        gamman = res[, "gamman"], rnm = res[, "rnm"])
+  if (region == "east" && type != "dual_product") {
+    at <- expand_grid(row = curve_rows, age = curve_ages)
+    curves[[type]] <- tibble(draw = rows$draw[at$row], k = round(rows$k[at$row], 2), type = type,
+                             t = age_years[at$age], dn = killed[cbind(at$row, at$age)],
+                             rn = repelled[cbind(at$row, at$age)], s = fed[cbind(at$row, at$age)],
+                             dn0 = killed[at$row, 1], rn0 = repelled[at$row, 1], gamman = res[at$row, "gamman"],
+                             rnm = res[at$row, "rnm"])
   }
-  chk[[ty]] <- tibble(draw = rep(i, nk), k = rep(k_grid, each = nd), type = ty, rms_dn = res[, 3], max_dn = res[, 4],
-                      rms_rn = res[, 5], rms_s = res[, 6], dn_3y = Dn[, nt], dn_max = apply(Dn, 1, max),
-                      g_at_bound = res[, 1] <= 1.001 | res[, 1] >= 0.999e6,
-                      rnm_at_bound = res[, 2] <= rnm_range[1] + 1e-9 | res[, 2] >= rnm_range[2] - 1e-9)
-  cat(ty, "done in", round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
+  check[[type]] <- tibble(draw = rows$draw, k = rows$k, type = type, rms_dn = res[, "rms_dn"],
+                          max_dn = res[, "max_dn"], rms_rn = res[, "rms_rn"], rms_s = res[, "rms_s"],
+                          dn_3y = killed[, n_ages], dn_max = apply(killed, 1, max),
+                          g_at_bound = res[, "gamman"] <= 1.001 | res[, "gamman"] >= 0.999e6,
+                          rnm_at_bound = res[, "rnm"] <= rnm_range[1] + 1e-9 | res[, "rnm"] >= rnm_range[2] - 1e-9)
+  cat(type, "done in", round(as.numeric(Sys.time() - t0, units = "secs")), "s\n")
 }
 # the draw sets: the dual-AI net survey-weighted, or PermaNet Dual alone
 write_draws <- function(dual_type, suffix) {
   draws <- bind_rows(out[c("pyr", "pbo_east", "pbo_west", dual_type)]) %>%
     mutate(k = round(k, 2), type = if_else(type == dual_type, "dual", type)) %>%
     pivot_wider(names_from = type, values_from = c(s, q, dn0, rn0, gamman, rnm)) %>% arrange(draw, k)
-  stopifnot(!anyNA(draws), n_distinct(draws$draw) == n_draws, n_distinct(draws$k) == nk)
+  stopifnot(!anyNA(draws), n_distinct(draws$draw) == n_draws, n_distinct(draws$k) == n_k)
   file <- file.path(fig5_dir, paste0("net_draws_", region, suffix, ".csv"))
-  write_csv(draws, file); cat("wrote", file, ":", nrow(draws), "rows\n")
+  write_csv(draws, file)
+  cat("wrote", file, ":", nrow(draws), "rows\n")
 }
 write_draws("dual", "")
 write_draws("dual_product", "_permanet_dual")
 if (region == "east") write_csv(bind_rows(curves), file.path(fig5_dir, "net_decay_curves_east.csv"))
-ck <- bind_rows(chk); write_csv(ck, file.path(fig5_dir, paste0("net_draws_", region, "_check.csv")))
+check <- bind_rows(check)
+write_csv(check, file.path(fig5_dir, paste0("net_draws_", region, "_check.csv")))
 
 # report
 all_out <- bind_rows(out)
-cat("fits with gamman at a search bound:", sum(ck$g_at_bound), "; rnm at a bound of rnm_range:", sum(ck$rnm_at_bound),
-    "(of", nrow(ck), "); rows with dn(3 y) >= dn0:", sum(ck$dn_3y >= all_out$dn0),
-    "; rows with max dn(t) > dn0 + 0.001:", sum(ck$dn_max > all_out$dn0 + 0.001), "\n")
-print(bind_cols(ck, rnm = all_out$rnm) %>% group_by(type) %>%
+cat("fits with gamman at a search bound:", sum(check$g_at_bound), "; rnm at a bound of rnm_range:",
+    sum(check$rnm_at_bound), "(of", nrow(check), "); rows with dn(3 y) >= dn0:", sum(check$dn_3y >= all_out$dn0),
+    "; rows with max dn(t) > dn0 + 0.001:", sum(check$dn_max > all_out$dn0 + 0.001), "\n")
+print(bind_cols(check, rnm = all_out$rnm) %>% group_by(type) %>%
         summarise(rows = n(), both = sum(g_at_bound & rnm_at_bound), g_at_bound = sum(g_at_bound),
                   rnm_at_low = sum(rnm_at_bound & rnm < 0.5), rnm_at_high = sum(rnm_at_bound & rnm > 0.5)), width = 200)
-qs <- function(x) sprintf("%.4f (%.4f)", median(x), quantile(x, 0.975))
+median_q975 <- function(x) sprintf("%.4f (%.4f)", median(x), quantile(x, 0.975))
 cat("Weighted RMS over age of the misfit of the exponential decay in dn, rn and s, median (97.5%) over draws:\n")
-print(ck %>% mutate(k = round(k, 2)) %>% filter(k %in% c(0.2, 0.5, 0.8)) %>% group_by(type, k) %>%
-        summarise(rms_dn = qs(rms_dn), max_dn = qs(max_dn), rms_rn = qs(rms_rn), rms_s = qs(rms_s), .groups = "drop"),
+print(check %>% mutate(k = round(k, 2)) %>% filter(k %in% c(0.2, 0.5, 0.8)) %>% group_by(type, k) %>%
+        summarise(rms_dn = median_q975(rms_dn), max_dn = median_q975(max_dn), rms_rn = median_q975(rms_rn),
+                  rms_s = median_q975(rms_s), .groups = "drop"),
       n = 20, width = 200)
-qi <- function(x, d = 3) sprintf(paste0("%.", d, "f (%.", d, "f-%.", d, "f)"), median(x), quantile(x, 0.025), quantile(x, 0.975))
+median_interval <- function(x, d = 3) {
+  sprintf(paste0("%.", d, "f (%.", d, "f-%.", d, "f)"), median(x), quantile(x, 0.025), quantile(x, 0.975))
+}
 cat("Fitted rnm and gamman (days; H = gamman log 2 / 365 years), median (95% interval) over draws:\n")
 print(all_out %>% mutate(k = round(k, 2)) %>% filter(k %in% c(0.2, 0.5, 0.8)) %>% group_by(type, k) %>%
-        summarise(rnm = qi(rnm), H = qi(gamman * log(2) / year, 2), gamman = qi(gamman, 0), .groups = "drop"),
+        summarise(rnm = median_interval(rnm), H = median_interval(gamman * log(2) / year, 2),
+                  gamman = median_interval(gamman, 0), .groups = "drop"),
       n = 20, width = 200)
+untreated_r <- 1 - p_succeed_untreated / K0
 cat("untreated-net r (rn at full decay in the hut model), median (95%):",
-    sprintf("%.3f (%.3f-%.3f)", median(1 - p_succ_u / K0), quantile(1 - p_succ_u / K0, 0.025),
-            quantile(1 - p_succ_u / K0, 0.975)), "\n")
-rng <- all_out %>% group_by(type) %>%
+    sprintf("%.3f (%.3f-%.3f)", median(untreated_r), quantile(untreated_r, 0.025), quantile(untreated_r, 0.975)),
+    "\n")
+ranges <- all_out %>% group_by(type) %>%
   summarise(s_min = min(s), s_max = max(s), q_min = min(q), q_max = max(q), n_s_out = sum(s > .env$s_max),
             n_q_out = sum(q > .env$q_max), rnm_min = min(rnm), rnm_max = max(rnm),
             half_life_y_median = median(gamman * log(2) / year),
             hl_min = min(gamman * log(2) / year), hl_max = max(gamman * log(2) / year), .groups = "drop")
-print(rng %>% mutate(across(where(is.double), ~ signif(.x, 3))), width = 200)
+print(ranges %>% mutate(across(where(is.double), ~ signif(.x, 3))), width = 200)
