@@ -6,11 +6,12 @@
 #                                  of dual-AI to pyrethroid-only effectiveness,
 #                                  C effectiveness over time, D the map
 #                                  averaged over the hut-model posterior
-#   figures/epi_impact_pinned.png  the supplement's: A, B and C as Fig. 5's,
-#                                  and the maps with the hut model pinned at
-#                                  the 10th (D) and 90th (E) percentiles of the
-#                                  break-even difference
-# The numbers for the text are printed after the panels' data.
+#   figures/epi_impact/epi_impact_pinned.png  the supplement's: the maps with
+#                                  the hut model pinned at the 2.5th (A) and
+#                                  97.5th (B) percentiles of the break-even
+#                                  difference
+# The numbers for the text are printed after the panels' data; the maps' class
+# shares are written to outputs/epi_impact/class_shares.csv.
 
 
 # load packages and functions
@@ -345,9 +346,10 @@ latest_nets <- max(as.numeric(str_remove(
 #                        difference d(k) = e(k) - e*(D) e_d(k) at a quantile
 #                        over the hut-model draws, pointwise in k, so that the
 #                        maps' probabilities come from the posterior of
-#                        susceptibility only: the 10th percentile (lo) and the
-#                        90th (hi); stored as effectiveness d and threshold 0
-pinned_quantiles <- c(lo = 0.1, hi = 0.9)
+#                        susceptibility only: the 2.5th percentile (lo) and
+#                        the 97.5th (hi), the 95% interval of panel B; stored
+#                        as effectiveness d and threshold 0
+pinned_quantiles <- c(lo = 0.025, hi = 0.975)
 curve_points <- list()
 for (region in regions) {
   sc <- stratum_curves[[region]]
@@ -721,7 +723,7 @@ class_shares <- map_dfr(names(map_variants), function(map) {
   mutate(share = people / sum(people)) %>%
   ungroup() %>%
   complete(map, class, fill = list(people = 0, share = 0))
-write_csv(class_shares, file.path(fig5_dir, "class_shares.csv"))
+write_csv(class_shares, file.path(epi_dir("outputs"), "class_shares.csv"))
 cat(sprintf(paste0("\nClasses of the maps, at posterior probability %.2f",
                    " and %.2f (share: %% of the population at risk in 2025,",
                    " within the limits of transmission):\n"),
@@ -764,7 +766,7 @@ effectiveness_panel <- function(y_limits = c(0.5, 1)) {
     scale_y_continuous(
       labels = scales::percent,
       breaks = seq(y_limits[1], y_limits[2], by = 0.1),
-      name = "Pyrethroid-only\nLLIN effectiveness"
+      name = "Pyrethroid-only\neffectiveness"
     ) +
     # zoomed, without dropping the ribbon where it goes outside
     coord_cartesian(
@@ -798,14 +800,14 @@ effectiveness_panel <- function(y_limits = c(0.5, 1)) {
       })
     }) +
     # which nets are more cost-effective on either side of the line, in the
-    # corners the effectiveness leaves clear: top right above it, bottom left
-    # below it; on three lines, so the top one stays clear of the line
+    # space the effectiveness leaves clear: at the top, ending left of the
+    # line between past and future, above it; bottom left below it
     annotate(
       "text",
-      x = c(max(years_plot), min(years_plot)),
+      x = c(latest_nets - 0.5, min(years_plot)),
       y = y_limits[c(2, 1)],
-      label = c("Pyrethroid-only\nmore\ncost-effective",
-                "Dual-AI\nmore\ncost-effective"),
+      label = c("Pyrethroid-only more\ncost-effective",
+                "Dual-AI\nmore cost-effective"),
       hjust = c(1, 0),
       vjust = c(1, 0),
       size = 2.6,
@@ -1081,38 +1083,23 @@ cost_effective_legend <- function(text_scale = 1) {
     theme(plot.background = element_rect(fill = "white", colour = NA))
 }
 
-# the two-map figure (the supplement's): on the left, coverage (A), the ratio
-# of dual-AI to pyrethroid-only effective coverage (B) and effectiveness over
-# time (C), B and C as in the single-map figure, stacked, and on the right the two maps with the hut model pinned (D at the
-# lower quantile, E at the upper) side by side, the maps' legend in the
-# Atlantic of map D. Sizes in inches on the device (at ggsave()'s scale of
-# 0.75): each map 4.46 wide; the left panels 1.63 wide, their heights
-# (pinned_heights) set so that the left stack fills the maps' height; a
-# column of 0.3 between the left panels and map D clears the legend's
-# overhang to the left of the map. The legend's place is set so that it has
-# the size and place relative to the map that it has in the single-map figure
-pinned_heights <- c(1.14, 0.95, 1.14)
+# the two-map figure (the supplement's): the two maps with the hut model
+# pinned side by side (A at the lower quantile, B at the upper), the maps'
+# legend in the Atlantic of map A. Sizes in inches on the device (at ggsave()'s
+# scale of 0.75): each map 4.46 wide, after a column of 0.3 that clears the
+# legend's overhang to the left of map A. The legend's place is set so that it
+# has the size and place relative to the map that it has in the single-map
+# figure
 pinned_map_width <- 4.46
 epi_impact_pinned_figure <- function() {
-  # A's axis title next to its axis, as in the single-map figure, not aligned
-  # with the panels' below it; A's empty x axis title dropped, so that its
-  # space does not separate A from B
-  free(coverage_panel() + labs(x = NULL), type = "label", side = "l") +
-    ratio_panel() +
-    # C: its empty x axis title and bottom margin dropped, so that the maps
-    # can reach down to the bottom of its axis labels
-    (effectiveness_panel() +
-       labs(x = NULL) +
-       theme(plot.margin = margin(5.5, 5.5, 0, 5.5))) +
-    cost_effective_panel("_pinned_lo") +
+  cost_effective_panel("_pinned_lo") +
     inset_element(cost_effective_legend(), left = -0.0716, bottom = 0.1446,
                   right = 0.2713, top = 0.3988, align_to = "panel",
                   ignore_tag = TRUE) +
     cost_effective_panel("_pinned_hi") +
     plot_layout(
-      design = "A#DE\nB#DE\nC#DE\n##DE",
-      widths = unit(c(1.63, 0.3, pinned_map_width, pinned_map_width), "in"),
-      heights = unit(c(pinned_heights, 0), "in")
+      design = "#AB",
+      widths = unit(c(0.3, pinned_map_width, pinned_map_width), "in")
     ) +
     plot_annotation(
       tag_levels = "A"
@@ -1151,10 +1138,10 @@ ggsave(
   dpi = 400
 )
 ggsave(
-  filename = "figures/epi_impact_pinned.png",
+  filename = file.path(epi_dir("figures"), "epi_impact_pinned.png"),
   plot = epi_impact_pinned_figure(),
   bg = "white",
-  width = 16.36,
+  width = 12.56,
   height = 6.983,
   scale = 0.75,
   dpi = 400
