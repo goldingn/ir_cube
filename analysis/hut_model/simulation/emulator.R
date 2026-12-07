@@ -48,7 +48,7 @@ if (any(no_nets$pfpr_2_10_last == 0)) {
 # the net branches, with y = log(cases with the switch's campaign / cases without it), branch 0 of the same burn-in.
 # Cases are floored at one case in 3 years in 100,000 people (the simulated population), so that a branch without
 # cases keeps a finite y; reported when it happens
-floor_cases <- 1 / (100000 * post_years)
+floor_cases <- 1 / (malsim_population * post_years)
 if (any(runs$cases < floor_cases)) {
   message(sum(runs$cases < floor_cases), " runs with no cases: floored at ", signif(floor_cases, 3),
           " per person per year")

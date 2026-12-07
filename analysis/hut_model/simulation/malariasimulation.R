@@ -6,8 +6,6 @@
 # restore_random_state = TRUE, so all branches of a burn-in share its state and its random numbers (common random
 # numbers).
 
-malsim_population <- 100000
-
 # parameters for one stratum: the history's campaigns (history_campaign_days) of the net history, and, if switch is
 # given, the switch's campaign at t_dist of that net; each net a list of dn0, rn0, gamman (days, the mean lifetime of
 # its insecticidal effect) and rnm (the repelling of a net with no insecticide left); campaign coverages and the

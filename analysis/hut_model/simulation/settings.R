@@ -10,6 +10,8 @@ sim_dir <- out_dir("sim")     # design, simulation runs and burn-ins, emulator
 fig5_dir <- out_dir("fig5")   # net draws, effectiveness curves, ratio panel, tornado
 
 year <- 365
+# the simulated population (malariasimulation.R)
+malsim_population <- 100000
 
 # --- timing ------------------------------------------------------------------
 # From malariasimulation's equilibrium without nets at the burn-in's EIR (day 1 = 1 January of year 0): pyrethroid-only
@@ -228,7 +230,6 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
 prevalence_windows <- list(point = t_dist - 1,
                            mean30 = (t_dist - 30):(t_dist - 1),
                            mean365 = (t_dist - 365):(t_dist - 1))
-prevalence_measure <- "pfpr_2_10_mean365"
 
 # --- curves ------------------------------------------------------------------
 # MINT's prevalence levels, read as PfPR2-10 (each map cell takes the level nearest its PfPR in 2000); the grid of
