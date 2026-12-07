@@ -133,7 +133,7 @@ $$
 d_{n0} = q\,(1 - s_{n0}), \qquad r_{n0} = (1 - q)(1 - s_{n0}), \qquad \gamma_{n} = \frac{365\, H}{\log 2}
 $$
 
-where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The range of rₙₘ covers its posterior: 99.9% of draws lay in 0.27–0.91. In all, 15,360 simulations with nets were run.
+where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The range of rₙₘ covers its posterior: 99.9% of draws lay in 0.27–0.91. In all, the design has 15,360 simulations with nets.
 
 ## Emulator
 
