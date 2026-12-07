@@ -32,7 +32,7 @@ $$
 H_{P}(k) = -\log\left(1 - P(k)\right), \qquad H_{D}(k) = -\log\left(1 - D(k)\right)
 $$
 
-where $a > 0$ and $b > 0$ are the shape and location of the log-logistic curve, and $\alpha_1$ and $\alpha_2$ the intercept and slope of the logistic curve. A pyrethroid-only net has hazard $H_P$. A dual-AI net's hazard splits into a pyrethroid part, $\min(H_P, H_D)$, which decays with the pyrethroid half-life, and the rest, $H_D - \min(H_P, H_D)$, which decays with the chlorfenapyr half-life. Their curves describe total hut mortality, so treated arms have no background hazard in these models; untreated arms keep it. In the fixed model, $a$, $b$, $\alpha_1$ and $\alpha_2$ are their posterior medians (0.536, 0.696, −0.869 and 5.62). In the refitted model they are estimated with Churcher et al.'s priors: $a \sim \mathrm{N}^{+}(0, 2^2)$, $b \sim \mathrm{Cauchy}^{+}(0, 1)$, $\alpha_1, \alpha_2 \sim \mathrm{N}(0, 10^2)$. Neither Churcher model has the resistance scaling or the product effects, which belong to our model rather than theirs. Exposure, the share of deaths within 24 hours, the half-lives and the site and trial terms are estimated as in the other models.
+where $a > 0$ and $b > 0$ are the shape and location of the log-logistic curve, and $\alpha_1$ and $\alpha_2$ the intercept and slope of the logistic curve. A pyrethroid-only net has hazard $H_P$. A dual-AI net's hazard splits into a pyrethroid part, $\min(H_P, H_D)$, which decays with the pyrethroid half-life, and the rest, $H_D - \min(H_P, H_D)$, which decays with the chlorfenapyr half-life. Their curves describe total hut mortality, so treated arms have no background hazard in these models; untreated arms keep it. In the fixed model, $a$, $b$, $\alpha_1$ and $\alpha_2$ are their posterior medians (0.536, 0.696, −0.869 and 5.62). In the refitted model they are estimated with Churcher et al.'s priors for $a$ and $b$, $a \sim \mathrm{N}^{+}(0, 2^2)$ and $b \sim \mathrm{Cauchy}^{+}(0, 1)$, and with $\alpha_1, \alpha_2 \sim \mathrm{N}(0, 10^2)$, tighter than the $\mathrm{N}(0, 100^2)$ of Churcher et al.'s published code; the posteriors of $\alpha_1$ and $\alpha_2$ are much narrower than either prior (posterior standard deviation of $\alpha_2$ 3.5). Neither Churcher model has the resistance scaling or the product effects, which belong to our model rather than theirs. Exposure, the share of deaths within 24 hours, the half-lives and the site and trial terms are estimated as in the other models.
 
 Nash et al. (2021) also fitted a logistic curve to the same relationship. In the Nash logistic model it replaces the log-logistic curve in the refitted Churcher model, and everything else is as there:
 
@@ -40,7 +40,7 @@ $$
 P(k) = \mathrm{logit}^{-1}\!\left(\beta_{N} \left(k - \alpha_{N}\right)\right)
 $$
 
-where $\beta_N > 0$ is the slope and $\alpha_N$ the bioassay mortality at which $P = 1/2$, with Nash et al.'s priors $\beta_N \sim \mathrm{Cauchy}^{+}(0, 1)$ and $\alpha_N \sim \mathrm{N}(0, 2^2)$.
+where $\beta_N > 0$ is the slope and $\alpha_N$ the bioassay mortality at which $P = 1/2$, with Nash et al.'s priors $\beta_N \sim \mathrm{Cauchy}^{+}(0, 1)$ and $\alpha_N \sim \mathrm{N}(0, 2^2)$. The dual-AI logistic and its priors are as in the refitted model: $\alpha_1, \alpha_2 \sim \mathrm{N}(0, 10^2)$, tighter than the $\mathrm{N}(0, 100^2)$ of Churcher et al.'s published code, with posteriors much narrower than either prior (posterior standard deviation of $\alpha_2$ 5.1).
 
 ## Comparison
 
