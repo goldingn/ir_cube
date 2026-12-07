@@ -1,6 +1,6 @@
 # Panels of the k-form comparison: hut mortality of unused dual-AI and pyrethroid-only nets under the k forms, from the
-# mortality-only k-form fits (KFORM_FITS). Columns: spline, linear, and Churcher et al. refitted, with their published
-# curves (at their medians, the fixed model) dashed and, behind, Nash et al.'s logistic in Churcher et al.'s model
+# mortality-only k-form fits (KFORM_FITS). Columns: spline, linear, and Churcher et al. refitted, with their curves
+# at their medians (the fixed model) dashed and, behind, Nash et al.'s logistic in Churcher et al.'s model
 # (orange) in that column; posterior model probabilities (equal prior weights over the five models; kform_evidence.R)
 # in the column titles. Caption: doc/supp_k_form_comparison.md. Rows,
 # unused nets at a typical trial (all trial, site and arm effects 0), 72 h: (1) dual-AI / pyrethroid-only hut mortality
@@ -70,7 +70,7 @@ curves <- map_dfr(names(cols), function(m) {
                    lo = apply(md_u, 2, quantile, 0.025, na.rm = TRUE), hi = apply(md_u, 2, quantile, 0.975, na.rm = TRUE))[cover, ]
   bind_rows(summ(md / mp, "ratio"), paired, summ(md, "dual"), summ(mp, "pyr")) %>% mutate(model = m)
 })
-# Churcher et al.'s published curves at their medians, as they define them: no background added
+# Churcher et al.'s curves at their medians, as they define them: no background added
 P <- 1 / (1 + (k_grid / ch$churcher_b)^(-ch$churcher_a)); m_D <- plogis(ch$alpha_1 + ch$alpha_2 * P)
 churcher <- bind_rows(tibble(row = "ratio", x = k_grid, y = m_D / P), tibble(row = "paired", x = P, y = m_D),
                       tibble(row = "dual", x = k_grid, y = m_D), tibble(row = "pyr", x = k_grid, y = P)) %>% mutate(model = "cfree")

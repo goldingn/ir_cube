@@ -177,12 +177,12 @@ churcher_hazards <- function(d, k, arm, exposure, net) {
     alpha_1 <- d$chf_v[3]
     alpha_2 <- d$chf_v[4]
   } else {
-    chf_al1 <- normal(0, 10)                     # the dual-AI logistic: our priors, N(0, 10^2)
+    chf_al1 <- normal(0, 10)                     # the dual-AI logistic: Churcher et al.'s priors, N(0, 10^2)
     chf_al2 <- normal(0, 10)
     alpha_1 <- chf_al1
     alpha_2 <- chf_al2
     if (d$k_form == "churcher_refit") {
-      chf_a <- half_normal(2)                    # Churcher et al.'s priors
+      chf_a <- half_normal(2)                    # Nash et al.'s priors, as Churcher et al. (2024) used them
       chf_b <- cauchy(0, 1, truncation = c(0, Inf))
       logit_P <- chf_a * (log(ka) - log(chf_b))
       draws <- list(chf_a = chf_a, chf_b = chf_b)
