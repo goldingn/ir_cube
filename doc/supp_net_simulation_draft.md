@@ -2,7 +2,7 @@
 
 We follow Churcher et al. (2024). Where their description is unclear, we follow MINT's current simulation code (CosmoNaught/MINT, `src/simulation_controller/set_bednets.R`, commit d1bef8d).
 
-Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `emulator.R`, `curves.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_emulator.log`, `emulator_validation.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
+Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `no_nets.R`, `emulator.R`, `curves.R`, `plot_net_decay.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`no_nets.log`, `fig5_emulator.log`, `emulator_validation.csv`, `net_decay_misfit.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
 
 ## Transmission model and settings
 

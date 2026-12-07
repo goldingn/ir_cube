@@ -55,7 +55,7 @@ We classed cells as follows:
 - uncertain otherwise.
 
 There are two versions of the map:
-- **Marginal** (Fig. 5, panel D; the left column of the sensitivity figure). Each of the 200 hazard-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hazard model.
+- **Marginal** (Fig. 5, panel D; the left column of the sensitivity figure). Each of the 1600 combinations of the 200 hazard-model draws and the eight settings is equally likely, so p averages over the posteriors of both susceptibility and the hazard model.
 - **Pinned** (the supplementary two-map figure). The hazard model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e* `e_d(k)` at its 2.5th or 97.5th percentile over the hazard-model draws, pointwise in k. These are the bounds of the 95% interval, as in panel B of Fig. 5. p then comes from the posterior of susceptibility alone, averaged over the cell's settings. The 2.5th percentile is the hazard model's lower bound on the advantage of pyrethroid-only nets, the 97.5th its upper bound.
 
 The maps are masked to the limits of transmission.
