@@ -17,9 +17,8 @@
 #   open points: trial-product series whose population has no bioassay). Every data point has a vertical Jeffreys 95%
 #   interval of its raw proportion; the data are drawn first, then the 95% ribbon on top at alpha 0.7 with its fill
 #   chosen so that over white it renders the ribbon colour at alpha 0.25 (per channel c = (t - (1 - a)) / a,
-#   t = 0.75 + 0.25 net colour), then the mean line. Arms of PermaNet Dual: blue squares. Non-deltamethrin nets; the
-#   deltamethrin nets in fit_<FIT>_deltamethrin.png.
-# - Population deviation (popdev_<FIT>.png, and popdev_<FIT>_deltamethrin.png): new nets, 24 h and 72 h by net type.
+#   t = 0.75 + 0.25 net colour), then the mean line. Arms of PermaNet Dual: blue squares.
+# - Population deviation (popdev_<FIT>.png): new nets, 24 h and 72 h by net type.
 #   Per arm a 30% normal ellipse of the posterior joint of (population k, the arm's fitted mortality at that time with
 #   all effects); grey raw point (x: pooled own bioassays for the net's pyrethroid, else all the population's;
 #   posterior-mean k when the population has none (open); y: d/n) joined by a solid line to the ellipse centre; dashed
@@ -64,18 +63,18 @@ obs <- arms %>% filter(!is.na(d72), type != "untreated") %>%
 new_all <- arms %>% filter(type != "untreated", age_years == 0) %>%
   mutate(population = trials$population[match(trial, trials$trial)],
          net = factor(nets[if_else(type == "pbo", if_else(east, "pbo_east", "pbo_west"), type)], levels = nets),
-         has_bio = lat %in% sd$lat_b, dm = coalesce(pyrethroid == "deltamethrin", FALSE))
+         has_bio = lat %in% sd$lat_b)
 # the new-net arms reporting time point h (24 or 72), at their fitted k (draws x latents)
-new_points <- function(k_draws, h, dm) {
-  new_all %>% filter(!is.na(.data[[paste0("d", h)]]), .data$dm == .env$dm) %>%
+new_points <- function(k_draws, h) {
+  new_all %>% filter(!is.na(.data[[paste0("d", h)]])) %>%
     mutate(dd = .data[[paste0("d", h)]], m = dd / n, x = colMeans(k_draws)[lat],
            xmin = apply(k_draws, 2, quantile, 0.025)[lat], xmax = apply(k_draws, 2, quantile, 0.975)[lat])
 }
 aged_trials <- obs %>% filter(age_years > 0) %>% pull(trial) %>% unique()
-age_arms <- obs %>% filter(trial %in% aged_trials) %>% mutate(dm = coalesce(pyrethroid == "deltamethrin", FALSE))
+age_arms <- obs %>% filter(trial %in% aged_trials)
 k_age <- median(age_arms$k, na.rm = TRUE)
-# arms of the same trial, product and age pooled for display (dm: deltamethrin nets)
-age_points <- age_arms %>% group_by(trial, product, net, dm, x = age_years) %>%
+# arms of the same trial, product and age pooled for display
+age_points <- age_arms %>% group_by(trial, product, net, x = age_years) %>%
   summarise(dd = sum(d72), m = sum(d72) / sum(n), n = sum(n), has_bio = !all(is.na(k)), .groups = "drop")
 
 wts <- tb$weights %>% filter(type %in% c("Pyrethroid-only", "PBO", "Dual-AI")) %>%
@@ -153,8 +152,8 @@ fit_row <- function(s, points, x_scale, h = 72, join = FALSE) {
     scale_size_area(max_size = 2.5, guide = "none") + theme_fig
 }
 # population deviation row at time h: ellipses, raw points, sample and population deviation lines
-popdev_row <- function(s, h, dm) {
-  pts <- new_all %>% filter(!is.na(.data[[paste0("d", h)]]), .data$dm == .env$dm) %>%
+popdev_row <- function(s, h) {
+  pts <- new_all %>% filter(!is.na(.data[[paste0("d", h)]])) %>%
     left_join(k_same %>% rename(k_raw = k), by = c("population", "pyrethroid" = "insecticide")) %>%
     left_join(k_any, by = "population") %>%
     mutate(y = .data[[paste0("d", h)]] / n, ex = colMeans(k_draws)[lat],
@@ -220,18 +219,15 @@ NU <- map(split(wts, wts$tk), \(w) product_nu(d, i, w, pidx))
 rm(d); invisible(gc())
 h_k <- hazards(p, k_grid, 0); h_age <- hazards(p, k_age, t_grid); h_t <- hazards(p, k_behaviour, t_grid)
 
-# data and curve figures: non-deltamethrin nets (fit_, popdev_) and deltamethrin nets (*_deltamethrin)
-for (dm in c(FALSE, TRUE)) {
-  sfx <- if (dm) "_deltamethrin" else ""
-  save_fig((fit_row(mortality(h_k, k, "hut24"), new_points(k_draws, 24, dm), x_pct, h = 24) +
-              theme(axis.title.x = element_blank())) /
-             (fit_row(mortality(h_k, k, "hut"), new_points(k_draws, 72, dm), x_pct) + no_strips) /
-             (fit_row(mortality(h_age, t, "hut"), filter(age_points, .data$dm == .env$dm), x_age, join = TRUE) + no_strips),
-           paste0("fit_", FIT, sfx, ".png"), height = 7.6, columns = 4)
-  pd <- ((popdev_row(mortality(h_k, k, "hut24"), 24, dm) + theme(axis.title.x = element_blank())) /
-           (popdev_row(mortality(h_k, k, "hut"), 72, dm) + no_strips) | popdev_legend()) + plot_layout(widths = c(4, 0.7))
-  ggsave(file.path(figs, paste0("popdev_", FIT, sfx, ".png")), pd, width = 1.5 + 1.9 * 4 + 1.4, height = 5.4, dpi = 300, bg = "white")
-}
+# data and curve figures, all nets
+save_fig((fit_row(mortality(h_k, k, "hut24"), new_points(k_draws, 24), x_pct, h = 24) +
+            theme(axis.title.x = element_blank())) /
+           (fit_row(mortality(h_k, k, "hut"), new_points(k_draws, 72), x_pct) + no_strips) /
+           (fit_row(mortality(h_age, t, "hut"), age_points, x_age, join = TRUE) + no_strips),
+         paste0("fit_", FIT, ".png"), height = 7.6, columns = 4)
+pd <- ((popdev_row(mortality(h_k, k, "hut24"), 24) + theme(axis.title.x = element_blank())) /
+         (popdev_row(mortality(h_k, k, "hut"), 72) + no_strips) | popdev_legend()) + plot_layout(widths = c(4, 0.7))
+ggsave(file.path(figs, paste0("popdev_", FIT, ".png")), pd, width = 1.5 + 1.9 * 4 + 1.4, height = 5.4, dpi = 300, bg = "white")
 
 # model behaviour: each net type's killing hazards, PBO at East African sites; PBO at West and Central African sites
 # dotted
