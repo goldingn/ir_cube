@@ -44,10 +44,7 @@ hut_long <- clamp_to_design(hut_long, emulator)
 n_draws_used <- n_distinct(hut_long$draw)
 
 # each stratum's log EIR at each prevalence level
-levels <- expand_grid(stratum = strata$stratum, prevalence = prevalence_levels) %>%
-  mutate(log_eir = map2_dbl(stratum, prevalence, function(s, p) {
-    inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, p)
-  }))
+levels <- eir_levels(emulator, prevalence_levels)
 if (anyNA(levels$log_eir)) {
   print(filter(levels, is.na(log_eir)))
   stop("prevalence levels above lie outside the burn-ins' range of EIR (emulator.R's log): needs burn-ins at those ",
@@ -55,12 +52,7 @@ if (anyNA(levels$log_eir)) {
 }
 
 # A at every draw, k and type, per stratum and level; relative to the draw's pyrethroid-only net at k = 1
-stratum_curves <- levels %>%
-  pmap_dfr(function(stratum, prevalence, log_eir) {
-    relative_averted(hut_long, emulated_y(emulator, stratum, hut_long, log_eir)) %>%
-      transmute(stratum = stratum, prevalence = prevalence, draw, k, e = pyr, e_d = dual,
-                e_pbo_east = pbo_east, e_pbo_west = pbo_west)
-  })
+stratum_curves <- strata_curves(emulator, hut_long, levels)
 
 curves <- stratum_curves %>%
   group_by(draw, prevalence, k) %>%

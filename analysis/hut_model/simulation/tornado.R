@@ -50,16 +50,7 @@ stopifnot(length(cells$east) == length(cells$cell))
 # residuals on y (stratum, prevalence, draw, type)
 hut_of <- function(set) read_csv(file.path(fig5_dir, paste0("net_draws_", set, ".csv")), show_col_types = FALSE)
 curves_from <- function(hut, eps = NULL) {
-  long <- clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator)
-  levels_tab %>% pmap_dfr(function(stratum, prevalence, log_eir) {
-    y <- emulated_y(emulator, stratum, long, log_eir)
-    if (!is.null(eps)) {
-      y <- y + left_join(mutate(select(long, draw, type), stratum = stratum, prevalence = prevalence), eps,
-                         by = c("stratum", "prevalence", "draw", "type"))$eps
-    }
-    relative_averted(long, y) %>%
-      transmute(stratum = stratum, prevalence = prevalence, draw, k, e = pyr, e_d = dual)
-  })
+  strata_curves(emulator, clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator), levels_tab, eps)
 }
 hut0 <- lapply(regions, hut_of)
 chk <- curves_from(hut0$east)

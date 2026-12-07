@@ -40,15 +40,12 @@ rm(ir, pr2000, pop, par_2025, w, p, ok)
 # --- curves at that prevalence (as curves.R) --------------------------------------------------------------------
 e_star <- break_even
 emulator <- readRDS(file.path(sim_dir, "emulator.rds"))
+levels <- eir_levels(emulator, prev)
+stopifnot(!anyNA(levels$log_eir))
 region_curves <- function(region) {
   hut <- read_csv(file.path(fig5_dir, paste0("net_draws_", region, ".csv")), show_col_types = FALSE)
   hut_long <- clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator)
-  map_dfr(strata$stratum, function(s) {
-    le <- inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, prev)
-    stopifnot(!is.na(le))
-    relative_averted(hut_long, emulated_y(emulator, s, hut_long, le)) %>%
-      transmute(stratum = s, draw, k, e = pyr, e_d = dual)
-  }) %>%
+  strata_curves(emulator, hut_long, levels) %>%
     group_by(draw, k) %>% summarise(e = mean(e), e_d = mean(e_d), .groups = "drop")
 }
 # the regions' curves mixed, draw by draw
