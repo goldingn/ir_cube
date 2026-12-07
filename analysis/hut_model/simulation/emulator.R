@@ -44,6 +44,10 @@ no_nets <- map_dfr(list.files(file.path(sim_dir, "no_nets"), "\\.rds$", full.nam
   mutate(fold = row_number() %% 5) %>%
   ungroup()
 stopifnot(setequal(no_nets$seasonality, strata$seasonality))
+if (any(no_nets$pfpr_2_10_last == 0)) {
+  message(sum(no_nets$pfpr_2_10_last == 0), " runs without nets with no prevalence: left out of the no-net smooth")
+  no_nets <- filter(no_nets, pfpr_2_10_last > 0)
+}
 
 # the net branches, with y = log(cases with the switch's campaign / cases without it), branch 0 of the same burn-in.
 # Cases are floored at one case in 3 years in 100,000 people (the simulated population), so that a branch without
@@ -113,6 +117,22 @@ emulator <- lapply(strata$stratum, function(s) {
 })
 saveRDS(emulator, file.path(sim_dir, "emulator.rds"))
 cat(format(Sys.time(), "%H:%M"), "emulator fitted\n")
+# the no-intervention EIR at no-net PfPR2-10 5%, 10% and 60%, against the burn-ins' range (curves.R stops if a
+# prevalence level lies outside it)
+eir_at <- function(s, p) {
+  em <- emulator[[s]]
+  grid <- seq(min(no_nets$log_eir), max(no_nets$log_eir), length.out = 2001)
+  z <- as.vector(predict(em$prevalence, tibble(log_eir = grid)))
+  if (qlogis(p) < min(z) || qlogis(p) > max(z)) return(NA_real_)
+  exp(approx(z, grid, xout = qlogis(p), ties = mean)$y)
+}
+cat("No-intervention EIR (infectious bites per person per year) at no-net PfPR2-10 of 5%, 10% and 60%, and the",
+    "burn-ins' range:\n")
+print(as.data.frame(tibble(stratum = strata$stratum, seasonality = strata$seasonality,
+                           eir_5 = map_dbl(stratum, eir_at, 0.05), eir_10 = map_dbl(stratum, eir_at, 0.1),
+                           eir_60 = map_dbl(stratum, eir_at, 0.6),
+                           burn_in_min = map_dbl(emulator, ~ exp(.x$log_eir_range[1])),
+                           burn_in_max = map_dbl(emulator, ~ exp(.x$log_eir_range[2])))), digits = 3, row.names = FALSE)
 
 # cross-validation
 folds <- 5

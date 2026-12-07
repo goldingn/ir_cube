@@ -42,9 +42,8 @@ for (i in seq_len(nrow(runs))) {
           file.path(sim_dir, "runs", paste0(r$run, ".rds")))
 }
 for (s in c(1, 5)) {
-  range <- log_eir_ranges[[strata$seasonality[s]]]
-  log_eir <- seq(range[1], range[2], length.out = 40)
-  pfpr <- plogis(-2.1 + 0.75 * log_eir + rnorm(40, 0, 0.05))
+  log_eir <- seq(log(0.02), log(1000), length.out = 50)
+  pfpr <- plogis(-2.4 + 0.75 * log_eir + rnorm(50, 0, 0.05))
   for (i in seq_along(log_eir)) {
     run <- sprintf("s%d_e%02d", s, i)
     saveRDS(data.frame(stratum = s, log_eir = log_eir[i], seed = i, seasonality = strata$seasonality[s], run = run,

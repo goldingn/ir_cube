@@ -48,7 +48,11 @@ levels <- expand_grid(stratum = strata$stratum, prevalence = prevalence_levels) 
   mutate(log_eir = map2_dbl(stratum, prevalence, function(s, p) {
     inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, p)
   }))
-stopifnot(!anyNA(levels$log_eir))
+if (anyNA(levels$log_eir)) {
+  print(filter(levels, is.na(log_eir)))
+  stop("prevalence levels above lie outside the burn-ins' range of EIR (emulator.R's log): needs burn-ins at those ",
+       "EIRs")
+}
 
 # A at every draw, k and type, per stratum and level; relative to the draw's pyrethroid-only net at k = 1
 stratum_curves <- levels %>%
