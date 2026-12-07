@@ -148,9 +148,8 @@ campaign_cov <- campaign_coverages(campaign_days, c(rep(history_use, length(hist
 # Per stratum, n_burn_ins burn-ins placed by a scrambled 2-D Sobol sequence (the first two dimensions of
 # sobol_4d_owen()) over
 #   log EIR  the stratum's log_eir_range (seasonal: EIR 0.4-1000 infectious bites per person per year; perennial:
-#            0.3-600), so that the annual mean PfPR2-10 before the switch spans the curves' prevalence levels: at the
-#            lowest EIR with k = 0 it was 2.5-2.6% (low human and indoor biting), and at the highest with k = 1 it was
-#            73-76% (high human and indoor biting, where the history's nets lower prevalence most)
+#            0.3-600), so that the annual mean PfPR2-10 before the switch spans the curves' prevalence levels: over
+#            each stratum's burn-ins it was 0.02-0.85% at the lowest and 77-83% at the highest (emulator.R prints it)
 #   k        the bioassay mortality of the setting's mosquitoes, uniform on [0, 1], which sets the history's nets
 # Each burn-in branches into no campaign at the switch (branch 0) and n_nets nets placed by a scrambled 4-D Sobol
 # sequence (the first n_nets of n_sobol points, so that the design can be extended with the next points of the same
@@ -225,8 +224,8 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
 # --- outputs -----------------------------------------------------------------
 # cases: mean clinical cases per person per year, all ages, over days t_dist to t_end. Prevalence (detected by
 # microscopy) in ages 2-10 (the PfPR2-10 maps) and 0-5 (MINT's measure), before the switch: on day t_dist - 1, and
-# averaged over the 30 and 365 days before it. The emulator and curves use the annual mean PfPR2-10. Net use (the share
-# of people using a net) the day after each campaign, just before the switch, and averaged over t_dist to t_end
+# averaged over the 30 and 365 days before it (emulator.R prints the range of the annual mean PfPR2-10). Net use (the
+# share of people using a net) the day after each campaign, just before the switch, and averaged over t_dist to t_end
 prevalence_windows <- list(point = t_dist - 1,
                            mean30 = (t_dist - 30):(t_dist - 1),
                            mean365 = (t_dist - 365):(t_dist - 1))
