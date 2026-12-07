@@ -1,6 +1,6 @@
 # Supplementary methods: transmission simulations behind Fig. 5 (draft text)
 
-Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `emulator.R`, `curves.R`). Numbers are from the run logs in `HUT_OUT/logs` (`fig5_emulator.log`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`).
+Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `emulator.R`, `curves.R`). Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_emulator.log`, `emulator_validation.csv`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`, `k_star_<region>.csv`).
 
 <!-- PENDING (Nick): the simulations used the minimum repelling 0.619, the posterior median of a fit of the hut model
 without the resistance scalings by region; the final fit gives 0.640 (95% interval 0.439–0.809). Using it needs the
@@ -194,9 +194,7 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 
 ## Figure captions
 
-**Supplementary Fig. Sx (`curves_east.png`, `curves_west.png`; `curves.R`).** Effectiveness of nets against bioassay mortality, by prevalence before distribution (PfPR2–10, panels), with the resistance scalings of East Africa (`curves_east.png`) or West and Central Africa (`curves_west.png`). Effectiveness is the share of clinical cases averted over 3 years after a mass distribution to 70% use, relative to a pyrethroid-only net against fully susceptible mosquitoes, with the eight settings of biting and seasonality averaged. Blue: pyrethroid-only nets. Maroon: the break-even, e*(D) times the effectiveness of dual-AI nets; where the blue line is above it, pyrethroid-only nets are more cost-effective. Violet: PBO nets, with the PBO share and resistance scalings of East Africa (dark) or West and Central Africa (light). Lines: posterior medians; bands (pyrethroid-only nets and the break-even): pointwise 95% intervals over the hut-model posterior. Panel labels: the break-even bioassay mortality k*, posterior median with its 95% interval.
-
-**Supplementary Fig. Sx (`emulator_validation.png`; `emulator.R`).** Held-out predictions of the emulator, in 5-fold cross-validation by simulation before distribution. Top: emulated against simulated log ratio of cases with nets to cases without (left) and share of cases averted (right); grey line: equality. Middle: held-out error in the log ratio against log EIR, by setting (1–8). Bottom: the same error against the half-life of insecticidal decay (log scale). Colour: feeding success under a new net, sₙ₀.
+**Supplementary Fig. Sx (`figures/epi_impact/emulator_validation.png`; `emulator.R`).** Held-out predictions of the emulator, in 5-fold cross-validation by simulation before distribution. Top: emulated against simulated log ratio of cases with nets to cases without (left) and share of cases averted (right); grey line: equality. Middle: held-out error in the log ratio against log EIR, by setting (1–8). Bottom: the same error against the half-life of insecticidal decay (log scale). Colour: feeding success under a new net, sₙ₀.
 
 ## References
 

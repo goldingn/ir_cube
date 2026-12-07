@@ -14,7 +14,7 @@
 # draw, where e(k) = e* e_d(k) (break_even and break_even_susceptibility() of R/net_effectiveness.R: 1 = none,
 # dual-AI nets more cost-effective at every k).
 # Writes <HUT_OUT>/fig5/curves_<region>.rds (stratum_curves: every stratum, prevalence, draw and k; levels: each
-# stratum's log EIR at each prevalence level; break_even), k_star_<region>.csv and curves_<region>.png.
+# stratum's log EIR at each prevalence level; break_even) and outputs/epi_impact/k_star_<region>.csv.
 #   Rscript analysis/hut_model/simulation/curves.R <east | west>
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages({
@@ -81,7 +81,7 @@ k_table <- k_star %>%
             p_none = mean(k_star >= 1), .groups = "drop") %>%
   mutate(text = sprintf("%2.0f%%: %s [%s, %s], P(none) %.2f", 100 * prevalence, pct(median), pct(lower),
                         pct(upper), p_none))
-write_csv(select(k_table, -text), file.path(fig5_dir, paste0("k_star_", region, ".csv")))
+write_csv(select(k_table, -text), file.path(epi_dir("outputs"), paste0("k_star_", region, ".csv")))
 cat(sprintf("\nregion %s, draws %s: e* = %.4f; %d draws\n", region, draw_file, break_even, n_draws_used))
 cat("Shares of draw values clamped to the design (s above", s_range[2], "; q above", q_range[2],
     "; half-life below or above", paste(half_life_range, collapse = "-"), "years):\n")
@@ -97,40 +97,3 @@ curves %>%
   summarise(across(c(e, e_d, e_pbo_east, e_pbo_west), median), .groups = "drop") %>%
   as.data.frame() %>%
   print(digits = 3, row.names = FALSE)
-
-# the figure: e(k), the break-even e* e_d(k) and the PBO nets' curves by prevalence, posterior median and pointwise
-# 95% band
-curve_labels <- c(e = "Pyrethroid-only", threshold = "Break-even",
-                  e_pbo_east = "PBO, East", e_pbo_west = "PBO, West/Central")
-curve_cols <- c(e = "#2B7BC4", threshold = "#AE017E",
-                e_pbo_east = "#8279BE", e_pbo_west = "#B5AEDC")
-bands <- curves %>%
-  pivot_longer(c(e, threshold, e_pbo_east, e_pbo_west), names_to = "curve") %>%
-  group_by(prevalence, k, curve) %>%
-  summarise(median = median(value), lower = quantile(value, 0.025),
-            upper = quantile(value, 0.975), .groups = "drop") %>%
-  mutate(curve = factor(curve, names(curve_labels)))
-facet_labels <- setNames(
-  sprintf("PfPR %.0f%%\nk* %s", 100 * k_table$prevalence,
-          if_else(k_table$median >= 1, "none",
-                  sprintf("%.0f%% [%s, %s]", 100 * k_table$median,
-                          pct(k_table$lower), pct(k_table$upper)))),
-  k_table$prevalence)
-fig <- ggplot(bands, aes(k, colour = curve, fill = curve)) +
-  geom_ribbon(data = filter(bands, curve %in% c("e", "threshold")),
-              aes(ymin = lower, ymax = upper), colour = NA, alpha = 0.25) +
-  geom_line(aes(y = median), linewidth = 0.5) +
-  facet_wrap(~ prevalence, nrow = 2,
-             labeller = labeller(prevalence = facet_labels)) +
-  scale_colour_manual(values = curve_cols, labels = curve_labels, name = NULL) +
-  scale_fill_manual(values = curve_cols, labels = curve_labels, name = NULL) +
-  scale_x_continuous(labels = scales::percent, breaks = c(0, 0.5, 1)) +
-  scale_y_continuous(labels = scales::percent) +
-  labs(x = "Bioassay mortality",
-       y = "Cases averted, relative to pyrethroid-only nets at 100%",
-       title = "Effectiveness curves") +
-  theme_minimal(base_size = 9) +
-  theme(legend.position = "bottom", panel.grid.minor = element_blank())
-file <- file.path(fig5_dir, paste0("curves_", region, ".png"))
-ggsave(file, fig, width = 9, height = 6, dpi = 200, bg = "white")
-cat("wrote", file, "\n")
