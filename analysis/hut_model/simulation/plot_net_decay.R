@@ -35,7 +35,7 @@ labs <- sm %>% filter(model == models[1], t == 3, type == "pyr", k == 0.2)
 fig <- ggplot(sm, aes(t)) +
   geom_ribbon(data = filter(sm, model == models[1]), aes(ymin = lo, ymax = hi, fill = part), alpha = 0.25) +
   geom_line(aes(y = mean, colour = part, linetype = model), linewidth = 0.6) +
-  geom_text(data = labs, aes(x = 2.95, y = mean, label = part, colour = part), hjust = 1, vjust = -0.6, size = 2.8) +
+  geom_text(data = labs, aes(x = 2.95, y = mean, label = part), colour = "grey10", hjust = 1, vjust = -0.6, size = 2.8) +
   facet_grid(kl ~ net) +
   scale_colour_manual(values = part_cols, guide = "none") + scale_fill_manual(values = part_cols, guide = "none") +
   scale_linetype_manual(values = setNames(c("solid", "22"), models), name = NULL) +
