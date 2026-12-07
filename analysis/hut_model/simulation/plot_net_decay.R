@@ -20,7 +20,7 @@ cv <- read_csv(file.path(fig5_dir, "net_decay_curves_east.csv"), show_col_types 
   filter(type != "dual_product")
 # the approximation: dn0 exp(-t / gamman), (rn0 - rnm) exp(-t / gamman) + rnm, s = 1 - r - d
 ms <- cv %>% mutate(e = exp(-t * year / gamman), dn = dn0 * e, rn = (rn0 - rnm) * e + rnm, s = 1 - rn - dn)
-models <- c("Hut model", "Approximation for malariasimulation")
+models <- c("Hazard model", "Approximation for malariasimulation")
 long <- function(x, model) x %>% select(draw, k, type, t, Killed = dn, Repelled = rn, Fed = s) %>%
   pivot_longer(Killed:Fed, names_to = "part") %>% mutate(model = model)
 sm <- bind_rows(long(cv, models[1]), long(ms, models[2])) %>%
@@ -36,11 +36,11 @@ fig <- ggplot(sm, aes(t)) +
   geom_ribbon(data = filter(sm, model == models[1]), aes(ymin = lo, ymax = hi, fill = part), alpha = 0.25) +
   geom_line(aes(y = mean, colour = part, linetype = model), linewidth = 0.6) +
   geom_text(data = labs, aes(x = 2.95, y = mean, label = part, colour = part), hjust = 1, vjust = -0.6, size = 2.8) +
-  facet_grid(kl ~ net, switch = "y") +
+  facet_grid(kl ~ net) +
   scale_colour_manual(values = part_cols, guide = "none") + scale_fill_manual(values = part_cols, guide = "none") +
   scale_linetype_manual(values = setNames(c("solid", "22"), models), name = NULL) +
   scale_x_continuous(breaks = 0:3, expand = c(0, 0), name = "Net age (years)") +
-  scale_y_continuous(labels = scales::percent, limits = c(0, 1), expand = c(0, 0), name = NULL) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1), expand = c(0, 0), name = "Outcome of feeding attempt") +
   theme_classic(base_size = 9) +
   theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 9),
         strip.placement = "outside", panel.spacing.x = unit(1.2, "lines"), panel.spacing.y = unit(0.8, "lines"),

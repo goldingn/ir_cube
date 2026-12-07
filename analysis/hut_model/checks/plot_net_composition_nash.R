@@ -77,7 +77,7 @@ ours <- imap_dfr(nets, function(n, nm) {
   pr <- probs(n)
   stopifnot(max(abs(Reduce(`+`, pr) - 1)) < 1e-10)
   tibble(k = 1 - rep(k_grid, each = length(ms_parts)), part = rep(ms_parts, length(k_grid)),
-         value = as.vector(t(sapply(pr, colMeans))), net = nm, row = "Hazard Model")
+         value = as.vector(t(sapply(pr, colMeans))), net = nm, row = "Hazard model")
 })
 nash <- read_csv(file.path(HUT, "data/nash/nash_fig1_stack_medians.csv"), show_col_types = FALSE) %>%
   mutate(net = c(`Pyrethroid-only` = "Pyrethroid-only", PBO = "PBO", `Pyrethroid-pyrrole` = "Dual-AI")[net]) %>%
@@ -107,7 +107,7 @@ sim <- imap_dfr(c(`Pyrethroid-only` = "pyr", PBO = "pbo_east", `PBO, West and Ce
     ms_comp(colMeans(dn0 * E), colMeans((rn0 - rnm) * E + rnm)) %>% mutate(net = nm)
   })
 cat("draws:", nrow(nd), "\n")
-vs_age <- bind_rows(mint %>% mutate(row = "Nash et al. & malariasimulation"), sim %>% mutate(row = "Hazard Model"))
+vs_age <- bind_rows(mint %>% mutate(row = "Nash et al. & malariasimulation"), sim %>% mutate(row = "Hazard model"))
 
 # --- figure: hut-figure theme, muted colours, direct labels; layers as ribbons between cumulative boundaries --------
 # one part (two rows); column titles in the top part only
@@ -163,10 +163,10 @@ plot_comp <- function(comp, parts, rows, xlab, strips) {
           legend.position = "none", plot.margin = margin(5.5, 14, 5.5, 5.5)) +
     (if (!strips) theme(strip.text.x = element_blank()))
 }
-fig <- plot_comp(vs_bioassay, ms_parts, c("Hazard Model", "Nash et al."),
+fig <- plot_comp(vs_bioassay, ms_parts, c("Hazard model", "Nash et al."),
                  scale_x_continuous(labels = scales::percent, expand = c(0, 0), name = "Bioassay survival"), TRUE) /
   plot_spacer() /
-  plot_comp(vs_age, ms_parts, c("Hazard Model", "Nash et al. & malariasimulation"),
+  plot_comp(vs_age, ms_parts, c("Hazard model", "Nash et al. & malariasimulation"),
             scale_x_continuous(breaks = 0:3, expand = c(0, 0), name = "Net age (years)"), FALSE) +
   plot_layout(heights = c(1, 0.08, 1))
 ggsave(fig_file("net_composition_vs_nash.png"), fig, width = 7.2, height = 9.2, dpi = 300, bg = "white")
