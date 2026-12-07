@@ -25,7 +25,7 @@ tb <- hut_tables(); ch <- tb$churcher
 cols <- c(spline = KFORM_FITS[["spline"]], linear = KFORM_FITS[["linear"]], cfree = KFORM_FITS[["churcher_refit"]],
           nash = KFORM_FITS[["nash_logistic"]])
 # column titles: posterior model probabilities, the Churcher column's the largest of its three models
-ev <- read_csv(stat_file("kform_evidence.csv"), show_col_types = FALSE)
+ev <- read_csv(step_file("kform_evidence.csv"), show_col_types = FALSE)
 w <- function(f) ev$w[match(f, ev$model)]
 pct <- function(w) if (w < 0.001) "<0.1%" else if (w < 0.01) "<1%" else sprintf("%.0f%%", 100 * w)
 w_ch <- w(KFORM_FITS[c("churcher_fixed", "churcher_refit", "nash_logistic")])

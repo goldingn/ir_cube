@@ -7,10 +7,12 @@ that turn it into Fig. 5. The model is described in `doc/supp_hut_trial_model.md
 `doc/supp_net_composition_comparison.md`), the comparison of k forms in `doc/supp_k_form_comparison.md`, and the
 simulations in `doc/supp_net_simulation_draft.md`.
 
-Run every script from the repository root. `paths.R` sets `HUT` (this folder), `HUT_OUT` (large outputs, not in git:
-model data, fits, marginal likelihoods, simulations; environment variable `HUT_OUT`, default
-`~/ir_cube_checks/hut_model_final`), `FIGS` (the supplement's hut-model figures, in git: `figures/hut_model/`) and
-`STATS` (the statistics and logs the documents quote, not in git: `outputs/hut_model/`). The fits are `final` (the
+Run every script from the repository root, with the environment variable `HUT_OUT` set: `paths.R` stops if it is not.
+`paths.R` sets `HUT` (this folder), `HUT_OUT` (large outputs, not in git: model data, fits, marginal likelihoods,
+simulations, and the tables one step passes to the next, in `HUT_OUT/results` and `HUT_OUT/fig5`), `FIGS` (the
+supplement's hut-model figures, in git: `figures/hut_model/`) and `STATS` (the statistics and logs the documents quote,
+not in git: `outputs/hut_model/`). `write_step()` writes a table passed between steps to `HUT_OUT` and a copy to
+`outputs/` for the documents; the next step reads it from `HUT_OUT` (`step_file()`). The fits are `final` (the
 final model) and the five k-form fits in `KFORM_FITS`. Run R jobs in a memory-capped scope (`systemd-run --user
 --scope -p MemoryMax=...`).
 
@@ -46,7 +48,7 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
   `bash /workspace/hut_model/pod_run.sh /workspace/hut_model/jobs/<job>` (`runpod/pod_run.sh`), which runs the job's
   copy of `runpod/fit_job.sh`, and `runpod/s3.sh` fetches the results. A fit or rung needs about 2.4 cores; the pod runs one per 3 vCPUs at a time.
 - `kform_evidence.R`: the k-form evidence table (log marginal likelihoods, differences, posterior model
-  probabilities) -> `outputs/hut_model/kform_evidence.csv`.
+  probabilities) -> `HUT_OUT/results/kform_evidence.csv`.
 
 ## 3. Checks and supplement figures (`checks/`)
 
@@ -63,7 +65,8 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
 4. `model/kform_evidence.R` and `plot_kform_panels.R`: the k-form comparison.
 
 Outputs: figures in `figures/hut_model/` (PNG; listed in `doc/supp_hut_model_figures.md`), statistics and each
-script's log in `outputs/hut_model/`. `checks/R/model_sim.R` holds the model in R for simulation.
+script's log in `outputs/hut_model/`; the PITs, the check panel's tests and the k-form evidence, which later steps read,
+in `HUT_OUT/results/`. `checks/R/model_sim.R` holds the model in R for simulation.
 
 ## 4. Simulations and Fig. 5 (`simulation/`)
 
@@ -74,9 +77,10 @@ script's log in `outputs/hut_model/`. `checks/R/model_sim.R` holds the model in 
   pods' R library is built; `runpod/fetch.sh` copies the results to `HUT_OUT/sim`). `retention.R` fits the net
   retention the simulations use.
 - `bash analysis/hut_model/simulation/run_fig5.sh` then runs: `emulator.R`; `net_draws.R` and `curves.R` for each
-  region (east, west), with the emulator's curves in `emulator_curves.R`; `ratio_panel.R`; `R/fig_ento_epi_impact.R`,
-  which writes Fig. 5 (one map) and the two-map figure; and `tornado.R`. Figures: `figures/epi_impact.png` (Fig. 5)
-  and `figures/epi_impact/` (`epi_impact_pinned.png`, `tornado.png`, `emulator_validation.png`); the logs and tables
+  region (east, west), with the emulator's curves in `emulator_curves.R`; `plot_net_decay.R` (the decay of the nets
+  against its approximation for malariasimulation); `ratio_panel.R`; `R/fig_ento_epi_impact.R`, which writes Fig. 5
+  (one map) and the two-map figure; and `tornado.R`. Figures: `figures/epi_impact.png` (Fig. 5) and
+  `figures/epi_impact/` (`epi_impact_pinned.png`, `tornado.png`, `emulator_validation.png`, `net_decay.png`); the logs and tables
   the docs quote: `outputs/epi_impact/`; the large intermediates: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`.
 
 ## Shared helpers (`R/`)
@@ -89,8 +93,8 @@ the fits (`fit_job.sh`) and the S3 access to the network volume (`s3.sh`).
 
 ## Not in the repository
 
-- Outputs: model data, fits, marginal likelihoods and simulations (`HUT_OUT`); statistics and logs
-  (`outputs/hut_model/`).
+- Outputs: model data, fits, marginal likelihoods, simulations and the tables passed between steps (`HUT_OUT`);
+  statistics and logs (`outputs/hut_model/`, `outputs/epi_impact/`).
 - Licensed or third-party data, read from the repository root's `data/` and `outputs/` (run from a checkout that
   holds the IR cube's data and outputs): the IR cube bioassay records and raster mask behind the nearby
   bioassays (`data/clean/`), the bioassay overdispersion estimates (`outputs/bioassay_rho_hierarchical.csv`), the
