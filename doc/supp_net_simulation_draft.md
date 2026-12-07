@@ -157,18 +157,22 @@ where q is the share of blocked attempts that are killed and H the half-life of 
 
 ## Emulator
 
-For each setting, the effect of nets was emulated as a tensor-product spline (cubic regression spline bases of dimension 6, 5, 4 and 4, fitted by restricted maximum likelihood in mgcv; Wood 2017):
+For each setting, the simulations were emulated by two smooths in mgcv (Wood 2017).
+
+The effect of the switch's campaign was emulated as a tensor-product spline of six inputs, with cubic regression spline bases of dimension 4, 3, 4, 3, 4 and 3, in the order below. It was fitted by fast restricted maximum likelihood with discretised covariates (mgcv's `bam`; Wood et al. 2017):
 
 $$
-y = \log \frac{C_{\mathrm{nets}}}{C_{0}} = f\left(\log \mathrm{EIR},\ s_{n0},\ q,\ \log \gamma_{n}\right)
+y = \log \frac{C_{1}}{C_{0}} = f\left(\log \mathrm{EIR},\ k,\ s_{n0},\ q,\ \log \gamma_{n},\ r_{nm}\right)
 $$
 
-where `C_nets` and C₀ are the clinical cases per person per year over the 3 years after distribution, with and without nets, continued from the same simulation. Cases were floored at one case in the simulated population over the 3 years, so that a simulation without cases keeps a finite y. Prevalence before distribution, the annual mean PfPR2–10 in the year before it, was emulated on the logit scale as a cubic regression spline of log EIR (basis dimension 10).
+Here C₁ is the clinical cases per person per year over the 3 years after the switch, with the campaign of the net. C₀ is the same without a campaign at the switch, from the same burn-in. k is the bioassay mortality, which sets the history's nets. The other inputs describe the switch's net (Simulation design). Cases were floored at one case in the simulated population over the 3 years, so that a simulation without cases keeps a finite y.
 
-In 5-fold cross-validation, each fold leaving out a fifth of the simulations before distribution with all their nets, the held-out root mean square error was:
-- 0.025 in y over all settings (0.022–0.032 by setting);
-- 0.0067 in the share of cases averted, 1 − exp(y), with 95% of absolute errors below 0.013 and the largest 0.072;
-- 0.019 in logit prevalence.
+Prevalence before the switch was emulated on the logit scale as a tensor-product spline of log EIR and k, with cubic regression spline bases of dimension 10 and 4, fitted by restricted maximum likelihood. It is the annual mean PfPR2–10 in the year before the switch, with the history's nets in place.
+
+In 5-fold cross-validation, each fold leaving out a fifth of the burn-ins with all their branches, the held-out root mean square error was:
+- [`fig5_emulator.log`] in y over all settings ([…] by setting);
+- […] in the share of cases averted, 1 − exp(y), with 95% of absolute errors below […] and the largest […];
+- […] in logit prevalence.
 
 ## Effectiveness curves
 
@@ -178,7 +182,7 @@ $$
 P = 5\%,\ 10\%,\ 20\%,\ 30\%,\ 40\%,\ 50\%,\ 60\%
 $$
 
-each read as annual mean PfPR2–10 before distribution. Each setting's log EIR at each level comes from inverting its prevalence spline. There, the share of clinical cases averted by a net is
+each read as the annual mean PfPR2–10 in the year before the switch. The history's nets lower prevalence more where mosquitoes are more susceptible. So, at each prevalence level, each setting's log EIR depends on k. It comes from inverting the setting's prevalence spline in log EIR at each k. There, the share of clinical cases averted by the switch's campaign, against no campaign at the switch, is
 
 $$
 A = 1 - e^{y}
@@ -190,29 +194,29 @@ $$
 e(k) = \frac{A_{\mathrm{pyr}}(k)}{A_{\mathrm{pyr}}(1)}, \qquad e_{d}(k) = \frac{A_{\mathrm{dual}}(k)}{A_{\mathrm{pyr}}(1)}, \qquad e_{B}(k) = \frac{A_{\mathrm{PBO}}(k)}{A_{\mathrm{pyr}}(1)}
 $$
 
-where `A_pyr`, `A_dual` and `A_PBO` are the shares of cases averted by pyrethroid-only, dual-AI and PBO nets, each at the hazard model's sₙ₀, q and γₙ for that net type, draw and k. The eight settings were averaged with equal weight.
+where `A_pyr`, `A_dual` and `A_PBO` are the shares of cases averted by pyrethroid-only, dual-AI and PBO nets. Each is evaluated at the hazard model's sₙ₀, q, γₙ and rₙₘ for that net type, draw and k, with the history's nets at the same k and the log EIR that gives the prevalence level there. So the reference, `A_pyr`(1), is a setting in which both the history's nets and the new nets meet fully susceptible mosquitoes. The eight settings were averaged with equal weight.
 
-The emulator was not extrapolated: draws outside the design were set to its nearest bound. No values of sₙ₀ or q lay outside it. Half-lives above 25 years were set to 25 years: 32% of the pyrethroid-only nets' values, 10% of the PBO nets' and 2% of the dual-AI nets'. Half-lives below 0.5 years were 0.02% of the PBO nets' values.
+The emulator was not extrapolated: draws outside the design were set to its nearest bound. [Shares clamped, by input and net type: `fig5_curves_<region>.log`.]
 
 The break-even bioassay mortality k* of each draw, above which pyrethroid-only nets are more cost-effective than dual-AI nets, is where e(k) = e* `e_d(k)` (Fig. 5 methods):
 
 | PfPR2–10 | k*, East | k*, West and Central |
 |---|---|---|
-| 5 | 34.0 (0.0–60.4) | 39.9 (17.6–60.4) |
-| 10 | 42.3 (1.2–66.1) | 45.5 (24.9–64.6) |
-| 20 | 49.5 (5.2–71.9) | 51.5 (33.4–73.3) |
-| 30 | 51.9 (7.4–74.5) | 54.4 (36.3–76.4) |
-| 40 | 53.4 (8.6–79.6) | 55.7 (38.6–78.2) |
-| 50 | 54.4 (14.0–80.8) | 56.8 (41.6–79.1) |
-| 60 | 55.5 (17.0–80.6) | 57.7 (41.2–80.1) |
+| 5 | [`k_star_east.csv`] | [`k_star_west.csv`] |
+| 10 | […] | […] |
+| 20 | […] | […] |
+| 30 | […] | […] |
+| 40 | […] | […] |
+| 50 | […] | […] |
+| 60 | […] | […] |
 
 - PfPR2–10: the prevalence level, %.
 - k*: break-even bioassay mortality, %: the posterior median over the hazard-model draws (eight settings averaged), with its 95% interval.
-- At every level, the share of draws in which dual-AI nets are more cost-effective at every k rounds to 0.00.
+- [The share of draws in which dual-AI nets are more cost-effective at every k: `k_star_<region>.csv`.]
 
 ## Figure captions
 
-**Supplementary Fig. Sx (`figures/epi_impact/emulator_validation.png`; `emulator.R`).** Held-out predictions of the emulator, in 5-fold cross-validation by simulation before distribution. Top: emulated against simulated log ratio of cases with nets to cases without (left) and share of cases averted (right); grey line: equality. Middle: held-out error in the log ratio against log EIR, by stratum. The strata 1–8 are the eight settings: 1–4 seasonal and 5–8 perennial; human biting high in the odd strata and low in the even; indoor biting high in 1, 2, 5 and 6 and low in 3, 4, 7 and 8. Bottom: the same error against the half-life of insecticidal decay (log scale). Colour: feeding success under a new net, sₙ₀.
+**Supplementary Fig. Sx (`figures/epi_impact/emulator_validation.png`; `emulator.R`).** Held-out predictions of the emulator, in 5-fold cross-validation by burn-in. Top: emulated against simulated log ratio of cases with the switch's campaign to cases without it (left) and share of cases averted (right); grey line: equality. Middle: held-out error in the log ratio against log EIR, by stratum. The strata 1–8 are the eight settings: 1–4 seasonal and 5–8 perennial; human biting high in the odd strata and low in the even; indoor biting high in 1, 2, 5 and 6 and low in 3, 4, 7 and 8. Bottom: the same error against the half-life of insecticidal decay (log scale). Colour: feeding success under a new net, sₙ₀.
 
 **Supplementary Fig. Sx (`figures/epi_impact/net_decay.png`; `plot_net_decay.R`).** Decay of nets' killing, repelling and feeding with net age, East African settings: the hazard model and its approximation for malariasimulation. Columns: pyrethroid-only nets; PBO nets with the PBO share and resistance scalings of East Africa, or of West and Central Africa; dual-AI nets. Rows: bioassay mortality 20%, 50% and 80%. Colours: killed (blue), repelled (orange), fed (red), as probabilities per feeding attempt. Solid lines: hazard model; dashed lines: approximation for malariasimulation. Lines: posterior means of the hazard model and of each draw's approximation; bands: the hazard model's pointwise 95% intervals.
 
@@ -228,3 +232,4 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 - Tan E, van den Berg M, Saddler A, et al. Spatiotemporal analysis of insecticide-treated bednet coverage, age and type in Africa from 2006-2024. Nat Commun 2026; 17: 11819.
 - US President's Malaria Initiative. ITN durability monitoring: protocols, questionnaires and data for completed studies. https://www.durabilitymonitoring.org (registered access).
 - Wood SN. Generalized Additive Models: An Introduction with R, 2nd edn. Boca Raton: Chapman and Hall/CRC, 2017.
+- Wood SN, Li Z, Shaddick G, Augustin NH. Generalized additive models for gigadata: modeling the U.K. black smoke network daily data. J Am Stat Assoc 2017; 112: 1199–1210.

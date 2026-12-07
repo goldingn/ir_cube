@@ -1,12 +1,12 @@
 # Fig. 5 (#75, PR #76): methods text and figure captions
 
-Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figures/epi_impact.png`); the two-map figure (`figures/epi_impact/epi_impact_pinned.png`) and the sensitivity figure (`figures/epi_impact/tornado.png`) are supplementary. The text describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`). The hazard model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`, `class_shares.csv`, `tornado.csv`, `tornado_pinned.csv`).
+Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figures/epi_impact.png`); the two-map figure (`figures/epi_impact/epi_impact_pinned.png`), the sensitivity figure (`figures/epi_impact/tornado.png`) and the sensitivity map (`figures/epi_impact/sensitivity_dual_decay_map.png`) are supplementary. The text describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`, `sensitivity_dual_decay_map.R`). The hazard model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs and tables in `outputs/epi_impact/` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`, `class_shares.csv`, `tornado.csv`, `tornado_pinned.csv`).
 
 ## Methods
 
 ### Effectiveness of nets against resistance
 
-We took the effectiveness of each type of net against resistance from our own simulations with malariasimulation, the transmission model behind MINT (Churcher et al. 2024), with the nets described by our hazard model (Supplementary methods). Effectiveness is the share of clinical cases a net averts over the 3 years after a mass distribution to 70% use, relative to the cases a pyrethroid-only net averts against a fully susceptible mosquito population in the same setting.
+We took the effectiveness of each type of net against resistance from our own simulations with malariasimulation, the transmission model behind MINT (Churcher et al. 2024), with the nets described by our hazard model (Supplementary methods). The simulations follow Churcher et al. (2024): a history of mass campaigns of pyrethroid-only nets, then a mass campaign of the net being evaluated to 70% use. Effectiveness is the share of clinical cases this campaign averts over the 3 years after it, against no new campaign, relative to the share a campaign of pyrethroid-only nets averts against a fully susceptible mosquito population in the same setting.
 - e(k): pyrethroid-only nets at bioassay mortality k, 1 at k = 1.
 - `e_d(k)`: dual-AI (pyrethroid-chlorfenapyr) nets.
 - `e_B(k)`: pyrethroid-PBO nets.
@@ -19,7 +19,7 @@ The hazard model estimates how much of the pyrethroid's effect resistance remove
 
 ### Conditioning on prevalence
 
-The effect of resistance on nets depends on transmission intensity. We therefore assigned each map cell the curves of the prevalence nearest its *P. falciparum* parasite rate in 2000 (PfPR2–10; Malaria Atlas Project), with breaks at the midpoints between the simulated levels of 5, 10, 20, 30, 40, 50 and 60%. PfPR in 2000, before nets were scaled up, stands in for prevalence without interventions; the simulations' prevalence is the annual mean PfPR2–10 in the year before the distribution. Churcher et al. (2024) used prevalence in children under 5 years towards the end of the transmission season (appendix 6). A cell's biting behaviour and seasonality are unknown, so we treated its prevalence band's eight settings as equally likely.
+The effect of resistance on nets depends on transmission intensity. We therefore assigned each map cell the curves of the prevalence nearest its *P. falciparum* parasite rate in 2000 (PfPR2–10; Malaria Atlas Project), with breaks at the midpoints between the simulated levels of 5, 10, 20, 30, 40, 50 and 60%. PfPR in 2000 is from before nets were scaled up. The simulations' prevalence is the annual mean PfPR2–10 in the year before the campaign, with the history's pyrethroid-only nets in place. Churcher et al. (2024) used prevalence in children under 5 years towards the end of the transmission season (appendix 6). A cell's biting behaviour and seasonality are unknown, so we treated its prevalence band's eight settings as equally likely.
 
 ### Break-even
 
@@ -72,7 +72,8 @@ We varied one input at a time and recomputed, from the saved emulator and hazard
 - **break-even e\*:** 0.80 or 0.90, against 0.829 in Fig. 5; and 0.855, about the break-even when freight and procurement fees are added to both net prices, or when cases averted rise less than in proportion to the number of nets;
 - **dual-AI product:** PermaNet Dual alone, in place of the survey-weighted mix of dual-AI products;
 - **dual-AI decay:** the dual-AI net's insecticidal lifetime set to Churcher et al. (2024)'s value for pyrethroid-pyrrole nets at the same bioassay mortality (their appendix 5), which they take to wane as a pyrethroid-only net's with the same hut-trial mortality;
-- **emulator error:** a normal error with the emulator's held-out root mean square error added to the log ratio of cases with and without nets, independently for each setting, prevalence level, hazard-model draw and net type, the same in both regions;
+- **nets:** both net types in the evaluated campaign set to Churcher et al. (2024)'s pyrethroid-only and pyrethroid-pyrrole nets at the same bioassay mortality (their appendices 3 and 5), with their repelling of a net with no insecticide left, 0.24; the history's nets are unchanged. These nets have no posterior uncertainty, so this item's class probabilities come from the posterior of susceptibility and the eight settings alone;
+- **emulator error:** a normal error with the emulator's held-out root mean square error added to the log ratio of cases with and without the campaign, independently for each setting, prevalence level, hazard-model draw and net type, the same in both regions;
 - **resistance scalings:** the East's curves everywhere, or West and Central's everywhere.
 
 We also drew the marginal map under the dual-AI decay item.
