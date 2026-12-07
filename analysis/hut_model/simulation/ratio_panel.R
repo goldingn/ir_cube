@@ -5,13 +5,11 @@
 # hut-model draws of each region's nets (net_draws.R), clamped to the design and with the 8 strata averaged with equal
 # weight, as curves.R; the regions' e and e_d mixed by the East's share of the population at risk in 2025 (UN M49
 # Eastern and Southern Africa, and Sudan, as Fig. 5's regions), draw by draw, then the ratio: the convention of
-# Fig. 5's panels over Africa. Spread over the draws, pointwise in k: the 95% band, the 10%, 25%, 75% and 90%
-# quantiles, and the posterior mean. Break-even: dual-AI nets are more cost-effective where e_d / e > 1 / e*
-# (pyrethroid-only nets where e > e* e_d). Where each quantile line, the mean and the band's edges cross 1 / e*:
-# the 75% quantile of the ratio crosses where P(ratio > 1 / e*) = 0.25, i.e. where the 25% quantile of
-# d = e - e* e_d crosses 0 (the map pinned at the 25th percentile), and vice versa.
-# Writes <HUT_OUT>/fig5/ratio_quantiles.csv (k, lo95, q10, q25, q75, q90, hi95, mean, prevalence) and
-# ratio_crossings.csv (quantity, value: threshold, prevalence, cross_<quantile>).
+# Fig. 5's panels over Africa. Spread over the draws, pointwise in k: the 95% band and the posterior mean.
+# Break-even: dual-AI nets are more cost-effective where e_d / e > 1 / e* (pyrethroid-only nets where e > e* e_d).
+# Where the mean and the band's edges cross 1 / e*.
+# Writes <HUT_OUT>/fig5/ratio_quantiles.csv (k, lo95, hi95, mean, prevalence) and ratio_crossings.csv (quantity,
+# value: threshold, prevalence, cross_<mean|lo95|hi95>).
 #   Rscript analysis/hut_model/simulation/ratio_panel.R   (from the repository root: reads the rasters in data/clean)
 suppressMessages({ library(tidyverse); library(terra); library(mgcv) })
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
@@ -60,16 +58,14 @@ curves <- inner_join(region_curves("east"), west, by = c("draw", "k"), suffix = 
 stopifnot(nrow(curves) == nrow(west))
 curves <- curves %>% mutate(ratio = e_d / e)
 q <- curves %>% group_by(k) %>%
-  summarise(lo95 = quantile(ratio, 0.025), q10 = quantile(ratio, 0.1), q25 = quantile(ratio, 0.25),
-            q75 = quantile(ratio, 0.75), q90 = quantile(ratio, 0.9), hi95 = quantile(ratio, 0.975),
-            mean = mean(ratio), .groups = "drop")
+  summarise(lo95 = quantile(ratio, 0.025), hi95 = quantile(ratio, 0.975), mean = mean(ratio), .groups = "drop")
 threshold <- 1 / e_star
 crossing <- function(x, y, h) {   # first k where y falls through h, by linear interpolation
   i <- which(diff(sign(y - h)) != 0)[1]
   if (is.na(i)) return(NA_real_)
   x[i] + (h - y[i]) * (x[i + 1] - x[i]) / (y[i + 1] - y[i])
 }
-cross <- tibble(quantile = c("q10", "q25", "q75", "q90", "mean", "lo95", "hi95")) %>%
+cross <- tibble(quantile = c("mean", "lo95", "hi95")) %>%
   mutate(k = map_dbl(quantile, \(x) crossing(q$k, q[[x]], threshold)))
 cat(sprintf("break-even ratio 1/e* = %.4f (e* = %.4f)\n", threshold, e_star)); print(cross)
 write_csv(mutate(q, prevalence = prev), file.path(fig5_dir, "ratio_quantiles.csv"))

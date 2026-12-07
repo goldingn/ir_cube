@@ -2,13 +2,14 @@
 # across Africa, from the IR cube's susceptibility and the effectiveness curves
 # of our transmission simulations (analysis/hut_model/simulation/). Methods and
 # captions: doc/supp_epi_impact_methods_captions.md. Two figures:
-#   figures/epi_impact.png         A effective coverage, B the ratio of dual-AI
-#                                  to pyrethroid-only effectiveness, C
-#                                  effectiveness over time, D the map averaged
-#                                  over the hut-model posterior
-#   figures/epi_impact_pinned.png  A, B and C, and the maps with the hut model
-#                                  pinned at the 10th (D) and 90th (E)
-#                                  percentiles of the break-even difference
+#   figures/epi_impact.png         Fig. 5: A effective coverage, B the ratio
+#                                  of dual-AI to pyrethroid-only effectiveness,
+#                                  C effectiveness over time, D the map
+#                                  averaged over the hut-model posterior
+#   figures/epi_impact_pinned.png  the supplement's: A, B and C as Fig. 5's,
+#                                  and the maps with the hut model pinned at
+#                                  the 10th (D) and 90th (E) percentiles of the
+#                                  break-even difference
 # The numbers for the text are printed after the panels' data.
 
 
@@ -336,9 +337,7 @@ latest_nets <- max(as.numeric(str_remove(
 # at each prevalence level a setting (curve_points[[<region><variant>]]):
 #   <region>             the posterior-mean curves over the hut-model draws:
 #                        effectiveness (e), threshold (the break-even
-#                        e*(D) e_d), dual, pbo_east, pbo_west; and the
-#                        break-evens of panel C below (threshold_lo,
-#                        threshold_hi, threshold_band_lo, threshold_band_hi)
+#                        e*(D) e_d), dual, pbo_east, pbo_west
 #   <region>_draws       every hut-model draw of every stratum a setting,
 #                        equally likely, so that the single map's probability
 #                        also averages over the curves' posterior
@@ -368,32 +367,6 @@ for (region in regions) {
                                          pinned_quantiles[[quantile_name]]),
                 .groups = "drop") %>%
       mutate(threshold = 0)
-  }
-  # for the single map's panel C: the break-even's 95% interval, at the 2.5%
-  # and 97.5% quantiles of d over the hut-model draws (those of its ratio
-  # panel's band), as the pinned break-evens below: threshold_band_<lo|hi> =
-  # e(k) - d_q(k), the upper line from the lower quantile of d
-  curve_points[[region]] <- curve_points[[region]] %>%
-    left_join(sc %>%
-                group_by(prevalence, setting = stratum, susceptibility = k) %>%
-                summarise(d_upper = quantile(e - threshold, 0.975),
-                          d_lower = quantile(e - threshold, 0.025),
-                          .groups = "drop"),
-              by = c("prevalence", "setting", "susceptibility")) %>%
-    mutate(threshold_band_lo = effectiveness - d_upper,
-           threshold_band_hi = effectiveness - d_lower) %>%
-    select(-d_upper, -d_lower)
-  # for the pinned figure's panel C: the break-even at each pinned quantile q,
-  # threshold_<lo|hi>(k) = e(k) - d_q(k), with e the posterior-mean
-  # effectiveness curve and d_q the pinned break-even difference of the maps,
-  # per setting; so where the effectiveness is above it, d_q > 0
-  for (quantile_name in names(pinned_quantiles)) {
-    pinned <- curve_points[[paste0(region, "_pinned_", quantile_name)]] %>%
-      select(prevalence, setting, susceptibility, d = effectiveness)
-    curve_points[[region]] <- curve_points[[region]] %>%
-      left_join(pinned, by = c("prevalence", "setting", "susceptibility")) %>%
-      mutate("threshold_{quantile_name}" := effectiveness - d) %>%
-      select(-d)
   }
   stopifnot(!anyNA(curve_points[[region]]))
 }
@@ -499,18 +472,46 @@ mixed_curve_draws <- function(basis, east_set, west_set, east_column,
     matrix(basis[, , , j], dim(basis)[1]) %*% as.vector(e_knots)
   }), years_plot)
 }
-# the same for one column of both regions' curves of a variant ("" for the
-# posterior-mean curves, or "_pinned_<q>")
-curve_draws <- function(basis, east_share, column = "effectiveness",
-                        variant = "") {
-  mixed_curve_draws(basis, paste0("east", variant), paste0("west", variant),
-                    column, column, east_share)
+# the same for one column of both regions' posterior-mean curves
+curve_draws <- function(basis, east_share, column = "effectiveness") {
+  mixed_curve_draws(basis, "east", "west", column, column, east_share)
 }
 # PBO nets: the East's PBO curve mixed with West and Central's by the bands'
 # shares of PBO use in each year
 pbo_curve_draws <- function(basis) {
   mixed_curve_draws(basis, "east", "west", "pbo_east", "pbo_west",
                     use_shares$pbo)
+}
+
+# each hut-model draw's break-even difference d = e - e*(D) e_d averaged as
+# panel C's lines are (curve_draws()): each band's settings (the strata)
+# averaged, the regions' curves of each band mixed by east_share (bands x
+# years), and summed over the cells by the sums of the hat functions (basis,
+# draws x knots x bands x years) at their posterior means over the two-stage
+# draws. So that the break-even's interval is taken over the hut-model draws
+# after the averaging, as the ratio panel's band is. Hut-model draws x years
+hut_draw_differences <- function(basis, east_share) {
+  basis <- colMeans(basis)   # knots x bands x years
+  # each band's d of a region's curves: hut-model draws x knots, the strata
+  # averaged (the settings of "<region>_draws" are "<stratum> <draw>")
+  region_differences <- function(region) {
+    set <- paste0(region, "_draws")
+    map2(band_curves(set, draws$knots),
+         band_curves(set, draws$knots, "threshold"),
+         function(e, threshold) {
+           draw <- as.integer(str_remove(colnames(e), "^\\S+ "))
+           rowsum(t(e - threshold), draw) / as.vector(table(draw))
+         })
+  }
+  east <- region_differences("east")
+  west <- region_differences("west")
+  stopifnot(identical(lapply(east, rownames), lapply(west, rownames)))
+  `colnames<-`(sapply(seq_along(years_plot), function(j) {
+    Reduce(`+`, lapply(seq_along(east), function(b) {
+      (east_share[b, j] * east[[b]] + (1 - east_share[b, j]) * west[[b]]) %*%
+        basis[, b, j]
+    }))
+  }), years_plot)
 }
 
 # the coverage of a net type without resistance, every net at its curve's
@@ -552,7 +553,9 @@ posterior_summary <- function(x) {
 #      pyrethroid, pbo and dual_ai, effective coverage; pbo_no_ir and
 #      dual_ai_no_ir, it without resistance
 #   c  the effectiveness of a pyrethroid-only net over the population at risk
-#      in 2000, and the break-evens there (their posterior means)
+#      in 2000, and the break-even there (its posterior mean; and
+#      threshold_band_lo and threshold_band_hi, its 95% interval over the
+#      hut-model draws: hut_draw_differences())
 coverage_pyrethroid <- curve_draws(draws$basis_use, use_shares$pyrethroid)
 coverage_pbo <- pbo_curve_draws(draws$basis_use_pbo)
 coverage_dual <- curve_draws(draws$basis_use_dual_ai, use_shares$dual_ai,
@@ -561,6 +564,8 @@ pbo_no_ir <- no_resistance_coverage(draws$basis_use_pbo, "pbo")
 dual_no_ir <- no_resistance_coverage(draws$basis_use_dual_ai, "dual",
                                      use_shares$dual_ai)
 coverage_total <- coverage_pyrethroid + coverage_pbo + coverage_dual
+break_even_differences <- hut_draw_differences(draws$basis_2000,
+                                               use_shares$par_2000)
 panel_data <- list(
   a = tibble(year = years_plot, pyrethroid_use = draws$use_weight,
              pbo_use = draws$use_weight_pbo,
@@ -575,41 +580,24 @@ panel_data <- list(
       mean = pyrethroid + pbo + dual_ai
     ) %>%
     bind_cols(select(posterior_summary(coverage_total), lower, upper)),
-  c = reduce(
-    c(paste0("threshold_", names(pinned_quantiles)), "threshold_band_lo",
-      "threshold_band_hi"),
-    function(panel, column) {
-      panel[[column]] <- colMeans(curve_draws(draws$basis_2000,
-                                              use_shares$par_2000, column))
-      panel
-    },
-    .init = posterior_summary(curve_draws(draws$basis_2000,
-                                          use_shares$par_2000)) %>%
-      mutate(threshold = colMeans(curve_draws(draws$basis_2000,
-                                              use_shares$par_2000,
-                                              "threshold")))
-  )
+  c = posterior_summary(curve_draws(draws$basis_2000,
+                                    use_shares$par_2000)) %>%
+    mutate(threshold = colMeans(curve_draws(draws$basis_2000,
+                                            use_shares$par_2000,
+                                            "threshold"))) %>%
+    # the break-even's interval: the effectiveness line minus the upper and
+    # lower quantiles of d over the hut-model draws, the upper line from the
+    # lower quantile
+    mutate(threshold_band_lo = mean - apply(break_even_differences, 2,
+                                            quantile, 1 - (1 - interval) / 2),
+           threshold_band_hi = mean - apply(break_even_differences, 2,
+                                            quantile, (1 - interval) / 2))
 )
 
-# the pinned figure's panel C break-evens at the maps' quantiles: check that
-# the effectiveness line minus each is the population-weighted mean of the
-# pinned difference d_q in each year (so their signs agree), and the 2025
-# values
-c_data <- panel_data$c
-cat(sprintf("\nPanel C of the pinned figure in 2025 (%%): effectiveness %.1f",
-            100 * c_data$mean[c_data$year == 2025]))
-for (quantile_name in names(pinned_quantiles)) {
-  threshold_q <- c_data[[paste0("threshold_", quantile_name)]]
-  d_mean <- colMeans(curve_draws(draws$basis_2000, use_shares$par_2000,
-                                 variant = paste0("_pinned_", quantile_name)))
-  stopifnot(max(abs((c_data$mean - threshold_q) - d_mean)) < 1e-9,
-            all(sign(c_data$mean - threshold_q) == sign(d_mean)))
-  cat(sprintf("; break-even at the %.0fth percentile %.1f (mean d %.2f)",
-              100 * pinned_quantiles[[quantile_name]],
-              100 * threshold_q[c_data$year == 2025],
-              100 * d_mean[years_plot == 2025]))
-}
-cat("\n")
+# check: the mean of d over the hut-model draws is the effectiveness line
+# minus the break-even's
+stopifnot(max(abs(colMeans(break_even_differences) -
+                    (panel_data$c$mean - panel_data$c$threshold))) < 1e-9)
 
 # The maps: the posterior probability p that pyrethroid-only nets are more
 # cost-effective in each cell in 2025, that their effectiveness is above the
@@ -694,6 +682,16 @@ panel_data$c %>%
   mutate(text = paste0(year, ": ", with_interval(mean, lower, upper))) %>%
   pull(text) %>%
   cat(sep = "\n")
+cat(sprintf(paste0("The break-even, weighted likewise (%%, panel C;",
+                   " posterior mean [%.0f%% credible interval over the",
+                   " hut-trial model]):\n"),
+            100 * interval))
+panel_data$c %>%
+  filter(year %in% c(2017, 2024, 2030)) %>%
+  mutate(text = paste0(year, ": ", with_interval(threshold, threshold_band_lo,
+                                                 threshold_band_hi))) %>%
+  pull(text) %>%
+  cat(sep = "\n")
 
 cat("\nShares of net use in 2024, Africa-wide (% of the people using a net,",
     "conventional ITNs counting 0.25):\n")
@@ -745,9 +743,7 @@ axis_theme <- theme_minimal() +
   )
 
 # Effectiveness over time (C)
-effectiveness_panel <- function(thresholds = "threshold",
-                                y_limits = c(0.6, 1.1),
-                                interval_thresholds = character()) {
+effectiveness_panel <- function(y_limits = c(0.5, 1)) {
   # split into past and future, both including the latest year of data so there
   # is no break in lines or ribbons
   past <- filter(panel_data$c, year <= latest_nets)
@@ -788,17 +784,14 @@ effectiveness_panel <- function(thresholds = "threshold",
     }) +
     # the break-even e*(D) e_d(k) at the mean delivery cost, over the same
     # population: above it, pyrethroid-only nets give more effective coverage
-    # than dual-AI nets for the same budget (or the break-evens named in
-    # thresholds, each so drawn: the pinned figure's two)
-    lapply(thresholds, function(column) {
-      past_and_future(function(data, ...) {
-        list(geom_line(data = data, aes(y = .data[[column]]),
-                       colour = grey(0.4), linetype = 2, ...))
-      })
+    # than dual-AI nets for the same budget
+    past_and_future(function(data, ...) {
+      list(geom_line(data = data, aes(y = threshold),
+                     colour = grey(0.4), linetype = 2, ...))
     }) +
-    # the break-evens named in interval_thresholds (the single-map figure's
-    # 95% interval), dotted as the ratio panel's band-edge drop lines
-    lapply(interval_thresholds, function(column) {
+    # its 95% interval over the hut-model draws, dotted as the ratio panel's
+    # band-edge drop lines
+    lapply(c("threshold_band_lo", "threshold_band_hi"), function(column) {
       past_and_future(function(data, ...) {
         list(geom_line(data = data, aes(y = .data[[column]]),
                        colour = grey(0.4), linetype = 3, linewidth = 0.3, ...))
@@ -830,103 +823,64 @@ effectiveness_panel <- function(thresholds = "threshold",
 # hut-model draws (strata averaged, the regions mixed) as a 95% band; the
 # break-even 1 / e*(D), above which dual-AI nets are more cost-effective
 # (analysis/hut_model/simulation/ratio_panel.R: ratio_quantiles.csv, k, lo95,
-# q10, q25, q75, q90, hi95, mean, prevalence; ratio_crossings.csv, quantity
-# and value of threshold, prevalence, cross_q10, ..., cross_hi95). Styled as
-# panel C. With mean_line (the single-map figure), the posterior mean of the
-# ratio as a solid line, the break-even solid, and the drops where the mean
-# (dashed, as panel C's break-even) and the 95% band's edges (dotted) cross
-# it, with one label at the mean's: its k with the edges' in brackets.
-# Otherwise (the pinned figure) the quantiles ratio_quantiles of the ratio as
-# dashed lines, those that match its maps (map D's lower quantile q of d is
-# the ratio's 1 - q), the break-even dotted, and where each crosses it, a
-# dashed line to the x axis labelled with k
-ratio_panel <- function(ratio_quantiles = 1 - pinned_quantiles,
-                        mean_line = FALSE) {
-  columns <- if (mean_line) character() else
-    paste0("q", round(100 * ratio_quantiles))
-  drop_columns <- if (mean_line) c("mean", "lo95", "hi95") else columns
+# hi95, mean, prevalence; ratio_crossings.csv, quantity and value of
+# threshold, prevalence, cross_mean, cross_lo95, cross_hi95). Styled as
+# panel C: the posterior mean of the ratio as a solid line, the break-even
+# solid, and the drops where the mean (dashed, as panel C's break-even) and
+# the 95% band's edges (dotted) cross it, with one label at the mean's: its k
+# with the edges' in brackets
+ratio_panel <- function() {
+  drop_columns <- c("mean", "lo95", "hi95")
   quantiles <- read_csv(file.path(fig5_dir, "ratio_quantiles.csv"),
                         show_col_types = FALSE)
   crossings <- read_csv(file.path(fig5_dir, "ratio_crossings.csv"),
                         show_col_types = FALSE)
   threshold <- crossings$value[crossings$quantity == "threshold"]
   stopifnot(isTRUE(all.equal(threshold, 1 / break_even, tolerance = 1e-6)))
-  stopifnot(all(columns %in% names(quantiles)),
-            all(paste0("cross_", drop_columns) %in% crossings$quantity))
+  stopifnot(all(paste0("cross_", drop_columns) %in% crossings$quantity))
   drops <- crossings %>%
     filter(quantity %in% paste0("cross_", drop_columns), !is.na(value)) %>%
     transmute(k = value, mean = quantity == "cross_mean")
-  if (mean_line) {
-    cross_at <- function(x) crossings$value[crossings$quantity == x]
-    stopifnot(sum(drops$mean) == 1)
-    labels <- tibble(k = cross_at("cross_mean"),
-                     label = sprintf("%.0f%% (%.0f–%.0f%%)",
-                                     100 * k, 100 * cross_at("cross_lo95"),
-                                     100 * cross_at("cross_hi95")))
-  } else {
-    labels <- transmute(drops, k, label = sprintf("%.0f%%", 100 * k))
-  }
+  cross_at <- function(x) crossings$value[crossings$quantity == x]
+  stopifnot(sum(drops$mean) == 1)
+  labels <- tibble(k = cross_at("cross_mean"),
+                   label = sprintf("%.0f%% (%.0f–%.0f%%)",
+                                   100 * k, 100 * cross_at("cross_lo95"),
+                                   100 * cross_at("cross_hi95")))
   ggplot(quantiles, aes(x = k)) +
     geom_ribbon(
       aes(ymin = lo95, ymax = hi95),
       fill = "#B7CDB0",
       alpha = 0.6
     ) +
-    # the quantile lines styled as panel C's break-even line
-    lapply(columns, function(column) {
-      geom_line(aes(y = .data[[column]]), colour = grey(0.4), linetype = 2)
-    }) +
-    # or the posterior mean, solid, as panel C's
-    (if (mean_line) geom_line(aes(y = mean), colour = grey(0.2))) +
-    geom_hline(yintercept = threshold, colour = grey(0.4),
-               linetype = if (mean_line) 1 else 3) +
-    (if (mean_line) {
-      list(
-        geom_segment(
-          data = filter(drops, mean),
-          aes(x = k, xend = k, y = threshold, yend = -Inf),
-          colour = grey(0.4),
-          linetype = 2
-        ),
-        geom_segment(
-          data = filter(drops, !mean),
-          aes(x = k, xend = k, y = threshold, yend = -Inf),
-          colour = grey(0.4),
-          linetype = 3,
-          linewidth = 0.3
-        ),
-        # on white, so the band-edge drop it crosses passes behind it
-        geom_label(
-          data = labels,
-          aes(x = k, y = -Inf, label = label),
-          vjust = -0.15,
-          hjust = -0.05,
-          size = 2.6,
-          colour = grey(0.3),
-          fill = "white",
-          border.colour = NA,
-          label.padding = unit(0.05, "lines")
-        )
-      )
-    } else {
-      list(
-        geom_segment(
-          data = drops,
-          aes(x = k, xend = k, y = threshold, yend = -Inf),
-          colour = grey(0.4),
-          linetype = 2,
-          linewidth = 0.3
-        ),
-        geom_text(
-          data = labels,
-          aes(x = k, y = -Inf, label = label),
-          vjust = -0.4,
-          hjust = -0.1,
-          size = 2.6,
-          colour = grey(0.3)
-        )
-      )
-    }) +
+    # the posterior mean, solid, as panel C's
+    geom_line(aes(y = mean), colour = grey(0.2)) +
+    geom_hline(yintercept = threshold, colour = grey(0.4)) +
+    geom_segment(
+      data = filter(drops, mean),
+      aes(x = k, xend = k, y = threshold, yend = -Inf),
+      colour = grey(0.4),
+      linetype = 2
+    ) +
+    geom_segment(
+      data = filter(drops, !mean),
+      aes(x = k, xend = k, y = threshold, yend = -Inf),
+      colour = grey(0.4),
+      linetype = 3,
+      linewidth = 0.3
+    ) +
+    # on white, so the band-edge drop it crosses passes behind it
+    geom_label(
+      data = labels,
+      aes(x = k, y = -Inf, label = label),
+      vjust = -0.15,
+      hjust = -0.05,
+      size = 2.6,
+      colour = grey(0.3),
+      fill = "white",
+      border.colour = NA,
+      label.padding = unit(0.05, "lines")
+    ) +
     scale_x_continuous(
       labels = scales::percent,
       breaks = c(0, 0.5, 1),
@@ -1127,9 +1081,9 @@ cost_effective_legend <- function(text_scale = 1) {
     theme(plot.background = element_rect(fill = "white", colour = NA))
 }
 
-# the two-map figure: on the left, coverage (A), the ratio of dual-AI to
-# pyrethroid-only effective coverage (B) and effectiveness over time (C)
-# stacked, and on the right the two maps with the hut model pinned (D at the
+# the two-map figure (the supplement's): on the left, coverage (A), the ratio
+# of dual-AI to pyrethroid-only effective coverage (B) and effectiveness over
+# time (C), B and C as in the single-map figure, stacked, and on the right the two maps with the hut model pinned (D at the
 # lower quantile, E at the upper) side by side, the maps' legend in the
 # Atlantic of map D. Sizes in inches on the device (at ggsave()'s scale of
 # 0.75): each map 4.46 wide; the left panels 1.63 wide, their heights
@@ -1144,14 +1098,10 @@ epi_impact_pinned_figure <- function() {
   # with the panels' below it; A's empty x axis title dropped, so that its
   # space does not separate A from B
   free(coverage_panel() + labs(x = NULL), type = "label", side = "l") +
-    # B: the ratio's quantiles that match the maps'
     ratio_panel() +
-    # C: the break-evens at the maps' two quantiles in place of the mean's
-    # (its y range down to 50%, so that both stay inside); its empty x axis
-    # title and bottom margin dropped, so that the maps can reach down to the
-    # bottom of its axis labels
-    (effectiveness_panel(paste0("threshold_", names(pinned_quantiles)),
-                         y_limits = c(0.5, 1.1)) +
+    # C: its empty x axis title and bottom margin dropped, so that the maps
+    # can reach down to the bottom of its axis labels
+    (effectiveness_panel() +
        labs(x = NULL) +
        theme(plot.margin = margin(5.5, 5.5, 0, 5.5))) +
     cost_effective_panel("_pinned_lo") +
@@ -1176,10 +1126,8 @@ epi_impact_pinned_figure <- function() {
 # the Atlantic, scaled with the map (its text 1.5 times as large)
 epi_impact_figure <- function() {
   coverage_panel(y_max = 0.5) +
-    ratio_panel(mean_line = TRUE) +
-    effectiveness_panel(y_limits = c(0.5, 1),
-                        interval_thresholds = c("threshold_band_lo",
-                                                "threshold_band_hi")) +
+    ratio_panel() +
+    effectiveness_panel() +
     cost_effective_panel("_draws") +
     inset_element(cost_effective_legend(text_scale = 1.5), left = -0.085,
                   bottom = 0.14, right = 0.275, top = 0.405,

@@ -1,7 +1,7 @@
 # Supplementary: hut-model figures (draft captions and methods text)
 
 Draft text for `doc/supp.qmd`. The figures are made by `analysis/hut_model/checks/` from the final fit (`FIT` = `final`, `paths.R`), in `HUT_OUT/figures` as `<name>_final.png`:
-- `plot_fit.R`: `fit_final.png` and `fit_final_deltamethrin.png`, `popdev_final.png` and `popdev_final_deltamethrin.png`, `resistance_final.png`, `age_final.png`;
+- `plot_fit.R`: `fit_final.png`, `popdev_final.png`, `resistance_final.png`, `age_final.png`;
 - `plot_net_composition.R`: `net_composition_final.png` and `net_composition_age_final.png` (also as PDF);
 - `plot_prior_post.R`: `prior_post_<group>_final.png`, one for each group of parameters;
 - `plot_check_panel.R`: `check_panel_all_final.png`, `check_panel_<family>_final.png`, `check_panel_primary_final.png` and `check_panel_grid_final.png`.
@@ -16,9 +16,9 @@ The model scales the effect of resistance by outcome, region and dominant vector
 
 ## Figure captions
 
-**fit_final.png.** Hut mortality of new nets against bioassay mortality at 24 h (A) and 72 h (B), and against net age at 72 h (C). Lines and bands: typical trial, posterior mean and 95% credible interval. Points: trial arms, with 95% intervals; open points: populations without their own bioassays. Columns: pyrethroid-only nets, PBO nets with the PBO share of West and Central Africa and of East Africa, and dual-AI nets. Blue squares: arms of PermaNet Dual. Nets with pyrethroids other than deltamethrin; deltamethrin nets in `fit_final_deltamethrin.png`.
+**fit_final.png.** Hut mortality of new nets against bioassay mortality at 24 h (A) and 72 h (B), and against net age at 72 h (C). Lines and bands: typical trial, posterior mean and 95% credible interval. Points: trial arms, with 95% intervals; open points: populations without their own bioassays. Columns: pyrethroid-only nets, PBO nets with the PBO share of West and Central Africa and of East Africa, and dual-AI nets. Blue squares: arms of PermaNet Dual.
 
-**popdev_final.png.** Deviations of trial arms from the typical trial, new nets, 24 h (top) and 72 h (bottom). Ellipses: 30% posterior regions of each arm's estimated bioassay and hut mortality. Grey points: the arms' observed mortality; solid lines: sample deviation, from the observed point to the arm's estimate; dashed lines: population deviation, from the arm's estimate to the typical trial. Columns as in `fit_final.png`. Nets with pyrethroids other than deltamethrin; deltamethrin nets in `popdev_final_deltamethrin.png`.
+**popdev_final.png.** Deviations of trial arms from the typical trial, new nets, 24 h (top) and 72 h (bottom). Ellipses: 30% posterior regions of each arm's estimated bioassay and hut mortality. Grey points: the arms' observed mortality; solid lines: sample deviation, from the observed point to the arm's estimate; dashed lines: population deviation, from the arm's estimate to the typical trial. Columns as in `fit_final.png`.
 
 **resistance_final.png.** Modelled killing by new nets against bioassay mortality: proportion killed by 72 h (A) and killing hazard by active ingredient (B). Columns: pyrethroid-only, pyrethroid-PBO and dual-AI nets. Dotted: the PBO net with the PBO share of West and Central Africa.
 
