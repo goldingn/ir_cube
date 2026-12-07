@@ -1,8 +1,8 @@
 #!/bin/bash
 # The post-fit analyses of the final hut model, in order: leave-one-out PITs (PSIS, then integrated where Pareto k > 0.7),
 # the check panel and its figures, prior against posterior, the supplement figures (the comparison with Churcher et
-# al. (2024) after the East's net draws, simulation/net_draws.R east, which run_fig5.sh also makes), and the k-form
-# comparison.
+# al. (2024) after the East's net draws, simulation/net_draws.R east, which the simulations' design also needs), and
+# the k-form comparison.
 # Run from the repository root (paths.R), with HUT_OUT set: figures in figures/hut_model, statistics and each script's
 # log in outputs/hut_model, large outputs and the tables the steps pass on in HUT_OUT. The R jobs run in a
 # memory-capped scope; the check panel takes about 30 minutes with CORES=4.
