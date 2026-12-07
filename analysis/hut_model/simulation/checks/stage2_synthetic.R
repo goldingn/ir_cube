@@ -41,7 +41,7 @@ for (i in seq_len(nrow(runs))) {
                      branch_seconds = 0),
           file.path(sim_dir, "runs", paste0(r$run, ".rds")))
 }
-for (s in c(1, 5)) {
+for (s in strata$stratum) {
   log_eir <- seq(log(0.02), log(1000), length.out = 50)
   pfpr <- plogis(-2.4 + 0.75 * log_eir + rnorm(50, 0, 0.05))
   for (i in seq_along(log_eir)) {
