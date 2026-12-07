@@ -1,6 +1,37 @@
 # Hut-trial model: state and plan (#75), updated 6 Dec 2026 ~17:20 AWST
 
-## LATEST (6 Dec 2026, ~17:20 AWST) — READ FIRST (supersedes everything below where they conflict)
+## LATEST (7 Dec 2026, ~09:30 AWST) — READ FIRST (supersedes everything below where they conflict)
+
+### Model state
+- FINAL hut model: `f3a_splPDENL_v7_feedfin` (6 Dec 19:05): spline k form, additive resistance scaling (outcome + East +
+  An. funestus), feeding and entering powers, no dual-AI arm effect, East PBO deviation, Dirichlet-multinomial counts,
+  data_v7. Checks: 0/51 primary, 7/355 exploratory failures. Development history: `../DEVELOPMENT.md`.
+- k-form comparison (log ML): spline −1445.9, linear −1450.6, Nash logistic −1462.0, Churcher refit −1465.6, Churcher
+  fixed −1468.4.
+
+### Branches (none pushed; this dev branch is the archive of the experiments)
+- `epi-impact-final` (worktree ir_cube_final): the clean PR code, Stan; reproduces this branch's final outputs exactly;
+  review fixes applied (5855 -> 5296 lines). Outputs `~/ir_cube_checks/hut_model_final`.
+- `kform-nash-logistic` (ir_cube_kform_nash): clean code + the Nash et al. logistic k form (k_form 5) and the
+  five-model k-form figure (Nick's titles, caption in doc/supp_k_form_comparison.md).
+- `kform-checks` (ir_cube_kform_checks): the checks generalised to any fit; check panels of the five Stan k-form fits
+  RUNNING on the box (tmux kform_checks).
+- `epi-impact-greta` (ir_cube_greta_final): Nick 7 Dec: greta REPLACES all Stan code in the PR. Agent porting from
+  `hut-greta` (exact greta port, tuned), adding k_form 5, hard-coded re-centring constants (final model and k forms),
+  warmup 1000 / L 30-60 for all; long runs on RunPod in parallel; reproduce the k-form figure; then merge kform-checks
+  and rerun the checks on the greta fits. Outputs `~/ir_cube_checks/hut_model_greta`.
+- After the greta branch: a review agent (all Stan removed; greta idiomatic, not a Stan transliteration).
+
+### Open decisions for Nick
+- rnm: 0.619 used in the simulations, 0.640 from the final fit (a change needs a simulation rerun).
+- Fig 5: single-map or two-map version as the main figure; panel C's dotted interval definition.
+- PR #76 carries #73's commits; how to publish the clean branch (replace epi-impact, archive this history).
+- Fig 5 rerun on the greta final fit (needs the ~6 h draws).
+- c1 prior mean −2.297 (final) against log 0.1 (k forms); malsim_calibration_review.md kept or not; references written
+  from memory in the docs (Scates, Owen 1995, Wood 2017); licensed details in data/decisions and data/extraction.
+- PR #76 body drafted (session scratchpad pr76_body.md), not posted.
+
+## EARLIER (6 Dec 2026, ~17:20 AWST)
 
 ### Model state
 - Candidate: feedpow4nx = feedpow4 (resistance by outcome x region, reg_res 2; separate powers on the pyrethroid and
