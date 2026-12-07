@@ -477,7 +477,7 @@ const OFLAG = { count: "counts printed", derived_pct: "from printed %", compilat
 const ODERIVED = new Set(["derived_pct", "compilation", "digitised", "derived_design"]);
 function outCounts(id, o) {
   const u = o.out, wrap = el("div");
-  if (!u.any) { wrap.append(el("div", "ctx", "Hut outcomes (5 Dec): entering, blood-fed and exiting not reported in " + u.source + ".")); return wrap; }
+  if (!u.any) { wrap.append(el("div", "ctx", "Hut outcomes (5 Dec): entering and blood-fed not reported in " + u.source + ".")); return wrap; }
   wrap.append(el("div", "outh", "Hut outcomes (5 Dec)"));
   const g = el("div", "counts");
   const cell = (k, v, pc, sub, flag) => {
@@ -493,7 +493,6 @@ function outCounts(id, o) {
   g.append(cell("Hut-nights", u.hut_nights, null, null, u.nights_flag));
   g.append(cell("Blood-fed", u.fed, pc(u.fed, u.fed_den), u.fed != null && u.fed_den != null ? "of " + u.fed_den : null, u.fed_flag));
   if (u.fed_alive != null || u.fed_dead != null) g.append(cell("Fed alive / dead", `${u.fed_alive ?? "–"} / ${u.fed_dead ?? "–"}`, null, null, u.fed_flag));
-  g.append(cell("Exited", u.exited, pc(u.exited, u.exit_den), u.exited != null && u.exit_den != null ? "of " + u.exit_den : null, u.exit_flag));
   wrap.append(g);
   const w = el("div", "stale"); w.dataset.staleout = id; updateOutStale(w); wrap.append(w);
   return wrap;
@@ -505,12 +504,11 @@ function outNote(o) {
   d.append(el("p", null, `Source: ${u.source}, ${u.location || "location not given"}.` + (u.species ? ` Species: ${u.species}.` : "")));
   d.append(el("p", null, `Entered: ${fmt(u.n_collected)} collected in ${fmt(u.hut_nights)} hut-nights (hut-nights ${({ printed: "printed", derived_design: "from the design", not_reported: "not reported" })[u.nights_flag] || u.nights_flag}).` +
     (u.n_match && !u.n_match.startsWith("yes") ? ` Model n ${o.n}: ${u.n_match.replace(/^no: /, "")}.` : "")));
-  const pr = [["entry", u.entry_pct], ["deterrence", u.deterrence_pct], ["blood-fed", u.fed_pct], ["blood-feeding inhibition", u.bfi_pct], ["personal protection", u.pp_pct], ["exited", u.exit_pct]]
+  const pr = [["entry", u.entry_pct], ["deterrence", u.deterrence_pct], ["blood-fed", u.fed_pct], ["blood-feeding inhibition", u.bfi_pct], ["personal protection", u.pp_pct]]
     .filter(x => x[1] != null).map(x => `${x[0]} ${x[1]}%`);
   if (pr.length) d.append(el("p", null, "Printed: " + pr.join(", ") + "."));
   if (u.fed != null) d.append(el("p", null, `Blood-fed: ${u.fed} of ${fmt(u.fed_den)} (${OFLAG[u.fed_flag] || u.fed_flag}); includes fed mosquitoes found dead: ${u.fed_includes_dead || "not stated"}.`));
-  if (u.exit_definition) d.append(el("p", null, "Exiting counted as: " + u.exit_definition));
-  [["Quote (blood-fed)", u.quote_fed], ["Quote (entering)", u.quote_entry], ["Quote (exiting)", u.quote_exit]].forEach(([k, q]) => { if (q) d.append(el("p", null, `${k}: ${q}`)); });
+  [["Quote (blood-fed)", u.quote_fed], ["Quote (entering)", u.quote_entry]].forEach(([k, q]) => { if (q) d.append(el("p", null, `${k}: ${q}`)); });
   d.append(el("p", null, `Mortality in this table: 24 h ${fmt(u.d24_printed)}, 72 h ${fmt(u.d72_printed)}` + (u.mort_consistency ? `; against the model: ${u.mort_consistency}.` : ".")));
   if (u.notes) d.append(el("p", null, "Note: " + u.notes));
   return d;
@@ -976,7 +974,7 @@ function openHelp() {
     "Pooled rounds: some papers pool the untreated and new-net arms over several rounds or years (Agbevo 2024, Sanou 2026), while field-aged nets were tested in one round each; the pooled control then serves every round. Check that the control matches the treated arms' rounds and species.",
     "Field-aged nets are holed from use (mean hole index up to 500-800 after 2-3 years in Agbevo 2024 and Syme 2025, against 138 for new nets with six 4 × 4 cm holes), so their hut mortality mixes insecticide loss with physical damage; some papers print no hole index. Many Martin 2024 arms, new and field-aged, are small (n under 50, some under 20), so check those denominators carefully.",
     "New 2 Dec (filter 'New 2 Dec (24 h / 72 h)'): a re-extraction of 24 h and 72 h counts from the papers and their datasets. Rows whose model values changed show a blue box (earlier value → model value, with the source); every re-checked row has a '24 h / 72 h re-extraction' note giving the 24 h status (printed, derived from a dataset, read from a figure, or not reported, with where it was checked).",
-    "Hut outcomes (5 Dec; filter 'Hut outcomes (5 Dec)'): every hut arm in the model also shows, under its mortality, the other outcomes extracted from its source: Entered (females collected in the arm, all compartments), Hut-nights (huts × nights the arm was tested), Blood-fed and Exited, each with its denominator and %, and the fed split into alive and dead where printed. Under each value is how it was obtained: 'counts printed' or 'printed' (as in the source), 'from printed %' (count = printed % × denominator, rounded), 'from a compilation' (Nash 2021 or Churcher 2024 database), 'read from figure', or 'from the design' (hut-nights worked out from the huts and nights described); the last four are in orange. 'Hut outcomes: source and quotes' gives the table used, the printed % (deterrence, blood-feeding inhibition, personal protection), what the paper counts as exiting, the quotes and the extractor's note. Your Correct / Incorrect mark on a row covers these values too; a row you marked before they were added says so.",
+    "Hut outcomes (5 Dec; filter 'Hut outcomes (5 Dec)'): every hut arm in the model also shows, under its mortality, the other outcomes extracted from its source: Entered (females collected in the arm, all compartments), Hut-nights (huts × nights the arm was tested), Blood-fed with its denominator and %, and the fed split into alive and dead where printed. Under each value is how it was obtained: 'counts printed' or 'printed' (as in the source), 'from printed %' (count = printed % × denominator, rounded), 'from a compilation' (Nash 2021 or Churcher 2024 database), 'read from figure', or 'from the design' (hut-nights worked out from the huts and nights described); the last four are in orange. 'Hut outcomes: source and quotes' gives the table used, the printed % (deterrence, blood-feeding inhibition, personal protection), the quotes and the extractor's note. Your Correct / Incorrect mark on a row covers these values too; a row you marked before they were added says so.",
     "Churcher 51 rows come from Nash et al. 2021's database; the Context entries explain those compilations. Some sources without an open licence are hosted for Nick's private review (their 'Access' line says so); do not share this page.",
   ].forEach(t => b.append(el("p", null, t)));
   col.append(b);

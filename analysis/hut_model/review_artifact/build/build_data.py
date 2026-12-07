@@ -798,7 +798,7 @@ print("model data (data_v7):", sum("dropped" in o for o in obs.values()), "exclu
 
 # --------------------------------------------------------------------------- hut outcomes (5 Dec 2026)
 # feeding/data/arms_outcomes.csv (in this repository, HUT_DIR/feeding; NOTES.md there): entering (females collected, hut-nights),
-# blood-fed and exited counts for every data_v7 arm, with how each was obtained (flag) and the quotes. Shown as a second
+# blood-fed counts for every data_v7 arm (exiting dropped 7 Dec 2026: no model uses it), with how each was obtained (flag) and the quotes. Shown as a second
 # row of counts on the arm (`out`) and a note with the source and quotes; display only (model data unchanged). Dataset
 # tag "hutout" (filter chip) on arms with any outcome reported. A mark made before OUT_AT gets a reminder on the row that
 # the outcomes were added after it (the mark is kept).
@@ -818,11 +818,9 @@ for r in rd(OUT_FILE):
                fed_alive=num(r["fed_alive"]), fed_dead=num(r["fed_dead"]), fed=num(r["fed_total"]),
                fed_den=num(r["fed_denominator"]), fed_pct=num(r["fed_pct_printed"]), fed_flag=r["fed_flag"],
                fed_includes_dead=v["fed_includes_dead"], bfi_pct=num(r["bfi_pct_printed"]), pp_pct=num(r["pp_pct_printed"]),
-               exited=num(r["exited"]), exit_den=num(r["exit_denominator"]), exit_pct=num(r["exit_pct_printed"]),
-               exit_flag=r["exit_flag"], exit_definition=v["exit_definition"],
                d24_printed=num(r["d24_printed"]), d72_printed=num(r["d72_printed"]), mort_consistency=v["mort_consistency"],
-               quote_fed=v["quote_fed"], quote_entry=v["quote_entry"], quote_exit=v["quote_exit"], notes=v["notes"])
-    out["any"] = any(out[k] is not None for k in ("n_collected", "hut_nights", "fed", "exited", "entry_pct", "deterrence_pct"))
+               quote_fed=v["quote_fed"], quote_entry=v["quote_entry"], notes=v["notes"])
+    out["any"] = any(out[k] is not None for k in ("n_collected", "hut_nights", "fed", "entry_pct", "deterrence_pct"))
     o["out"] = out
     if out["any"]:
         OUT_N += 1

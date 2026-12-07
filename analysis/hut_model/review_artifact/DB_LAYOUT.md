@@ -3,7 +3,7 @@
 Artifact: https://claude.ai/artifact/7RFjSBmcWa5hz5c41dciXj (private; capability `db` with default rules).
 Page source: `src/page.html` + `src/data.json`, assembled into `eht-review.html` by `build/assemble.py`.
 
-**Latest republish: 5 Dec 2026 20:54 AWST, version `1796475267-23b7` (resistance markers added; see "Resistance markers (5 Dec 2026)" at the end). Before: 14:24 AWST, `1796451899-7da5` (hut outcomes).**
+**Latest republish: 7 Dec 2026 13:12 AWST, version `1796620369-763f` (exiting removed from the hut outcomes: no model uses it; ids and marks unchanged). Before: 5 Dec 2026 20:54 AWST, `1796475267-23b7` (resistance markers added; see "Resistance markers (5 Dec 2026)" at the end).**
 
 **Data shown (since 4 Dec 2026, republished 14:47 AWST, version `1796366824-328d`):** the hut model's data,
 `bioassay_audit/data_v7/` (see "Model data data_v7" below; from 11:36 AWST to then `joint_v4/data_v6/`)
