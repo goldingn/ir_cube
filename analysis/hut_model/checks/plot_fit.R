@@ -9,7 +9,8 @@
 # type's curves are the weighted average over its products of the proportion killed, each product's net hazard times
 # exp(nu_p); products not in the hut data get a new draw nu ~ N(0, sigma_nu^2). The stacked hazards are scaled by the
 # effective multiplier -log(1 - weighted proportion killed by the net) / H, per draw.
-# - Fit to data (fit_<FIT>.png): hut mortality (background included), posterior mean and 95% interval, against k for
+# Figures in FIGS.
+# - Fit to data (fit.png): hut mortality (background included), posterior mean and 95% interval, against k for
 #   new nets at 24 h and at 72 h, with the new-net arms that report that time point at the posterior mean of their
 #   population's fitted k, a horizontal line spanning its 95% interval (open points: no own bioassay of the population,
 #   k from the bioassay model and nearby bioassays); and at 72 h against t at the median bioassay mortality of the arms
@@ -17,19 +18,20 @@
 #   open points: trial-product series whose population has no bioassay). Every data point has a vertical Jeffreys 95%
 #   interval of its raw proportion; the data are drawn first, then the 95% ribbon on top at alpha 0.7 with its fill
 #   chosen so that over white it renders the ribbon colour at alpha 0.25 (per channel c = (t - (1 - a)) / a,
-#   t = 0.75 + 0.25 net colour), then the mean line. Arms of PermaNet Dual: blue squares.
-# - Population deviation (popdev_<FIT>.png): new nets, 24 h and 72 h by net type.
+#   t = 0.75 + 0.25 net colour), then the mean line.
+# - Population deviation (popdev.png): new nets, 24 h and 72 h by net type.
 #   Per arm a 30% normal ellipse of the posterior joint of (population k, the arm's fitted mortality at that time with
 #   all effects); grey raw point (x: pooled own bioassays for the net's pyrethroid, else all the population's;
 #   posterior-mean k when the population has none (open); y: d/n) joined by a solid line to the ellipse centre; dashed
 #   line from the centre to the typical-trial mortality averaged over the population's k draws. Typical curve and
 #   ribbon (alpha 0.25) beneath.
-# - Model behaviour (resistance_<FIT>.png against k for new nets; age_<FIT>.png against t at k = 50%): no data and no
+# - Model behaviour (resistance.png against k for new nets; age.png against t at k = 50%): no data and no
 #   background; three columns, pyrethroid-only, pyrethroid-PBO, dual-AI, PBO at East African sites (phi_E). Top row:
-#   proportion killed by the net by 72 h, 1 - exp(-hazard), posterior mean and 95% interval; bottom row: posterior means
-#   of the killing hazards, stacked (top to bottom: PBO, pyrethroid type difference [the (ell_B - 1) part of the
-#   pyrethroid hazard of a PBO net: a difference in the pyrethroid's effect in that net type (concentration,
-#   bioavailability, design), not extra chemical], pyrethroid, chlorfenapyr), proportion killed on the right-hand axis.
+#   proportion killed by the net by 72 h, 1 - exp(-hazard) (labelled hut mortality by 72 h), posterior mean and 95%
+#   interval; bottom row: posterior means of the killing hazards, stacked (top to bottom: PBO, additional pyrethroid
+#   in PBO nets [the (ell_B - 1) part of the pyrethroid hazard of a PBO net: a difference in the pyrethroid's effect in
+#   that net type (concentration, bioavailability, design), not extra chemical], pyrethroid, chlorfenapyr), proportion
+#   killed on the right-hand axis.
 #   Dotted, PBO column: the PBO net at West and Central African sites (phi), posterior mean (top) and top of its hazard
 #   stack (bottom).
 #   Rscript analysis/hut_model/checks/plot_fit.R
@@ -38,11 +40,10 @@ source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
 tb <- hut_tables()
 sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(FIT, ".rds")))
-hl_arms <- tb$key %>% filter(product == "PermaNet Dual") %>% pull(arm_id)
 nets <- c(pyrethroid = "Pyrethroid-only", pbo_west = "PBO, West and Central", pbo_east = "PBO, East",
           dual = "Dual-AI")
 net_cols <- setNames(c("#56B1F7", "#8279BE", "#8279BE", "#AE017E"), nets)
-part_cols <- c(Pyrethroid = "#56B1F7", `Pyrethroid, type difference` = "#B9DDFB", PBO = "#8279BE", Chlorfenapyr = "#AE017E")
+part_cols <- c(Pyrethroid = "#56B1F7", `Additional pyrethroid (in PBO nets)` = "#B9DDFB", PBO = "#8279BE", Chlorfenapyr = "#AE017E")
 k_grid <- seq(0, 1, by = 0.01); t_grid <- seq(0, 3, by = 0.05)
 k_behaviour <- 0.5
 
@@ -146,8 +147,6 @@ fit_row <- function(s, points, x_scale, h = 72, join = FALSE) {
                    aes(ymin = ylo, ymax = yhi), colour = grey(0.8), linewidth = 0.25) +
     geom_point(data = points, aes(y = m, size = n, shape = has_bio), colour = grey(0.6), fill = "white", stroke = 0.4) +
     scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-    (if ("arm_id" %in% names(points)) geom_point(data = filter(points, arm_id %in% hl_arms), aes(y = m), shape = 22, size = 4.8,
-                                                  colour = "#08519C", fill = NA, stroke = 0.7)) +
     curve_layers(top = TRUE) + x_scale + y_pct(paste0("Hut mortality, ", h, " h")) +
     scale_size_area(max_size = 2.5, guide = "none") + theme_fig
 }
@@ -194,9 +193,8 @@ popdev_legend <- function() {
     annotate("text", x = 0.25, y = c(0.85, 0.65, 0.45, 0.25), hjust = 0, size = 2.8,
              label = c("Sample mean", "Population estimate", "Sample deviation", "Population deviation"))
 }
-figs <- out_dir("figures")
 save_fig <- function(plot, name, height = 5.2, columns = 4) {
-  ggsave(file.path(figs, name), plot + plot_annotation(tag_levels = "A"),
+  ggsave(fig_file(name), plot + plot_annotation(tag_levels = "A"),
          width = 1.5 + 1.9 * columns, height = height, dpi = 300, bg = "white")
 }
 
@@ -224,10 +222,10 @@ save_fig((fit_row(mortality(h_k, k, "hut24"), new_points(k_draws, 24), x_pct, h 
             theme(axis.title.x = element_blank())) /
            (fit_row(mortality(h_k, k, "hut"), new_points(k_draws, 72), x_pct) + no_strips) /
            (fit_row(mortality(h_age, t, "hut"), age_points, x_age, join = TRUE) + no_strips),
-         paste0("fit_", FIT, ".png"), height = 7.6, columns = 4)
+         "fit.png", height = 7.6, columns = 4)
 pd <- ((popdev_row(mortality(h_k, k, "hut24"), 24) + theme(axis.title.x = element_blank())) /
          (popdev_row(mortality(h_k, k, "hut"), 72) + no_strips) | popdev_legend()) + plot_layout(widths = c(4, 0.7))
-ggsave(file.path(figs, paste0("popdev_", FIT, ".png")), pd, width = 1.5 + 1.9 * 4 + 1.4, height = 5.4, dpi = 300, bg = "white")
+ggsave(fig_file("popdev.png"), pd, width = 1.5 + 1.9 * 4 + 1.4, height = 5.4, dpi = 300, bg = "white")
 
 # model behaviour: each net type's killing hazards, PBO at East African sites; PBO at West and Central African sites
 # dotted
@@ -247,18 +245,18 @@ killed3 <- function(h3) {
     geom_line(aes(y = mean, colour = net), linewidth = 0.7) +
     geom_line(data = w, aes(y = mean, colour = net), linewidth = 0.6, linetype = "11") +
     facet_wrap(~ net, nrow = 1, drop = FALSE) + scale_colour_manual(values = cols3, guide = "none") +
-    scale_fill_manual(values = cols3, guide = "none") + y_pct("Killed by the net, 72 h") + theme_fig +
+    scale_fill_manual(values = cols3, guide = "none") + y_pct("Hut mortality (by 72h)") + theme_fig +
     theme(axis.title.x = element_blank())
 }
 stack3 <- function(h3) {
   s <- h3 %>% group_by(x) %>%
     summarise(pyr.Pyrethroid = mean(m_pyr * Pyrethroid),
-              pbo.Pyrethroid = mean(m_pbo_east * Pyrethroid), `pbo.Pyrethroid, type difference` = mean(m_pbo_east * (ell_B - 1) * Pyrethroid),
+              pbo.Pyrethroid = mean(m_pbo_east * Pyrethroid), `pbo.Additional pyrethroid (in PBO nets)` = mean(m_pbo_east * (ell_B - 1) * Pyrethroid),
               pbo.PBO = mean(m_pbo_east * PBO_east),
               dual.Pyrethroid = mean(m_dual * Pyrethroid),
               dual.Chlorfenapyr = mean(m_dual * Chlorfenapyr), .groups = "drop") %>%
     pivot_longer(-x, names_to = c("net", "part"), names_sep = "\\.", values_to = "hazard") %>%
-    mutate(net = lab3(net), part = factor(part, c("PBO", "Pyrethroid, type difference", "Pyrethroid", "Chlorfenapyr")))
+    mutate(net = lab3(net), part = factor(part, c("PBO", "Additional pyrethroid (in PBO nets)", "Pyrethroid", "Chlorfenapyr")))
   w <- h3 %>% group_by(x) %>% summarise(H = mean(west_pbo), .groups = "drop") %>% mutate(net = lab3("pbo"))
   stopifnot(mean(h3$ell_B) >= 1)
   hm <- max(s %>% group_by(net, x) %>% summarise(H = sum(hazard), .groups = "drop") %>% pull(H), w$H)
@@ -268,13 +266,13 @@ stack3 <- function(h3) {
     facet_wrap(~ net, nrow = 1, drop = FALSE) +
     scale_fill_manual(values = part_cols, name = NULL, breaks = names(part_cols)) +
     scale_y_continuous(limits = c(0, hmx), expand = c(0, 0), name = "Killing hazard",
-                       sec.axis = sec_axis(~ 1 - exp(-.x), name = "Killed by the net, 72 h",
+                       sec.axis = sec_axis(~ 1 - exp(-.x), name = "Hut mortality (by 72h)",
                                            breaks = if (hmx > 3) c(0.5, 0.9, 0.99) else c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
                                            labels = scales::percent)) + theme_fig + no_strips
 }
 rk <- three(h_k, k); rt <- three(h_t, t)
-save_fig((killed3(rk) + x_pct) / (stack3(rk) + x_pct), paste0("resistance_", FIT, ".png"), columns = 3)
-save_fig((killed3(rt) + x_age) / (stack3(rt) + x_age), paste0("age_", FIT, ".png"), columns = 3)
+save_fig((killed3(rk) + x_pct) / (stack3(rk) + x_pct), "resistance.png", columns = 3)
+save_fig((killed3(rt) + x_age) / (stack3(rt) + x_age), "age.png", columns = 3)
 q <- function(x) sprintf("%.2f [%.2f, %.2f]", median(x), quantile(x, 0.025), quantile(x, 0.975))
 cat(FIT, ": ell_B", q(p$ell_B), "; phi west", q(p$phi), "; phi east", q(p$phi_E), "; half-lives (y) pyrethroid",
     q(p$T_pyr), ", PBO", q(p$T_PBO), ", chlorfenapyr", q(p$T_chl), "\n")

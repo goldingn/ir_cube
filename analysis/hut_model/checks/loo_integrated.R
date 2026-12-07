@@ -1,5 +1,5 @@
 # Integrated leave-one-out PITs for the error-model checks: each count whose PSIS leave-one-out is unreliable (Pareto
-# k > 0.7 in psis_pit_<FIT>.csv, which must exist) scored against its predictive distribution with that count left out,
+# k > 0.7 in psis_pit.csv, which must exist) scored against its predictive distribution with that count left out,
 # so it is not scored against effects fitted partly from itself (integrated importance sampling, Li et al. 2016).
 # For each of S posterior draws, each trial t (site g) and each outcome, M proposals of the site, trial (and block)
 # effects that outcome depends on:
@@ -14,7 +14,7 @@
 # against the S x RR replicates. Proposals whose weight is not finite get weight 0.
 # Check (mode "full"): the same weights with the left-out count included target the fitted-effects posterior, so they
 # should reproduce the fitted-effects PITs, and their weighted mean z_eps0[t], z_epsx[t] the MCMC posterior means.
-#   Rscript analysis/hut_model/checks/loo_integrated.R [S=400] [M=4000] [RR=5]   writes results/loo_integrated_<FIT>.csv
+#   Rscript analysis/hut_model/checks/loo_integrated.R [S=400] [M=4000] [RR=5]   writes STATS/loo_integrated.csv
 suppressMessages({library(tidyverse); library(parallel)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R")); source(file.path(HUT, "checks/R/model_sim.R"))
 args <- commandArgs(TRUE); num <- function(i, d) if (length(args) >= i) as.integer(args[i]) else d
@@ -29,7 +29,7 @@ row <- function(v, M) matrix(v, M, length(v), byrow = TRUE)
 sha <- which(both)
 K <- bind_rows(tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)), tibble(outcome = "24 h share", a = sha, j = sha),
                tibble(outcome = "Feeding", a = af, j = seq_len(sd$NF)), tibble(outcome = "Entering", a = ad, j = seq_len(sd$ND))) %>% mutate(k = row_number())
-need <- read_csv(file.path(HUT_OUT, "results", paste0("psis_pit_", FIT, ".csv")), show_col_types = FALSE) %>%
+need <- read_csv(stat_file("psis_pit.csv"), show_col_types = FALSE) %>%
   filter(k > 0.7) %>% mutate(key = paste(outcome, a))   # counts to score
 K <- K %>% mutate(need = paste(outcome, a) %in% need$key | (outcome == "Mortality" & paste("24 h share", a) %in% need$key))
 cat("counts to score:", sum(K$need), "of", nrow(K), "\n")
@@ -125,7 +125,7 @@ res <- map_dfr(1:2, function(mi) {
   K %>% mutate(mode = c("loo", "full")[mi], pit = vapply(seq_len(nrow(K)), function(i) if (K$need[i]) pit_of(yobs[i], Y[i, ]) else NA_real_, numeric(1)),
                ess_med = apply(E, 1, median, na.rm = TRUE), ess_p05 = apply(E, 1, quantile, 0.05, na.rm = TRUE))
 }) %>% filter(need) %>% select(-need)
-write_csv(res, file.path(out_dir("results"), paste0("loo_integrated_", FIT, ".csv")))
+write_csv(res, stat_file("loo_integrated.csv"))
 z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))
 options(width = 200)
 print(res %>% group_by(outcome, mode) %>% summarise(units = n(), sd_z = round(sd(z(pit)), 2), ks_p = signif(suppressWarnings(ks.test(pit, "punif")$p.value), 2),

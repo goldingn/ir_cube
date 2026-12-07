@@ -1,25 +1,27 @@
 # Composition of feeding attempts under a new net, the final hut model against Nash et al. (2021): stacked areas, as
-# plot_net_composition.R, with Nash et al.'s classes. One figure, two parts, each with its own x axis; in each, ours
-# (the posterior mean) above Nash et al. Columns: pyrethroid-only, PBO (fills East, phi_E; dashed boundaries West and
-# Central, phi), dual-AI. Our colours are muted versions of Nash's hues for the closest class (Fed red, Repelled orange,
-# Deterred green, Killed blue); direct labels in each part's first row, pyrethroid-only panel, no legend.
+# plot_net_composition.R, in malariasimulation's three combined classes, top to bottom repelled, killed, fed. One
+# figure, two parts, each with its own x axis; in each, the hazard model (ours, the posterior mean) above Nash et al.
+# Columns: pyrethroid-only, PBO (fills East, phi_E; dashed boundaries West and Central, phi), dual-AI. Colours: muted
+# versions of Nash's hues (Fed red, Repelled orange, Killed blue); direct labels in each part's first row,
+# pyrethroid-only panel, no legend. Methods: doc/supp_net_composition_comparison.md.
 #   Top, against bioassay survival 1 - k, new nets, East African huts, typical site and trial, products averaged with
-#     survey weights. Classes bottom up, by Churcher's construction on hut-scale probabilities as Nash et al.'s Fig. 1
-#     (with n1n0 = p_enter the entry relative to an untreated net, and among entrants hut mortality mort_hut and
-#     successful feeding suc_hut): Fed n1n0 suc_hut, Repelled n1n0 (1 - suc_hut - mort_hut), Deterred 1 - n1n0,
-#     Killed n1n0 mort_hut, not scaled by 0.699; mort_hut = 1 - exp(-exp(alpha)) p_survive (72 h, background
-#     included), suc_hut = exp(-exp(alpha)) p_survive exp(-exp(alpha_f[East])) p_feed. Nash row: their plotted
-#     pointwise medians (data/nash/nash_fig1_stack_medians.csv; their pyrethroid-pyrrole net in the dual-AI column).
+#     survey weights. Nash et al.'s Fig. 1 classes, by Churcher's construction on hut-scale probabilities (with n1n0 =
+#     p_enter the entry relative to an untreated net, and among entrants hut mortality mort_hut and successful feeding
+#     suc_hut): fed n1n0 suc_hut, repelled n1n0 (1 - suc_hut - mort_hut), deterred 1 - n1n0, killed n1n0 mort_hut, not
+#     scaled by 0.699; mort_hut = 1 - exp(-exp(alpha)) p_survive (72 h, background included), suc_hut =
+#     exp(-exp(alpha)) p_survive exp(-exp(alpha_f[East])) p_feed. Deterred is merged into repelled. Nash row: their
+#     plotted pointwise medians (data/nash/nash_fig1_stack_medians.csv; their pyrethroid-pyrrole net in the dual-AI
+#     column), deterred likewise merged into repelled.
 #   Bottom, against net age t (0-3 years) at bioassay mortality k = 50%, in malariasimulation's three per-attempt
-#     classes, bottom up fed s = 1 - dn - rn, repelled rn, killed dn, with its decay: dn(t) = dn0 exp(-t / gamman),
+#     classes, fed s = 1 - dn - rn, repelled rn, killed dn, with its decay: dn(t) = dn0 exp(-t / gamman),
 #     rn(t) = (rn0 - rnm) exp(-t / gamman) + rnm. As simulated row: dn0, rn0 and gamman of the 200 draws of
 #     simulation/net_draws.R (east: East African settings; fig5/net_draws_east.csv), rnm of each draw the hut model's
-#     untreated net, 1 - exp(-exp(alpha_f[East])) exp(-exp(alpha)) / 0.699; the mean over the draws. Nash et al. /
-#     MINT row: their parameter tables (data/nash/pyrethroid_{only,pbo,pyrrole}_nets.csv, row bioassay_mortality 0.5,
+#     untreated net, 1 - exp(-exp(alpha_f[East])) exp(-exp(alpha)) / 0.699; the mean over the draws. Nash et al. &
+#     malariasimulation row: their parameter tables (data/nash/pyrethroid_{only,pbo,pyrrole}_nets.csv, row bioassay_mortality 0.5,
 #     columns dn0_med, rn0_med, gamman_med; gamman_med is a half-life in years, passed as MINT did, gamman = 365
 #     gamman_med days; rnm 0.24).
 #   Rscript analysis/hut_model/checks/plot_net_composition_nash.R   (after simulation/net_draws.R east)
-#   writes figures/net_composition_vs_nash_<FIT>.{png,pdf}
+#   writes FIGS/net_composition_vs_nash.png
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
@@ -49,7 +51,7 @@ net_names <- c("Pyrethroid-only", "PBO", "PBO, West and Central", "Dual-AI")
 line_col <- "#404040"   # PBO West and Central boundaries: dark grey
 lab_size <- 2.4         # mm; about 0.024 of the panel width per character, 0.06 of its height
 
-# --- against bioassay survival: Nash et al.'s classes --------------------------------------------------------------
+# --- against bioassay survival: Nash et al.'s classes, deterred merged into repelled --------------------------------------------------------------
 k_grid <- seq(0, 1, by = 0.01)
 R <- exp(cs %*% t(spline_basis(k_grid, ncol(cs)))) / lam1           # draws x k: fraction of the susceptible hazard left
 Chl <- eta_chl + 0 * R
@@ -59,34 +61,34 @@ nets <- setNames(list(list(tk = "pyr", Hp = hp(1, "East"), Hc = 0 * R),
                       list(tk = "pbo", Hp = hp(ell_B, "East", v(d$phi_E)), Hc = 0 * R),
                       list(tk = "pbo", Hp = hp(ell_B, "WC", v(d$phi)), Hc = 0 * R),
                       list(tk = "dual", Hp = hp(1, "East"), Hc = Chl)), net_names)
-nash_parts <- c("Fed", "Repelled", "Deterred", "Killed")   # bottom up
+ms_parts <- c("Fed", "Killed", "Repelled")   # malariasimulation's classes, bottom up
 # product-weighted parts (draws x k), bottom up
 probs <- function(n) {
-  out <- rep(list(0), length(nash_parts)); nu <- NU[[n$tk]]; w <- W[[n$tk]]
+  out <- rep(list(0), length(ms_parts)); nu <- NU[[n$tk]]; w <- W[[n$tk]]
   for (q in seq_along(w)) {
     f <- exp(nu[, q]); Hk <- f * n$Hp$kill; Hf <- f * n$Hp$feed; He <- f * n$Hp$enter; Hc <- f * n$Hc
     pe <- exp(-(lam_det * He^zd[, 1] + lam_det_c * Hc^zd[, 2])); ps <- exp(-(Hk + Hc)); pf <- exp(-(lam_fed * Hf^zf[, 1] + lam_fed_c * Hc^zf[, 2]))
-    x <- list(pe * bg_surv * ps * fed_u * pf, pe * bg_surv * ps * (1 - fed_u * pf), 1 - pe, pe * (1 - bg_surv * ps))
+    x <- list(pe * bg_surv * ps * fed_u * pf, pe * (1 - bg_surv * ps), pe * bg_surv * ps * (1 - fed_u * pf) + 1 - pe)
     out <- map2(out, x, \(a, b) a + w[q] * b)
   }
-  setNames(out, nash_parts)
+  setNames(out, ms_parts)
 }
 ours <- imap_dfr(nets, function(n, nm) {
   pr <- probs(n)
   stopifnot(max(abs(Reduce(`+`, pr) - 1)) < 1e-10)
-  tibble(k = 1 - rep(k_grid, each = length(nash_parts)), part = rep(nash_parts, length(k_grid)),
-         value = as.vector(t(sapply(pr, colMeans))), net = nm, row = "Mean")
+  tibble(k = 1 - rep(k_grid, each = length(ms_parts)), part = rep(ms_parts, length(k_grid)),
+         value = as.vector(t(sapply(pr, colMeans))), net = nm, row = "Hazard Model")
 })
 nash <- read_csv(file.path(HUT, "data/nash/nash_fig1_stack_medians.csv"), show_col_types = FALSE) %>%
   mutate(net = c(`Pyrethroid-only` = "Pyrethroid-only", PBO = "PBO", `Pyrethroid-pyrrole` = "Dual-AI")[net]) %>%
-  pivot_longer(all_of(nash_parts), names_to = "part", values_to = "value") %>%
+  mutate(Repelled = Repelled + Deterred) %>% pivot_longer(all_of(ms_parts), names_to = "part", values_to = "value") %>%
   transmute(k = survival, part, value, net, row = "Nash et al.")
 vs_bioassay <- bind_rows(nash, ours)
 
 # --- against net age at k = 50%: malariasimulation's classes and decay ----------------------------------------------
 t_grid <- seq(0, 3, by = 0.05)
-ms_parts <- c("Fed", "Repelled", "Killed")   # bottom up
-ms_comp <- function(dn, rn) tibble(k = rep(t_grid, 3), part = rep(ms_parts, each = length(t_grid)), value = c(1 - dn - rn, rn, dn))
+ms_comp <- function(dn, rn) tibble(k = rep(t_grid, 3), part = rep(c("Fed", "Killed", "Repelled"), each = length(t_grid)),
+                                   value = c(1 - dn - rn, dn, rn))
 mint <- imap_dfr(c(`Pyrethroid-only` = "pyrethroid_only_nets.csv", PBO = "pyrethroid_pbo_nets.csv", `Dual-AI` = "pyrethroid_pyrrole_nets.csv"),
   function(f, nm) {
     x <- read_csv(file.path(HUT, "data/nash", f), show_col_types = FALSE, name_repair = "unique_quiet") %>% filter(abs(bioassay_mortality - k_age) < 1e-9)
@@ -104,13 +106,13 @@ sim <- imap_dfr(c(`Pyrethroid-only` = "pyr", PBO = "pbo_east", `PBO, West and Ce
   })
 cat("draws:", nrow(nd), "; rnm, posterior mean (95% interval):",
     sprintf("%.3f (%.3f-%.3f)", mean(rnm), quantile(rnm, 0.025), quantile(rnm, 0.975)), "\n")
-vs_age <- bind_rows(mint %>% mutate(row = "Nash et al. / MINT"), sim %>% mutate(row = "As simulated"))
+vs_age <- bind_rows(mint %>% mutate(row = "Nash et al. & malariasimulation"), sim %>% mutate(row = "Hazard Model"))
 
 # --- figure: hut-figure theme, muted colours, direct labels; layers as ribbons between cumulative boundaries --------
 # one part (two rows); column titles in the top part only
 plot_comp <- function(comp, parts, rows, xlab, strips) {
   np <- length(parts)
-  part_cols <- setNames(c(Fed = "#C0625A", Repelled = "#E0A85E", Deterred = "#86AE6E", Killed = "#6A93BA")[parts], parts)
+  part_cols <- setNames(c(Fed = "#C0625A", Repelled = "#E0A85E", Killed = "#6A93BA")[parts], parts)
   cum <- comp %>% mutate(part = factor(part, parts), net = factor(net, net_names), row = factor(row, rows)) %>%
     arrange(net, row, k, part) %>% group_by(net, row, k) %>% mutate(ymax = cumsum(value), ymin = ymax - value) %>% ungroup()
   main <- cum %>% filter(net != "PBO, West and Central") %>% mutate(net = droplevels(net))
@@ -150,7 +152,7 @@ plot_comp <- function(comp, parts, rows, xlab, strips) {
     geom_line(data = west, aes(y = ymax, group = part), colour = line_col, linewidth = 0.4, linetype = "22") +
     geom_segment(data = filter(labs, leader), aes(x = xa, xend = xa, y = y0, yend = y1), colour = "grey10", linewidth = 0.3) +
     geom_text(data = labs, aes(k, y, label = part), colour = "grey10", size = lab_size) +
-    facet_grid(row ~ net, switch = "y") +
+    facet_grid(row ~ net, switch = "y", labeller = labeller(row = label_wrap_gen(18))) +   # long row labels on two lines
     scale_fill_manual(values = part_cols, breaks = rev(parts), name = NULL) +
     scale_y_continuous(labels = scales::percent, expand = c(0, 0), name = NULL) + coord_cartesian(ylim = c(0, 1)) +
     xlab +
@@ -160,16 +162,15 @@ plot_comp <- function(comp, parts, rows, xlab, strips) {
           legend.position = "none", plot.margin = margin(5.5, 14, 5.5, 5.5)) +
     (if (!strips) theme(strip.text.x = element_blank()))
 }
-fig <- plot_comp(vs_bioassay, nash_parts, c("Mean", "Nash et al."),
+fig <- plot_comp(vs_bioassay, ms_parts, c("Hazard Model", "Nash et al."),
                  scale_x_continuous(labels = scales::percent, expand = c(0, 0), name = "Bioassay survival"), TRUE) /
   plot_spacer() /
-  plot_comp(vs_age, ms_parts, c("As simulated", "Nash et al. / MINT"),
+  plot_comp(vs_age, ms_parts, c("Hazard Model", "Nash et al. & malariasimulation"),
             scale_x_continuous(breaks = 0:3, expand = c(0, 0), name = "Net age (years)"), FALSE) +
   plot_layout(heights = c(1, 0.08, 1))
-for (ext in c("png", "pdf")) ggsave(file.path(out_dir("figures"), paste0("net_composition_vs_nash_", FIT, ".", ext)), fig,
-                                    width = 7.2, height = 9.2, dpi = 300, bg = "white")
+ggsave(fig_file("net_composition_vs_nash.png"), fig, width = 7.2, height = 9.2, dpi = 300, bg = "white")
 # values at bioassay survival 50% and at net age 1 year
 print(bind_rows(vs_bioassay %>% filter(abs(k - 0.5) < 1e-9) %>% mutate(x = "survival 50%"),
                 vs_age %>% filter(abs(k - 1) < 1e-9) %>% mutate(x = "age 1 y")) %>%
         mutate(value = round(value, 3)) %>% pivot_wider(names_from = part, values_from = value) %>%
-        select(x, net, row, Fed, Repelled, Deterred, Killed) %>% arrange(x, net, row), n = 50, width = 200)
+        select(x, net, row, all_of(rev(ms_parts))) %>% arrange(x, net, row), n = 50, width = 200)

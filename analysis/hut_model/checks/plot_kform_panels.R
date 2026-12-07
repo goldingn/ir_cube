@@ -17,7 +17,7 @@
 # trial's dual-AI arm with its pyrethroid-only arms of the same pyrethroid (else all), pooled; row 1 at the dual-AI
 # arm's k, vertical 95% Monte Carlo interval of the ratio (independent Jeffreys Beta draws of both proportions, 10^4),
 # row 2 with Jeffreys intervals on both axes from the pooled counts.
-#   Rscript analysis/hut_model/checks/plot_kform_panels.R   writes figures/kform_panels.png
+#   Rscript analysis/hut_model/checks/plot_kform_panels.R   writes FIGS/kform_panels.png
 suppressMessages({library(tidyverse); library(patchwork)})
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 source(file.path(HUT, "R/tables.R")); source(file.path(HUT, "R/spline.R")); source(file.path(HUT, "R/draws.R"))
@@ -25,7 +25,7 @@ tb <- hut_tables(); ch <- tb$churcher
 cols <- c(spline = KFORM_FITS[["spline"]], linear = KFORM_FITS[["linear"]], cfree = KFORM_FITS[["churcher_refit"]],
           nash = KFORM_FITS[["nash_logistic"]])
 # column titles: posterior model probabilities, the Churcher column's the largest of its three models
-ev <- read_csv(file.path(HUT_OUT, "results", "kform_evidence.csv"), show_col_types = FALSE)
+ev <- read_csv(stat_file("kform_evidence.csv"), show_col_types = FALSE)
 w <- function(f) ev$w[match(f, ev$model)]
 pct <- function(w) if (w < 0.001) "<0.1%" else if (w < 0.01) "<1%" else sprintf("%.0f%%", 100 * w)
 w_ch <- w(KFORM_FITS[c("churcher_fixed", "churcher_refit", "nash_logistic")])
@@ -138,11 +138,11 @@ panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
   p
 }
 pct_y <- scale_y_continuous(labels = scales::percent)
-fig <- panel_row("ratio", "Dual AI/pyrethroid-only\nmortality ratio", "Bioassay mortality", c(0, 6),
+fig <- panel_row("ratio", "Dual AI / pyrethroid-only\n hut mortality ratio", "Bioassay mortality", c(0, 6),
                  geom_hline(yintercept = 1, linetype = "11", colour = grey(0.65)), top = TRUE) /
   (panel_row("paired", "Dual-AI hut mortality", "Pyrethroid-only hut mortality", c(0, 1),
              geom_abline(slope = 1, intercept = 0, linetype = "11", colour = grey(0.65))) + pct_y) /
   (panel_row("dual", "Dual-AI hut mortality", "Bioassay mortality", c(0, 1)) + pct_y) /
   (panel_row("pyr", "Pyrethroid-only hut mortality", "Bioassay mortality", c(0, 1)) + pct_y)
-ggsave(file.path(out_dir("figures"), "kform_panels.png"), fig, width = 8.6, height = 11, dpi = 220, bg = "white")
+ggsave(fig_file("kform_panels.png"), fig, width = 8.6, height = 11, dpi = 220, bg = "white")
 cat("ratio points above 6:", sum(points$row == "ratio" & points$model == "spline" & points$y > 6, na.rm = TRUE), "\n")
