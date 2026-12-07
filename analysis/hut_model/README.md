@@ -30,7 +30,8 @@ The model is in greta: `hut_model.R` (`hut_model(d)`), with `greta_extensions.R`
 intra-class correlation, the negative binomial on the log scale and the B-spline basis as greta operations). Its one
 choice is the k form (`k_form`: spline, linear, Churcher et al. fixed or refitted, Nash et al. logistic), for the
 k-form comparison; feeding and entry drop out of fits whose data have no such counts. `fit_model.R` samples it with
-greta's `hmc()` (4 chains, 1000 warm-up iterations, 30-60 leapfrog steps) and collects the saved fit. The scripts start
+greta's `hmc()` (4 chains, 1000 warm-up iterations, 30-60 leapfrog steps, a few variables started near the posterior)
+and collects the saved fit. The scripts start
 greta through the repository's `R/greta_setup.R` (`start_greta()`).
 
 - `Rscript analysis/hut_model/model/fit.R <fit>` (2000 draws per chain) -> `HUT_OUT/fits/<fit>.rds`.
