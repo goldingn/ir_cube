@@ -18,12 +18,12 @@
 # 2.5th and 97.5th percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against
 # the shares of Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
 # Writes outputs/epi_impact/tornado.csv (averaged map, k*) and tornado_pinned.csv (pinned maps), the dual-AI decay
-# item's curves for its map (sensitivity_dual_decay_map.R) to <HUT_OUT>/fig5/curves_dual_decay.rds, and
-# figures/epi_impact/tornado.png: one figure of three columns (marginal, 2.5th percentile, 97.5th percentile), each a
-# horizontal 100% stacked bar per item of the shares in the maps' five classes, left to right pyrethroid-only >= 90%,
-# >= 75%, uncertain, dual-AI >= 75%, >= 90%, in the maps' colours, washed out (blended 35% towards white) in the
-# percentile columns as the bound rows of the hut-model net-composition figures; one row order for all three, ranked
-# by the mean class in the marginal column (pyrethroid-only >= 90% = -2, >= 75% = -1, uncertain 0, dual-AI >= 75% = 1,
+# and Churcher et al. nets items' curves for their maps (sensitivity_maps.R) to <HUT_OUT>/fig5/curves_dual_decay.rds
+# and curves_churcher_nets.rds, and figures/epi_impact/tornado.png: one figure of three columns (marginal, 2.5th
+# percentile, 97.5th percentile), each a horizontal 100% stacked bar per item of the shares in the maps' five
+# classes, left to right pyrethroid-only >= 90%, >= 75%, uncertain, dual-AI >= 75%, >= 90%, in the maps' colours,
+# washed out (blended 35% towards white) in the percentile columns as the bound rows of the hut-model net-composition
+# figures; one row order for all three, ranked by the mean class in the marginal column (pyrethroid-only >= 90% = -2, >= 75% = -1, uncertain 0, dual-AI >= 75% = 1,
 # >= 90% = 2, weighted by the shares), highest at the top; the baseline in its place in that ranking, in bold, its bar
 # taller than the others', with a gap either side.
 #   Rscript analysis/hut_model/simulation/tornado.R   (from the repository root, after R/fig_ento_epi_impact.R)
@@ -129,6 +129,7 @@ print(as.data.frame(clamped_shares(net_draws_long(hut_churcher, c("pyr", "dual")
                       mutate(across(-type, ~ .x * length(k_grid)))), row.names = FALSE)
 sc_churcher <- curves_from(hut_churcher)
 sc_churcher <- list(east = sc_churcher, west = sc_churcher)
+saveRDS(sc_churcher, file.path(fig5_dir, "curves_churcher_nets.rds"))
 validation <- read_csv(file.path(epi_dir("outputs"), "emulator_validation.csv"), show_col_types = FALSE) %>%
   filter(stratum != "all") %>% mutate(stratum = as.integer(stratum))
 eps_of <- function(seed) {

@@ -81,9 +81,9 @@ in `HUT_OUT/results/`. `checks/R/model_sim.R` holds the model in R for simulatio
 - `bash analysis/hut_model/simulation/run_fig5.sh` then runs: `emulator.R`; `curves.R` for each region, with the
   emulator's curves in `emulator_curves.R`; `plot_net_decay.R` (the decay of the nets
   against its approximation for malariasimulation); `ratio_panel.R`; `R/fig_ento_epi_impact.R`, which writes Fig. 5
-  (one map) and the two-map figure; `tornado.R`; and `sensitivity_dual_decay_map.R`. Figures: `figures/epi_impact.png`
+  (one map) and the two-map figure; `tornado.R`; and `sensitivity_maps.R`. Figures: `figures/epi_impact.png`
   (Fig. 5) and `figures/epi_impact/` (`epi_impact_pinned.png`, `tornado.png`, `sensitivity_dual_decay_map.png`,
-  `emulator_validation.png`, `net_decay.png`); the logs and tables
+  `sensitivity_churcher_nets_map.png`, `emulator_validation.png`, `net_decay.png`); the logs and tables
   the docs quote: `outputs/epi_impact/`; the large intermediates: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`.
 
 ## Shared helpers (`R/`)

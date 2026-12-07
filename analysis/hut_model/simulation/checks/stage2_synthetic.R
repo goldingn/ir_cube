@@ -1,11 +1,11 @@
 # SYNTHETIC TEST DATA, NOT SIMULATIONS: fake outputs in the format of run_burn_in.R, to exercise stage 2 (emulator.R,
-# curves.R, ratio_panel.R, tornado.R, sensitivity_dual_decay_map.R) end to end before the simulations finish. Reads the
+# curves.R, ratio_panel.R, tornado.R, sensitivity_maps.R) end to end before the simulations finish. Reads the
 # real design (<HUT_OUT>/sim/design.csv) and writes, for every burn-in and branch, burn_ins/<burn_in>.rds and
 # runs/<run>.rds with made-up prevalence and cases: annual mean PfPR2-10 a logistic function of log EIR and k (the
 # history's nets lower it more at higher k), and each net's log ratio of cases to branch 0 a smooth function of
 # log EIR, k, s_n0, q_kill, the half-life and rnm, plus noise; and no_nets/<run>.rds, as no_nets.R's, with PfPR2-10
-# without nets a logistic function of log EIR, above that with the history. No number from them means anything. Refuses to write
-# unless HUT_OUT contains "stage2_test", so that it never writes into the real outputs.
+# without nets a logistic function of log EIR, above that with the history. No number from them means anything.
+# Refuses to write unless HUT_OUT contains "stage2_test", so that it never writes into the real outputs.
 #   HUT_OUT=<scratch>/stage2_test Rscript analysis/hut_model/simulation/checks/stage2_synthetic.R
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 stopifnot(grepl("stage2_test", HUT_OUT))
