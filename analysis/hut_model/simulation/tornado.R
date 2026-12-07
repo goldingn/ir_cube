@@ -35,7 +35,7 @@ emulator <- readRDS(file.path(sim_dir, "emulator.rds"))
 regions <- c(east = "east", west = "west")
 base <- lapply(regions, function(r) readRDS(file.path(fig5_dir, paste0("curves_", r, ".rds"))))
 stopifnot(isTRUE(all.equal(base$east$levels, base$west$levels)), base$east$break_even == base$west$break_even)
-levels_tab <- nest(base$east$levels, eir = c(k, log_eir))
+levels_tab <- base$east$levels
 estar0 <- base$east$break_even
 sc0 <- lapply(base, function(b) select(b$stratum_curves, stratum, prevalence, draw, k, e, e_d))
 
@@ -54,8 +54,8 @@ stopifnot(length(east) == nrow(cells$ip))
 hut_of <- function(set) read_csv(file.path(fig5_dir, paste0("net_draws_", set, ".csv")), show_col_types = FALSE)
 curves_from <- function(hut, eps = NULL) {
   long <- clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator)
-  levels_tab %>% pmap_dfr(function(stratum, prevalence, eir) {
-    y <- emulated_y(emulator, stratum, long, eir)
+  levels_tab %>% pmap_dfr(function(stratum, prevalence, log_eir) {
+    y <- emulated_y(emulator, stratum, long, log_eir)
     if (!is.null(eps)) {
       y <- y + left_join(mutate(select(long, draw, type), stratum = stratum, prevalence = prevalence), eps,
                          by = c("stratum", "prevalence", "draw", "type"))$eps

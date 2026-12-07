@@ -3,13 +3,14 @@
 # real design (<HUT_OUT>/sim/design.csv) and writes, for every burn-in and branch, burn_ins/<burn_in>.rds and
 # runs/<run>.rds with made-up prevalence and cases: annual mean PfPR2-10 a logistic function of log EIR and k (the
 # history's nets lower it more at higher k), and each net's log ratio of cases to branch 0 a smooth function of
-# log EIR, k, s_n0, q_kill, the half-life and rnm, plus noise. No number from them means anything. Refuses to write
+# log EIR, k, s_n0, q_kill, the half-life and rnm, plus noise; and no_nets/<run>.rds, as no_nets.R's, with PfPR2-10
+# without nets a logistic function of log EIR, above that with the history. No number from them means anything. Refuses to write
 # unless HUT_OUT contains "stage2_test", so that it never writes into the real outputs.
 #   HUT_OUT=<scratch>/stage2_test Rscript analysis/hut_model/simulation/checks/stage2_synthetic.R
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 stopifnot(grepl("stage2_test", HUT_OUT))
 design <- read.csv(file.path(sim_dir, "design.csv"))
-for (d in file.path(sim_dir, c("runs", "burn_ins"))) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+for (d in file.path(sim_dir, c("runs", "burn_ins", "no_nets"))) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 set.seed(1)
 
 burn_ins <- design[design$branch == 0, ]
@@ -39,5 +40,16 @@ for (i in seq_len(nrow(runs))) {
                      cases_year3 = r$cases, use_after_switch = 0.7, use_end = 0.24, use_mean = 0.5,
                      branch_seconds = 0),
           file.path(sim_dir, "runs", paste0(r$run, ".rds")))
+}
+for (s in c(1, 5)) {
+  range <- log_eir_ranges[[strata$seasonality[s]]]
+  log_eir <- seq(range[1], range[2], length.out = 40)
+  pfpr <- plogis(-2.1 + 0.75 * log_eir + rnorm(40, 0, 0.05))
+  for (i in seq_along(log_eir)) {
+    run <- sprintf("s%d_e%02d", s, i)
+    saveRDS(data.frame(stratum = s, log_eir = log_eir[i], seed = i, seasonality = strata$seasonality[s], run = run,
+                       pfpr_2_10_last = pfpr[i], pfpr_2_10_before = pfpr[i], seconds = 0),
+            file.path(sim_dir, "no_nets", paste0(run, ".rds")))
+  }
 }
 cat("SYNTHETIC test data written to", sim_dir, ":", nrow(burn_ins), "burn-ins,", nrow(runs), "runs\n")

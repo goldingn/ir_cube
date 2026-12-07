@@ -3,10 +3,10 @@
 # q = dn0 / (dn0 + rn0), insecticidal decay gamman and rnm against bioassay mortality k (net_draws.R; types pyr,
 # pbo_east, pbo_west, dual). The draws are clamped to the design's ranges (settings.R: s <= s_max, q <= q_max,
 # half-life in half_life_range, rnm in rnm_range), as the emulator is not extrapolated; the shares clamped are
-# reported. At each prevalence level, read as the annual mean PfPR2-10 in the year before the switch, and each k, each
-# stratum's log EIR giving that prevalence with the history's nets at k (the inverse of its prevalence smooth), and
-# there the share of cases averted by the switch's campaign, A = 1 - exp(y), relative to pyrethroid-only nets against
-# susceptible mosquitoes (k = 1, with the history's nets at k = 1):
+# reported. At each prevalence level, read as the annual mean PfPR2-10 without nets, each stratum's log EIR giving
+# that prevalence (the inverse of its no-net prevalence smooth), and there, with the history's nets at each k, the
+# share of cases averted by the switch's campaign, A = 1 - exp(y), relative to pyrethroid-only nets against
+# susceptible mosquitoes (k = 1):
 #   e(k)          = A(pyr(k)) / A(pyr(1))         pyrethroid-only nets
 #   e_d(k)        = A(dual(k)) / A(pyr(1))        dual-AI nets
 #   e_pbo_east(k) = A(pbo_east(k)) / A(pyr(1))    pyrethroid-PBO nets, East
@@ -15,7 +15,7 @@
 # draw, where e(k) = e* e_d(k) (break_even and break_even_susceptibility() of R/net_effectiveness.R: 1 = none,
 # dual-AI nets more cost-effective at every k).
 # Writes <HUT_OUT>/fig5/curves_<region>.rds (stratum_curves: every stratum, prevalence, draw and k; levels: each
-# stratum's log EIR at each prevalence level and k; break_even) and outputs/epi_impact/k_star_<region>.csv.
+# stratum's log EIR at each prevalence level; break_even) and outputs/epi_impact/k_star_<region>.csv.
 #   Rscript analysis/hut_model/simulation/curves.R <east | west>
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 suppressMessages({
@@ -43,15 +43,17 @@ clamped <- clamped_shares(hut_long, emulator)
 hut_long <- clamp_to_design(hut_long, emulator)
 n_draws_used <- n_distinct(hut_long$draw)
 
-# each stratum's log EIR at each prevalence level and k
-levels <- level_eirs(emulator, prevalence_levels)
+# each stratum's log EIR at each prevalence level
+levels <- expand_grid(stratum = strata$stratum, prevalence = prevalence_levels) %>%
+  mutate(log_eir = map2_dbl(stratum, prevalence, function(s, p) {
+    inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, p)
+  }))
 stopifnot(!anyNA(levels$log_eir))
 
 # A at every draw, k and type, per stratum and level; relative to the draw's pyrethroid-only net at k = 1
 stratum_curves <- levels %>%
-  nest(eir = c(k, log_eir)) %>%
-  pmap_dfr(function(stratum, prevalence, eir) {
-    relative_averted(hut_long, emulated_y(emulator, stratum, hut_long, eir)) %>%
+  pmap_dfr(function(stratum, prevalence, log_eir) {
+    relative_averted(hut_long, emulated_y(emulator, stratum, hut_long, log_eir)) %>%
       transmute(stratum = stratum, prevalence = prevalence, draw, k, e = pyr, e_d = dual,
                 e_pbo_east = pbo_east, e_pbo_west = pbo_west)
   })

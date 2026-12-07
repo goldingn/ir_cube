@@ -5,12 +5,18 @@
 #               and rnm: te(log_eir, k, s_n0, q_kill, log_g, rnm), cubic regression splines, basis effect_basis,
 #               fitted for speed by fast REML with discretised covariates (bam(), method fREML, discrete), or by
 #               gam()'s REML where bam() does not converge
-#   prevalence  logit PfPR2-10 before the switch (prevalence_measure: the annual mean in the year before it, with the
-#               history's nets), a tensor-product smooth of log EIR and k: te(log_eir, k), cubic regression splines,
-#               basis 10, 4, REML
+#   prevalence  logit PfPR2-10 without nets (no_nets.R: the annual mean in the last year), a smooth of log EIR fitted
+#               to the no-net runs of the stratum's seasonality: s(log_eir), cubic regression spline, basis 10, REML.
+#               It takes prevalence without vector control (a map cell's PfPR in 2000, or a prevalence level) to the
+#               log EIR of the simulations
+#   prevalence_history  logit PfPR2-10 before the switch with the history's nets (prevalence_measure: the annual
+#               mean in the year before it), a tensor-product smooth of log EIR and k: te(log_eir, k), cubic
+#               regression splines, basis 10, 4, REML; only for the map of prevalence under the history
+#               (prevalence_under_history.R)
 # Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
-# branches predicted from the fit without it. Reported held-out errors: in y; in the share of cases averted,
-# A = 1 - exp(y); and in logit prevalence.
+# branches predicted from the fit without it, and by no-net run within each seasonality (fold = run number mod 5).
+# Reported held-out errors: in y; in the share of cases averted, A = 1 - exp(y); and in logit prevalence, without
+# nets and before the switch.
 # Writes <HUT_OUT>/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv and
 # figures/epi_impact/emulator_validation.png.
 #   Rscript analysis/hut_model/simulation/emulator.R
@@ -30,6 +36,12 @@ runs <- map_dfr(files, readRDS) %>%
 burn <- map_dfr(burn_files, readRDS) %>%
   select(burn_in, starts_with("pfpr"), burn_seconds)
 runs <- inner_join(runs, burn, by = "burn_in")
+no_nets <- map_dfr(list.files(file.path(sim_dir, "no_nets"), "\\.rds$", full.names = TRUE), readRDS) %>%
+  arrange(seasonality, stratum, run) %>%
+  group_by(seasonality) %>%
+  mutate(fold = row_number() %% 5) %>%
+  ungroup()
+stopifnot(setequal(no_nets$seasonality, strata$seasonality))
 
 # the net branches, with y = log(cases with the switch's campaign / cases without it), branch 0 of the same burn-in.
 # Cases are floored at one case in 3 years in 100,000 people (the simulated population), so that a branch without
@@ -78,6 +90,10 @@ for_prediction <- function(fit) {
   fit[c("R", "Vp", "Ve", "Vc")] <- NULL
   fit
 }
+fit_no_net <- function(data) {
+  data$z <- qlogis(data$pfpr_2_10_last)
+  gam(z ~ s(log_eir, bs = "cr", k = 10), data = data, method = "REML")
+}
 fit_prevalence <- function(data) {
   data$z <- qlogis(data[[prevalence_measure]])
   gam(z ~ te(log_eir, k, bs = "cr", k = c(10, 4)), data = data, method = "REML")
@@ -86,7 +102,8 @@ fit_prevalence <- function(data) {
 emulator <- lapply(strata$stratum, function(s) {
   list(
     effect = for_prediction(fit_effect(filter(nets, stratum == s))),
-    prevalence = fit_prevalence(filter(burn_ins, stratum == s)),
+    prevalence = fit_no_net(filter(no_nets, seasonality == strata$seasonality[s])),
+    prevalence_history = fit_prevalence(filter(burn_ins, stratum == s)),
     log_eir_range = range(burn_ins$log_eir[burn_ins$stratum == s]),
     s_range = c(0, s_max), q_range = c(0, q_max),
     log_g_range = log(year * half_life_range / log(2)), rnm_range = rnm_range
@@ -112,7 +129,17 @@ cv <- map_dfr(strata$stratum, function(s) {
 }) %>%
   mutate(a = 1 - exp(y), a_hat = 1 - exp(y_hat))
 
+no_net_cv <- map_dfr(unique(no_nets$seasonality), function(se) {
+  map_dfr(0:(folds - 1), function(f) {
+    test <- filter(no_nets, seasonality == se, fold == f)
+    mutate(test, z_hat = as.vector(predict(fit_no_net(filter(no_nets, seasonality == se, fold != f)), test)))
+  })
+})
+
 rmse <- function(x) sqrt(mean(x^2))
+no_net_rmse <- bind_rows(no_net_cv, mutate(no_net_cv, seasonality = "all")) %>%
+  group_by(seasonality) %>%
+  summarise(no_net_prevalence_logit_rmse = rmse(z_hat - qlogis(pfpr_2_10_last)), .groups = "drop")
 validation <- cv %>%
   mutate(stratum = as.character(stratum)) %>%
   bind_rows(mutate(cv, stratum = "all")) %>%
@@ -124,12 +151,16 @@ validation <- cv %>%
     a_rmse = rmse(a_hat - a),
     a_q95_abs = quantile(abs(a_hat - a), 0.95),
     a_max_abs = max(abs(a_hat - a)),
-    prevalence_logit_rmse = rmse((prevalence_z_hat - qlogis(.data[[prevalence_measure]]))[branch == 1]),
+    history_prevalence_logit_rmse = rmse((prevalence_z_hat - qlogis(.data[[prevalence_measure]]))[branch == 1]),
     .groups = "drop"
-  )
+  ) %>%
+  mutate(seasonality = if_else(stratum == "all", "all", strata$seasonality[match(stratum, strata$stratum)])) %>%
+  left_join(no_net_rmse, by = "seasonality") %>%
+  select(-seasonality)
 write_csv(validation, file.path(epi_dir("outputs"), "emulator_validation.csv"))
 cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with the campaign / without), no units; a: share of cases",
-    "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10:\n")
+    "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10 before the switch with the history's nets, and without",
+    "nets (by seasonality):\n")
 print(as.data.frame(validation), digits = 3, row.names = FALSE)
 
 # the figure: held-out against simulated (y, a), and the error in y against log EIR and against the half-life
