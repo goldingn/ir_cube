@@ -3,9 +3,10 @@
 # in 2000 to the log EIR of the simulations (emulator.R). Each run is malariasimulation.R's setting (species,
 # treatment, seasonality, 100,000 people) without any nets, from equilibrium at its EIR, for no_net_years years; its
 # prevalence is the annual mean PfPR2-10 (microscopy) in the last year, and its drift that minus the year before.
-# Runs are per stratum: biting on people and indoors changes prevalence without nets at the same EIR (low against
-# high, at the same EIRs and seeds: logit PfPR2-10 0.04-0.31 higher, more at low EIR; no_nets.log of 7 Dec 2026), so
-# one relation per seasonality is not enough. Each stratum has n_no_net log EIRs evenly spaced over no_net_eir_range,
+# Runs are per stratum: biting on people changes prevalence without nets at the same EIR (low against high biting on
+# people and indoors, at the same EIRs and seeds: logit PfPR2-10 0.04-0.31 higher, more at low EIR), so one relation
+# per seasonality is not enough. (Indoor biting alone changes nothing without nets: strata differing only in it give
+# the same prevalence.) Each stratum has n_no_net log EIRs evenly spaced over no_net_eir_range,
 # wider than the burn-ins' (prevalence without nets is higher than under the history at the same EIR), with the same
 # seeds in the strata of a seasonality.
 # Writes <HUT_OUT>/sim/no_nets/<run>.rds (one row: stratum, log_eir, seasonality, seed, run, pfpr_2_10_last,
