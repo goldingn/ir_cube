@@ -23,19 +23,21 @@ pr2000 <- rast("data/clean/pfpr_2000.tif")
 pop <- c(rast("data/clean/pop_cube.tif"), rast("data/clean/pop_cube_future.tif"))
 names(pop) <- str_remove(names(pop), "^pop_")
 par_2025 <- mask(pop[["2025"]] * pr2000, ir)
-w <- values(par_2025, mat = FALSE); p <- values(pr2000, mat = FALSE)
-ok <- !is.na(w) & !is.na(p) & w > 0
-prev <- sum(w[ok] * p[ok]) / sum(w[ok])
+people <- values(par_2025, mat = FALSE)   # the population at risk in 2025, by raster cell
+pfpr <- values(pr2000, mat = FALSE)
+at_risk <- !is.na(people) & !is.na(pfpr) & people > 0
+prev <- sum(people[at_risk] * pfpr[at_risk]) / sum(people[at_risk])
 cat(sprintf("mean PfPR2-10 in 2000 over the population at risk in 2025: %.4f\n", prev))
-cr <- rast("data/clean/country_raster.tif")
-cname <- as.character(terra::extract(cr, which(ok))$country_name)
-fn <- new.env(); sys.source("R/functions.R", envir = fn)
-regions <- fn$country_region_lookup()
-east <- regions$region[match(cname, regions$country_name)] %in% c("Eastern Africa", "Southern Africa") |
-  cname %in% "Sudan"
-east_share <- sum(w[ok][east]) / sum(w[ok])
+country <- as.character(terra::extract(rast("data/clean/country_raster.tif"), which(at_risk))$country_name)
+# the UN M49 regions (country_region_lookup(), R/functions.R, read into its own environment for this one function)
+functions <- new.env()
+sys.source("R/functions.R", envir = functions)
+regions <- functions$country_region_lookup()
+east <- regions$region[match(country, regions$country_name)] %in% c("Eastern Africa", "Southern Africa") |
+  country %in% "Sudan"
+east_share <- sum(people[at_risk][east]) / sum(people[at_risk])
 cat(sprintf("East share of the population at risk in 2025: %.4f\n", east_share))
-rm(ir, pr2000, pop, par_2025, w, p, ok)
+rm(ir, pr2000, pop, par_2025, people, pfpr, at_risk)
 
 # --- curves at that prevalence (as curves.R) --------------------------------------------------------------------
 e_star <- break_even
