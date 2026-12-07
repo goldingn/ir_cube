@@ -13,20 +13,18 @@ GRETA = "greta final fit"
 STAN = "Stan final fit; simulations at 60% use, rnm 0.619 (final rerun pending)"
 pp = ["bioassay_model", "mortality_baseline_and_error", "exposure_and_products", "pyrethroid_curve_and_decay",
       "net_types", "resistance_scaling", "feeding", "entering"]
-cp = ["arm", "against_control", "between_nets", "aged_vs_new", "counts_left_out"]
-figs = ([("hut", f"{G}/figures/{n}_final.png", f"{n}_final.png", n, GRETA) for n in ["fit", "popdev", "resistance", "age"]] +
-        [("hut", f"{G}/figures/{n}.png", n.replace("_final", "") , "net_composition_final" if n.startswith("net_composition_final") else "net_composition_age_final", GRETA)
-         for n in ["net_composition_final", "net_composition_age_final"]] +
-        [("hut", f"{G}/figures/net_composition_vs_nash_final.png", "net_composition_vs_nash_final.png", "net_composition_vs_nash", GRETA)] +
-        [("hut", f"{G}/figures/prior_post_{g}_final.png", "prior_post_\\<group\\>_final.png", f"prior_post_{g}", GRETA) for g in pp] +
-        [("hut", f"{G}/figures/check_panel_{n}_final.png", f"check_panel_{n}_final.png", f"check_panel_{n}", GRETA) for n in ["primary", "grid", "all"]] +
-        [("hut", f"{G}/figures/check_panel_{f}_final.png", "check_panel_\\<family\\>_final.png", f"check_panel_{f}", GRETA) for f in cp] +
-        [("hut", f"{G}/figures/kform_panels.png", "kform_panels.png", "kform_panels", "greta k-form fits")] +
+R = f"{HOME}/Dropbox/github/ir_cube_greta_final/figures"   # committed figures of the greta branch
+# (supplement, file, caption key, item id, source); item ids are kept across revisions so Nick's marks stay attached
+figs = ([("hut", f"{R}/hut_model/{n}.png", f"{n}.png", i, GRETA) for n, i in
+         [("fit", "fit"), ("popdev", "popdev"), ("resistance", "resistance"), ("age", "age"),
+          ("net_composition", "net_composition_final"), ("net_composition_age", "net_composition_age_final"),
+          ("net_composition_vs_nash", "net_composition_vs_nash")]] +
+        [("hut", f"{R}/hut_model/prior_post_{g}.png", "prior_post_\\<group\\>.png", f"prior_post_{g}", GRETA) for g in pp] +
+        [("hut", f"{R}/hut_model/check_panel_{n}.png", f"check_panel_{n}.png", f"check_panel_{n}", GRETA) for n in ["primary", "grid"]] +
+        [("hut", f"{R}/hut_model/kform_panels.png", "kform_panels.png", "kform_panels", "greta k-form fits")] +
         [("epi", f"{S}/fig5/figures/epi_impact.png", "figures/epi_impact.png", "epi_impact", STAN),
          ("epi", f"{S}/fig5/figures/epi_impact_pinned.png", "figures/epi_impact_pinned.png", "epi_impact_pinned", STAN),
          ("epi", f"{S}/fig5/tornado.png", "tornado.png", "tornado", STAN),
-         ("epi", f"{S}/fig5/curves_east.png", "curves_east.png", "curves_east", STAN),
-         ("epi", f"{S}/fig5/curves_west.png", "curves_west.png", "curves_west", STAN),
          ("epi", f"{S}/sim/emulator_validation.png", "emulator_validation.png", "emulator_validation", "simulations at 60% use, rnm 0.619 (final rerun pending)")])
 
 def caption(key):
