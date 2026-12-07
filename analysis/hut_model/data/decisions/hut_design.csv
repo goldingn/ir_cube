@@ -30,12 +30,12 @@ agbevo2025_Mibellon,West African,pbo/data_pbo_trials.csv: agbevo2025
 bayili2019_VK_2016,West African,pbo/data_pbo_trials.csv: bayili2019
 dual_w1,West African,va/dual_ai_eht_arms.csv: camara2018
 dual_w10,West African,va/dual_ai_eht_arms.csv: sovegnon2024; pbo/data_pbo_trials.csv: sovegnon2024
-dual_w11,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 17 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 17, plotted as a circle (West African huts)))"
+dual_w11,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 30 (point matched to row 17 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 17, plotted as a circle (West African huts)))"
 dual_w12,NA,no source paper (Churcher 2024 unpublished row)
-dual_w14,East African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 20 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 20, plotted as a triangle (East African huts)))"
-dual_w16,East African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 22 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 22, plotted as a triangle (East African huts)))"
-dual_w17,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 23 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 23, plotted as a circle (West African huts)))"
-dual_w18,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 25 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 25, plotted as a circle (West African huts)))"
+dual_w14,East African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 30 (point matched to row 20 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 20, plotted as a triangle (East African huts)))"
+dual_w16,East African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 30 (point matched to row 22 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 22, plotted as a triangle (East African huts)))"
+dual_w17,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 30 (point matched to row 23 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 23, plotted as a circle (West African huts)))"
+dual_w18,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 30 (point matched to row 25 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 25, plotted as a circle (West African huts)))"
 dual_w19,West African,va/dual_ai_eht_arms.csv: sovegnon2024; pbo/data_pbo_trials.csv: sovegnon2024
 dual_w2,NA,no source paper (Churcher 2024 unpublished row)
 dual_w20,West African,va/dual_ai_eht_arms.csv: agbevo2024; pbo/data_pbo_trials.csv: agbevo2024
@@ -57,8 +57,8 @@ dual_w4,NA,no source paper (Churcher 2024 unpublished row)
 dual_w5,NA,no source paper (Churcher 2024 unpublished row)
 dual_w6,NA,no source paper (Churcher 2024 unpublished row)
 dual_w7,NA,no source paper (Churcher 2024 unpublished row)
-dual_w8,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 14 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 14, plotted as a circle (West African huts)))"
-dual_w9,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 31 (point matched to row 15 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 15, plotted as a circle (West African huts)))"
+dual_w8,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 30 (point matched to row 14 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 14, plotted as a circle (West African huts)))"
+dual_w9,West African,"Churcher et al. 2024 Lancet Glob Health, appendix 1, Fig S7B, p. 30 (point matched to row 15 within 0.01) (Nick 6 Dec: from Churcher 2024 Fig S7B (unpublished compilation row 15, plotted as a circle (West African huts)))"
 hughes2020_Tengrela_2016wild,West African,"Hughes 2020, Methods 'Experimental hut trials', p. 4 (Nick 4 Dec (3): from the paper)"
 hughes2020_Tengrela_2017wild,West African,"Hughes 2020, Methods 'Experimental hut trials', p. 4 (Nick 4 Dec (3): from the paper)"
 kweka2019_MAGNet,East African,"Kweka 2019, Methods 'Description of the site', p. 2 (Nick 4 Dec (3): from the paper)"

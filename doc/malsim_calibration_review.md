@@ -25,9 +25,9 @@ not used to estimate vector parameters directly."
 
 | Parameters | Fitted to | Source |
 |---|---|---|
-| b0, ib0, kb, ub; phi0, phi1, ic0, kc, uc; d1, id0, kd, ud, ad, fd0, gammad; pcm, rm; du | Age-prevalence (microscopy and PCR) at about 47 sites incl. Garki; clinical incidence at 23 sites in 14 studies, 1990-2005 | Griffin et al. 2014 Nat Commun, SI Table 1 |
+| b0, ib0, kb, ub; phi0, phi1, ic0, kc, uc; d1, id0, kd, ud, ad, fd0, gammad; pcm, rm; du | Age-prevalence (microscopy and PCR) at sites incl. Garki; clinical incidence at 23 sites in 14 studies, 1990-2005 | Griffin et al. 2014 Nat Commun, SI Table 1 |
 | cd, cu, gamma1 | Direct mosquito feeding on population samples (Bonnet 2003, Boudin 1993, Githeko 1992) | Griffin et al. 2014 SI, "Model likelihood" |
-| theta0, theta1, iv0, kv, uv, pvm, rvm, fv0, av, gammav | Severe cases by age (NE Tanzania hospitals, 9 sites), other parameters fixed at the 2014 values | Griffin et al. 2015 Proc B, ESM Table S3 |
+| theta0, theta1, iv0, kv, uv, pvm, rvm, fv0, av, gammav | Severe cases by age (NE Tanzania hospitals, 9 sites; 9 other African sites compiled by Marsh & Snow), other parameters fixed at the 2014 values | Griffin et al. 2015 Proc B, ESM Table S3 |
 | da, dd, dt, sigma^2, rho, a0, immunity decay rates | Fixed from literature (sigma^2 fitted in 2010, fixed at 1.67 in 2014) | Griffin et al. 2014 SI |
 
 - The package's `parameter_draws_pf` holds only these 32 human parameters; the package cites Griffin et al. 2014; PR
@@ -65,7 +65,7 @@ the code (`R/vector_parameters.R`) gives the actual sources, Griffin et al. 2010
    - Sherrard-Smith et al. 2022 Lancet Planet Health (Muleba and LLINEUP PBO trials): prevalence R^2 0.95; PBO effect
      observed vs predicted Tanzania 32.0% vs 18.2%, Uganda 20.1% vs 29.7%.
    - Sherrard-Smith et al. 2022 Nat Commun (13 trials): chose one of six hut parameterisations by fit to those trials
-     (model selection, not estimation; efficacy-vs-control adjusted R^2 0.63-0.67 across the six, i.e. the trials
+     (model selection, not estimation; efficacy-vs-control adjusted R^2 0.61-0.67 across the six, i.e. the trials
      discriminate weakly).
    - Churcher et al. 2024 Lancet Glob Health 12:e1973: Tanzania incidence reduction predicted 52%, observed 50%; Benin
      predicted 74% (95% CrI 26-94), observed 36% (17-50).
