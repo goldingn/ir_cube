@@ -3,6 +3,7 @@
 Draft text for `doc/supp.qmd`. The figures are made by `analysis/hut_model/checks/` from the final fit (`FIT` = `final`, `paths.R`), in `HUT_OUT/figures` as `<name>_final.png`:
 - `plot_fit.R`: `fit_final.png`, `popdev_final.png`, `resistance_final.png`, `age_final.png`;
 - `plot_net_composition.R`: `net_composition_final.png` and `net_composition_age_final.png` (also as PDF);
+- `plot_net_composition_nash.R`: `net_composition_vs_nash_final.png` (also as PDF);
 - `plot_prior_post.R`: `prior_post_<group>_final.png`, one for each group of parameters;
 - `plot_check_panel.R`: `check_panel_all_final.png`, `check_panel_<family>_final.png`, `check_panel_primary_final.png` and `check_panel_grid_final.png`.
 
@@ -27,6 +28,8 @@ The model scales the effect of resistance by outcome, region and dominant vector
 **net_composition_final.png.** The outcomes of a mosquito's attempt to feed on a person under a new net, against bioassay mortality, in East African huts at a typical site. From the bottom: fed successfully; entered and survived but blocked from feeding; repelled from entering; entered and killed by the net. Columns: pyrethroid-only, pyrethroid-PBO and dual-AI nets; dashed lines: the PBO net's boundaries with the PBO share and resistance scalings of West and Central Africa. Rows: posterior means (top), and the expected outcomes where the share of attempts that fail is at its upper (middle) and lower (bottom) 95% limit.
 
 **net_composition_age_final.png.** As `net_composition_final.png`, against net age at 50% bioassay mortality.
+
+**net_composition_vs_nash_final.png.** The outcomes of a mosquito's attempt to feed on a person under a new net, from our hut model and from Nash et al. (2021). Top: against bioassay survival, in Nash et al.'s classes. From the bottom: entered and fed; entered and survived without feeding (repelled); deterred from entering; entered and killed (ours including background mortality). Rows: our posterior mean, in East African huts at a typical site; Nash et al.'s medians. Bottom: against net age at 50% bioassay mortality, in malariasimulation's classes, relative to an attempt without a net. From the bottom: fed; repelled, by not entering or by being blocked from feeding; killed by the net. Killing decays exponentially to zero with age, and repelling to that of an untreated net, as malariasimulation decays them. Rows: our nets as simulated, the mean over 200 posterior draws; Nash et al.'s nets as MINT takes them. Columns: pyrethroid-only, pyrethroid-PBO and dual-AI nets (Nash et al.: pyrethroid-pyrrole); dashed lines: our PBO net's boundaries with the PBO share and resistance scalings of West and Central Africa.
 
 **prior_post_\<group\>_final.png.** Prior and posterior of each parameter of the hut-trial model, one figure for each group of parameters: the bioassay model; the mortality baseline and error; exposure and products; the pyrethroid curve and decay; the net types; the resistance scalings; feeding; entering. Light grey line and grey point: prior 95% interval and mean; dark grey line and black point: posterior 95% interval and mean.
 
