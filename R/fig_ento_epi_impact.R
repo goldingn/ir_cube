@@ -4,8 +4,8 @@
 # captions: doc/supp_epi_impact_methods_captions.md. Two figures:
 #   figures/epi_impact.png         Fig. 5: A effective coverage, B the ratio
 #                                  of dual-AI to pyrethroid-only effectiveness,
-#                                  C effectiveness over time, D the map
-#                                  averaged over the hut-model posterior
+#                                  C effectiveness over time, D the marginal
+#                                  map, over the hut-model posterior
 #   figures/epi_impact/epi_impact_pinned.png  the supplement's: the maps with
 #                                  the hut model pinned at the 2.5th (A) and
 #                                  97.5th (B) percentiles of the break-even
@@ -583,10 +583,10 @@ stopifnot(max(abs(colMeans(break_even_differences) -
 
 # The maps (R/cost_effective_maps.R): each cell's class of the more
 # cost-effective net in 2025, from its region's curves at its band. The maps:
-# averaged over the hut-model posterior (variant "_draws"), and pinned at its
+# marginal over the hut-model posterior (variant "_draws"), and pinned at its
 # quantiles ("_pinned_lo", "_pinned_hi")
 cells <- map_cells(draws, region_shares$east)
-map_variants <- c(averaged = "_draws", pinned_lo = "_pinned_lo",
+map_variants <- c(marginal = "_draws", pinned_lo = "_pinned_lo",
                   pinned_hi = "_pinned_hi")
 map_classes <- lapply(map_variants, function(variant) {
   cell_classes(cells, curve_points[[paste0("east", variant)]],
@@ -982,13 +982,13 @@ epi_impact_pinned_figure <- function() {
 # the single-map figure: three panels above, each 3.5 by 2.7: coverage (A, its
 # y axis to 50%), the ratio with its posterior mean (B) and effectiveness over
 # time (C, from 50 to 100%, with the break-even's 95% interval); and the map
-# averaged over the hut-model posterior (D) below, 10.5 by 10.5, its legend in
+# marginal over the hut-model posterior (D) below, 10.5 by 10.5, its legend in
 # the Atlantic, scaled with the map (its text 1.5 times as large)
 epi_impact_figure <- function() {
   coverage_panel(y_max = 0.5) +
     ratio_panel() +
     effectiveness_panel() +
-    cost_effective_panel(cells, map_classes$averaged) +
+    cost_effective_panel(cells, map_classes$marginal) +
     inset_element(cost_effective_legend(text_scale = 1.5), left = -0.085,
                   bottom = 0.14, right = 0.275, top = 0.405,
                   align_to = "panel", ignore_tag = TRUE) +

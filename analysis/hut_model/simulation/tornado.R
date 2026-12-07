@@ -14,10 +14,10 @@
 # emulator_validation.csv; the same residuals in both regions); and the resistance scalings (the East's everywhere,
 # or West and Central's everywhere).
 # Outcomes: the maps' class shares (% of the 2025 population at risk within the limits of transmission) of the
-# averaged map, "Marginal" in the figure (every stratum and hut-model draw a setting), and of the maps pinned at the
-# 2.5th and 97.5th percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against
-# the shares of Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
-# Writes outputs/epi_impact/tornado.csv (averaged map, k*) and tornado_pinned.csv (pinned maps), the dual-AI decay
+# marginal map (every stratum and hut-model draw a setting), and of the maps pinned at the 2.5th and 97.5th
+# percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against the shares of
+# Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
+# Writes outputs/epi_impact/tornado.csv (marginal map) and tornado_pinned.csv (pinned maps), the dual-AI decay
 # and Churcher et al. nets items' curves for their maps (sensitivity_maps.R) to <HUT_OUT>/fig5/curves_dual_decay.rds
 # and curves_churcher_nets.rds, and figures/epi_impact/tornado.png: one figure of three columns (marginal, 2.5th
 # percentile, 97.5th percentile), each a horizontal 100% stacked bar per item of the shares in the maps' five
@@ -161,7 +161,7 @@ rendered <- read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FAL
 render_shares <- function(m) with(filter(rendered, map == m), setNames(100 * share, class)[class_names])
 b <- unlist(tab[1, class_names])
 bp <- as.matrix(pinned[pinned$item == "Baseline", class_names])
-stopifnot(isTRUE(all.equal(b, render_shares("averaged"), check.attributes = FALSE, tolerance = 0.002)),
+stopifnot(isTRUE(all.equal(b, render_shares("marginal"), check.attributes = FALSE, tolerance = 0.002)),
           isTRUE(all.equal(bp[1, ], render_shares("pinned_lo"), check.attributes = FALSE, tolerance = 0.002)),
           isTRUE(all.equal(bp[2, ], render_shares("pinned_hi"), check.attributes = FALSE, tolerance = 0.002)))
 write_csv(tab, file.path(epi_dir("outputs"), "tornado.csv"))
@@ -184,7 +184,7 @@ class_values <- c(pyrethroid = -2, pyrethroid_probable = -1, uncertain = 0, dual
 
 labels <- map_dfr(items, function(x) tibble(item = x$item, value = x$value, label = x$label))
 
-# the rows ranked by the mean class in the averaged column; y with the baseline at 0 and a gap of half a row either
+# the rows ranked by the mean class in the marginal column; y with the baseline at 0 and a gap of half a row either
 # side
 long <- plot_tab %>%
   pivot_longer(all_of(class_names), names_to = "class", values_to = "share")

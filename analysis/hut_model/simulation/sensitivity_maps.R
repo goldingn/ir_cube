@@ -1,4 +1,4 @@
-# The map of Fig. 5 (panel D: the most cost-effective net type in 2025, averaged over the hut-model posterior) under
+# The map of Fig. 5 (panel D: the most cost-effective net type in 2025, marginal over the hut-model posterior) under
 # tornado items, one map per item in map_items: dual_decay, the dual-AI net's gamman Churcher et al. (2024)'s for
 # pyrethroid-pyrrole nets at the same bioassay mortality; and churcher_nets, both net types at the switch Churcher et
 # al.'s nets (tornado.R, which writes each item's curves to <HUT_OUT>/fig5/curves_<item>.rds). The maps are drawn by
@@ -44,7 +44,7 @@ classes <- lapply(curve_sets, function(sc) {
 })
 class_shares <- class_shares_table(cells, classes)
 shares_of <- function(m) with(filter(class_shares, map == m), setNames(100 * share, as.character(class))[class_names])
-rendered <- read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FALSE) %>% filter(map == "averaged")
+rendered <- read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FALSE) %>% filter(map == "marginal")
 tornado <- read_csv(file.path(epi_dir("outputs"), "tornado.csv"), show_col_types = FALSE)
 stopifnot(max(abs(shares_of("baseline") - 100 * rendered$share[match(class_names, rendered$class)])) < 1e-6)
 for (set in names(map_items)) {
