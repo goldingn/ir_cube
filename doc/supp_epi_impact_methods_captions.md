@@ -1,9 +1,6 @@
 # Fig. 5 (#75, PR #76): methods text and figure captions
 
-Draft text for the paper and supplement. It describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`). The hut-trial model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs in `HUT_OUT/logs` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`).
-
-<!-- PENDING (Nick): which of the two figures, the single map (epi_impact.png) or the two maps (epi_impact_pinned.png),
-is Fig. 5; the other goes to the supplement. -->
+Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figures/epi_impact.png`); the two-map figure (`figures/epi_impact_pinned.png`) is supplementary. The text describes `R/fig_ento_epi_impact.R`, `R/net_effectiveness.R` and `analysis/hut_model/simulation/` (`curves.R`, `ratio_panel.R`, `tornado.R`). The hut-trial model is in `doc/supp_hut_trial_model.md` and the transmission simulations in `doc/supp_net_simulation_draft.md`. Numbers are from the run logs in `HUT_OUT/logs` (`fig5_render.log`, `fig5_curves_<region>.log`, `fig5_ratio_panel.log`, `fig5_tornado.log`).
 
 ## Methods
 
@@ -58,8 +55,8 @@ We classed cells as follows:
 - uncertain otherwise.
 
 There are two versions of the map:
-- **Averaged.** Each of the 200 hut-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hut-trial model.
-- **Pinned.** The hut model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e*(D) `e_d(k)` at its 10th or 90th percentile over the hut-model draws, pointwise in k. p then comes from the posterior of susceptibility alone. The 10th percentile is the hut model's lower bound on the advantage of pyrethroid-only nets, the 90th its upper bound.
+- **Averaged** (Fig. 5, panel D). Each of the 200 hut-model draws in each of the eight settings is a setting, equally likely, so p averages over the posteriors of both susceptibility and the hut-trial model.
+- **Pinned** (the supplementary two-map figure, panels D and E). The hut model is held at a percentile of its posterior: for each of the eight settings, the difference e(k) − e*(D) `e_d(k)` at its 10th or 90th percentile over the hut-model draws, pointwise in k. p then comes from the posterior of susceptibility alone. The 10th percentile is the hut model's lower bound on the advantage of pyrethroid-only nets, the 90th its upper bound.
 
 The maps are masked to the limits of transmission.
 
@@ -80,7 +77,7 @@ We varied one input at a time and recomputed the maps' classes from the saved em
 
 ## Figure captions
 
-### Fig. 5, single map (`figures/epi_impact.png`)
+### Fig. 5 (`figures/epi_impact.png`)
 
 **The impact of pyrethroid resistance on insecticide-treated nets across Africa.**
 
@@ -94,15 +91,11 @@ We varied one input at a time and recomputed the maps' classes from the saved em
 
 Ribbons in A and C are 95% credible intervals from the posterior of the IR cube model. Costs: Global Fund 2026 reference prices and the mean delivery cost of two mass campaigns in Mali (Scates et al. 2020).
 
-### Fig. 5, two maps (`figures/epi_impact_pinned.png`)
+### Supplementary: two maps (`figures/epi_impact_pinned.png`)
 
-**The impact of pyrethroid resistance on insecticide-treated nets across Africa.**
+**The impact of pyrethroid resistance on insecticide-treated nets across Africa, with the hut-trial model held at percentiles of its posterior in the maps.**
 
-**(A)** As in the single-map figure.
-
-**(B)** Effective coverage of dual-AI nets relative to the same number of pyrethroid-only nets, against bioassay mortality, at *Pf*PR 50%, the mean over the population at risk in 2025. Dashed lines: the 90th and 10th percentiles over the hut-trial model, which match maps D and E; band: 95% credible interval. The dotted horizontal line is the break-even (1.21), above which dual-AI nets give more effective coverage than pyrethroid-only nets for the same budget. Drop lines: where each percentile crosses it.
-
-**(C)** Effectiveness of a pyrethroid-only LLIN, as in the single-map figure. Dashed lines: the break-even with the hut-trial model at the percentiles of maps D (upper line) and E (lower line).
+**(A, B, C)** As in Fig. 5.
 
 **(D, E)** The most cost-effective net type in 2025, by the posterior probability that pyrethroid-only nets give more effective coverage than dual-AI nets for the same budget (≥ 90% or ≥ 75%; likewise for dual-AI nets; uncertain where neither reaches 75%), with the hut-trial model at the 10th (D) and 90th (E) percentile of the advantage of pyrethroid-only nets. The probability is over the posterior of susceptibility, averaged over the settings of biting and seasonality. The maps are masked to the limits of stable transmission.
 
@@ -130,7 +123,7 @@ From `fig5_render.log` and `fig5_ratio_panel.log`.
 
 **Effectiveness of a pyrethroid-only LLIN (panel C)**, % (posterior mean [95% credible interval]): 71.3 [69.5, 73.0] in 2017; 63.8 [60.9, 67.1] in 2024; 61.2 [56.1, 67.3] in 2030.
 
-**Break-even of panel C (single map)**, % (posterior mean [95% credible interval over the hut-trial model]): 70.3 [64.7, 78.0] in 2017; 67.2 [61.5, 75.1] in 2024; 66.2 [60.9, 74.2] in 2030.
+**Break-even of panel C**, % (posterior mean [95% credible interval over the hut-trial model]): 70.3 [64.7, 78.0] in 2017; 67.2 [61.5, 75.1] in 2024; 66.2 [60.9, 74.2] in 2030.
 
 **Classes of the maps**
 
@@ -142,7 +135,7 @@ From `fig5_render.log` and `fig5_ratio_panel.log`.
 
 - Each class's share of the population at risk in 2025 (2025 population × PfPR in 2000) within the limits of transmission, %.
 
-**Ratio panel (B).** Break-even ratio 1 / e*(D) = 1.206. The posterior mean crosses it at 58.3% bioassay mortality, the 95% band's edges at 36.8% and 79.4%; the 10th and 90th percentiles at 45.2% and 71.8%.
+**Ratio panel (B).** Break-even ratio 1 / e*(D) = 1.206. The posterior mean crosses it at 58.3% bioassay mortality, the 95% band's edges at 36.8% and 79.4%.
 
 ## References
 
