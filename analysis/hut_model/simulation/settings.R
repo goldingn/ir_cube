@@ -85,11 +85,12 @@ stratum_species <- function(stratum) {
 treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 
 # --- nets --------------------------------------------------------------------
-# One mass distribution at t_dist to 60% use (MINT's reference net use: the share using nets the night after the
-# campaign), no nets or IRS before. Each net is described by the probabilities that a new net kills (dn0) or repels
-# (rn0) a mosquito attempting to feed, from the hut-trial model of killing, feeding and entry (net_draws.R), and the
-# mean lifetime gamman (days) of its insecticidal effect: malariasimulation decays killing as dn0 exp(-t / gamman) and
-# repelling as (rn0 - rnm) exp(-t / gamman) + rnm.
+# One mass distribution at t_dist to 60% use (the share using nets the night after the campaign), no nets or IRS before:
+# with the retention below, mean use over the 3 years is 45% (40% and 80% give 30% and 60%), the closest to Tan et al.
+# 2026's 40% (95% CI 35-46%) of the population of malaria-endemic Africa sleeping under an ITN in 2024. Each net is
+# described by the probabilities that a new net kills (dn0) or repels (rn0) a mosquito attempting to feed, from the
+# hut-trial model of killing, feeding and entry (net_draws.R), and the mean lifetime gamman (days) of its insecticidal
+# effect: malariasimulation decays killing as dn0 exp(-t / gamman) and repelling as (rn0 - rnm) exp(-t / gamman) + rnm.
 #   rnm        the repelling of a net with no insecticide left, for every net: the hut model's untreated net,
 #              1 - p_succeed_untreated_net / 0.699. The simulations used 0.619, the posterior median of a fit of the
 #              hut model without the resistance scalings by region. Pending: the final fit gives 0.640

@@ -33,7 +33,7 @@ $$
 c = 0.6
 $$
 
-In malariasimulation every person holding a net sleeps under it, so c is net use on the night after the campaign. We used MINT's reference use of 60% (Churcher et al. 2024).
+In malariasimulation every person holding a net sleeps under it, so c is net use, the share sleeping under a net, on the night after the campaign. With the net retention below, use averages 45% over the 3 years after distribution. Of distributions to 40%, 60% and 80% use, which average 30%, 45% and 60%, 60% comes closest to Tan et al.'s (2026) estimate that 40% (95% confidence interval 35–46%) of the population of malaria-endemic Africa slept under an insecticide-treated net in 2024.
 
 ## Net retention
 
@@ -204,5 +204,6 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 - Churcher TS, Stopard IJ, Hamlet A, et al. The epidemiological benefit of pyrethroid–pyrrole insecticide treated nets against malaria: an individual-based malaria transmission dynamics modelling study. Lancet Glob Health 2024; 12: e1973–e1983.
 - Kilian A, Obi E, Mansiangi P, et al. Variation of physical durability between LLIN products and net use environments: summary of findings from four African countries. Malar J 2021; 20: 26.
 - Owen AB. Randomly permuted (t,m,s)-nets and (t,s)-sequences. In: Niederreiter H, Shiue PJ-S, eds. Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing. Lecture Notes in Statistics 106. New York: Springer, 1995: 299–317.
+- Tan E, van den Berg M, Saddler A, et al. Spatiotemporal analysis of insecticide-treated bednet coverage, age and type in Africa from 2006-2024. Nat Commun 2026; 17: 11819.
 - US President's Malaria Initiative. ITN durability monitoring: protocols, questionnaires and data for completed studies. https://www.durabilitymonitoring.org (registered access).
 - Wood SN. Generalized Additive Models: An Introduction with R, 2nd edn. Boca Raton: Chapman and Hall/CRC, 2017.
