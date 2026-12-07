@@ -66,7 +66,8 @@ greta through the repository's `R/greta_setup.R` (`start_greta()`).
 
 Outputs: figures in `figures/hut_model/` (PNG; listed in `doc/supp_hut_model_figures.md`), statistics and each
 script's log in `outputs/hut_model/`; the PITs, the check panel's tests and the k-form evidence, which later steps read,
-in `HUT_OUT/results/`. `checks/R/model_sim.R` holds the model in R for simulation.
+in `HUT_OUT/results/`. `checks/R/model_sim.R` holds the model in R for simulation, and the count statistics, count
+simulations and PIT summaries the checks share; `checks/R/composition.R` the helpers of the two composition figures.
 
 ## 4. Simulations and Fig. 5 (`simulation/`)
 
@@ -89,9 +90,10 @@ in `HUT_OUT/results/`. `checks/R/model_sim.R` holds the model in R for simulatio
 ## Shared helpers (`R/`)
 
 `tables.R` (`hut_tables()`: the data tables of the final fit), `spline.R` (the spline basis of the k form),
-`draws.R` (`read_fit()`, `read_draws()`: a fit and its posterior draws; `product_nu()`: the product effects of a net
-type's products) and `loglik.R` (the beta-binomial log pmf and the hut-trial log-likelihoods of a fit's draws, for the
-fits, the stepping stones and the checks). `runpod/` holds a pod's start command (`pod_run.sh`), the job script of
+`draws.R` (`read_fit()`, `read_draws()`: a fit and its posterior draws; `product_nu()`, `net_type_products()`: the
+product effects and survey weights of a net type's products; `lrc_column()`: the column of a resistance scaling) and
+`loglik.R` (the beta-binomial log pmf and the hut-trial log-likelihoods of a fit's draws, for the fits, the stepping
+stones and the checks). `runpod/` holds a pod's start command (`pod_run.sh`), the job script of
 the fits (`fit_job.sh`) and the S3 access to the network volume (`s3.sh`).
 
 ## Not in the repository
