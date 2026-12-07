@@ -7,9 +7,12 @@
 # cell at PfPR 5% or 60%); the break-even e* (0.80, 0.90, 0.855); the dual-AI product (PermaNet Dual, its nu alone:
 # net_draws_<region>_permanet_dual.csv); the dual-AI net's decay as Churcher et al. (2024)'s (the dual-AI net's
 # gamman = their pyrethroid-pyrrole net's at the same bioassay mortality k, every draw: data/churcher2024/, appendix 5;
-# its other inputs unchanged); emulator error (one N(0, RMSE^2) residual on y per stratum, prevalence
-# level, hut draw and net type, the stratum's held-out RMSE of y, emulator_validation.csv; the same residuals in both
-# regions); and the resistance scalings (the East's everywhere, or West and Central's everywhere).
+# its other inputs, rnm included, unchanged); the nets as Churcher et al. (2024)'s (both net types at the switch take
+# their published dn0, rn0 and gamman at the same bioassay mortality, appendices 3 and 5 of data/churcher2024/, and
+# their rnm 0.24; the same in both regions and for every hut draw; the history's nets unchanged); emulator error (one
+# N(0, RMSE^2) residual on y per stratum, prevalence level, hut draw and net type, the stratum's held-out RMSE of y,
+# emulator_validation.csv; the same residuals in both regions); and the resistance scalings (the East's everywhere,
+# or West and Central's everywhere).
 # Outcomes: the maps' class shares (% of the 2025 population at risk within the limits of transmission) of the
 # averaged map, "Marginal" in the figure (every stratum and hut-model draw a setting), and of the maps pinned at the
 # 2.5th and 97.5th percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against
@@ -32,7 +35,7 @@ emulator <- readRDS(file.path(sim_dir, "emulator.rds"))
 regions <- c(east = "east", west = "west")
 base <- lapply(regions, function(r) readRDS(file.path(fig5_dir, paste0("curves_", r, ".rds"))))
 stopifnot(isTRUE(all.equal(base$east$levels, base$west$levels)), base$east$break_even == base$west$break_even)
-levels_tab <- base$east$levels
+levels_tab <- nest(base$east$levels, eir = c(k, log_eir))
 estar0 <- base$east$break_even
 sc0 <- lapply(base, function(b) select(b$stratum_curves, stratum, prevalence, draw, k, e, e_d))
 
@@ -51,8 +54,8 @@ stopifnot(length(east) == nrow(cells$ip))
 hut_of <- function(set) read_csv(file.path(fig5_dir, paste0("net_draws_", set, ".csv")), show_col_types = FALSE)
 curves_from <- function(hut, eps = NULL) {
   long <- clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator)
-  levels_tab %>% pmap_dfr(function(stratum, prevalence, log_eir) {
-    y <- emulated_y(emulator, stratum, long, log_eir)
+  levels_tab %>% pmap_dfr(function(stratum, prevalence, eir) {
+    y <- emulated_y(emulator, stratum, long, eir)
     if (!is.null(eps)) {
       y <- y + left_join(mutate(select(long, draw, type), stratum = stratum, prevalence = prevalence), eps,
                          by = c("stratum", "prevalence", "draw", "type"))$eps
@@ -91,16 +94,23 @@ classes <- function(scE, scW, estar = estar0, band_prev = prevalence_levels, q =
   round(100 * out, 1)
 }
 # the items' curves
-# dual-AI decay: Churcher et al. (2024)'s mean lifetime of the insecticidal effect of pyrethroid-pyrrole nets
-# (appendix 5: gamman in years, by resistance = 1 - bioassay mortality), in days at each k
-churcher <- read_csv(file.path(HUT, "data/churcher2024/pyrethroid_pyrrole_nets.csv"), show_col_types = FALSE)
-churcher_gamman <- function(k) year * churcher$gamman[match(round(100 * (1 - k)), round(100 * churcher$resistance))]
-stopifnot(!anyNA(churcher_gamman(k_grid)))
-# TODO: the emulator does not take rnm yet; once it does, the dual-AI net keeps its own fitted rnm_dual here
-hut_decay <- lapply(hut0, function(h) mutate(h, gamman_dual = churcher_gamman(k)))
+# Churcher et al. (2024)'s nets (data/churcher2024/: appendix 3, pyrethroid-only nets; appendix 5, pyrethroid-pyrrole
+# nets), at resistance 1 - k: their dn0 and rn0 as s = 1 - dn0 - rn0 and q = dn0 / (dn0 + rn0), as net_draws.R's;
+# gamman, the mean lifetime of the insecticidal effect in years, in days; and their rnm 0.24
+churcher_rnm <- 0.24
+churcher_net <- function(file, k) {
+  tab <- read_csv(file.path(HUT, "data/churcher2024", file), show_col_types = FALSE)
+  row <- match(round(100 * (1 - k)), round(100 * tab$resistance))
+  stopifnot(!anyNA(row))
+  tibble(s = 1 - tab$dn0[row] - tab$rn0[row], q = tab$dn0[row] / (tab$dn0[row] + tab$rn0[row]),
+         gamman = year * tab$gamman[row], rnm = churcher_rnm)
+}
+# dual-AI decay: the dual-AI net's gamman Churcher et al.'s for pyrethroid-pyrrole nets at each k
+hut_decay <- lapply(hut0, function(h) mutate(h, gamman_dual = churcher_net("pyrethroid_pyrrole_nets.csv", k)$gamman))
 log_g_range <- emulator[[1]]$log_g_range
-cat("Dual-AI decay item: Churcher et al. (2024) half-life", paste(sprintf("%.2f", range(churcher$gamman) * log(2)),
-    collapse = "-"), "years; rows (draw, k) with the dual-AI gamman outside the design, clamped (of",
+cat("Dual-AI decay item: Churcher et al. (2024) half-life",
+    paste(sprintf("%.2f", range(churcher_net("pyrethroid_pyrrole_nets.csv", k_grid)$gamman) * log(2) / year),
+          collapse = "-"), "years; rows (draw, k) with the dual-AI gamman outside the design, clamped (of",
     nrow(hut_decay$east), "per region):\n")
 print(map_dfr(hut_decay, function(h) {
   tibble(below = sum(log(h$gamman_dual) < log_g_range[1]), above = sum(log(h$gamman_dual) > log_g_range[2]))
@@ -108,6 +118,17 @@ print(map_dfr(hut_decay, function(h) {
 sc_decay <- lapply(hut_decay, curves_from)
 saveRDS(sc_decay, file.path(fig5_dir, "curves_dual_decay.rds"))
 sc_product <- lapply(regions, function(r) curves_from(hut_of(paste0(r, "_permanet_dual"))))
+# Churcher et al.'s nets for both net types: without posterior draws, so one draw, the same in both regions
+hut_churcher <- bind_cols(
+  tibble(draw = 0L, k = k_grid),
+  rename_with(churcher_net("pyrethroid_only_nets.csv", k_grid), ~ paste0(.x, "_pyr")),
+  rename_with(churcher_net("pyrethroid_pyrrole_nets.csv", k_grid), ~ paste0(.x, "_dual"))
+)
+cat("Churcher et al.'s nets: values of k (of", length(k_grid), ") outside the design, clamped:\n")
+print(as.data.frame(clamped_shares(net_draws_long(hut_churcher, c("pyr", "dual")), emulator) %>%
+                      mutate(across(-type, ~ .x * length(k_grid)))), row.names = FALSE)
+sc_churcher <- curves_from(hut_churcher)
+sc_churcher <- list(east = sc_churcher, west = sc_churcher)
 validation <- read_csv(file.path(epi_dir("outputs"), "emulator_validation.csv"), show_col_types = FALSE) %>%
   filter(stratum != "all") %>% mutate(stratum = as.integer(stratum))
 eps_of <- function(seed) {
@@ -137,6 +158,7 @@ items <- list(
   item("Break-even e*", "0.855", sc0, estar = 0.855),
   item("Dual-AI product", "PermaNet Dual", sc_product),
   item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", sc_decay),
+  item("Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", sc_churcher),
   item("Emulator error", "added", sc_err),
   item("Resistance scalings", "East everywhere", list(east = sc0$east, west = sc0$east)),
   item("Resistance scalings", "West and Central everywhere", list(east = sc0$west, west = sc0$west))
@@ -191,6 +213,7 @@ labels <- tribble(
   "Break-even e*", "0.90", "Break-even e*: 0.90",
   "Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual",
   "Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
+  "Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", "Nets: Churcher et al.",
   "Emulator error", "added", "Emulator error: added",
   "Resistance scalings", "East everywhere", "Resistance scalings: East everywhere",
   "Resistance scalings", "West and Central everywhere", "Resistance scalings: West/Central everywhere"
