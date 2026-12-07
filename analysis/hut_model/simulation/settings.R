@@ -85,8 +85,9 @@ stratum_species <- function(stratum) {
 treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 
 # --- nets --------------------------------------------------------------------
-# One mass distribution at t_dist to 60% use (MINT's reference net use: the share using nets the night after the
-# campaign), no nets or IRS before. Each net is described by the probabilities that a new net kills (dn0) or repels
+# One mass distribution at t_dist to 70% use (the share using nets the night after the campaign): the mean, over the 13
+# PMI durability-monitoring cohorts, of access at the campaign (back-cast from the first survey with the retention below)
+# times the share of people with access who used a net. No nets or IRS before. Each net is described by the probabilities that a new net kills (dn0) or repels
 # (rn0) a mosquito attempting to feed, from the hut-trial model of killing, feeding and entry (net_draws.R), and the
 # mean lifetime gamman (days) of its insecticidal effect: malariasimulation decays killing as dn0 exp(-t / gamman) and
 # repelling as (rn0 - rnm) exp(-t / gamman) + rnm.
@@ -98,7 +99,7 @@ treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 #              sigmoid) with half-life 2.5 years and k 20: the all-cause median of the PMI durability-monitoring
 #              campaign cohorts (retention.R), whose pooled fit is steeper still; k 20 fits the cohorts' shares held at
 #              1-3 years within 0.01
-net_use <- 0.6
+net_use <- 0.7
 net_rnm <- 0.619
 net_retention_half_life_days <- 2.5 * year
 net_retention_k <- 20

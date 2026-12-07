@@ -6,7 +6,7 @@ Draft text for the paper and supplement. Fig. 5 is the single-map figure (`figur
 
 ### Effectiveness of nets against resistance
 
-We took the effectiveness of each type of net against resistance from our own simulations with malariasimulation, the transmission model behind MINT (Churcher et al. 2024), with the nets described by our hut-trial model (Supplementary methods). Effectiveness is the share of clinical cases a net averts over the 3 years after a mass distribution to 60% use, relative to the cases a pyrethroid-only net averts against a fully susceptible mosquito population in the same setting.
+We took the effectiveness of each type of net against resistance from our own simulations with malariasimulation, the transmission model behind MINT (Churcher et al. 2024), with the nets described by our hut-trial model (Supplementary methods). Effectiveness is the share of clinical cases a net averts over the 3 years after a mass distribution to 70% use, relative to the cases a pyrethroid-only net averts against a fully susceptible mosquito population in the same setting.
 - e(k): pyrethroid-only nets at bioassay mortality k, 1 at k = 1.
 - `e_d(k)`: dual-AI (pyrethroid-chlorfenapyr) nets.
 - `e_B(k)`: pyrethroid-PBO nets.

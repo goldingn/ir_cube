@@ -30,10 +30,10 @@ Each simulation ran for 6 years from equilibrium at its entomological inoculatio
 At the distribution a fraction c of the population, drawn at random, received a new net:
 
 $$
-c = 0.6
+c = 0.7
 $$
 
-In malariasimulation every person holding a net sleeps under it, so c is net use on the night after the campaign. We used MINT's reference use of 60% (Churcher et al. 2024).
+In malariasimulation every person holding a net sleeps under it, so c is net use on the night after the campaign. The simulations assume a single mass campaign that achieves 70% net use. This is the mean access to a net at the time of the campaign in 13 PMI ITN durability-monitoring cohorts (campaigns 2015–2020; US President's Malaria Initiative), back-cast from the first survey and multiplied by the share of people with access who used a net, which matches national estimates of that share (Koenker and Kilian 2014; Tan et al. 2026).
 
 ## Net retention
 
@@ -55,7 +55,7 @@ $$
 h = 2.5, \qquad \kappa = 20
 $$
 
-These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution. We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys.
+These come from the President's Malaria Initiative durability-monitoring cohorts at 13 sites (Burkina Faso, Burundi, the Democratic Republic of the Congo, Ghana, Kenya, Liberia, Madagascar, Mozambique, Niger, Nigeria, Rwanda, Sierra Leone and Zanzibar), which followed labelled campaign nets at rounds about 12, 24 and 36 months after distribution (US President's Malaria Initiative; Kilian et al. 2021). We used them because they observe the loss of individual nets, whereas national estimates of net loss are inferred by reconciling reported distributions with the net crop in household surveys.
 - **Loss.** A net was counted as lost when it was no longer in the household for any reason: given away, discarded or used otherwise, used by family elsewhere, or lost. Nets in households that moved away or refused were censored.
 - **Fit.** Each loss time is interval-censored between the last round at which the net was present and the round at which it was found gone. S(t) was fitted to them by maximum likelihood, pooling the sites.
 - **Values.** h is the median of the pooled fit, rounded to 2.5 years. The pooled fit is steeper than κ = 20; with h = 2.5 years, κ = 20 reproduces the cohorts' shares of nets held at 1, 2 and 3 years within 0.01.
@@ -194,7 +194,7 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 
 ## Figure captions
 
-**Supplementary Fig. Sx (`curves_east.png`, `curves_west.png`; `curves.R`).** Effectiveness of nets against bioassay mortality, by prevalence before distribution (PfPR2–10, panels), with the resistance scalings of East Africa (`curves_east.png`) or West and Central Africa (`curves_west.png`). Effectiveness is the share of clinical cases averted over 3 years after a mass distribution to 60% use, relative to a pyrethroid-only net against fully susceptible mosquitoes, with the eight settings of biting and seasonality averaged. Blue: pyrethroid-only nets. Maroon: the break-even, e*(D) times the effectiveness of dual-AI nets; where the blue line is above it, pyrethroid-only nets are more cost-effective. Violet: PBO nets, with the PBO share and resistance scalings of East Africa (dark) or West and Central Africa (light). Lines: posterior medians; bands (pyrethroid-only nets and the break-even): pointwise 95% intervals over the hut-model posterior. Panel labels: the break-even bioassay mortality k*, posterior median with its 95% interval.
+**Supplementary Fig. Sx (`curves_east.png`, `curves_west.png`; `curves.R`).** Effectiveness of nets against bioassay mortality, by prevalence before distribution (PfPR2–10, panels), with the resistance scalings of East Africa (`curves_east.png`) or West and Central Africa (`curves_west.png`). Effectiveness is the share of clinical cases averted over 3 years after a mass distribution to 70% use, relative to a pyrethroid-only net against fully susceptible mosquitoes, with the eight settings of biting and seasonality averaged. Blue: pyrethroid-only nets. Maroon: the break-even, e*(D) times the effectiveness of dual-AI nets; where the blue line is above it, pyrethroid-only nets are more cost-effective. Violet: PBO nets, with the PBO share and resistance scalings of East Africa (dark) or West and Central Africa (light). Lines: posterior medians; bands (pyrethroid-only nets and the break-even): pointwise 95% intervals over the hut-model posterior. Panel labels: the break-even bioassay mortality k*, posterior median with its 95% interval.
 
 **Supplementary Fig. Sx (`emulator_validation.png`; `emulator.R`).** Held-out predictions of the emulator, in 5-fold cross-validation by simulation before distribution. Top: emulated against simulated log ratio of cases with nets to cases without (left) and share of cases averted (right); grey line: equality. Middle: held-out error in the log ratio against log EIR, by setting (1–8). Bottom: the same error against the half-life of insecticidal decay (log scale). Colour: feeding success under a new net, sₙ₀.
 
@@ -202,6 +202,9 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 
 - Bhatt S, Weiss DJ, Mappin B, et al. Coverage and system efficiencies of insecticide-treated nets in Africa from 2000 to 2017. eLife 2015; 4: e09672.
 - Churcher TS, Stopard IJ, Hamlet A, et al. The epidemiological benefit of pyrethroid–pyrrole insecticide treated nets against malaria: an individual-based malaria transmission dynamics modelling study. Lancet Glob Health 2024; 12: e1973–e1983.
+- Kilian A, Obi E, Mansiangi P, et al. Variation of physical durability between LLIN products and net use environments: summary of findings from four African countries. Malar J 2021; 20: 26.
+- Koenker H, Kilian A. Recalculating the net use gap: a multi-country comparison of ITN use versus ITN access. PLoS One 2014; 9: e97496.
 - Owen AB. Randomly permuted (t,m,s)-nets and (t,s)-sequences. In: Niederreiter H, Shiue PJ-S, eds. Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing. Lecture Notes in Statistics 106. New York: Springer, 1995: 299–317.
+- Tan E, van den Berg M, Saddler A, et al. Spatiotemporal analysis of insecticide-treated bednet coverage, age and type in Africa from 2006-2024. Nat Commun 2026; 17: 11819.
+- US President's Malaria Initiative. ITN durability monitoring: protocols, questionnaires and data for completed studies. https://www.durabilitymonitoring.org (registered access).
 - Wood SN. Generalized Additive Models: An Introduction with R, 2nd edn. Boca Raton: Chapman and Hall/CRC, 2017.
-- [PMI durability-monitoring cohorts: reference to be added.]

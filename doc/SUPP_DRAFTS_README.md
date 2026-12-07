@@ -13,4 +13,4 @@ Draft text for the paper and supplement. An agent compiling `supp.qmd` should re
 | `two_stage_supplement_captions.md`, `cv_figure_captions.md` | IR cube two-stage model and cross-validation captions |
 | `two_stage_plan.md`, `cv_run_plan.md` | Plans, not supplement text |
 
-Still to write: the outcome extraction (`supp_hut_trial_model.md`, data); the rule for nearby bioassays that duplicate the trials' own (`analysis/hut_model/data/decisions/nearby_own_matches.csv` and `nearby_exclusions.csv`; rules in `analysis/hut_model/data/build_nearby.R`), for its bioassay section; which figure is Fig. 5 (`supp_epi_impact_methods_captions.md`); the reference for the PMI durability cohorts (`supp_net_simulation_draft.md`).
+Still to write: the outcome extraction (`supp_hut_trial_model.md`, data); the rule for nearby bioassays that duplicate the trials' own (`analysis/hut_model/data/decisions/nearby_own_matches.csv` and `nearby_exclusions.csv`; rules in `analysis/hut_model/data/build_nearby.R`), for its bioassay section; and which figure is Fig. 5 (`supp_epi_impact_methods_captions.md`).
