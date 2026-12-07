@@ -47,7 +47,7 @@ not used to estimate vector parameters directly."
 | `dem` (extrinsic incubation) | 10 days | Griffin et al. 2010 Table S3.3 (Gu 2003) | No |
 | `del`, `dl`, `dpl`, `me`, `ml`, `mup`, `beta`, `gamma` (larval) | 6.64, 3.72, 0.643 d; 0.0338, 0.0348, 0.249 per day; 21.2 eggs/day; 13.25 | White et al. 2011 Parasit Vectors Table 1, posterior medians | Fitted to ENTOMOLOGICAL data (adult catches and rainfall in 8 Garki villages), not epidemiological |
 | `rnm` (minimum repelling of a net) | 0.24 | Griffin et al. 2010 Table S3.4, hut data for an untreated net with 6 holes (Curtis 1996, Lines 1987) | No. Griffin et al. used 0.10 for An. arabiensis; malariasimulation's example uses 0.24 for every species |
-| kp0 (feeding probability with no net, Churcher's chain) | 0.699 | Lines 1987, Curtis 1990 | No |
+| kp0 (feeding probability with no net, Churcher's chain) | 0.699 | Lines 1987, Curtis 1996 | No |
 
 Citation note: malariasimulation's `SetSpecies` vignette credits the species defaults to Sherrard-Smith et al. 2018;
 the code (`R/vector_parameters.R`) gives the actual sources, Griffin et al. 2010 (Q0) and Sherrard-Smith et al. 2019

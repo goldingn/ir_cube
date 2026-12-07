@@ -339,7 +339,7 @@ $$
 p^{\text{succeed-itn}}_{t} = p^{\text{enter}}_{t}\; p^{\text{survive-insecticide}}_{t}\; p^{\text{feed-insecticide}}_{t}\; p^{\text{succeed-untreated-net}}
 $$
 
-and in a hut without a net with probability $p^{\text{succeed-no-net}} = 0.699$, malariasimulation's default, from East African huts (Lines et al. 1987); our data have no East African hut without a net. Then:
+and in a hut without a net with probability $p^{\text{succeed-no-net}} = 0.699$, malariasimulation's default, from East African huts (Lines et al. 1987; Curtis et al. 1996); our data have no East African hut without a net. Then:
 
 $$
 s_{n0} = \frac{p^{\text{succeed-itn}}_{t}}{p^{\text{succeed-no-net}}}, \qquad d_{n0} = p^{\text{enter}}_{t} \left(1 - p^{\text{survive-insecticide}}_{t}\right), \qquad r_{n0} = 1 - s_{n0} - d_{n0}
