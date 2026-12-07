@@ -19,7 +19,7 @@ limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 #   draw_points    every hut-model draw of every stratum a setting, equally
 #                  likely, so that the map's probability also averages over
 #                  the curves' posterior (the marginal map); threshold the
-#                  break-even e* e_d
+#                  break-even e* e_d; with each setting's draw
 #   pinned_points  each stratum's break-even difference d(k) = e(k) - e* e_d(k)
 #                  at quantile q over the hut-model draws, pointwise in k, so
 #                  that the map's probability comes from the posterior of
@@ -27,7 +27,7 @@ limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 #                  threshold 0
 draw_points <- function(stratum_curves, e_star) {
   stratum_curves %>%
-    transmute(prevalence, setting = paste(stratum, draw),
+    transmute(prevalence, setting = paste(stratum, draw), draw,
               susceptibility = k, effectiveness = e, threshold = e_star * e_d)
 }
 pinned_points <- function(stratum_curves, e_star, q) {

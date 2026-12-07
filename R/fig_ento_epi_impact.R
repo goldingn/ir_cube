@@ -476,13 +476,14 @@ pbo_curve_draws <- function(basis) {
 hut_draw_differences <- function(basis, east_share) {
   basis <- colMeans(basis)   # knots x bands x years
   # each band's d of a region's curves: hut-model draws x knots, the strata
-  # averaged (the settings of "<region>_draws" are "<stratum> <draw>")
+  # (the settings with the same draw) averaged
   region_differences <- function(region) {
     points <- curve_points[[paste0(region, "_draws")]]
+    setting_draws <- distinct(points, setting, draw)
     map2(band_curves(points, draws$knots),
          band_curves(points, draws$knots, "threshold"),
          function(e, threshold) {
-           draw <- as.integer(str_remove(colnames(e), "^\\S+ "))
+           draw <- setting_draws$draw[match(colnames(e), setting_draws$setting)]
            rowsum(t(e - threshold), draw) / as.vector(table(draw))
          })
   }
@@ -499,20 +500,17 @@ hut_draw_differences <- function(basis, east_share) {
 
 # the coverage of a net type without resistance, every net at its curve's
 # value at k = 1 (its band's settings averaged): the band's use (the sum of
-# its hat functions, the same in every draw) times that value, the regions'
-# values mixed as above (PBO: pbo_curve_draws()): a vector over years
-no_resistance_coverage <- function(basis, column, east_share = NULL) {
+# its hat functions, the same in every draw) times that value, east_column of
+# the East's posterior-mean curves and west_column of West and Central's mixed
+# by east_share (bands x years), as mixed_curve_draws(): a vector over years
+no_resistance_coverage <- function(basis, east_column, west_column,
+                                   east_share) {
   use <- apply(basis[1, , , , drop = FALSE], c(3, 4), sum)   # bands x years
   at_1 <- function(column, region) {
     sapply(band_curves(curve_points[[region]], 1, column), mean)
   }
-  if (column == "pbo") {
-    e_1 <- at_1("pbo_east", "east") * use_shares$pbo +
-      at_1("pbo_west", "west") * (1 - use_shares$pbo)
-  } else {
-    e_1 <- at_1(column, "east") * east_share +
-      at_1(column, "west") * (1 - east_share)
-  }
+  e_1 <- at_1(east_column, "east") * east_share +
+    at_1(west_column, "west") * (1 - east_share)
   colSums(use * e_1)
 }
 
@@ -543,8 +541,9 @@ coverage_pyrethroid <- curve_draws(draws$basis_use, use_shares$pyrethroid)
 coverage_pbo <- pbo_curve_draws(draws$basis_use_pbo)
 coverage_dual <- curve_draws(draws$basis_use_dual_ai, use_shares$dual_ai,
                              "dual")
-pbo_no_ir <- no_resistance_coverage(draws$basis_use_pbo, "pbo")
-dual_no_ir <- no_resistance_coverage(draws$basis_use_dual_ai, "dual",
+pbo_no_ir <- no_resistance_coverage(draws$basis_use_pbo, "pbo_east",
+                                    "pbo_west", use_shares$pbo)
+dual_no_ir <- no_resistance_coverage(draws$basis_use_dual_ai, "dual", "dual",
                                      use_shares$dual_ai)
 coverage_total <- coverage_pyrethroid + coverage_pbo + coverage_dual
 break_even_differences <- hut_draw_differences(draws$basis_2000,
