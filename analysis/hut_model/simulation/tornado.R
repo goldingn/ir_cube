@@ -114,30 +114,39 @@ eps_of <- function(seed) {
     mutate(eps = rnorm(n(), 0, y_rmse)) %>% select(-y_rmse)
 }
 sc_err <- lapply(hut0, curves_from, eps = eps_of(2026))
-strata_subset <- function(column, level) lapply(sc0, function(sc) filter(sc, stratum %in% strata$stratum[strata[[column]] == level]))
-
-item <- function(item, value, sc, estar = estar0, band_prev = prevalence_levels) {
-  list(item = item, value = value, sc = sc, estar = estar, band_prev = band_prev)
+# the strata with one level of a setting
+strata_subset <- function(column, level) {
+  lapply(sc0, function(sc) filter(sc, stratum %in% strata$stratum[strata[[column]] == level]))
 }
+
+# an item: its name and value (the tables' columns), its label in the figure, the regions' stratum curves (east, west),
+# the break-even e* and each band's prevalence level
+item <- function(item, value, label, sc, estar = estar0, band_prev = prevalence_levels) {
+  list(item = item, value = value, label = label, sc = sc, estar = estar, band_prev = band_prev)
+}
+every_band <- function(prevalence) rep(prevalence, length(prevalence_levels))
 items <- list(
-  item("Baseline", "as Fig. 5", sc0),
-  item("Biting on people", "high", strata_subset("biting_people", "high")),
-  item("Biting on people", "low", strata_subset("biting_people", "low")),
-  item("Indoor biting", "high", strata_subset("biting_indoors", "high")),
-  item("Indoor biting", "low", strata_subset("biting_indoors", "low")),
-  item("Seasonality", "seasonal", strata_subset("seasonality", "seasonal")),
-  item("Seasonality", "perennial", strata_subset("seasonality", "perennial")),
-  item("Prevalence", "every cell at PfPR 5%", sc0, band_prev = rep(0.05, length(prevalence_levels))),
-  item("Prevalence", "every cell at PfPR 60%", sc0, band_prev = rep(0.6, length(prevalence_levels))),
-  item("Break-even e*", "0.80", sc0, estar = 0.80),
-  item("Break-even e*", "0.90", sc0, estar = 0.90),
-  item("Break-even e*", "0.855", sc0, estar = 0.855),
-  item("Dual-AI product", "PermaNet Dual", sc_product),
-  item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", sc_decay),
-  item("Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", sc_churcher),
-  item("Emulator error", "added", sc_err),
-  item("Resistance scalings", "East everywhere", list(east = sc0$east, west = sc0$east)),
-  item("Resistance scalings", "West and Central everywhere", list(east = sc0$west, west = sc0$west))
+  item("Baseline", "as Fig. 5", "Baseline", sc0),
+  item("Biting on people", "high", "Biting on people: high", strata_subset("biting_people", "high")),
+  item("Biting on people", "low", "Biting on people: low", strata_subset("biting_people", "low")),
+  item("Indoor biting", "high", "Indoor biting: high", strata_subset("biting_indoors", "high")),
+  item("Indoor biting", "low", "Indoor biting: low", strata_subset("biting_indoors", "low")),
+  item("Seasonality", "seasonal", "Seasonality: seasonal", strata_subset("seasonality", "seasonal")),
+  item("Seasonality", "perennial", "Seasonality: perennial", strata_subset("seasonality", "perennial")),
+  item("Prevalence", "every cell at PfPR 5%", "Prevalence: all at PfPR 5%", sc0, band_prev = every_band(0.05)),
+  item("Prevalence", "every cell at PfPR 60%", "Prevalence: all at PfPR 60%", sc0, band_prev = every_band(0.6)),
+  item("Break-even e*", "0.80", "Break-even e*: 0.80", sc0, estar = 0.80),
+  item("Break-even e*", "0.90", "Break-even e*: 0.90", sc0, estar = 0.90),
+  item("Break-even e*", "0.855", "Break-even e*: 0.855", sc0, estar = 0.855),
+  item("Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual", sc_product),
+  item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
+       sc_decay),
+  item("Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", "Nets: Churcher et al.", sc_churcher),
+  item("Emulator error", "added", "Emulator error: added", sc_err),
+  item("Resistance scalings", "East everywhere", "Resistance scalings: East everywhere",
+       list(east = sc0$east, west = sc0$east)),
+  item("Resistance scalings", "West and Central everywhere", "Resistance scalings: West/Central everywhere",
+       list(east = sc0$west, west = sc0$west))
 )
 class_cols <- function(cl) as_tibble(as.list(cl[class_names]))
 tab <- map_dfr(items, function(x) {
@@ -173,27 +182,7 @@ class_labels <- c(pyrethroid = "Pyrethroid-only ≥90%", pyrethroid_probable = "
                   uncertain = "Uncertain", dual_ai_probable = "Dual-AI ≥75%", dual_ai = "Dual-AI ≥90%")
 class_values <- c(pyrethroid = -2, pyrethroid_probable = -1, uncertain = 0, dual_ai_probable = 1, dual_ai = 2)
 
-labels <- tribble(
-  ~item, ~value, ~label,
-  "Baseline", "as Fig. 5", "Baseline",
-  "Biting on people", "low", "Biting on people: low",
-  "Biting on people", "high", "Biting on people: high",
-  "Indoor biting", "low", "Indoor biting: low",
-  "Indoor biting", "high", "Indoor biting: high",
-  "Seasonality", "seasonal", "Seasonality: seasonal",
-  "Seasonality", "perennial", "Seasonality: perennial",
-  "Prevalence", "every cell at PfPR 5%", "Prevalence: all at PfPR 5%",
-  "Prevalence", "every cell at PfPR 60%", "Prevalence: all at PfPR 60%",
-  "Break-even e*", "0.80", "Break-even e*: 0.80",
-  "Break-even e*", "0.855", "Break-even e*: 0.855",
-  "Break-even e*", "0.90", "Break-even e*: 0.90",
-  "Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual",
-  "Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
-  "Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", "Nets: Churcher et al.",
-  "Emulator error", "added", "Emulator error: added",
-  "Resistance scalings", "East everywhere", "Resistance scalings: East everywhere",
-  "Resistance scalings", "West and Central everywhere", "Resistance scalings: West/Central everywhere"
-)
+labels <- map_dfr(items, function(x) tibble(item = x$item, value = x$value, label = x$label))
 
 # the rows ranked by the mean class in the averaged column; y with the baseline at 0 and a gap of half a row either
 # side
