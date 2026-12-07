@@ -53,7 +53,10 @@ dims <- pt %>% group_by(component) %>% summarise(nc = n_distinct(outcome), nr = 
 pad <- dims %>% mutate(off = cumsum(npad) - npad) %>% filter(npad > 0) %>%
   reframe(prow = strrep(" ", off + seq_len(npad)), .by = component) %>%
   mutate(outcome = factor("Mortality", levels(pt$outcome)))   # a label of blanks unique to each padding row
-rlev <- c(sort(unique(pad$prow)), sort(unique(pt$prow)))     # bottom up: padding, then the rows alphabetically
+# rows top down: the net types in their order, then the other rows in reverse alphabetical order; bottom up, the padding
+# first
+types <- c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")
+rlev <- c(sort(unique(pad$prow)), rev(c(intersect(types, pt$prow), sort(setdiff(unique(pt$prow), types), decreasing = TRUE))))
 empty <- pt %>% distinct(component, outcome) %>% inner_join(distinct(pt, component, prow), by = "component", relationship = "many-to-many") %>%
   anti_join(pt, by = c("component", "outcome", "prow"))
 fy <- function(x) mutate(x, prow = factor(prow, rlev))
