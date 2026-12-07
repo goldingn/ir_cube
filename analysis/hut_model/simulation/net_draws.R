@@ -58,16 +58,11 @@ age_years <- seq(0, 3, by = 0.01)    # net ages t of the decay fit
 cores <- 4
 dual_product <- "PermaNet Dual"
 
-# the decay fit's weights over age: trapezoid weights times the share of nets still held (malariasimulation's
-# logistic retention)
-retention_half_life_years <- net_retention_half_life_days / year
-retention_end <- retention_half_life_years / sqrt(log(2) / (net_retention_k + log(2)))
-retained <- function(t) {
-  u <- pmin(t / retention_end, 1)
-  ifelse(u >= 1, 0, exp(net_retention_k * (1 - 1 / (1 - u^2))))
-}
+# the decay fit's weights over age: trapezoid weights times the share of nets still held (the simulations' retention,
+# compact_sigmoid(), settings.R, in years)
+retention_end_years <- compact_sigmoid_end(net_retention_half_life_days / year, net_retention_k)
 n_ages <- length(age_years)
-age_weights <- c(0.5, rep(1, n_ages - 2), 0.5) * retained(age_years)
+age_weights <- c(0.5, rep(1, n_ages - 2), 0.5) * compact_sigmoid(age_years, net_retention_k, retention_end_years)
 age_weights <- age_weights / sum(age_weights)
 
 # posterior draws, n_draws evenly spaced

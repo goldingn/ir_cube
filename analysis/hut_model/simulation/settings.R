@@ -112,11 +112,16 @@ net_use <- 0.7
 net_retention_half_life_days <- 2.5 * year
 net_retention_k <- 20
 
+# Bhatt et al. (2015)'s compact sigmoid, malariasimulation's logistic retention: the share of nets still held at time t
+# after distribution, with shape k, all nets lost by time l (in t's units), and l for a half-life h
+compact_sigmoid <- function(t, k, l) {
+  u <- pmin(t / l, 1)
+  ifelse(u >= 1, 0, exp(k * (1 - 1 / (1 - u^2))))
+}
+compact_sigmoid_end <- function(h, k) h / sqrt(log(2) / (k + log(2)))
 # the share of nets still held t days after distribution: malariasimulation's logistic_net_retention_time()
 net_retained <- function(t) {
-  l <- net_retention_half_life_days / sqrt(log(2) / (net_retention_k + log(2)))
-  u <- pmin(t / l, 1)
-  ifelse(u >= 1, 0, exp(net_retention_k * (1 - 1 / (1 - u^2))))
+  compact_sigmoid(t, net_retention_k, compact_sigmoid_end(net_retention_half_life_days, net_retention_k))
 }
 
 # the share of people given nets at campaigns on days times, each to bring use to its target (MINT's top-up rule). A
