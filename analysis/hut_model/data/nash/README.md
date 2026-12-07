@@ -1,0 +1,4 @@
+# Nash et al. (2021) inputs for the net-composition comparison (checks/plot_net_composition_nash.R)
+
+- `nash_fig1_stack_medians.csv`: the outcome stacks of Nash et al.'s Fig. 1 (Fed, Repelled, Deterred, Killed, as proportions of feeding attempts) against bioassay survival 0-1, for their pyrethroid-only, pyrethroid-PBO and pyrethroid-pyrrole nets: the boundaries their own code plots (Mosq-Net-Efficacy, "R code/Fig 1 LGH v2.R", `rand_draws()`, with their parameter draws, `set.seed(1)`), recorded from its `polygon()` calls by `analysis/hut_model/nash_replicate/scripts/nash_fig1_panels.R` on branch `epi-impact` of this repository (commit 01f21d8).
+- `pyrethroid_only_nets.csv`, `pyrethroid_pbo_nets.csv`, `pyrethroid_pyrrole_nets.csv`: the parameter tables of MINT (dn0, rn0, gamman by bioassay mortality), unchanged from `parameters/` of https://github.com/EllieSherrardSmith/Mosq-Net-Efficacy at commit 057ac81 (MIT licence; the files last changed in 6bdbdce).
