@@ -4,8 +4,9 @@
 # successfully (s = s_n0), q = dn0 / (dn0 + rn0), and the mean lifetime gamman (days) of its insecticidal effect, as
 # the simulations take them (settings.R).
 #
-# East African huts, typical site and trial, feeding success without a net K0 = 0.699; for a net with pyrethroid-part
-# hazard Hp and chlorfenapyr hazard Hc
+# East African huts, typical site and trial, feeding success without a net K0 = 0.699, as in Churcher et al. (2024)
+# (Lines et al. 1987; Curtis et al. 1996; Mathenge et al. 2001); for a net with pyrethroid-part hazard Hp and
+# chlorfenapyr hazard Hc
 #   p_enter = exp(-(lam_det Hp^a_d + lam_det_c Hc^b_d)), p_survive = exp(-(Hp + Hc)),
 #   p_feed = exp(-(lam_fed Hp^a_f + lam_fed_c Hc^b_f)),   (a_f, b_f) = zeta_fc, (a_d, b_d) = zeta_dc
 #   p_succeed_untreated_net = exp(-exp(alpha_f[East])) exp(-exp(alpha)),
