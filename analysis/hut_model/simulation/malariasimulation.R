@@ -8,9 +8,9 @@
 malsim_population <- 100000
 
 # parameters for one stratum, without nets (dn0 = NA) or with one mass distribution at t_dist of a net with these dn0,
-# rn0 and gamman (days, the mean lifetime of its insecticidal effect), with the minimum repelling net_rnm and the
-# logistic retention of settings.R
-malsim_parameters <- function(stratum, log_eir, dn0 = NA, rn0 = NA, gamman_days = NA) {
+# rn0, gamman (days, the mean lifetime of its insecticidal effect) and rnm (the repelling of a net with no insecticide
+# left), with the logistic retention of settings.R
+malsim_parameters <- function(stratum, log_eir, dn0 = NA, rn0 = NA, gamman_days = NA, rnm = NA) {
   sp <- stratum_species(stratum)
   s <- mint_seasonality[[strata$seasonality[strata$stratum == stratum]]]
   p <- malariasimulation::get_parameters(overrides = list(
@@ -44,7 +44,7 @@ malsim_parameters <- function(stratum, log_eir, dn0 = NA, rn0 = NA, gamman_days 
       coverages = net_use,
       dn0 = matrix(dn0, nrow = 1, ncol = n_species),
       rn = matrix(rn0, nrow = 1, ncol = n_species),
-      rnm = matrix(net_rnm, nrow = 1, ncol = n_species),
+      rnm = matrix(rnm, nrow = 1, ncol = n_species),
       gamman = gamman_days,
       logistic_half_life = net_retention_half_life_days,
       logistic_k = net_retention_k

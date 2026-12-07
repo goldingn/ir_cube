@@ -2,10 +2,6 @@
 
 Draft text for `doc/supp.qmd`, for the section on the simulations behind the effectiveness curves of Fig. 5. Code: `analysis/hut_model/simulation/` (`settings.R`, `design.R`, `malariasimulation.R`, `run_burn_in.R`, `retention.R`, `net_draws.R`, `emulator.R`, `curves.R`). Numbers are from the run logs in `HUT_OUT/logs` (`fig5_emulator.log`, `fig5_net_draws_<region>.log`, `fig5_curves_<region>.log`).
 
-<!-- PENDING (Nick): the simulations used the minimum repelling 0.619, the posterior median of a fit of the hut model
-without the resistance scalings by region; the final fit gives 0.640 (95% interval 0.439–0.809). Using it needs the
-simulations rerun (settings.R). The text below states the value used. -->
-
 ## Transmission model and settings
 
 We simulated malaria transmission with malariasimulation 3.0.1, the individual-based model of Imperial College London that underlies MINT (Churcher et al. 2024), as released (100,000 people; three vector species, *An. gambiae* s.s., *An. arabiensis* and *An. funestus*, in proportions 50%, 25% and 25%; 41.6% of clinical cases treated). Mosquitoes were modelled as compartments, not individuals. Clinical cases were treated with artemether-lumefantrine (24.2% of cases) or sulfadoxine-pyrimethamine with amodiaquine (17.4%), as in MINT.
@@ -74,11 +70,13 @@ $$
 
 where dₙ₀ and rₙ₀ are the probabilities for a new net and rₙₘ is the probability that a net with no insecticidal effect repels a mosquito. Under a new net the mosquito feeds successfully with probability sₙ₀ = 1 − dₙ₀ − rₙ₀.
 
-rₙₘ is the repelling of an untreated net in the hut-trial model (Supplementary methods, hut-trial model, "Probabilities that a net kills, repels or allows feeding"), the same for every net:
+rₙₘ is the repelling of an untreated net in the hut-trial model (Supplementary methods, hut-trial model, "Probabilities that a net kills, repels or allows feeding"), the same for every net type:
 
 $$
-r_{nm} = 1 - \frac{p^{\text{succeed-untreated-net}}}{p^{\text{succeed-no-net}}} = 0.619
+r_{nm} = 1 - \frac{p^{\text{succeed-untreated-net}}}{p^{\text{succeed-no-net}}}
 $$
+
+It is uncertain (posterior median 0.64, 95% interval 0.44–0.81), so it was an input of the simulation design, and each posterior draw's nets carry that draw's rₙₘ.
 
 A net's repelling when new can be below rₙₘ: on a dual-AI net, chlorfenapyr kills mosquitoes that the untreated net would repel. malariasimulation 3.0.1's `set_bednets()` requires rₙₘ < rₙ₀, so for such nets the check was passed with a smaller value and rₙₘ set after it. The decay of rₙ above is valid either way, and dₙ₀ + rₙ₀ ≤ 1 keeps dₙ + rₙ ≤ 1 at every age.
 
@@ -125,17 +123,17 @@ The simulations were run as a design over the inputs that vary, then emulated.
 
 **Transmission intensity.** For each of the eight settings, 40 simulations of the 6 years before distribution ran at log EIRs from a scrambled one-dimensional Sobol sequence (Owen's nested uniform scrambling; Owen 1995): EIR 0.4–250 infectious bites per person per year in seasonal settings and 0.3–130 in perennial ones. This gives annual mean prevalence in children aged 2–10 years (PfPR2–10) of about 3–70% before distribution.
 
-**Nets.** Each of these 320 simulations continued for 3 years without nets and with each of 24 nets, from the same state and with the same random numbers. The 24 nets were the first 24 points of a scrambled three-dimensional Sobol sequence over
+**Nets.** Each of these 320 simulations continued for 3 years without nets and with each of 48 nets, from the same state and with the same random numbers. The 48 nets were the first 48 points of a scrambled four-dimensional Sobol sequence over
 
 $$
-s_{n0} \in [0,\ 0.5], \qquad q \in [0,\ 0.8], \qquad \log H \in [\log 0.5,\ \log 25]
+s_{n0} \in [0,\ 0.5], \qquad q \in [0,\ 0.8], \qquad \log H \in [\log 0.5,\ \log 25], \qquad r_{nm} \in [0.25,\ 0.95]
 $$
 
 $$
 d_{n0} = q\,(1 - s_{n0}), \qquad r_{n0} = (1 - q)(1 - s_{n0}), \qquad \gamma_{n} = \frac{365\, H}{\log 2}
 $$
 
-where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. Its ranges cover the hut model's draws for every net type and bioassay mortality: sₙ₀ was at most 0.45 and q at most 0.75. In all, 7680 simulations with nets were run.
+where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The range of rₙₘ covers its posterior: 99.9% of draws lay in 0.27–0.91. In all, 15,360 simulations with nets were run.
 
 ## Emulator
 

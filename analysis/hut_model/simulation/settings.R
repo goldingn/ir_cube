@@ -91,16 +91,14 @@ treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 # (rn0) a mosquito attempting to feed, from the hut-trial model of killing, feeding and entry (net_draws.R), and the
 # mean lifetime gamman (days) of its insecticidal effect: malariasimulation decays killing as dn0 exp(-t / gamman) and
 # repelling as (rn0 - rnm) exp(-t / gamman) + rnm.
-#   rnm        the repelling of a net with no insecticide left, for every net: the hut model's untreated net,
-#              1 - p_succeed_untreated_net / 0.699. The simulations used 0.619, the posterior median of a fit of the
-#              hut model without the resistance scalings by region. Pending: the final fit gives 0.640
-#              (95% interval 0.439-0.809, net_draws.R); using it needs the simulations rerun.
+#   rnm        the repelling of a net with no insecticide left: the hut model's untreated net,
+#              1 - p_succeed_untreated_net / 0.699. Uncertain, so an input of the design (below), each net its own
+#              value
 #   retention  the share of nets still held, malariasimulation's logistic retention (Bhatt et al. 2015's compact
 #              sigmoid) with half-life 2.5 years and k 20: the all-cause median of the PMI durability-monitoring
 #              campaign cohorts (retention.R), whose pooled fit is steeper still; k 20 fits the cohorts' shares held at
 #              1-3 years within 0.01
 net_use <- 0.7
-net_rnm <- 0.619
 net_retention_half_life_days <- 2.5 * year
 net_retention_k <- 20
 
@@ -108,30 +106,34 @@ net_retention_k <- 20
 # Per stratum, n_burn_ins burn-ins with log EIR from a scrambled 1-D Sobol sequence over the stratum's log_eir_range,
 # so that the annual mean PfPR2-10 before distribution spans about 3-70% (seasonal: EIR 0.4-250 infectious bites per
 # person per year; perennial: 0.3-130; prevalence depends on EIR and seasonality, not on the biting settings, before
-# any nets). Each burn-in branches into no nets (branch 0) and n_nets nets placed by a scrambled 3-D Sobol sequence
+# any nets). Each burn-in branches into no nets (branch 0) and n_nets nets placed by a scrambled 4-D Sobol sequence
 # (the first n_nets of n_sobol points, so that the design can be extended with the next points of the same sequences)
 # over
-#   s   the probability that a mosquito attempting to feed under a new net feeds successfully, s_n0, uniform on
-#       [0, s_max]
-#   q   the share of the blocked attempts that are killed, dn0 / (dn0 + rn0), uniform on [0, q_max]
-#   H   the half-life of the insecticidal decay, log-uniform on half_life_range (years), gamman = 365 H / log 2 days
-# so dn0 = q (1 - s), rn0 = (1 - q)(1 - s). The ranges cover the hut model's draws for every net type and bioassay
-# mortality (s_n0 at most 0.45, q at most 0.75); the curves clamp draws to them
+#   s    the probability that a mosquito attempting to feed under a new net feeds successfully, s_n0, uniform on
+#        [0, s_max]
+#   q    the share of the blocked attempts that are killed, dn0 / (dn0 + rn0), uniform on [0, q_max]
+#   H    the half-life of the insecticidal decay, log-uniform on half_life_range (years), gamman = 365 H / log 2 days
+#   rnm  the repelling of a net with no insecticide left, uniform on rnm_range
+# so dn0 = q (1 - s), rn0 = (1 - q)(1 - s). The ranges of s and q cover the hut model's draws for every net type,
+# region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); that of rnm covers its posterior (median 0.64,
+# 99.9% interval 0.27-0.91, range of 8000 draws 0.21-0.97); the curves clamp draws to them
 n_burn_ins <- 40
 log_eir_ranges <- list(seasonal = log(c(0.4, 250)), perennial = log(c(0.3, 130)))
-n_nets <- 24
+n_nets <- 48
 n_sobol <- 64
 s_max <- 0.5
 q_max <- 0.8
 half_life_range <- c(0.5, 25)
+rnm_range <- c(0.25, 0.95)
 
-# The first n points of the 3-D Sobol sequence, each dimension with Owen's nested uniform scrambling (each binary digit
-# flipped by a random bit drawn once for each prefix of the digits before it): n x 3. Dimension 1 is the van der
-# Corput sequence (the 1-D Sobol sequence); dimensions 2 and 3 have direction numbers
-# v_c = m_c / 2^c from the primitive polynomials x + 1 (m_1 = 1, m_c = 2 m_(c-1) XOR m_(c-1): 1, 3, 5, 15, ...) and
-# x^2 + x + 1 (Joe and Kuo: s = 2, a = 1, m_1 = 1, m_2 = 3, then m_c = 2 m_(c-1) XOR 4 m_(c-2) XOR m_(c-2): 1, 3, 3,
-# 15, ...), so binary digit j of point i is the XOR over the bits c >= j of i of bit c - j of m_c
-sobol_3d_owen <- function(n, seed, bits = 30) {
+# The first n points of the 4-D Sobol sequence, each dimension with Owen's nested uniform scrambling (each binary digit
+# flipped by a random bit drawn once for each prefix of the digits before it): n x 4. Dimension 1 is the van der
+# Corput sequence (the 1-D Sobol sequence); dimensions 2-4 have Joe and Kuo's direction numbers v_c = m_c / 2^c from
+# the primitive polynomials x + 1 (s = 1, a = 0, m_1 = 1, then m_c = 2 m_(c-1) XOR m_(c-1): 1, 3, 5, 15, ...),
+# x^2 + x + 1 (s = 2, a = 1, m_1 = 1, m_2 = 3, then m_c = 2 m_(c-1) XOR 4 m_(c-2) XOR m_(c-2): 1, 3, 3, 15, ...) and
+# x^3 + x + 1 (s = 3, a = 1, m_1 = 1, m_2 = 3, m_3 = 1, then m_c = 4 m_(c-2) XOR 8 m_(c-3) XOR m_(c-3): 1, 3, 1, 5,
+# 31, ...), so binary digit j of point i is the XOR over the bits c >= j of i of bit c - j of m_c
+sobol_4d_owen <- function(n, seed, bits = 30) {
   set.seed(seed)
   index_bits <- t(sapply(seq_len(n) - 1, function(i) {
     as.integer(intToBits(i))[seq_len(bits)]
@@ -149,8 +151,13 @@ sobol_3d_owen <- function(n, seed, bits = 30) {
   for (c in 3:bits) {
     m3[c] <- bitwXor(bitwXor(2 * m3[c - 1], 4 * m3[c - 2]), m3[c - 2])
   }
+  m4 <- numeric(bits)
+  m4[1:3] <- c(1, 3, 1)
+  for (c in 4:bits) {
+    m4[c] <- bitwXor(bitwXor(4 * m4[c - 2], 8 * m4[c - 3]), m4[c - 3])
+  }
   digits <- list(index_bits, (index_bits %*% t(generator(m2))) %% 2,
-                 (index_bits %*% t(generator(m3))) %% 2)
+                 (index_bits %*% t(generator(m3))) %% 2, (index_bits %*% t(generator(m4))) %% 2)
   sapply(digits, function(d) {
     flips <- new.env()
     out <- numeric(n)

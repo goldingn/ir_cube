@@ -53,7 +53,7 @@ if (file.exists(state_file) && file.exists(burn_file)) {
 # the branches
 for (i in seq_len(nrow(todo))) {
   d <- todo[i, ]
-  params <- if (is.na(d$dn0)) none else malsim_parameters(stratum, log_eir, d$dn0, d$rn0, d$gamman_days)
+  params <- if (is.na(d$dn0)) none else malsim_parameters(stratum, log_eir, d$dn0, d$rn0, d$gamman_days, d$rnm)
   set.seed(d$seed + d$branch)
   t0 <- Sys.time()
   sim <- malariasimulation::run_resumable_simulation(t_end, params, initial_state = state,

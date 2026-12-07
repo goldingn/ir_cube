@@ -11,7 +11,7 @@
 #       and packed with tar czf from inside <folder>
 #   /workspace/sim/jobs/<name>/job.sh   this file, one folder per pod
 # Pod start command: POD=<p> N_PODS=<n> bash /workspace/sim/code/hut_model/runpod/pod_run.sh /workspace/sim/jobs/<name>
-# (3 pods ran the 320 burn-ins in about 3 hours). simulation/runpod/fetch.sh copies the results back.
+# (4 pods of 32 vCPU ran the 320 burn-ins with 48 nets each). simulation/runpod/fetch.sh copies the results back.
 set -u
 JOB=$(pwd); export JOB
 export HUT_DIR=/workspace/sim/code/hut_model HUT_OUT=/workspace/sim/out SIM_STATE_DIR=/root/state
