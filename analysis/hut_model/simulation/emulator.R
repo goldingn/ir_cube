@@ -11,14 +11,10 @@
 #               to the stratum's no-net runs: s(log_eir), cubic regression spline, basis 10, REML.
 #               It takes prevalence without vector control (a map cell's PfPR in 2000, or a prevalence level) to the
 #               log EIR of the simulations
-#   prevalence_history  logit PfPR2-10 before the switch with the history's nets (prevalence_measure: the annual
-#               mean in the year before it), a tensor-product smooth of log EIR and k: te(log_eir, k), cubic
-#               regression splines, basis 10, 4, REML; only for the map of prevalence under the history
-#               (prevalence_under_history.R)
 # Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
 # branches predicted from the fit without it, and by no-net run within each stratum (fold = run number mod 5).
-# Reported held-out errors: in y; in the share of cases averted, A = 1 - exp(y); and in logit prevalence, without
-# nets and before the switch.
+# Reported held-out errors: in y; in the share of cases averted, A = 1 - exp(y); and in logit prevalence without
+# nets.
 # Writes <HUT_OUT>/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv and
 # figures/epi_impact/emulator_validation.png.
 #   Rscript analysis/hut_model/simulation/emulator.R
@@ -64,15 +60,7 @@ nets <- runs %>%
   filter(branch > 0) %>%
   mutate(y = log(pmax(cases, floor_cases) / pmax(cases_0, floor_cases)),
          log_g = log(gamman_days))
-burn_ins <- filter(runs, branch == 0) %>%
-  select(stratum, burn_in, burn_in_index, log_eir, k, all_of(prevalence_measure))
 cat(n_distinct(runs$burn_in), "burn-ins,", nrow(nets), "net branches\n")
-# a burn-in whose history's nets ended transmission has no logit prevalence: left out of the prevalence smooth
-if (any(burn_ins[[prevalence_measure]] == 0)) {
-  message(sum(burn_ins[[prevalence_measure]] == 0), " burn-ins with no prevalence before the switch: left out of the ",
-          "prevalence smooth")
-  burn_ins <- filter(burn_ins, .data[[prevalence_measure]] > 0)
-}
 
 # the bases of the effect's margins: log EIR, k, s_n0, q_kill, log gamman, rnm (1,728 coefficients)
 effect_basis <- c(4, 3, 4, 3, 4, 3)
@@ -100,17 +88,12 @@ fit_no_net <- function(data) {
   data$z <- qlogis(data$pfpr_2_10_last)
   gam(z ~ s(log_eir, bs = "cr", k = 10), data = data, method = "REML")
 }
-fit_prevalence <- function(data) {
-  data$z <- qlogis(data[[prevalence_measure]])
-  gam(z ~ te(log_eir, k, bs = "cr", k = c(10, 4)), data = data, method = "REML")
-}
 
 emulator <- lapply(strata$stratum, function(s) {
   list(
     effect = for_prediction(fit_effect(filter(nets, stratum == s))),
     prevalence = fit_no_net(filter(no_nets, stratum == s)),
-    prevalence_history = fit_prevalence(filter(burn_ins, stratum == s)),
-    log_eir_range = range(burn_ins$log_eir[burn_ins$stratum == s]),
+    log_eir_range = range(nets$log_eir[nets$stratum == s]),
     s_range = c(0, s_max), q_range = c(0, q_max),
     log_g_range = log(year * half_life_range / log(2)), rnm_range = rnm_range
   )
@@ -141,10 +124,7 @@ cv <- map_dfr(strata$stratum, function(s) {
     train <- filter(nets, stratum == s, burn_in_index %% folds != f)
     test <- filter(nets, stratum == s, burn_in_index %% folds == f)
     test$y_hat <- as.vector(predict(fit_effect(train), test, discrete = FALSE))
-    train_b <- filter(burn_ins, stratum == s, burn_in_index %% folds != f)
-    test_b <- filter(burn_ins, stratum == s, burn_in_index %% folds == f)
-    z_hat <- as.vector(predict(fit_prevalence(train_b), test_b))
-    left_join(test, tibble(burn_in = test_b$burn_in, prevalence_z_hat = z_hat), by = "burn_in")
+    test
   })
   cat(format(Sys.time(), "%H:%M"), "stratum", s, "cross-validated\n")
   held_out
@@ -175,14 +155,12 @@ validation <- cv %>%
     a_rmse = rmse(a_hat - a),
     a_q95_abs = quantile(abs(a_hat - a), 0.95),
     a_max_abs = max(abs(a_hat - a)),
-    history_prevalence_logit_rmse = rmse((prevalence_z_hat - qlogis(.data[[prevalence_measure]]))[branch == 1]),
     .groups = "drop"
   ) %>%
   left_join(no_net_rmse, by = "stratum")
 write_csv(validation, file.path(epi_dir("outputs"), "emulator_validation.csv"))
 cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with the campaign / without), no units; a: share of cases",
-    "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10 before the switch with the history's nets, and without",
-    "nets:\n")
+    "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10 without nets:\n")
 print(as.data.frame(validation), digits = 3, row.names = FALSE)
 
 # the figure: held-out against simulated (y, a), and the error in y against log EIR and against the half-life

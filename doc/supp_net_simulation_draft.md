@@ -171,12 +171,10 @@ Here C₁ is the clinical cases per person per year over the 3 years after the s
 
 Prevalence without nets was emulated for each setting on the logit scale as a cubic regression spline of log EIR (basis dimension 10), fitted by restricted maximum likelihood to the simulations without nets. It takes prevalence without vector control to log EIR.
 
-Prevalence just before the switch, with the history's nets, was emulated on the logit scale as a tensor-product spline of log EIR and k (bases of dimension 10 and 4). It is used only for the map of prevalence under the history (Supplementary Fig. Sx).
-
 In 5-fold cross-validation, each fold leaving out a fifth of the burn-ins with all their branches, or a fifth of the simulations without nets, the held-out root mean square error was:
 - [`fig5_emulator.log`] in y over all settings ([…] by setting);
 - […] in the share of cases averted, 1 − exp(y), with 95% of absolute errors below […] and the largest […];
-- […] in logit prevalence without nets, and […] in logit prevalence before the switch.
+- […] in logit prevalence without nets.
 
 ## Effectiveness curves
 
@@ -221,8 +219,6 @@ The break-even bioassay mortality k* of each draw, above which pyrethroid-only n
 ## Figure captions
 
 **Supplementary Fig. Sx (`figures/epi_impact/emulator_validation.png`; `emulator.R`).** Held-out predictions of the emulator, in 5-fold cross-validation by burn-in. Top: emulated against simulated log ratio of cases with the switch's campaign to cases without it (left) and share of cases averted (right); grey line: equality. Middle: held-out error in the log ratio against log EIR, by stratum. The strata 1–8 are the eight settings: 1–4 seasonal and 5–8 perennial; human biting high in the odd strata and low in the even; indoor biting high in 1, 2, 5 and 6 and low in 3, 4, 7 and 8. Bottom: the same error against the half-life of insecticidal decay (log scale). Colour: feeding success under a new net, sₙ₀.
-
-**Supplementary Fig. Sx (`figures/epi_impact/prevalence_under_history.png`; `prevalence_under_history.R`).** Expected PfPR2–10 just before the switch, under the simulations' history of pyrethroid-only nets. Each cell's PfPR2–10 in 2000 is taken to EIR by the relation without nets, then to prevalence with the history's nets at the cell's bioassay mortality in 2025 (posterior mean). The eight settings are averaged with equal weight. The map is masked to the limits of transmission. Cells whose prevalence without nets maps outside the burn-ins' range of EIR are set to its nearest end. [Their number and share of the population at risk: `fig5_prevalence_under_history.log`.]
 
 **Supplementary Fig. Sx (`figures/epi_impact/net_decay.png`; `plot_net_decay.R`).** Decay of nets' killing, repelling and feeding with net age, East African settings: the hazard model and its approximation for malariasimulation. Columns: pyrethroid-only nets; PBO nets with the PBO share and resistance scalings of East Africa, or of West and Central Africa; dual-AI nets. Rows: bioassay mortality 20%, 50% and 80%. Colours: killed (blue), repelled (orange), fed (red), as probabilities per feeding attempt. Solid lines: hazard model; dashed lines: approximation for malariasimulation. Lines: posterior means of the hazard model and of each draw's approximation; bands: the hazard model's pointwise 95% intervals.
 
