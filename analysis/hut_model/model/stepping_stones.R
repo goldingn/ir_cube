@@ -21,7 +21,7 @@ if (!is.na(rung)) {
   d <- readRDS(file.path(HUT_OUT, "model_data", paste0(name, ".rds")))
   m <- hut_model(d, weight = powers[rung])
   draws <- sample_hut_model(m, n_samples = 600, seed = 3000 + rung)
-  q <- draws_of(m$likelihood, draws)
+  q <- draws_of(chains_of(m$likelihood, draws), names(m$likelihood))
   ll_chains <- matrix(hut_ll(q, d), ncol = length(draws))   # iterations x chains
   ess <- posterior::ess_bulk(ll_chains)
   lw <- (powers[rung + 1] - powers[rung]) * as.vector(ll_chains)
