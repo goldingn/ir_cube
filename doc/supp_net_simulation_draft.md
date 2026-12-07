@@ -115,7 +115,7 @@ The resistance scalings differ between the regions, so pyrethroid-only and dual-
 
 ### The history's nets
 
-The history's nets are pyrethroid-only nets at the setting's bioassay mortality k: the hazard model's posterior mean, the mean over the posterior draws of dₙ₀, rₙ₀, γₙ and rₙₘ. The two regions' posterior means differ by at most 0.013 in dₙ₀ and 0.008 in sₙ₀ at any k, so the history uses their average.
+The history's nets are pyrethroid-only nets at the setting's bioassay mortality k: the hazard model's posterior mean, the mean over the posterior draws of dₙ₀, rₙ₀ and rₙₘ. γₙ is the inverse of the posterior mean of the decay rate 1/γₙ. The two regions' posterior means differ by at most 0.013 in dₙ₀ and 0.008 in sₙ₀ at any k, so the history uses their average.
 
 ### Insecticidal decay
 
@@ -131,11 +131,11 @@ $$
 w(t) \propto \delta(t)\, S(t), \qquad \sum_{t} w(t) = 1
 $$
 
-where dₙ(a) and rₙ(a) are malariasimulation's killing and repelling at age a days (Net efficacy), t = 0, 0.01, …, 3 years, δ(t) are the trapezoid weights of that grid, and S(t) is the share of nets still held (Net retention). The fit is weighted towards the earlier years, in proportion to the share of nets still in use. rₙₘ was bounded to the simulation design's range, 0.25–0.95, and γₙ to 1–10⁶ days. d̃ₙ(t) counts only mosquitoes killed by the insecticides; malariasimulation has its own background mortality, so nothing is subtracted from it.
+where dₙ(a) and rₙ(a) are malariasimulation's killing and repelling at age a days (Net efficacy), t = 0, 0.01, …, 3 years, δ(t) are the trapezoid weights of that grid, and S(t) is the share of nets still held (Net retention). The fit is weighted towards the earlier years, in proportion to the share of nets still in use. rₙₘ was bounded to the simulation design's range, 0.20–0.95, and γₙ to 1–10⁶ days. d̃ₙ(t) counts only mosquitoes killed by the insecticides; malariasimulation has its own background mortality, so nothing is subtracted from it.
 
 The fit follows the hazard model closely (Supplementary Fig. Sx, `net_decay.png`). At bioassay mortality 20%, 50% and 80%, the weighted root mean square difference over age had a median over posterior draws of at most 0.013 in killing, 0.0082 in repelling and 0.0038 in feeding, for every net type and region (PBO nets with the PBO share of East Africa at 20%; 97.5% quantiles at most 0.046, 0.028 and 0.021).
 
-The fitted rₙₘ had posterior medians of 0.72–0.79 for pyrethroid-only nets and 0.76–0.82 for PBO and dual-AI nets at these bioassay mortalities. These are above the repelling of an untreated net in the hazard model, 0.637 (95% interval 0.445–0.793). The fitted half-lives of insecticidal decay, H = γₙ log 2 / 365 years, had posterior medians at bioassay mortality 50% of 15.3–15.8 years for pyrethroid-only nets, 4.0–4.9 years for PBO nets and 2.4–2.5 years for dual-AI nets (ranges over the regions and PBO versions). rₙₘ was at a bound in 1.2% of fits, mostly at 0.25, all at bioassay mortality above 50% and most above 80%, where the hazard model's killing barely declines over 3 years; γₙ was then at its upper bound in most of them.
+The fitted rₙₘ had posterior medians of 0.72–0.79 for pyrethroid-only nets and 0.76–0.82 for PBO and dual-AI nets at these bioassay mortalities. These are above the repelling of an untreated net in the hazard model, 0.637 (95% interval 0.445–0.793). The fitted half-lives of insecticidal decay, H = γₙ log 2 / 365 years, had posterior medians at bioassay mortality 50% of 15.3–15.8 years for pyrethroid-only nets, 4.0–4.9 years for PBO nets and 2.4–2.5 years for dual-AI nets (ranges over the regions and PBO versions). rₙₘ was at a bound in 1.3% of fits, mostly at 0.20, all at bioassay mortality above 65% and most above 80%, where the hazard model's killing barely declines over 3 years; γₙ was then at its upper bound in most of them.
 
 ## Simulation design
 
@@ -146,14 +146,14 @@ The simulations were run as a design over the inputs that vary, then emulated.
 **Nets.** Each of these 640 simulations continued for 3 years without the switch's campaign and with each of 48 nets at the switch, from the same state and with the same random numbers. The 48 nets were the first 48 points of a scrambled four-dimensional Sobol sequence over
 
 $$
-s_{n0} \in [0,\ 0.5], \qquad q \in [0,\ 0.8], \qquad \log H \in [\log 0.5,\ \log 25], \qquad r_{nm} \in [0.25,\ 0.95]
+s_{n0} \in [0,\ 0.5], \qquad q \in [0,\ 0.8], \qquad \log H \in [\log 0.5,\ \log 25], \qquad r_{nm} \in [0.20,\ 0.95]
 $$
 
 $$
 d_{n0} = q\,(1 - s_{n0}), \qquad r_{n0} = (1 - q)(1 - s_{n0}), \qquad \gamma_{n} = \frac{365\, H}{\log 2}
 $$
 
-where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The fit of rₙₘ to the hazard model's nets was bounded to the same range (Insecticidal decay). In all, the design has 30,720 simulations with nets.
+where q is the share of blocked attempts that are killed and H the half-life of insecticidal decay (years). This parameterisation gives dₙ₀ + rₙ₀ ≤ 1 by construction. The ranges of sₙ₀ and q cover the hut model's draws for every net type, region and bioassay mortality: sₙ₀ was at most 0.36 and q at most 0.73. The fit of rₙₘ to the hazard model's nets was bounded to the same range (Insecticidal decay), which includes Churcher et al.'s (2024) value of 0.24. In all, the design has 30,720 simulations with nets.
 
 ## Emulator
 

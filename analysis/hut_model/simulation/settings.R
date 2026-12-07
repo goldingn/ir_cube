@@ -154,8 +154,8 @@ campaign_cov <- campaign_coverages(campaign_days, c(rep(history_use, length(hist
 #   H    the half-life of the insecticidal decay, log-uniform on half_life_range (years), gamman = 365 H / log 2 days
 #   rnm  the repelling of a net with no insecticide left, uniform on rnm_range
 # so dn0 = q (1 - s), rn0 = (1 - q)(1 - s). The ranges of s and q cover the hut model's draws for every net type,
-# region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); rnm_range bounds net_draws.R's fit of rnm; the
-# curves clamp draws to them
+# region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); rnm_range bounds net_draws.R's fit of rnm and
+# holds Churcher et al. (2024)'s rnm 0.24; the curves clamp draws to them
 n_burn_ins <- 80
 log_eir_ranges <- list(seasonal = log(c(0.4, 1000)), perennial = log(c(0.3, 600)))
 n_nets <- 48
@@ -163,7 +163,7 @@ n_sobol <- 64
 s_max <- 0.5
 q_max <- 0.8
 half_life_range <- c(0.5, 25)
-rnm_range <- c(0.25, 0.95)
+rnm_range <- c(0.20, 0.95)
 
 # The first n points of the 4-D Sobol sequence, each dimension with Owen's nested uniform scrambling (each binary digit
 # flipped by a random bit drawn once for each prefix of the digits before it): n x 4. Dimension 1 is the van der

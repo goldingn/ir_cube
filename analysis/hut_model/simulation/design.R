@@ -5,11 +5,12 @@
 # add their branch number to it.
 #
 # The history's net at each burn-in's k is the hut model's posterior-mean pyrethroid-only net: the means over
-# net_draws.R's draws of dn0, rn0, gamman and rnm, in each region (net_draws_<region>.csv), then the mean of the two
-# regions, which differ by less than region_tolerance in dn0 and s_n0 at every k (checked here), linearly interpolated
+# net_draws.R's draws of dn0, rn0, the decay rate 1 / gamman (gamman is its inverse; the mean of gamman itself is
+# dominated by the few draws whose killing barely decays) and rnm, in each region (net_draws_<region>.csv), then the
+# mean of the two regions, which differ by less than region_tolerance in dn0 and s_n0 at every k (checked here), linearly interpolated
 # between the draws' k. So net_draws.R runs first.
 # Writes <HUT_OUT>/sim/design.csv (the burn-in's history net in hist_dn0, hist_rn0, hist_gamman, hist_rnm) and
-# <HUT_OUT>/sim/history_nets.csv (the posterior-mean pyrethroid-only net by region and k).
+# <HUT_OUT>/sim/history_nets.csv (the posterior-mean pyrethroid-only net by region and k; rate = 1 / gamman, per day).
 #   Rscript analysis/hut_model/simulation/design.R
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "simulation/settings.R"))
 region_tolerance <- 0.02
@@ -17,7 +18,7 @@ region_tolerance <- 0.02
 # the posterior-mean pyrethroid-only net by region and k
 history_nets <- do.call(rbind, lapply(c("east", "west"), function(r) {
   d <- read.csv(file.path(fig5_dir, paste0("net_draws_", r, ".csv")))
-  m <- aggregate(cbind(dn0 = dn0_pyr, rn0 = rn0_pyr, s_n0 = s_pyr, gamman = gamman_pyr, rnm = rnm_pyr) ~ k, d, mean)
+  m <- aggregate(cbind(dn0 = dn0_pyr, rn0 = rn0_pyr, s_n0 = s_pyr, rate = 1 / gamman_pyr, rnm = rnm_pyr) ~ k, d, mean)
   cbind(region = r, m)
 }))
 write.csv(history_nets, file.path(sim_dir, "history_nets.csv"), row.names = FALSE)
@@ -40,9 +41,10 @@ burn_ins <- do.call(rbind, lapply(strata$stratum, function(s) {
              k = u[, 2],
              seed = 100000 * s + 100 * seq_len(n_burn_ins))
 }))
-for (name in c("dn0", "rn0", "gamman", "rnm")) {
+for (name in c("dn0", "rn0", "rnm")) {
   burn_ins[[paste0("hist_", name)]] <- history_net(burn_ins$k, name)
 }
+burn_ins$hist_gamman <- 1 / history_net(burn_ins$k, "rate")
 log_h <- log(half_life_range)
 design <- do.call(rbind, lapply(seq_len(nrow(burn_ins)), function(i) {
   b <- burn_ins[i, ]
