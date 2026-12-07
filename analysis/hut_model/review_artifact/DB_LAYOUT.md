@@ -3,7 +3,7 @@
 Artifact: https://claude.ai/artifact/7RFjSBmcWa5hz5c41dciXj (private; capability `db` with default rules).
 Page source: `src/page.html` + `src/data.json`, assembled into `eht-review.html` by `build/assemble.py`.
 
-**Latest republish: 7 Dec 2026 13:12 AWST, version `1796620369-763f` (exiting removed from the hut outcomes: no model uses it; ids and marks unchanged). Before: 5 Dec 2026 20:54 AWST, `1796475267-23b7` (resistance markers added; see "Resistance markers (5 Dec 2026)" at the end).**
+**Latest republish: 7 Dec 2026 14:31 AWST, version `1796625061-836b` (resistance-marker rows removed: no model uses them; their 9 marks stay in the db, backed up in `db_backup_2026-12-07.json`). Before: 7 Dec 2026 13:12 AWST, `1796620369-763f` (exiting removed from the hut outcomes).**
 
 **Data shown (since 4 Dec 2026, republished 14:47 AWST, version `1796366824-328d`):** the hut model's data,
 `bioassay_audit/data_v7/` (see "Model data data_v7" below; from 11:36 AWST to then `joint_v4/data_v6/`)
@@ -208,38 +208,8 @@ is kept" (36 marked arms at the publish). This uses only the mark's `updated`; n
 unchanged since then (last commit 4 Dec 16:55 AWST); share_v1's `_v7` fits read the same folder (`share_v1/fit_data.R`).
 The build's assertions (every data_v7 arm and bioassay on the page, every outcome row an arm in data_v7) pass.
 
-## Resistance markers (5 Dec 2026)
-
-Republished 5 Dec 2026 20:54 AWST (version `1796475267-23b7`, over `1796451899-7da5`). Backup before:
-`db_backup_2026-12-05b.json` (68 documents: 57 obs, 2 groups, 9 papers; identical to `db_backup_2026-12-05.json`);
-re-listed after the publish: the same 68 documents, unchanged (same versions and times).
-
-**Added, nothing changed.** Input: `bioassay_audit/data_v7/markers.csv` (built by `bioassay_audit/build_markers.py`;
-columns and the `sample_selection` values in data_v7/README.txt "Resistance markers (5 Dec 2026)"): allele frequencies of
-resistance markers reported in the papers, random samples and samples selected by exposure or outcome; context only, no
-fit reads it. A block in `build_data.py` ("resistance markers (5 Dec 2026)") adds each row as an observation of kind
-`marker`, id = `marker_id` (`GM-<paper_id>-<k>`, stable; cannot collide with arm, bioassay or group ids), in up to two
-new groups appended after the paper's existing groups and "also" groups: "Resistance markers (5 Dec): random samples"
-(`sample_selection` random_adult / random_larvae) and "Resistance markers (5 Dec): samples selected by exposure or
-outcome"; each takes the next free `<paper_id>-g<k>`. 220 rows, 12 papers, 14 new groups: corbel2010-g3, ketoh2018-g3,
-ngufor2014a-g3 (random) and -g4, ngufor2014b-g3, toe2018-g4, oruni2024-g2, sanou2026-g4, tchouakui2023-g2,
-djokotagne2025-g2 (random) and -g3, adeogun2012-g3, menze2020-g2, menze2018-g2. None of these ids had a database document.
-Counts now: 670 observations (331 arms, 119 bioassays, 220 markers), 131 groups, 60 papers; existing observations and
-groups byte-identical in `data.json` (checked against the 14:24 build). Fields of a marker observation: `marker`,
-`allele`, `marker_class`, `freq`, `freq_printed`, `freq_how`, `n_genotyped`, `genotypes`, `sample_selection`,
-`sample_type`, `exposure`, `arm_id`, `outcome_group`, `exp_n`, `exp_dead`, `exp_pct`, `exp_src`, `in_pooled_row`,
-`species`, `site`, `site_trials`, `year` (collection year as printed), `trial` (the paper's trials), `where`, `quote`,
-`note`, `flags`. The page (`markerCard` in page.html) shows the marker and allele, how the sample was selected, the
-allele frequency (and how obtained), number genotyped, the exposure's total/dead for selected samples, then quote,
-genotypes, sample, exposure, outcome, where the totals come from; same Correct / Incorrect / comment controls. Dataset
-tag `markers`, filter chip "Resistance markers (5 Dec)" (12 papers). `observations.csv` rows of kind `marker`:
-`product_or_insecticide` = marker, `n` = number genotyped, the rest empty. Papers already marked Reviewed that gained
-marker rows: corbel2010, ketoh2018, ngufor2014a (status left as Nick set it). Render check: page loaded in jsdom
-(scratchpad), papers opened, marker cards drawn, no script errors; `node --check` on the inline script passes.
-
 ## Rebuilding
 
-    (cd analysis/hut_model/bioassay_audit && python3 -I build_markers.py)   # data_v7/markers.csv (5 Dec), if the marker extraction changed
     python3 ../untreated/build/build_untreated.py   # untreated/data_untreated_arms.csv, data_aged_arms.csv (if the checks changed)
     # build_data.py runs from the repository root (its data paths are relative to it):
     python3 analysis/hut_model/review_artifact/build/build_data.py   # src/data.json, src/observations.csv from joint_v3, untreated/, the extraction files, bioassay_audit/data_v7 and feeding/data/arms_outcomes.csv

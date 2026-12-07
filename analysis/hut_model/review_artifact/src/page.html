@@ -238,7 +238,7 @@ details.note p { margin: 6px 0 0; max-width: 90ch; }
 const DATA = JSON.parse(document.getElementById("data").textContent);
 const P = DATA.papers, O = DATA.obs;
 const PBYID = Object.fromEntries(P.map(p => [p.id, p]));
-const DS = [["all", "All"], ["churcher51", "Churcher 51 rows"], ["newpyr", "Newer pyrethroid-only"], ["dual", "Dual-AI"], ["pbo", "PBO"], ["untreated", "Untreated arms"], ["aged", "Field-aged nets"], ["tp", "New 2 Dec (24 h / 72 h)"], ["changed", "Model value changed"], ["nimp", "N not printed (4 Dec)"], ["fulltext", "Full-text check and decisions (4 Dec)"], ["hutout", "Hut outcomes (5 Dec)"], ["markers", "Resistance markers (5 Dec)"], ["cited", "From a cited or other paper"], ["excluded", "Excluded from the model"], ["compiled", "Context"]];
+const DS = [["all", "All"], ["churcher51", "Churcher 51 rows"], ["newpyr", "Newer pyrethroid-only"], ["dual", "Dual-AI"], ["pbo", "PBO"], ["untreated", "Untreated arms"], ["aged", "Field-aged nets"], ["tp", "New 2 Dec (24 h / 72 h)"], ["changed", "Model value changed"], ["nimp", "N not printed (4 Dec)"], ["fulltext", "Full-text check and decisions (4 Dec)"], ["hutout", "Hut outcomes (5 Dec)"], ["cited", "From a cited or other paper"], ["excluded", "Excluded from the model"], ["compiled", "Context"]];
 const DSNAME = Object.fromEntries(DS);
 const ST = [["all", "All"], ["todo", "To do"], ["open", "Unchecked rows"], ["bad", "Incorrect"], ["cmt", "Comments"], ["done", "Reviewed"]];
 const TYPE = { pyrethroid: "Pyrethroid-only", dual: "Dual-AI", pbo: "PBO", untreated: "Untreated net" };
@@ -522,7 +522,6 @@ function updateCover(n) {
 // ---------------------------------------------------------------- observation card
 function obsCard(id, paper, foreign) {
   const o = O[id];
-  if (o.kind === "marker") return markerCard(id, paper, foreign);
   const card = el("div", "obs"); card.dataset.oid = id; card.dataset.v = obsVerdict(id) || "";
   const top = el("div", "otop");
   top.append(el("span", "oid", id));
@@ -644,59 +643,6 @@ function obsCard(id, paper, foreign) {
     im.loading = "lazy"; im.style.cssText = "display:block;max-width:100%;margin-top:6px;border:1px solid var(--rule);background:#fff";
     d.append(el("summary", null, o.img_label || "Digitised figure (reading marked)"), im); card.append(d);
   }
-  if (foreign) {
-    const hp = PBYID[o.paper];
-    const x = el("div", "xref"); x.append(document.createTextNode("Main entry: "));
-    const a = el("a", null, hp.short); a.href = "#"; a.addEventListener("click", e => { e.preventDefault(); openPaper(hp.id); });
-    x.append(a, document.createTextNode(". Marks here and there are the same."));
-    card.append(x);
-  }
-  const rev = el("div", "orev");
-  const v = el("div", "verdict"); v.append(verdictBox("obs", id, "correct", "Correct"), verdictBox("obs", id, "incorrect", "Incorrect"));
-  rev.append(v, commentBox("obs", id, "Comment on " + id));
-  card.append(rev);
-  const cover = el("div", "cover"); cover.dataset.cover = o.group; updateCover(cover); card.append(cover);
-  return card;
-}
-// resistance-marker rows (5 Dec 2026): context only, not model data
-const SELNAME = { random_larvae: "Random sample: larvae reared", random_adult: "Random sample: adults", bioassay_unsplit: "Bioassay mosquitoes, alive and dead together",
-  bioassay_alive: "Selected: bioassay survivors", bioassay_dead: "Selected: killed in bioassay", hut_alive: "Selected: alive in hut arm", hut_dead: "Selected: dead in hut arm",
-  hut_unsplit_treated: "Treated-net hut, not split", hut_pooled_arms: "Hut collections pooled over arms", offspring_selected: "Offspring of selected mosquitoes", other: "Other" };
-const FHOW = { printed: "printed", from_genotype_counts: "from genotype counts", "from_genotype_percent (printed in figure cells)": "from genotype % in figure cells", "read_from_figure (genotype % bars)": "read from figure bars" };
-function markerCard(id, paper, foreign) {
-  const o = O[id];
-  const card = el("div", "obs"); card.dataset.oid = id; card.dataset.v = obsVerdict(id) || "";
-  const top = el("div", "otop");
-  top.append(el("span", "oid", id), el("span", "oname", "Marker: " + o.marker + " (" + o.allele + ")"), el("span", "otype", SELNAME[o.sample_selection] || o.sample_selection));
-  card.append(top);
-  const counts = el("div", "counts");
-  const cnt = (k, v, sub, na) => {
-    const c = el("div", "cnt" + (na ? " na" : "")); c.append(el("span", "k", k)); c.append(el("span", "v num", String(v)));
-    if (sub) c.append(el("span", "s" + (/figure/.test(sub) ? " d" : ""), sub)); return c;
-  };
-  counts.append(o.freq != null ? cnt("Allele frequency", o.freq, (FHOW[o.freq_how] || o.freq_how) + (o.freq_printed ? " · printed: " + o.freq_printed : ""))
-    : cnt("Allele frequency", "not a number", "printed: " + (o.freq_printed || "–"), true));
-  counts.append(o.n_genotyped != null ? cnt("Genotyped", o.n_genotyped) : cnt("Genotyped", "not printed", null, true));
-  if (o.sample_selection !== "random_adult" && o.sample_selection !== "random_larvae")
-    counts.append(cnt("Exposure total / dead", (o.exp_n ?? "–") + " / " + (o.exp_dead ?? "–"), o.exp_pct != null ? o.exp_pct + "% dead printed" : null, o.exp_n == null && o.exp_dead == null));
-  card.append(counts);
-  const ctx = el("div", "ctx");
-  ctx.append(document.createTextNode([o.species, SITE(o.site), o.year].filter(Boolean).join(" · ") + " · paper's trials "), el("b", null, o.trial));
-  ctx.append(document.createElement("br"), document.createTextNode("Trials at this site: " + o.site_trials));
-  card.append(ctx);
-  const kv = el("dl", "kv");
-  const row = (k, v, extra) => { if (!v) return; kv.append(el("dt", null, k)); const dd = el("dd", null, v); if (extra) dd.append(extra); kv.append(dd); };
-  row("Where", o.where, pageButton(o.where, paper));
-  row("Quote", o.quote);
-  row("Genotypes", o.genotypes);
-  row("Sample", o.sample_type);
-  row("Exposure", o.exposure + (o.arm_id ? " (arm " + o.arm_id + ")" : ""));
-  row("Outcome", o.outcome_group);
-  row("Totals from", o.exp_src);
-  if (o.in_pooled_row) row("Pooled in", o.in_pooled_row + " (random sample; do not add both)");
-  card.append(kv);
-  if (o.flags && o.flags.length) { const f = el("div", "flags"); o.flags.forEach(x => f.append(el("span", "flag", x))); card.append(f); }
-  if (o.note) { const d = el("details", "note"); d.append(el("summary", null, "Extraction note"), el("p", null, o.note)); card.append(d); }
   if (foreign) {
     const hp = PBYID[o.paper];
     const x = el("div", "xref"); x.append(document.createTextNode("Main entry: "));

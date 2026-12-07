@@ -1,211 +1,211 @@
 obs_id,kind,paper_id,group_id,trial,product_or_insecticide,n,dead_24h,dead_72h,bioassay_N,bioassay_D,comparator,sources,months,serves_or_reference,excluded_from_model,out_collected,out_hut_nights,out_nights_flag,out_fed,out_fed_denominator,out_fed_flag,out_exited,out_exit_denominator,out_exit_flag
-A1,arm,camara2018,camara2018-g1,dual_w1,Interceptor G2,305,256,272,,,D1,dual-AI arm 1,,,,305,36,derived_design,86,305,count,204,305,count
-A10,arm,unpub_dual,unpub_dual-g1,dual_w4,Interceptor G2 (assumed),965,,211,,,D9,dual-AI arm 10,,,,,,not_reported,,,not_reported,,,not_reported
-A11,arm,unpub_dual,unpub_dual-g1,dual_w5,Interceptor G2 (assumed),207,,102,,,D10,dual-AI arm 11,,,,,,not_reported,,,not_reported,,,not_reported
-A12,arm,unpub_dual,unpub_dual-g1,dual_w6,Interceptor G2 (assumed),592,,116,,,D11,dual-AI arm 12,,,,,,not_reported,,,not_reported,,,not_reported
-A13,arm,unpub_dual,unpub_dual-g1,dual_w7,Interceptor G2 (assumed),417,,129,,,D12,dual-AI arm 13,,,,,,not_reported,,,not_reported,,,not_reported
-A14,arm,unpub_dual,unpub_dual-g1,dual_w8,Interceptor G2 (assumed),288,,182,,,D13,dual-AI arm 14,,,,,,not_reported,,,not_reported,,,not_reported
-A15,arm,unpub_dual,unpub_dual-g1,dual_w9,Interceptor G2 (assumed),184,,93,,,D14,dual-AI arm 15,,,,,,not_reported,,,not_reported,,,not_reported
-A16,arm,sovegnon2024,sovegnon2024-g1,dual_w10,Interceptor G2,251,167,,,,D15,dual-AI arm 16,,,,251,36,derived_design,12,251,count,127,251,count
-A17,arm,unpub_dual,unpub_dual-g2,dual_w11,Interceptor G2 (assumed),392,,351,,,D16,dual-AI arm 17,,,,,,not_reported,,,not_reported,,,not_reported
-A18,arm,unpub_dual,unpub_dual-g2,dual_w12,Interceptor G2 (assumed),180,,84,,,D17,dual-AI arm 18,,,,,,not_reported,,,not_reported,,,not_reported
+A1,arm,camara2018,camara2018-g1,dual_w1,Interceptor G2,305,256,272,,,D1,dual-AI arm 1,,,,305,36,derived_design,86,305,count,,,
+A10,arm,unpub_dual,unpub_dual-g1,dual_w4,Interceptor G2 (assumed),965,,211,,,D9,dual-AI arm 10,,,,,,not_reported,,,not_reported,,,
+A11,arm,unpub_dual,unpub_dual-g1,dual_w5,Interceptor G2 (assumed),207,,102,,,D10,dual-AI arm 11,,,,,,not_reported,,,not_reported,,,
+A12,arm,unpub_dual,unpub_dual-g1,dual_w6,Interceptor G2 (assumed),592,,116,,,D11,dual-AI arm 12,,,,,,not_reported,,,not_reported,,,
+A13,arm,unpub_dual,unpub_dual-g1,dual_w7,Interceptor G2 (assumed),417,,129,,,D12,dual-AI arm 13,,,,,,not_reported,,,not_reported,,,
+A14,arm,unpub_dual,unpub_dual-g1,dual_w8,Interceptor G2 (assumed),288,,182,,,D13,dual-AI arm 14,,,,,,not_reported,,,not_reported,,,
+A15,arm,unpub_dual,unpub_dual-g1,dual_w9,Interceptor G2 (assumed),184,,93,,,D14,dual-AI arm 15,,,,,,not_reported,,,not_reported,,,
+A16,arm,sovegnon2024,sovegnon2024-g1,dual_w10,Interceptor G2,251,167,,,,D15,dual-AI arm 16,,,,251,36,derived_design,12,251,count,,,
+A17,arm,unpub_dual,unpub_dual-g2,dual_w11,Interceptor G2 (assumed),392,,351,,,D16,dual-AI arm 17,,,,,,not_reported,,,not_reported,,,
+A18,arm,unpub_dual,unpub_dual-g2,dual_w12,Interceptor G2 (assumed),180,,84,,,D17,dual-AI arm 18,,,,,,not_reported,,,not_reported,,,
 A19,arm,unpub_dual,unpub_dual-g2,dual_w13,Interceptor G2 (assumed),8,,5,,,D18,dual-AI arm 19,,,"Nick 2 Dec decision 1: Churcher Fig. 1A row 19 = Martin 2024a An. funestus, 12-month hut trials 1-3 (probable match), already in dual_w27",,,,,,,,,
-A2,arm,nguessan2016,nguessan2016-g1,Nash trial 13,Interceptor G2 LN (BASF),697,338,467,,,P20,dual-AI arm 2,,,,697,71,printed,161,697,count,412,697,count
-A20,arm,unpub_dual,unpub_dual-g2,dual_w14,Interceptor G2 (assumed),24,,13,,,D19,dual-AI arm 20,,,,,,not_reported,,,not_reported,,,not_reported
+A2,arm,nguessan2016,nguessan2016-g1,Nash trial 13,Interceptor G2 LN (BASF),697,338,467,,,P20,dual-AI arm 2,,,,697,71,printed,161,697,count,,,
+A20,arm,unpub_dual,unpub_dual-g2,dual_w14,Interceptor G2 (assumed),24,,13,,,D19,dual-AI arm 20,,,,,,not_reported,,,not_reported,,,
 A21,arm,unpub_dual,unpub_dual-g2,dual_w15,Interceptor G2 (assumed),18,,7,,,D20,dual-AI arm 21,,,"Nick 2 Dec decision 1: Churcher Fig. 1A row 21 = Martin 2024a An. gambiae, 12-month hut trials 1-3 (exact match 3/17, 7/18), already in dual_w26",,,,,,,,,
-A22,arm,unpub_dual,unpub_dual-g2,dual_w16,Interceptor G2 (assumed),35,,24,,,D21,dual-AI arm 22,,,,,,not_reported,,,not_reported,,,not_reported
-A23,arm,unpub_dual,unpub_dual-g2,dual_w17,Interceptor G2 (assumed),434,,391,,,D22,dual-AI arm 23,,,,,,not_reported,,,not_reported,,,not_reported
-A24,arm,unpub_dual,unpub_dual-g2,dual_w17,Interceptor G2 (assumed),338,,115,,,D22,dual-AI arm 24,,,,,,not_reported,,,not_reported,,,not_reported
-A25,arm,unpub_dual,unpub_dual-g2,dual_w18,Interceptor G2 (assumed),131,,129,,,D23,dual-AI arm 25,,,,,,not_reported,,,not_reported,,,not_reported
-A26,arm,sovegnon2024,sovegnon2024-g2,dual_w19,Interceptor G2,103,83,85,,,D24,dual-AI arm 26,,,,103,36,derived_design,16,103,count,43,103,count
-A27,arm,agbevo2024,agbevo2024-g1,dual_w20,Interceptor G2,2123,1113,1227,,,D25,dual-AI arm 27,,,,2123,216,derived_design,830,2123,count,1329,2123,count
-A28,arm,bayili2017,bayili2017-g1,Nash trial 33,Interceptor G2,626,488,501,,,P44,dual-AI arm 28,,,,626,,not_reported,335,626,count,272,626,count
-A29,arm,fagbohoun2026,fagbohoun2026-g1,dual_w20,Interceptor G2,73,,43,,,D27,dual-AI arm 29,,,,73,30,derived_design,21,73,count,40,73,count
-A3,arm,ngufor2017,ngufor2017-g1,Nash trial 15,Interceptor G2 LN (BASF),251,137,185,,,P23,dual-AI arm 3,,,,251,54,derived_design,120,251,count,,251,not_reported
-A30,arm,fagbohoun2026,fagbohoun2026-g2,dual_w21,Interceptor G2,166,,112,,,D28,dual-AI arm 30,,,,166,30,derived_design,64,166,count,111,166,count
-A31,arm,kibondo2022,kibondo2022-g1,dual_w22,Interceptor G2 (BASF),690,314,359,,,D29,dual-AI arm 31,,,,690,50,derived_design,23,690,count,616,690,count
-A32,arm,kibondo2022,kibondo2022-g2,dual_w22,Interceptor G2 (BASF),20,,6,,,D30,dual-AI arm 32,,,,20,5,derived_design,1,20,count,,,not_reported
-A33,arm,kibondo2022,kibondo2022-g3,dual_w22,Interceptor G2 (BASF),390,,272,,,D31,dual-AI arm 33,,,,390,25,derived_design,6,390,count,,,not_reported
-A34,arm,kibondo2022,kibondo2022-g3,dual_w23,Interceptor G2 (BASF),12,,6,,,D32,dual-AI arm 34,,,,12,25,derived_design,6,12,count,,,not_reported
-A35,arm,lissenden2025,lissenden2025-g1,dual_w24,Interceptor G2,650,556,576,,,D33,dual-AI arm 35,,,,650,144,derived_design,256,650,count,,,not_reported
-A36,arm,lissenden2025,lissenden2025-g2,dual_w25,Interceptor G2,1202,149,191,,,D34,dual-AI arm 36,,,,1202,108,derived_design,581,1202,count,,,not_reported
-A37,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor G2 (BASF), new, six 4x4 cm holes",32,13,17,,,D35,dual-AI arm 37,,,,32,24,printed,5,32,count,21,32,count
-A38,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor G2 (BASF), new, six 4x4 cm holes",17,8,8,,,D36,dual-AI arm 38,,,,17,24,printed,3,17,count,13,17,count
-A39,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor G2 (BASF), new, six 4x4 cm holes",26,13,15,,,D37,dual-AI arm 39,,,,26,24,printed,8,26,count,18,26,count
-A4,arm,tungu2021,tungu2021-g1,Nash trial 26,Interceptor G2 LN (BASF),63,30,38,,,P42,dual-AI arm 4,,,,63,54,derived_design,11,63,count,51,63,count
-A40,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor G2 (BASF), new, six 4x4 cm holes",15,9,9,,,D38,dual-AI arm 40,,,,15,24,printed,1,15,count,7,15,count
-A41,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor G2 (BASF), new, six 4x4 cm holes",8,2,4,,,D39,dual-AI arm 41,,,,8,24,printed,3,8,count,5,8,count
-A42,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor G2 (BASF), new, six 4x4 cm holes",4,2,3,,,D40,dual-AI arm 42,,,,4,24,printed,2,4,count,2,4,count
-A43,arm,oruni2026,oruni2026-g1,dual_w28,Interceptor G2,177,,125,,,D41,dual-AI arm 43,,,,177,36,derived_design,69,177,derived_pct,70,177,derived_pct
-A44,arm,oruni2026,oruni2026-g2,dual_w29,Interceptor G2,38,,24,,,D42,dual-AI arm 44,,,,38,36,derived_design,17,38,derived_pct,13,38,derived_pct
-A45,arm,sanou2026,sanou2026-g1,dual_w30,Interceptor G2,1880,573,670,,,D43,dual-AI arm 45,,,,1880,,not_reported,590,1880,count,392,1880,count
-A46,arm,sanou2026,sanou2026-g2,dual_w31,Interceptor G2,475,192,263,,,D44,dual-AI arm 46,,,,475,,not_reported,253,475,count,137,475,count
-A47,arm,syme2023b,syme2023b-g1,dual_w20,Interceptor G2,309,,253,,,D45,dual-AI arm 47,,,,309,120,derived_design,72,309,count,223,309,count
-A48,arm,syme2025,syme2025-g1,dual_w21,Interceptor G2,828,,510,,,D46,dual-AI arm 48,,,,828,78,derived_design,352,828,count,521,828,count
-A49,arm,tchouakui2023,tchouakui2023-g1,dual_w32,Interceptor G2,221,87,194,,,D47,dual-AI arm 49,,,,221,36,derived_design,20,221,count,105,221,count
+A22,arm,unpub_dual,unpub_dual-g2,dual_w16,Interceptor G2 (assumed),35,,24,,,D21,dual-AI arm 22,,,,,,not_reported,,,not_reported,,,
+A23,arm,unpub_dual,unpub_dual-g2,dual_w17,Interceptor G2 (assumed),434,,391,,,D22,dual-AI arm 23,,,,,,not_reported,,,not_reported,,,
+A24,arm,unpub_dual,unpub_dual-g2,dual_w17,Interceptor G2 (assumed),338,,115,,,D22,dual-AI arm 24,,,,,,not_reported,,,not_reported,,,
+A25,arm,unpub_dual,unpub_dual-g2,dual_w18,Interceptor G2 (assumed),131,,129,,,D23,dual-AI arm 25,,,,,,not_reported,,,not_reported,,,
+A26,arm,sovegnon2024,sovegnon2024-g2,dual_w19,Interceptor G2,103,83,85,,,D24,dual-AI arm 26,,,,103,36,derived_design,16,103,count,,,
+A27,arm,agbevo2024,agbevo2024-g1,dual_w20,Interceptor G2,2123,1113,1227,,,D25,dual-AI arm 27,,,,2123,216,derived_design,830,2123,count,,,
+A28,arm,bayili2017,bayili2017-g1,Nash trial 33,Interceptor G2,626,488,501,,,P44,dual-AI arm 28,,,,626,,not_reported,335,626,count,,,
+A29,arm,fagbohoun2026,fagbohoun2026-g1,dual_w20,Interceptor G2,73,,43,,,D27,dual-AI arm 29,,,,73,30,derived_design,21,73,count,,,
+A3,arm,ngufor2017,ngufor2017-g1,Nash trial 15,Interceptor G2 LN (BASF),251,137,185,,,P23,dual-AI arm 3,,,,251,54,derived_design,120,251,count,,,
+A30,arm,fagbohoun2026,fagbohoun2026-g2,dual_w21,Interceptor G2,166,,112,,,D28,dual-AI arm 30,,,,166,30,derived_design,64,166,count,,,
+A31,arm,kibondo2022,kibondo2022-g1,dual_w22,Interceptor G2 (BASF),690,314,359,,,D29,dual-AI arm 31,,,,690,50,derived_design,23,690,count,,,
+A32,arm,kibondo2022,kibondo2022-g2,dual_w22,Interceptor G2 (BASF),20,,6,,,D30,dual-AI arm 32,,,,20,5,derived_design,1,20,count,,,
+A33,arm,kibondo2022,kibondo2022-g3,dual_w22,Interceptor G2 (BASF),390,,272,,,D31,dual-AI arm 33,,,,390,25,derived_design,6,390,count,,,
+A34,arm,kibondo2022,kibondo2022-g3,dual_w23,Interceptor G2 (BASF),12,,6,,,D32,dual-AI arm 34,,,,12,25,derived_design,6,12,count,,,
+A35,arm,lissenden2025,lissenden2025-g1,dual_w24,Interceptor G2,650,556,576,,,D33,dual-AI arm 35,,,,650,144,derived_design,256,650,count,,,
+A36,arm,lissenden2025,lissenden2025-g2,dual_w25,Interceptor G2,1202,149,191,,,D34,dual-AI arm 36,,,,1202,108,derived_design,581,1202,count,,,
+A37,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor G2 (BASF), new, six 4x4 cm holes",32,13,17,,,D35,dual-AI arm 37,,,,32,24,printed,5,32,count,,,
+A38,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor G2 (BASF), new, six 4x4 cm holes",17,8,8,,,D36,dual-AI arm 38,,,,17,24,printed,3,17,count,,,
+A39,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor G2 (BASF), new, six 4x4 cm holes",26,13,15,,,D37,dual-AI arm 39,,,,26,24,printed,8,26,count,,,
+A4,arm,tungu2021,tungu2021-g1,Nash trial 26,Interceptor G2 LN (BASF),63,30,38,,,P42,dual-AI arm 4,,,,63,54,derived_design,11,63,count,,,
+A40,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor G2 (BASF), new, six 4x4 cm holes",15,9,9,,,D38,dual-AI arm 40,,,,15,24,printed,1,15,count,,,
+A41,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor G2 (BASF), new, six 4x4 cm holes",8,2,4,,,D39,dual-AI arm 41,,,,8,24,printed,3,8,count,,,
+A42,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor G2 (BASF), new, six 4x4 cm holes",4,2,3,,,D40,dual-AI arm 42,,,,4,24,printed,2,4,count,,,
+A43,arm,oruni2026,oruni2026-g1,dual_w28,Interceptor G2,177,,125,,,D41,dual-AI arm 43,,,,177,36,derived_design,69,177,derived_pct,,,
+A44,arm,oruni2026,oruni2026-g2,dual_w29,Interceptor G2,38,,24,,,D42,dual-AI arm 44,,,,38,36,derived_design,17,38,derived_pct,,,
+A45,arm,sanou2026,sanou2026-g1,dual_w30,Interceptor G2,1880,573,670,,,D43,dual-AI arm 45,,,,1880,,not_reported,590,1880,count,,,
+A46,arm,sanou2026,sanou2026-g2,dual_w31,Interceptor G2,475,192,263,,,D44,dual-AI arm 46,,,,475,,not_reported,253,475,count,,,
+A47,arm,syme2023b,syme2023b-g1,dual_w20,Interceptor G2,309,,253,,,D45,dual-AI arm 47,,,,309,120,derived_design,72,309,count,,,
+A48,arm,syme2025,syme2025-g1,dual_w21,Interceptor G2,828,,510,,,D46,dual-AI arm 48,,,,828,78,derived_design,352,828,count,,,
+A49,arm,tchouakui2023,tchouakui2023-g1,dual_w32,Interceptor G2,221,87,194,,,D47,dual-AI arm 49,,,,221,36,derived_design,20,221,count,,,
 A5,arm,unpub_pyr,unpub_pyr-g1,Nash trial 36,Interceptor G2 (assumed),106,,81,,,P49,dual-AI arm 5,,,"data_v5 rule 8, dropped: Nash trial 36 dropped: cow-baited (WHOPES 2017 report, Mabogini)",,,,,,,,,
-A50,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet Dual,421,386,392,,,D48,dual-AI arm 50,,,,421,64,derived_design,139,421,count,295,421,count
-A51,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet Dual,381,349,351,,,D48,dual-AI arm 51,,,,381,64,derived_design,132,381,count,281,381,count
-A6,arm,tungu2021,tungu2021-g2,Nash trial 35,Interceptor G2 LN (BASF),103,31,55,,,P48,dual-AI arm 6,,,,103,36,derived_design,11,103,count,48,103,count
-A7,arm,unpub_dual,unpub_dual-g1,dual_w2,Interceptor G2 (assumed),310,,221,,,D7,dual-AI arm 7,,,,,,not_reported,,,not_reported,,,not_reported
-A8,arm,syme2023a,syme2023a-g1,dual_w3,Interceptor G2 (BASF),623,,520,,,D8,dual-AI arm 8,,,,623,54,derived_design,127,623,count,418,623,count
-A9,arm,syme2023a,syme2023a-g1,dual_w3,PermaNet Dual (Vestergaard),459,,351,,,D8,dual-AI arm 9,,,,459,54,derived_design,123,459,count,291,459,count
-B1,arm,adeogun2012,adeogun2012-g1,pbo_adeogun2012_NewBussa,Olyset Net,368,144,,,,,PBO trial: adeogun2012_NewBussa,,,,368,72,derived_design,47,368,count,162,368,count
-B16,arm,mahande2018,mahande2018-g1,pbo_mahande2018_magugu_2015,"DuraNet, unwashed",84,10,,,,,PBO trial: mahande2018_magugu_2015,,,,84,25,derived_design,3,84,count,73,84,count
-B23,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,Olyset,176,17,,,,,PBO trial: menze2020_mibellon_2016,,,,176,60,derived_design,27,176,derived_pct,51,176,derived_pct
-B24,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,PermaNet 2.0,237,29,,,,,PBO trial: menze2020_mibellon_2016,,,,237,60,derived_design,47,237,derived_pct,42,237,derived_pct
-B25,arm,nguessan2010,nguessan2010-g1,pbo_nguessan2010_Akron_2008,PermaNet 2.0,114,50,,,,,PBO trial: nguessan2010_Akron_2008,,,,114,56,derived_design,64,114,count,72,114,derived_pct
-B43,arm,whopes2012,whopes2012-g1,pbo_whopes2012olysetplus_Muheza_2012,Olyset Net unwashed,13,13,,,,,PBO trial: whopes2012olysetplus_Muheza_2012,,,,,72,derived_design,0,13,derived_pct,,,not_reported
-B44,arm,yewhalaw2022,yewhalaw2022-g1,pbo_yewhalaw2022_asendabo_2020,PermaNet 2.0 alone (no IRS),35,11,,,,,PBO trial: yewhalaw2022_asendabo_2020,,,,35,54,printed,4,35,derived_pct,12,35,digitised
-B6,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,Olyset Net,371,45,,,,,PBO trial: allossogbe2017_cove,,,,371,36,derived_design,67,371,count,253,371,count
-B7,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,PermaNet 2.0,249,40,,,,,PBO trial: allossogbe2017_cove,,,,249,36,derived_design,36,249,count,155,249,count
-B8,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Olyset Net unwashed,1451,109,,,,,PBO trial: alou2026_Mbe,,,,1451,132,printed,663,1451,count,,,not_reported
-D1,arm,camara2018,camara2018-g1,dual_w1,Interceptor,255,40,50,,,,dual-AI Churcher 26: camara2018_T1,,,,255,36,derived_design,128,255,count,114,255,count
-D10,arm,unpub_dual,unpub_dual-g1,dual_w5,Interceptor (assumed),254,,53,,,,dual-AI Churcher 26: row 11,,,,,,not_reported,,,not_reported,,,not_reported
-D11,arm,unpub_dual,unpub_dual-g1,dual_w6,Interceptor (assumed),283,,38,,,,dual-AI Churcher 26: row 12,,,,,,not_reported,,,not_reported,,,not_reported
-D12,arm,unpub_dual,unpub_dual-g1,dual_w7,Interceptor (assumed),802,,84,,,,dual-AI Churcher 26: row 13,,,,,,not_reported,,,not_reported,,,not_reported
-D13,arm,unpub_dual,unpub_dual-g1,dual_w8,Interceptor (assumed),228,,42,,,,dual-AI Churcher 26: row 14,,,,,,not_reported,,,not_reported,,,not_reported
-D14,arm,unpub_dual,unpub_dual-g1,dual_w9,Interceptor (assumed),213,,76,,,,dual-AI Churcher 26: row 15,,,,,,not_reported,,,not_reported,,,not_reported
-D15,arm,sovegnon2024,sovegnon2024-g1,dual_w10,Interceptor,170,35,,,,,dual-AI Churcher 26: sovegnon2024_T1,,,,170,36,derived_design,11,170,count,59,170,count
-D16,arm,unpub_dual,unpub_dual-g2,dual_w11,Interceptor (assumed),306,,56,,,,dual-AI Churcher 26: row 17,,,,,,not_reported,,,not_reported,,,not_reported
-D17,arm,unpub_dual,unpub_dual-g2,dual_w12,Interceptor (assumed),139,,45,,,,dual-AI Churcher 26: row 18,,,,,,not_reported,,,not_reported,,,not_reported
+A50,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet Dual,421,386,392,,,D48,dual-AI arm 50,,,,421,64,derived_design,139,421,count,,,
+A51,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet Dual,381,349,351,,,D48,dual-AI arm 51,,,,381,64,derived_design,132,381,count,,,
+A6,arm,tungu2021,tungu2021-g2,Nash trial 35,Interceptor G2 LN (BASF),103,31,55,,,P48,dual-AI arm 6,,,,103,36,derived_design,11,103,count,,,
+A7,arm,unpub_dual,unpub_dual-g1,dual_w2,Interceptor G2 (assumed),310,,221,,,D7,dual-AI arm 7,,,,,,not_reported,,,not_reported,,,
+A8,arm,syme2023a,syme2023a-g1,dual_w3,Interceptor G2 (BASF),623,,520,,,D8,dual-AI arm 8,,,,623,54,derived_design,127,623,count,,,
+A9,arm,syme2023a,syme2023a-g1,dual_w3,PermaNet Dual (Vestergaard),459,,351,,,D8,dual-AI arm 9,,,,459,54,derived_design,123,459,count,,,
+B1,arm,adeogun2012,adeogun2012-g1,pbo_adeogun2012_NewBussa,Olyset Net,368,144,,,,,PBO trial: adeogun2012_NewBussa,,,,368,72,derived_design,47,368,count,,,
+B16,arm,mahande2018,mahande2018-g1,pbo_mahande2018_magugu_2015,"DuraNet, unwashed",84,10,,,,,PBO trial: mahande2018_magugu_2015,,,,84,25,derived_design,3,84,count,,,
+B23,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,Olyset,176,17,,,,,PBO trial: menze2020_mibellon_2016,,,,176,60,derived_design,27,176,derived_pct,,,
+B24,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,PermaNet 2.0,237,29,,,,,PBO trial: menze2020_mibellon_2016,,,,237,60,derived_design,47,237,derived_pct,,,
+B25,arm,nguessan2010,nguessan2010-g1,pbo_nguessan2010_Akron_2008,PermaNet 2.0,114,50,,,,,PBO trial: nguessan2010_Akron_2008,,,,114,56,derived_design,64,114,count,,,
+B43,arm,whopes2012,whopes2012-g1,pbo_whopes2012olysetplus_Muheza_2012,Olyset Net unwashed,13,13,,,,,PBO trial: whopes2012olysetplus_Muheza_2012,,,,,72,derived_design,0,13,derived_pct,,,
+B44,arm,yewhalaw2022,yewhalaw2022-g1,pbo_yewhalaw2022_asendabo_2020,PermaNet 2.0 alone (no IRS),35,11,,,,,PBO trial: yewhalaw2022_asendabo_2020,,,,35,54,printed,4,35,derived_pct,,,
+B6,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,Olyset Net,371,45,,,,,PBO trial: allossogbe2017_cove,,,,371,36,derived_design,67,371,count,,,
+B7,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,PermaNet 2.0,249,40,,,,,PBO trial: allossogbe2017_cove,,,,249,36,derived_design,36,249,count,,,
+B8,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Olyset Net unwashed,1451,109,,,,,PBO trial: alou2026_Mbe,,,,1451,132,printed,663,1451,count,,,
+D1,arm,camara2018,camara2018-g1,dual_w1,Interceptor,255,40,50,,,,dual-AI Churcher 26: camara2018_T1,,,,255,36,derived_design,128,255,count,,,
+D10,arm,unpub_dual,unpub_dual-g1,dual_w5,Interceptor (assumed),254,,53,,,,dual-AI Churcher 26: row 11,,,,,,not_reported,,,not_reported,,,
+D11,arm,unpub_dual,unpub_dual-g1,dual_w6,Interceptor (assumed),283,,38,,,,dual-AI Churcher 26: row 12,,,,,,not_reported,,,not_reported,,,
+D12,arm,unpub_dual,unpub_dual-g1,dual_w7,Interceptor (assumed),802,,84,,,,dual-AI Churcher 26: row 13,,,,,,not_reported,,,not_reported,,,
+D13,arm,unpub_dual,unpub_dual-g1,dual_w8,Interceptor (assumed),228,,42,,,,dual-AI Churcher 26: row 14,,,,,,not_reported,,,not_reported,,,
+D14,arm,unpub_dual,unpub_dual-g1,dual_w9,Interceptor (assumed),213,,76,,,,dual-AI Churcher 26: row 15,,,,,,not_reported,,,not_reported,,,
+D15,arm,sovegnon2024,sovegnon2024-g1,dual_w10,Interceptor,170,35,,,,,dual-AI Churcher 26: sovegnon2024_T1,,,,170,36,derived_design,11,170,count,,,
+D16,arm,unpub_dual,unpub_dual-g2,dual_w11,Interceptor (assumed),306,,56,,,,dual-AI Churcher 26: row 17,,,,,,not_reported,,,not_reported,,,
+D17,arm,unpub_dual,unpub_dual-g2,dual_w12,Interceptor (assumed),139,,45,,,,dual-AI Churcher 26: row 18,,,,,,not_reported,,,not_reported,,,
 D18,arm,unpub_dual,unpub_dual-g2,dual_w13,Interceptor (assumed),10,,5,,,,dual-AI Churcher 26: row 19,,,"Nick 2 Dec decision 1: Churcher Fig. 1A row 19 = Martin 2024a An. funestus, 12-month hut trials 1-3 (probable match), already in dual_w27",,,,,,,,,
-D19,arm,unpub_dual,unpub_dual-g2,dual_w14,Interceptor (assumed),17,,1,,,,dual-AI Churcher 26: row 20,,,,,,not_reported,,,not_reported,,,not_reported
+D19,arm,unpub_dual,unpub_dual-g2,dual_w14,Interceptor (assumed),17,,1,,,,dual-AI Churcher 26: row 20,,,,,,not_reported,,,not_reported,,,
 D20,arm,unpub_dual,unpub_dual-g2,dual_w15,Interceptor (assumed),17,,3,,,,dual-AI Churcher 26: row 21,,,"Nick 2 Dec decision 1: Churcher Fig. 1A row 21 = Martin 2024a An. gambiae, 12-month hut trials 1-3 (exact match 3/17, 7/18), already in dual_w26",,,,,,,,,
-D21,arm,unpub_dual,unpub_dual-g2,dual_w16,Interceptor (assumed),40,,2,,,,dual-AI Churcher 26: row 22,,,,,,not_reported,,,not_reported,,,not_reported
-D22,arm,unpub_dual,unpub_dual-g2,dual_w17,Interceptor (assumed),394,,72,,,,dual-AI Churcher 26: row 23,,,,,,not_reported,,,not_reported,,,not_reported
-D23,arm,unpub_dual,unpub_dual-g2,dual_w18,Interceptor (assumed),111,,83,,,,dual-AI Churcher 26: row 25,,,,,,not_reported,,,not_reported,,,not_reported
-D24,arm,sovegnon2024,sovegnon2024-g2,dual_w19,PermaNet 2.0,91,30,51,,,,dual-AI Churcher 26: sovegnon2024_T2 | PBO trial: sovegnon2024_T2,,,,91,36,derived_design,16,91,count,25,91,count
-D25,arm,agbevo2024,agbevo2024-g1,dual_w20,Interceptor,1991,246,294,,,,dual-AI new: agbevo2024_pooled_new | PBO trial: agbevo2024_pooled_new,,,,1991,216,derived_design,905,1991,count,1115,1991,count
-D27,arm,fagbohoun2026,fagbohoun2026-g1,dual_w20,Interceptor,118,,21,,,,dual-AI new: fagbohoun2026_6m,,,,118,30,derived_design,43,118,count,61,118,count
-D28,arm,fagbohoun2026,fagbohoun2026-g2,dual_w21,Interceptor,200,,38,,,,dual-AI new: fagbohoun2026_24m,,,,200,30,derived_design,97,200,count,106,200,count
-D29,arm,kibondo2022,kibondo2022-g1,dual_w22,Interceptor LN (BASF),620,129,219,,,,dual-AI new: kibondo2022_main,,,,620,50,derived_design,17,620,count,561,620,count
-D30,arm,kibondo2022,kibondo2022-g2,dual_w22,Interceptor LN (BASF),61,,8,,,,dual-AI new: kibondo2022_design1_exittrap,,,,61,5,derived_design,1,61,count,,,not_reported
-D31,arm,kibondo2022,kibondo2022-g3,dual_w22,Interceptor LN (BASF),523,,274,,,,dual-AI new: kibondo2022_design2_exittrap,,,,523,25,derived_design,17,523,count,,,not_reported
-D32,arm,kibondo2022,kibondo2022-g3,dual_w23,Interceptor LN (BASF),12,,2,,,,dual-AI new: kibondo2022_design2_exittrap,,,,12,25,derived_design,1,12,count,,,not_reported
-D33,arm,lissenden2025,lissenden2025-g1,dual_w24,Interceptor,804,263,304,,,,dual-AI new: CSRS IG2,,,,804,144,derived_design,484,804,count,,,not_reported
-D34,arm,lissenden2025,lissenden2025-g2,dual_w25,Interceptor,1218,71,89,,,,dual-AI new: NIMR IG2,,,,1218,108,derived_design,580,1218,count,,,not_reported
-D35,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor (BASF), new, six 4x4 cm holes",30,1,4,,,,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m,,,,30,24,printed,3,30,count,27,30,count
-D36,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor (BASF), new, six 4x4 cm holes",4,1,2,,,,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m,,,,4,24,printed,1,4,count,4,4,count
-D37,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor (BASF), new, six 4x4 cm holes",30,1,1,,,,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m,,,,30,24,printed,8,30,count,21,30,count
-D38,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor (BASF), new, six 4x4 cm holes",19,1,4,,,,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m,,,,19,24,printed,7,19,count,13,19,count
-D39,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor (BASF), new, six 4x4 cm holes",15,3,3,,,,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m,,,,15,24,printed,3,15,count,13,15,count
-D40,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor (BASF), new, six 4x4 cm holes",15,0,1,,,,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m,,,,15,24,printed,1,15,count,12,15,count
-D41,arm,oruni2026,oruni2026-g1,dual_w28,Interceptor,211,54,,,,,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild,,,,211,36,derived_design,100,211,derived_pct,63,211,derived_pct
-D42,arm,oruni2026,oruni2026-g2,dual_w29,Interceptor,44,11,,,,,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild,,,,44,36,derived_design,20,44,derived_pct,19,44,derived_pct
-D43,arm,sanou2026,sanou2026-g1,dual_w30,Interceptor (G1),1098,119,165,,,,dual-AI new: Tengrela 2019-2021 pooled,,,,1098,,not_reported,336,1098,count,196,1098,count
-D44,arm,sanou2026,sanou2026-g2,dual_w31,Interceptor (G1),431,77,115,,,,dual-AI new: Tiefora 2019-2021 pooled,,,,431,,not_reported,184,431,count,119,431,count
-D45,arm,syme2023b,syme2023b-g1,dual_w20,Interceptor,352,,79,,,,dual-AI new: syme2023b_T1 | PBO trial: syme2023b_T1,,,,352,120,derived_design,136,352,count,230,352,count
-D46,arm,syme2025,syme2025-g1,dual_w21,Interceptor,753,,74,,,,dual-AI new: syme2025_T1 | PBO trial: syme2025_T1,,,,753,78,derived_design,397,753,count,441,753,count
-D47,arm,tchouakui2023,tchouakui2023-g1,dual_w32,Royal Sentry,253,19,46,,,,dual-AI new: tchouakui2023_T1 | PBO trial: tchouakui2023_T1,,,,253,36,derived_design,62,253,count,136,253,count
-D48,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet 2.0,381,69,72,,,,dual-AI new: zahouli2023_T1 | PBO trial: zahouli2023_T1,,,,381,64,derived_design,240,381,count,186,381,count
-D7,arm,unpub_dual,unpub_dual-g1,dual_w2,Interceptor (assumed),234,,81,,,,dual-AI Churcher 26: row 7,,,,,,not_reported,,,not_reported,,,not_reported
-D8,arm,syme2023a,syme2023a-g1,dual_w3,PermaNet 2.0 (Vestergaard),490,,113,,,,dual-AI Churcher 26: syme2023a_cove_2020 | PBO trial: syme2023a_cove_2020,,,,490,54,derived_design,189,490,count,248,490,count
-D9,arm,unpub_dual,unpub_dual-g1,dual_w4,Interceptor (assumed),805,,142,,,,dual-AI Churcher 26: row 10,,,,,,not_reported,,,not_reported,,,not_reported
-P1,arm,asale2014,asale2014-g1,Nash trial 3,PermaNet 2.0,426,247,,,,,Churcher 51: Nash trial 3,,,,426,40,derived_design,235,426,count,210,426,count
-P10,arm,kweka2017,kweka2017-g1,Nash trial 9,PermaNet 2.0,10,6,,,,,Churcher 51: Nash trial 9 | PBO trial: kweka2017_LowerMoshi,,,,10,25,derived_design,0,10,count,9,10,count
-P12,arm,malima2013,malima2013-g1,Nash trial 10,Interceptor,134,124,,,,,Churcher 51: Nash trial 10,,,,134,60,derived_design,16,134,count,116,134,count
-P13,arm,malima2013,malima2013-g1,Nash trial 10,Interceptor,68,56,,,,,Churcher 51: Nash trial 10,,,,68,60,derived_design,11,68,count,65,68,count
-P14,arm,malima2008,malima2008-g1,Nash trial 11,Olyset Net,177,111,,,,,Churcher 51: Nash trial 11,,,,177,40,derived_design,28,177,derived_pct,174,177,derived_pct
-P16,arm,malima2008,malima2008-g1,Nash trial 11,Olyset Net,222,164,,,,,Churcher 51: Nash trial 11,,,,222,40,derived_design,36,222,derived_pct,206,222,derived_pct
-P18,arm,mosha2008,mosha2008-g1,Nash trial 12,Olyset Net,196,23,,,,,Churcher 51: Nash trial 12,,,,196,24,derived_design,7,196,derived_pct,189,196,derived_pct
-P2,arm,corbel2010,corbel2010-g1,Nash trial 4,PermaNet 2.0,243,216,,,,,Churcher 51: Nash trial 4 | PBO trial: corbel2010_Malanville2008,,,,243,72,derived_design,9,243,count,149,243,derived_pct
-P20,arm,nguessan2016,nguessan2016-g1,Nash trial 13,Interceptor,631,100,138,,,,Churcher 51: Nash trial 13 | dual-AI Churcher 26: nguessan2016_cove,,,,631,70,printed,148,631,count,368,631,count
-P22,arm,ngufor2014a,ngufor2014a-g1,Nash trial 14,PermaNet 2.0,108,68,,,,,Churcher 51: Nash trial 14,,,,108,,not_reported,20,108,count,55,108,derived_pct
-P23,arm,ngufor2017,ngufor2017-g1,Nash trial 15,Interceptor,175,20,45,,,,Churcher 51: Nash trial 15 | dual-AI Churcher 26: ngufor2017_cove_2015,,,,175,54,derived_design,65,175,count,,175,not_reported
-P25,arm,ngufor2016stm,ngufor2016stm-g1,Nash trial 16,Olyset Net,3804,1228,,,,,Churcher 51: Nash trial 16,,,,3804,42,derived_design,444,3804,count,2493,3804,count
-P26,arm,ngufor2014b,ngufor2014b-g1,Nash trial 17,PermaNet 2.0,42,25,,,,,Churcher 51: Nash trial 17,,,,42,,not_reported,11,42,count,24,42,derived_pct
-P27,arm,ngufor2014b,ngufor2014b-g1,Nash trial 18,PermaNet 2.0,72,32,,,,,Churcher 51: Nash trial 18,,,,72,,not_reported,15,72,count,45,72,derived_pct
-P28,arm,pennetier2013,pennetier2013-g1,Nash trial 21,Olyset Net,96,40,,,,,Churcher 51: Nash trial 21 | PBO trial: pennetier2013_Malanville2011,,,,96,72,derived_design,11,96,count,68,96,derived_pct
-P29,arm,toe2018,toe2018-g1,Nash trial 22,DawaPlus 2.0,1457,424,,,,,Churcher 51: Nash trial 22,,,,1457,36,derived_design,595,1457,compilation,643,1457,compilation
-P3,arm,corbel2010,corbel2010-g1,Nash trial 5,PermaNet 2.0,329,146,,,,,Churcher 51: Nash trial 5 | PBO trial: corbel2010_VK2007,,,,329,36,derived_design,116,329,count,265,329,derived_pct
-P31,arm,toe2018,toe2018-g1,Nash trial 22,Olyset Net,1458,454,,,,,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014,,,,1458,36,derived_design,390,1458,compilation,818,1458,compilation
-P33,arm,toe2018,toe2018-g1,Nash trial 22,PermaNet 2.0,1075,384,,,,,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014,,,,1075,36,derived_design,393,1075,compilation,561,1075,compilation
-P35,arm,toe2018,toe2018-g2,Nash trial 23,DawaPlus 2.0,626,94,,,,,Churcher 51: Nash trial 23,,,,626,36,derived_design,293,626,compilation,163,626,compilation
-P37,arm,toe2018,toe2018-g2,Nash trial 23,Olyset Net,922,179,,,,,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014,,,,922,36,derived_design,275,922,compilation,330,922,compilation
-P39,arm,toe2018,toe2018-g2,Nash trial 23,PermaNet 2.0,859,173,,,,,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014,,,,859,36,derived_design,364,859,compilation,255,859,compilation
-P4,arm,corbel2010,corbel2010-g1,Nash trial 6,PermaNet 2.0,105,87,,,,,Churcher 51: Nash trial 6 | PBO trial: corbel2010_Pitoa2008,,,,105,36,derived_design,16,105,count,65,105,derived_pct
-P41,arm,tungu2010,tungu2010-g1,Nash trial 24,PermaNet 2.0,574,548,,,,,Churcher 51: Nash trial 24 | PBO trial: tungu2010_Zeneti2008,,,,574,54,derived_design,59,574,count,491,574,count
-P42,arm,tungu2021,tungu2021-g1,Nash trial 26,Interceptor,94,14,34,,,,Churcher 51: Nash trial 26 | dual-AI Churcher 26: tungu2021_T1,,,,94,54,derived_design,14,94,count,74,94,count
-P43,arm,guillet2001,guillet2001-g1,Nash trial 27,PermaNet,69,60,,,,,Churcher 51: Nash trial 27,,,,69,42,derived_design,4,69,count,20,69,count
-P44,arm,bayili2017,bayili2017-g1,Nash trial 33,Interceptor,519,112,,,,,Churcher 51: Nash trial 33 | dual-AI new: bayili2017_T1,,,,519,,not_reported,310,519,count,216,519,count
+D21,arm,unpub_dual,unpub_dual-g2,dual_w16,Interceptor (assumed),40,,2,,,,dual-AI Churcher 26: row 22,,,,,,not_reported,,,not_reported,,,
+D22,arm,unpub_dual,unpub_dual-g2,dual_w17,Interceptor (assumed),394,,72,,,,dual-AI Churcher 26: row 23,,,,,,not_reported,,,not_reported,,,
+D23,arm,unpub_dual,unpub_dual-g2,dual_w18,Interceptor (assumed),111,,83,,,,dual-AI Churcher 26: row 25,,,,,,not_reported,,,not_reported,,,
+D24,arm,sovegnon2024,sovegnon2024-g2,dual_w19,PermaNet 2.0,91,30,51,,,,dual-AI Churcher 26: sovegnon2024_T2 | PBO trial: sovegnon2024_T2,,,,91,36,derived_design,16,91,count,,,
+D25,arm,agbevo2024,agbevo2024-g1,dual_w20,Interceptor,1991,246,294,,,,dual-AI new: agbevo2024_pooled_new | PBO trial: agbevo2024_pooled_new,,,,1991,216,derived_design,905,1991,count,,,
+D27,arm,fagbohoun2026,fagbohoun2026-g1,dual_w20,Interceptor,118,,21,,,,dual-AI new: fagbohoun2026_6m,,,,118,30,derived_design,43,118,count,,,
+D28,arm,fagbohoun2026,fagbohoun2026-g2,dual_w21,Interceptor,200,,38,,,,dual-AI new: fagbohoun2026_24m,,,,200,30,derived_design,97,200,count,,,
+D29,arm,kibondo2022,kibondo2022-g1,dual_w22,Interceptor LN (BASF),620,129,219,,,,dual-AI new: kibondo2022_main,,,,620,50,derived_design,17,620,count,,,
+D30,arm,kibondo2022,kibondo2022-g2,dual_w22,Interceptor LN (BASF),61,,8,,,,dual-AI new: kibondo2022_design1_exittrap,,,,61,5,derived_design,1,61,count,,,
+D31,arm,kibondo2022,kibondo2022-g3,dual_w22,Interceptor LN (BASF),523,,274,,,,dual-AI new: kibondo2022_design2_exittrap,,,,523,25,derived_design,17,523,count,,,
+D32,arm,kibondo2022,kibondo2022-g3,dual_w23,Interceptor LN (BASF),12,,2,,,,dual-AI new: kibondo2022_design2_exittrap,,,,12,25,derived_design,1,12,count,,,
+D33,arm,lissenden2025,lissenden2025-g1,dual_w24,Interceptor,804,263,304,,,,dual-AI new: CSRS IG2,,,,804,144,derived_design,484,804,count,,,
+D34,arm,lissenden2025,lissenden2025-g2,dual_w25,Interceptor,1218,71,89,,,,dual-AI new: NIMR IG2,,,,1218,108,derived_design,580,1218,count,,,
+D35,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor (BASF), new, six 4x4 cm holes",30,1,4,,,,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m,,,,30,24,printed,3,30,count,,,
+D36,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor (BASF), new, six 4x4 cm holes",4,1,2,,,,dual-AI new: martin2024a_12m | PBO trial: martin2024a_12m,,,,4,24,printed,1,4,count,,,
+D37,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor (BASF), new, six 4x4 cm holes",30,1,1,,,,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m,,,,30,24,printed,8,30,count,,,
+D38,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor (BASF), new, six 4x4 cm holes",19,1,4,,,,dual-AI new: martin2024a_24m | PBO trial: martin2024a_24m,,,,19,24,printed,7,19,count,,,
+D39,arm,martin2024a,martin2024a-g1,dual_w26,"Interceptor (BASF), new, six 4x4 cm holes",15,3,3,,,,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m,,,,15,24,printed,3,15,count,,,
+D40,arm,martin2024a,martin2024a-g2,dual_w27,"Interceptor (BASF), new, six 4x4 cm holes",15,0,1,,,,dual-AI new: martin2024a_36m | PBO trial: martin2024a_36m,,,,15,24,printed,1,15,count,,,
+D41,arm,oruni2026,oruni2026-g1,dual_w28,Interceptor,211,54,,,,,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild,,,,211,36,derived_design,100,211,derived_pct,,,
+D42,arm,oruni2026,oruni2026-g2,dual_w29,Interceptor,44,11,,,,,dual-AI new: oruni2026_mayuge_wild | PBO trial: oruni2026_mayuge_wild,,,,44,36,derived_design,20,44,derived_pct,,,
+D43,arm,sanou2026,sanou2026-g1,dual_w30,Interceptor (G1),1098,119,165,,,,dual-AI new: Tengrela 2019-2021 pooled,,,,1098,,not_reported,336,1098,count,,,
+D44,arm,sanou2026,sanou2026-g2,dual_w31,Interceptor (G1),431,77,115,,,,dual-AI new: Tiefora 2019-2021 pooled,,,,431,,not_reported,184,431,count,,,
+D45,arm,syme2023b,syme2023b-g1,dual_w20,Interceptor,352,,79,,,,dual-AI new: syme2023b_T1 | PBO trial: syme2023b_T1,,,,352,120,derived_design,136,352,count,,,
+D46,arm,syme2025,syme2025-g1,dual_w21,Interceptor,753,,74,,,,dual-AI new: syme2025_T1 | PBO trial: syme2025_T1,,,,753,78,derived_design,397,753,count,,,
+D47,arm,tchouakui2023,tchouakui2023-g1,dual_w32,Royal Sentry,253,19,46,,,,dual-AI new: tchouakui2023_T1 | PBO trial: tchouakui2023_T1,,,,253,36,derived_design,62,253,count,,,
+D48,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet 2.0,381,69,72,,,,dual-AI new: zahouli2023_T1 | PBO trial: zahouli2023_T1,,,,381,64,derived_design,240,381,count,,,
+D7,arm,unpub_dual,unpub_dual-g1,dual_w2,Interceptor (assumed),234,,81,,,,dual-AI Churcher 26: row 7,,,,,,not_reported,,,not_reported,,,
+D8,arm,syme2023a,syme2023a-g1,dual_w3,PermaNet 2.0 (Vestergaard),490,,113,,,,dual-AI Churcher 26: syme2023a_cove_2020 | PBO trial: syme2023a_cove_2020,,,,490,54,derived_design,189,490,count,,,
+D9,arm,unpub_dual,unpub_dual-g1,dual_w4,Interceptor (assumed),805,,142,,,,dual-AI Churcher 26: row 10,,,,,,not_reported,,,not_reported,,,
+P1,arm,asale2014,asale2014-g1,Nash trial 3,PermaNet 2.0,426,247,,,,,Churcher 51: Nash trial 3,,,,426,40,derived_design,235,426,count,,,
+P10,arm,kweka2017,kweka2017-g1,Nash trial 9,PermaNet 2.0,10,6,,,,,Churcher 51: Nash trial 9 | PBO trial: kweka2017_LowerMoshi,,,,10,25,derived_design,0,10,count,,,
+P12,arm,malima2013,malima2013-g1,Nash trial 10,Interceptor,134,124,,,,,Churcher 51: Nash trial 10,,,,134,60,derived_design,16,134,count,,,
+P13,arm,malima2013,malima2013-g1,Nash trial 10,Interceptor,68,56,,,,,Churcher 51: Nash trial 10,,,,68,60,derived_design,11,68,count,,,
+P14,arm,malima2008,malima2008-g1,Nash trial 11,Olyset Net,177,111,,,,,Churcher 51: Nash trial 11,,,,177,40,derived_design,28,177,derived_pct,,,
+P16,arm,malima2008,malima2008-g1,Nash trial 11,Olyset Net,222,164,,,,,Churcher 51: Nash trial 11,,,,222,40,derived_design,36,222,derived_pct,,,
+P18,arm,mosha2008,mosha2008-g1,Nash trial 12,Olyset Net,196,23,,,,,Churcher 51: Nash trial 12,,,,196,24,derived_design,7,196,derived_pct,,,
+P2,arm,corbel2010,corbel2010-g1,Nash trial 4,PermaNet 2.0,243,216,,,,,Churcher 51: Nash trial 4 | PBO trial: corbel2010_Malanville2008,,,,243,72,derived_design,9,243,count,,,
+P20,arm,nguessan2016,nguessan2016-g1,Nash trial 13,Interceptor,631,100,138,,,,Churcher 51: Nash trial 13 | dual-AI Churcher 26: nguessan2016_cove,,,,631,70,printed,148,631,count,,,
+P22,arm,ngufor2014a,ngufor2014a-g1,Nash trial 14,PermaNet 2.0,108,68,,,,,Churcher 51: Nash trial 14,,,,108,,not_reported,20,108,count,,,
+P23,arm,ngufor2017,ngufor2017-g1,Nash trial 15,Interceptor,175,20,45,,,,Churcher 51: Nash trial 15 | dual-AI Churcher 26: ngufor2017_cove_2015,,,,175,54,derived_design,65,175,count,,,
+P25,arm,ngufor2016stm,ngufor2016stm-g1,Nash trial 16,Olyset Net,3804,1228,,,,,Churcher 51: Nash trial 16,,,,3804,42,derived_design,444,3804,count,,,
+P26,arm,ngufor2014b,ngufor2014b-g1,Nash trial 17,PermaNet 2.0,42,25,,,,,Churcher 51: Nash trial 17,,,,42,,not_reported,11,42,count,,,
+P27,arm,ngufor2014b,ngufor2014b-g1,Nash trial 18,PermaNet 2.0,72,32,,,,,Churcher 51: Nash trial 18,,,,72,,not_reported,15,72,count,,,
+P28,arm,pennetier2013,pennetier2013-g1,Nash trial 21,Olyset Net,96,40,,,,,Churcher 51: Nash trial 21 | PBO trial: pennetier2013_Malanville2011,,,,96,72,derived_design,11,96,count,,,
+P29,arm,toe2018,toe2018-g1,Nash trial 22,DawaPlus 2.0,1457,424,,,,,Churcher 51: Nash trial 22,,,,1457,36,derived_design,595,1457,compilation,,,
+P3,arm,corbel2010,corbel2010-g1,Nash trial 5,PermaNet 2.0,329,146,,,,,Churcher 51: Nash trial 5 | PBO trial: corbel2010_VK2007,,,,329,36,derived_design,116,329,count,,,
+P31,arm,toe2018,toe2018-g1,Nash trial 22,Olyset Net,1458,454,,,,,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014,,,,1458,36,derived_design,390,1458,compilation,,,
+P33,arm,toe2018,toe2018-g1,Nash trial 22,PermaNet 2.0,1075,384,,,,,Churcher 51: Nash trial 22 | PBO trial: toe2018_VK5_2014,,,,1075,36,derived_design,393,1075,compilation,,,
+P35,arm,toe2018,toe2018-g2,Nash trial 23,DawaPlus 2.0,626,94,,,,,Churcher 51: Nash trial 23,,,,626,36,derived_design,293,626,compilation,,,
+P37,arm,toe2018,toe2018-g2,Nash trial 23,Olyset Net,922,179,,,,,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014,,,,922,36,derived_design,275,922,compilation,,,
+P39,arm,toe2018,toe2018-g2,Nash trial 23,PermaNet 2.0,859,173,,,,,Churcher 51: Nash trial 23 | PBO trial: toe2018_Tengrela_2014,,,,859,36,derived_design,364,859,compilation,,,
+P4,arm,corbel2010,corbel2010-g1,Nash trial 6,PermaNet 2.0,105,87,,,,,Churcher 51: Nash trial 6 | PBO trial: corbel2010_Pitoa2008,,,,105,36,derived_design,16,105,count,,,
+P41,arm,tungu2010,tungu2010-g1,Nash trial 24,PermaNet 2.0,574,548,,,,,Churcher 51: Nash trial 24 | PBO trial: tungu2010_Zeneti2008,,,,574,54,derived_design,59,574,count,,,
+P42,arm,tungu2021,tungu2021-g1,Nash trial 26,Interceptor,94,14,34,,,,Churcher 51: Nash trial 26 | dual-AI Churcher 26: tungu2021_T1,,,,94,54,derived_design,14,94,count,,,
+P43,arm,guillet2001,guillet2001-g1,Nash trial 27,PermaNet,69,60,,,,,Churcher 51: Nash trial 27,,,,69,42,derived_design,4,69,count,,,
+P44,arm,bayili2017,bayili2017-g1,Nash trial 33,Interceptor,519,112,,,,,Churcher 51: Nash trial 33 | dual-AI new: bayili2017_T1,,,,519,,not_reported,310,519,count,,,
 P46,arm,whopes2017,whopes2017-g1,Nash trial 34,Interceptor,175,19,,,,,Churcher 51: Nash trial 34,,,"data_v5 rule 7, dropped: duplicate of P23: Nash trial 34 = Nash trial 15 (Cove 2015); same type, product and n; trial 34's counts are the WHOPES 2017 report's rounded % x n, trial 15's are Ngufor 2017's printed counts, kept",,,,,,,,,
-P48,arm,tungu2021,tungu2021-g2,Nash trial 35,Interceptor,80,10,13,,,,Churcher 51: Nash trial 35 | dual-AI Churcher 26: tungu2021_T2,,,,80,36,derived_design,8,80,count,53,80,count
+P48,arm,tungu2021,tungu2021-g2,Nash trial 35,Interceptor,80,10,13,,,,Churcher 51: Nash trial 35 | dual-AI Churcher 26: tungu2021_T2,,,,80,36,derived_design,8,80,count,,,
 P49,arm,unpub_pyr,unpub_pyr-g1,Nash trial 36,Interceptor,74,45,46,,,,Churcher 51: Nash trial 36 | dual-AI Churcher 26: row 5,,,"data_v5 rule 8, dropped: Nash trial 36 dropped: cow-baited (WHOPES 2017 report, Mabogini)",,,,,,,,,
-P5,arm,ketoh2018,ketoh2018-g1,Nash trial 7,Yorkool,389,224,,,,,Churcher 51: Nash trial 7 | PBO trial: ketoh2018_Kolokope2013,,,,389,98,printed,77,389,count,111,389,count
-P50,arm,unpub_pyr,unpub_pyr-g2,Nash trial 37,Olyset Net,937,206,,,,,Churcher 51: Nash trial 37,,,,,,not_reported,,,not_reported,,,not_reported
-P52,arm,oumbouke2019b,oumbouke2019b-g1,oumbouke2019b_Mbe_2014,MAGNet LN (VKA Polymers),506,147,,,,,new: oumbouke2019b_Mbe_2014 | PBO trial: oumbouke2019b_Mbe_2014,,,,506,30,printed,206,506,count,279,506,count
-P53,arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,DawaPlus 2.0 LN (TANA Netting),1548,232,,,,,new: bayili2019_VK_2016 | PBO trial: bayili2019_VK_2016,,,,1548,63,derived_design,933,1548,count,625,1548,count
-P54,arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2016wild,PermaNet 2.0 (Vestergaard Frandsen),167,14,,,,,new: hughes2020_Tengrela_2016wild,,,,169,10,printed,78,169,derived_pct,48,169,derived_pct
-P55,arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2017wild,PermaNet 2.0 (Vestergaard Frandsen),140,19,,,,,new: hughes2020_Tengrela_2017wild,,,,144,24,printed,76,144,derived_pct,24,144,derived_pct
-P56,arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,MAGNet,202,12,,,,,new: kweka2019_MAGNet,,,,202,36,derived_design,45,202,count,144,202,count
-P57,arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,DuraNet,288,12,,,,,new: kweka2019_MAGNet | PBO trial: tungu2021veeralin_Veeralin,,,,288,36,derived_design,34,288,count,220,288,count
-P58,arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,Interceptor,171,14,,,,,new: kweka2019_MAGNet,,,,171,36,derived_design,43,171,count,105,171,count
-P59,arm,syme2021,syme2021-g1,syme2021_cove_2018,DuraNet,619,,47,,,,new: syme2021_cove_2018,,,,619,96,derived_design,202,619,count,350,619,count
-P60,arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,Olyset Net,1135,209,,,,,new: ngufor2022_cove_2017 | PBO trial: ngufor2022_cove_2017,,,,1135,42,derived_design,324,1135,count,639,1135,count
-P61,arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,Royal Sentry 2.0,936,255,,,,,new: nounagnon2025_cove_2022 | PBO trial: nounagnon2025_cove_2022,,,,936,42,derived_design,228,936,count,567,936,count
-P62,arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,DuraNet,814,162,,,,,new: agbevo2025_Cove | PBO trial: agbevo2025_Cove,,,,814,54,derived_design,183,814,count,587,814,count
-P63,arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,DuraNet,286,40,,,,,new: agbevo2025_Mibellon | PBO trial: agbevo2025_Mibellon,,,,286,54,derived_design,118,286,count,99,286,count
-P64,arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,DuraNet,725,89,,,,,new: agbevo2025_Mbe | PBO trial: agbevo2025_Mbe,,,,725,54,derived_design,189,725,count,387,725,count
-P8,arm,koudou2011,koudou2011-g1,Nash trial 8,PermaNet 2.0,317,110,,,,,Churcher 51: Nash trial 8 | PBO trial: koudou2011_Yaokoffikro2009,,,,317,60,derived_design,,,not_reported,186,317,count
-Q1,arm,adeogun2012,adeogun2012-g1,pbo_adeogun2012_NewBussa,PermaNet 3.0,344,252,,,,B1,PBO arm 1,,,,344,72,derived_design,10,344,count,142,344,count
-Q10,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,PermaNet 3.0,224,65,,,,B7,PBO arm 10,,,,224,36,derived_design,24,224,count,200,224,count
-Q11,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Olyset Plus,1090,199,,,,B8,PBO arm 11,,,,1090,132,printed,183,1090,count,,,not_reported
-Q12,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,PermaNet 3.0,1049,217,,,,B8,PBO arm 12,,,,1049,132,printed,300,1049,count,,,not_reported
-Q13,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Tsara Boost,707,162,,,,B8,PBO arm 13,,,,707,132,printed,206,707,count,,,not_reported
-Q14,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Veeralin,1211,243,,,,B8,PBO arm 14,,,,1211,132,printed,411,1211,count,,,not_reported
-Q15,arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,DawaPlus 3.0 LN (TANA Netting),1365,296,,,,P53,PBO arm 15,,,,1365,63,derived_design,586,1365,count,694,1365,count
-Q16,arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,DawaPlus 4.0 LN (TANA Netting),846,365,,,,P53,PBO arm 16,,,,846,63,derived_design,286,846,count,590,846,count
-Q17,arm,corbel2010,corbel2010-g1,Nash trial 4,PermaNet 3.0,214,207,,,,P2,PBO arm 17,,,,214,72,derived_design,1,214,count,113,214,derived_pct
-Q18,arm,corbel2010,corbel2010-g1,Nash trial 6,PermaNet 3.0,146,137,,,,P4,PBO arm 18,,,,146,36,derived_design,41,146,count,85,146,derived_pct
-Q19,arm,corbel2010,corbel2010-g1,Nash trial 5,PermaNet 3.0,463,362,,,,P3,PBO arm 19,,,,463,36,derived_design,96,463,count,369,463,derived_pct
-Q2,arm,agbevo2024,agbevo2024-g1,dual_w20,PermaNet 3.0 (Vestergaard),1708,579,627,,,D25,PBO arm 2,,,,1708,216,derived_design,344,1708,count,1304,1708,count
-Q20,arm,ketoh2018,ketoh2018-g1,Nash trial 7,PermaNet 3.0,310,257,,,,P5,PBO arm 20,,,,310,98,printed,16,310,count,174,310,count
-Q21,arm,ketoh2018,ketoh2018-g1,Nash trial 7,Olyset Plus,304,215,,,,P5,PBO arm 21,,,,304,98,printed,10,304,count,178,304,count
-Q22,arm,koudou2011,koudou2011-g1,Nash trial 8,PermaNet 3.0,303,166,,,,P8,PBO arm 22,,,,303,60,derived_design,,,not_reported,154,303,count
-Q23,arm,kweka2017,kweka2017-g1,Nash trial 9,PermaNet 3.0,16,8,,,,P10,PBO arm 23,,,,16,25,derived_design,0,16,count,13,16,count
-Q24,arm,mahande2018,mahande2018-g1,pbo_mahande2018_magugu_2015,PermaNet 3.0,241,10,,,,B16,PBO arm 24,,,,241,25,derived_design,31,241,count,188,241,count
-Q25,arm,martin2024a,martin2024a-g2,dual_w27,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",21,8,10,,,D36,PBO arm 25,,,,21,24,printed,5,21,count,13,21,count
-Q26,arm,martin2024a,martin2024a-g1,dual_w26,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",23,10,10,,,D35,PBO arm 26,,,,23,24,printed,4,23,count,16,23,count
-Q27,arm,martin2024a,martin2024a-g2,dual_w27,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",18,6,8,,,D38,PBO arm 27,,,,18,24,printed,3,18,count,13,18,count
-Q28,arm,martin2024a,martin2024a-g1,dual_w26,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",25,13,19,,,D37,PBO arm 28,,,,25,24,printed,2,25,count,20,25,count
-Q29,arm,martin2024a,martin2024a-g2,dual_w27,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",14,0,2,,,D40,PBO arm 29,,,,14,24,printed,0,14,count,13,14,count
-Q3,arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,Olyset Plus (Sumitomo Chemical),1139,182,,,,P62,PBO arm 3,,,,1139,54,derived_design,294,1139,count,847,1139,count
-Q30,arm,martin2024a,martin2024a-g1,dual_w26,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",11,3,3,,,D39,PBO arm 30,,,,11,24,printed,1,11,count,6,11,count
-Q31,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,Olyset Plus,199,50,,,,B23,PBO arm 31,,,,199,60,derived_design,34,199,derived_pct,44,199,derived_pct
-Q32,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,PermaNet 3.0,153,46,,,,B24,PBO arm 32,,,,153,60,derived_design,24,153,derived_pct,26,153,derived_pct
-Q33,arm,nguessan2010,nguessan2010-g1,pbo_nguessan2010_Akron_2008,PermaNet 3.0,128,67,,,,B25,PBO arm 33,,,,128,56,derived_design,61,128,count,76,128,derived_pct
-Q34,arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,PermaNet 3.0 (Vestergaard),489,198,,,,P60,PBO arm 34,,,,489,42,derived_design,95,489,count,319,489,count
-Q35,arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,Olyset Plus (Sumitomo),688,190,,,,P60,PBO arm 35,,,,688,42,derived_design,56,688,count,468,688,count
-Q36,arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,Olyset Plus (Sumitomo),957,168,,,,P61,PBO arm 36,,,,957,42,derived_design,144,957,count,621,957,count
-Q37,arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,"Vector Guard (Disease Control Technologies; now SafeNet Plus, Mainpol)",832,303,,,,P61,PBO arm 37,,,,832,42,derived_design,130,832,count,544,832,count
-Q38,arm,oruni2026,oruni2026-g1,dual_w28,PermaNet 3.0 (Vestergaard),187,58,,,,D41,PBO arm 38,,,,187,36,derived_design,71,187,derived_pct,86,187,derived_pct
-Q39,arm,oruni2026,oruni2026-g1,dual_w28,Olyset Plus (Sumitomo Chemical),166,60,,,,D41,PBO arm 39,,,,166,36,derived_design,39,166,derived_pct,88,166,derived_pct
-Q4,arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,DuraNet Plus (Shobikaa Impex),599,187,,,,P62,PBO arm 4,,,,599,54,derived_design,63,599,count,488,599,count
-Q40,arm,oruni2026,oruni2026-g2,dual_w29,PermaNet 3.0 (Vestergaard),44,27,,,,D42,PBO arm 40,,,,44,36,derived_design,13,44,derived_pct,23,44,derived_pct
-Q41,arm,oruni2026,oruni2026-g2,dual_w29,Olyset Plus (Sumitomo Chemical),40,20,,,,D42,PBO arm 41,,,,40,36,derived_design,3,40,derived_pct,25,40,derived_pct
-Q42,arm,oumbouke2019b,oumbouke2019b-g1,oumbouke2019b_Mbe_2014,VEERALIN LN (VKA Polymers),366,186,,,,P52,PBO arm 42,,,,366,30,printed,86,366,count,203,366,count
-Q43,arm,pennetier2013,pennetier2013-g1,Nash trial 21,Olyset Plus,67,54,,,,P28,PBO arm 43,,,,67,72,derived_design,7,67,count,36,67,derived_pct
-Q44,arm,sovegnon2024,sovegnon2024-g2,dual_w19,PermaNet 3.0 (Vestergaard),77,48,57,,,D24,PBO arm 44,,,,77,36,derived_design,15,77,count,29,77,count
-Q45,arm,syme2023a,syme2023a-g1,dual_w3,PermaNet 3.0 (Vestergaard),591,,331,,,D8,PBO arm 45,,,,591,54,derived_design,78,591,count,412,591,count
-Q46,arm,syme2023b,syme2023b-g1,dual_w20,DuraNet Plus (Shobikaa Impex),644,,241,,,D45,PBO arm 46,,,,644,120,derived_design,111,644,count,478,644,count
-Q47,arm,syme2025,syme2025-g1,dual_w21,PermaNet 3.0,504,,163,,,D46,PBO arm 47,,,,504,78,derived_design,146,504,count,378,504,count
-Q48,arm,tchouakui2023,tchouakui2023-g1,dual_w32,PermaNet 3.0,104,43,56,,,D47,PBO arm 48,,,,104,36,derived_design,2,104,count,57,104,count
-Q49,arm,toe2018,toe2018-g2,Nash trial 23,Olyset Plus,695,196,,,,P37,PBO arm 49,,,,695,36,derived_design,186,695,compilation,269,695,compilation
-Q5,arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,Olyset Plus (Sumitomo Chemical),908,139,,,,P64,PBO arm 5,,,,908,54,derived_design,123,908,count,561,908,count
-Q50,arm,toe2018,toe2018-g2,Nash trial 23,PermaNet 3.0,795,371,,,,P39,PBO arm 50,,,,795,36,derived_design,167,795,compilation,254,795,compilation
-Q51,arm,toe2018,toe2018-g1,Nash trial 22,Olyset Plus,1278,685,,,,P31,PBO arm 51,,,,1278,36,derived_design,148,1278,compilation,,1278,not_reported
-Q52,arm,toe2018,toe2018-g1,Nash trial 22,PermaNet 3.0,657,414,,,,P33,PBO arm 52,,,,657,36,derived_design,92,657,compilation,337,657,compilation
-Q53,arm,tungu2010,tungu2010-g1,Nash trial 24,PermaNet 3.0,425,407,,,,P41,PBO arm 53,,,,425,54,derived_design,11,425,count,335,425,count
-Q54,arm,tungu2021veeralin,tungu2021veeralin-g1,kweka2019_MAGNet,PermaNet 3.0 (Vestergaard),256,64,,,,P57,PBO arm 54,,,,256,36,derived_design,52,256,count,179,256,count
-Q55,arm,tungu2021veeralin,tungu2021veeralin-g1,kweka2019_MAGNet,Veeralin LLIN (VKA Polymers / Vector Control Innovations),319,46,,,,P57,PBO arm 55,,,,319,36,derived_design,49,319,count,223,319,count
-Q56,arm,whopes2012,whopes2012-g1,pbo_whopes2012olysetplus_Muheza_2012,Olyset Plus,44,43,,,,B43,PBO arm 56,,,,,72,derived_design,4,44,derived_pct,,,not_reported
-Q57,arm,yewhalaw2022,yewhalaw2022-g1,pbo_yewhalaw2022_asendabo_2020,PermaNet 3.0,40,33,,,,B44,PBO arm 57,,,,40,54,printed,3,40,derived_pct,12,40,digitised
-Q58,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet 3.0 (Vestergaard),326,163,164,,,D48,PBO arm 58,,,,326,64,derived_design,125,326,count,238,326,count
-Q6,arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,DuraNet Plus (Shobikaa Impex),785,192,,,,P64,PBO arm 6,,,,785,54,derived_design,139,785,count,517,785,count
-Q7,arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,Olyset Plus (Sumitomo Chemical),306,91,,,,P63,PBO arm 7,,,,306,54,derived_design,133,306,count,96,306,count
-Q8,arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,DuraNet Plus (Shobikaa Impex),283,93,,,,P63,PBO arm 8,,,,283,54,derived_design,97,283,count,81,283,count
-Q9,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,Olyset Plus,317,44,,,,B6,PBO arm 9,,,,317,36,derived_design,27,317,count,235,317,count
+P5,arm,ketoh2018,ketoh2018-g1,Nash trial 7,Yorkool,389,224,,,,,Churcher 51: Nash trial 7 | PBO trial: ketoh2018_Kolokope2013,,,,389,98,printed,77,389,count,,,
+P50,arm,unpub_pyr,unpub_pyr-g2,Nash trial 37,Olyset Net,937,206,,,,,Churcher 51: Nash trial 37,,,,,,not_reported,,,not_reported,,,
+P52,arm,oumbouke2019b,oumbouke2019b-g1,oumbouke2019b_Mbe_2014,MAGNet LN (VKA Polymers),506,147,,,,,new: oumbouke2019b_Mbe_2014 | PBO trial: oumbouke2019b_Mbe_2014,,,,506,30,printed,206,506,count,,,
+P53,arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,DawaPlus 2.0 LN (TANA Netting),1548,232,,,,,new: bayili2019_VK_2016 | PBO trial: bayili2019_VK_2016,,,,1548,63,derived_design,933,1548,count,,,
+P54,arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2016wild,PermaNet 2.0 (Vestergaard Frandsen),167,14,,,,,new: hughes2020_Tengrela_2016wild,,,,169,10,printed,78,169,derived_pct,,,
+P55,arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2017wild,PermaNet 2.0 (Vestergaard Frandsen),140,19,,,,,new: hughes2020_Tengrela_2017wild,,,,144,24,printed,76,144,derived_pct,,,
+P56,arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,MAGNet,202,12,,,,,new: kweka2019_MAGNet,,,,202,36,derived_design,45,202,count,,,
+P57,arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,DuraNet,288,12,,,,,new: kweka2019_MAGNet | PBO trial: tungu2021veeralin_Veeralin,,,,288,36,derived_design,34,288,count,,,
+P58,arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,Interceptor,171,14,,,,,new: kweka2019_MAGNet,,,,171,36,derived_design,43,171,count,,,
+P59,arm,syme2021,syme2021-g1,syme2021_cove_2018,DuraNet,619,,47,,,,new: syme2021_cove_2018,,,,619,96,derived_design,202,619,count,,,
+P60,arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,Olyset Net,1135,209,,,,,new: ngufor2022_cove_2017 | PBO trial: ngufor2022_cove_2017,,,,1135,42,derived_design,324,1135,count,,,
+P61,arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,Royal Sentry 2.0,936,255,,,,,new: nounagnon2025_cove_2022 | PBO trial: nounagnon2025_cove_2022,,,,936,42,derived_design,228,936,count,,,
+P62,arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,DuraNet,814,162,,,,,new: agbevo2025_Cove | PBO trial: agbevo2025_Cove,,,,814,54,derived_design,183,814,count,,,
+P63,arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,DuraNet,286,40,,,,,new: agbevo2025_Mibellon | PBO trial: agbevo2025_Mibellon,,,,286,54,derived_design,118,286,count,,,
+P64,arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,DuraNet,725,89,,,,,new: agbevo2025_Mbe | PBO trial: agbevo2025_Mbe,,,,725,54,derived_design,189,725,count,,,
+P8,arm,koudou2011,koudou2011-g1,Nash trial 8,PermaNet 2.0,317,110,,,,,Churcher 51: Nash trial 8 | PBO trial: koudou2011_Yaokoffikro2009,,,,317,60,derived_design,,,not_reported,,,
+Q1,arm,adeogun2012,adeogun2012-g1,pbo_adeogun2012_NewBussa,PermaNet 3.0,344,252,,,,B1,PBO arm 1,,,,344,72,derived_design,10,344,count,,,
+Q10,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,PermaNet 3.0,224,65,,,,B7,PBO arm 10,,,,224,36,derived_design,24,224,count,,,
+Q11,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Olyset Plus,1090,199,,,,B8,PBO arm 11,,,,1090,132,printed,183,1090,count,,,
+Q12,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,PermaNet 3.0,1049,217,,,,B8,PBO arm 12,,,,1049,132,printed,300,1049,count,,,
+Q13,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Tsara Boost,707,162,,,,B8,PBO arm 13,,,,707,132,printed,206,707,count,,,
+Q14,arm,alou2026,alou2026-g1,pbo_alou2026_Mbe,Veeralin,1211,243,,,,B8,PBO arm 14,,,,1211,132,printed,411,1211,count,,,
+Q15,arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,DawaPlus 3.0 LN (TANA Netting),1365,296,,,,P53,PBO arm 15,,,,1365,63,derived_design,586,1365,count,,,
+Q16,arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,DawaPlus 4.0 LN (TANA Netting),846,365,,,,P53,PBO arm 16,,,,846,63,derived_design,286,846,count,,,
+Q17,arm,corbel2010,corbel2010-g1,Nash trial 4,PermaNet 3.0,214,207,,,,P2,PBO arm 17,,,,214,72,derived_design,1,214,count,,,
+Q18,arm,corbel2010,corbel2010-g1,Nash trial 6,PermaNet 3.0,146,137,,,,P4,PBO arm 18,,,,146,36,derived_design,41,146,count,,,
+Q19,arm,corbel2010,corbel2010-g1,Nash trial 5,PermaNet 3.0,463,362,,,,P3,PBO arm 19,,,,463,36,derived_design,96,463,count,,,
+Q2,arm,agbevo2024,agbevo2024-g1,dual_w20,PermaNet 3.0 (Vestergaard),1708,579,627,,,D25,PBO arm 2,,,,1708,216,derived_design,344,1708,count,,,
+Q20,arm,ketoh2018,ketoh2018-g1,Nash trial 7,PermaNet 3.0,310,257,,,,P5,PBO arm 20,,,,310,98,printed,16,310,count,,,
+Q21,arm,ketoh2018,ketoh2018-g1,Nash trial 7,Olyset Plus,304,215,,,,P5,PBO arm 21,,,,304,98,printed,10,304,count,,,
+Q22,arm,koudou2011,koudou2011-g1,Nash trial 8,PermaNet 3.0,303,166,,,,P8,PBO arm 22,,,,303,60,derived_design,,,not_reported,,,
+Q23,arm,kweka2017,kweka2017-g1,Nash trial 9,PermaNet 3.0,16,8,,,,P10,PBO arm 23,,,,16,25,derived_design,0,16,count,,,
+Q24,arm,mahande2018,mahande2018-g1,pbo_mahande2018_magugu_2015,PermaNet 3.0,241,10,,,,B16,PBO arm 24,,,,241,25,derived_design,31,241,count,,,
+Q25,arm,martin2024a,martin2024a-g2,dual_w27,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",21,8,10,,,D36,PBO arm 25,,,,21,24,printed,5,21,count,,,
+Q26,arm,martin2024a,martin2024a-g1,dual_w26,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",23,10,10,,,D35,PBO arm 26,,,,23,24,printed,4,23,count,,,
+Q27,arm,martin2024a,martin2024a-g2,dual_w27,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",18,6,8,,,D38,PBO arm 27,,,,18,24,printed,3,18,count,,,
+Q28,arm,martin2024a,martin2024a-g1,dual_w26,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",25,13,19,,,D37,PBO arm 28,,,,25,24,printed,2,25,count,,,
+Q29,arm,martin2024a,martin2024a-g2,dual_w27,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",14,0,2,,,D40,PBO arm 29,,,,14,24,printed,0,14,count,,,
+Q3,arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,Olyset Plus (Sumitomo Chemical),1139,182,,,,P62,PBO arm 3,,,,1139,54,derived_design,294,1139,count,,,
+Q30,arm,martin2024a,martin2024a-g1,dual_w26,"Olyset Plus (Sumitomo Chemical), new, six 4x4 cm holes",11,3,3,,,D39,PBO arm 30,,,,11,24,printed,1,11,count,,,
+Q31,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,Olyset Plus,199,50,,,,B23,PBO arm 31,,,,199,60,derived_design,34,199,derived_pct,,,
+Q32,arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,PermaNet 3.0,153,46,,,,B24,PBO arm 32,,,,153,60,derived_design,24,153,derived_pct,,,
+Q33,arm,nguessan2010,nguessan2010-g1,pbo_nguessan2010_Akron_2008,PermaNet 3.0,128,67,,,,B25,PBO arm 33,,,,128,56,derived_design,61,128,count,,,
+Q34,arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,PermaNet 3.0 (Vestergaard),489,198,,,,P60,PBO arm 34,,,,489,42,derived_design,95,489,count,,,
+Q35,arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,Olyset Plus (Sumitomo),688,190,,,,P60,PBO arm 35,,,,688,42,derived_design,56,688,count,,,
+Q36,arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,Olyset Plus (Sumitomo),957,168,,,,P61,PBO arm 36,,,,957,42,derived_design,144,957,count,,,
+Q37,arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,"Vector Guard (Disease Control Technologies; now SafeNet Plus, Mainpol)",832,303,,,,P61,PBO arm 37,,,,832,42,derived_design,130,832,count,,,
+Q38,arm,oruni2026,oruni2026-g1,dual_w28,PermaNet 3.0 (Vestergaard),187,58,,,,D41,PBO arm 38,,,,187,36,derived_design,71,187,derived_pct,,,
+Q39,arm,oruni2026,oruni2026-g1,dual_w28,Olyset Plus (Sumitomo Chemical),166,60,,,,D41,PBO arm 39,,,,166,36,derived_design,39,166,derived_pct,,,
+Q4,arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,DuraNet Plus (Shobikaa Impex),599,187,,,,P62,PBO arm 4,,,,599,54,derived_design,63,599,count,,,
+Q40,arm,oruni2026,oruni2026-g2,dual_w29,PermaNet 3.0 (Vestergaard),44,27,,,,D42,PBO arm 40,,,,44,36,derived_design,13,44,derived_pct,,,
+Q41,arm,oruni2026,oruni2026-g2,dual_w29,Olyset Plus (Sumitomo Chemical),40,20,,,,D42,PBO arm 41,,,,40,36,derived_design,3,40,derived_pct,,,
+Q42,arm,oumbouke2019b,oumbouke2019b-g1,oumbouke2019b_Mbe_2014,VEERALIN LN (VKA Polymers),366,186,,,,P52,PBO arm 42,,,,366,30,printed,86,366,count,,,
+Q43,arm,pennetier2013,pennetier2013-g1,Nash trial 21,Olyset Plus,67,54,,,,P28,PBO arm 43,,,,67,72,derived_design,7,67,count,,,
+Q44,arm,sovegnon2024,sovegnon2024-g2,dual_w19,PermaNet 3.0 (Vestergaard),77,48,57,,,D24,PBO arm 44,,,,77,36,derived_design,15,77,count,,,
+Q45,arm,syme2023a,syme2023a-g1,dual_w3,PermaNet 3.0 (Vestergaard),591,,331,,,D8,PBO arm 45,,,,591,54,derived_design,78,591,count,,,
+Q46,arm,syme2023b,syme2023b-g1,dual_w20,DuraNet Plus (Shobikaa Impex),644,,241,,,D45,PBO arm 46,,,,644,120,derived_design,111,644,count,,,
+Q47,arm,syme2025,syme2025-g1,dual_w21,PermaNet 3.0,504,,163,,,D46,PBO arm 47,,,,504,78,derived_design,146,504,count,,,
+Q48,arm,tchouakui2023,tchouakui2023-g1,dual_w32,PermaNet 3.0,104,43,56,,,D47,PBO arm 48,,,,104,36,derived_design,2,104,count,,,
+Q49,arm,toe2018,toe2018-g2,Nash trial 23,Olyset Plus,695,196,,,,P37,PBO arm 49,,,,695,36,derived_design,186,695,compilation,,,
+Q5,arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,Olyset Plus (Sumitomo Chemical),908,139,,,,P64,PBO arm 5,,,,908,54,derived_design,123,908,count,,,
+Q50,arm,toe2018,toe2018-g2,Nash trial 23,PermaNet 3.0,795,371,,,,P39,PBO arm 50,,,,795,36,derived_design,167,795,compilation,,,
+Q51,arm,toe2018,toe2018-g1,Nash trial 22,Olyset Plus,1278,685,,,,P31,PBO arm 51,,,,1278,36,derived_design,148,1278,compilation,,,
+Q52,arm,toe2018,toe2018-g1,Nash trial 22,PermaNet 3.0,657,414,,,,P33,PBO arm 52,,,,657,36,derived_design,92,657,compilation,,,
+Q53,arm,tungu2010,tungu2010-g1,Nash trial 24,PermaNet 3.0,425,407,,,,P41,PBO arm 53,,,,425,54,derived_design,11,425,count,,,
+Q54,arm,tungu2021veeralin,tungu2021veeralin-g1,kweka2019_MAGNet,PermaNet 3.0 (Vestergaard),256,64,,,,P57,PBO arm 54,,,,256,36,derived_design,52,256,count,,,
+Q55,arm,tungu2021veeralin,tungu2021veeralin-g1,kweka2019_MAGNet,Veeralin LLIN (VKA Polymers / Vector Control Innovations),319,46,,,,P57,PBO arm 55,,,,319,36,derived_design,49,319,count,,,
+Q56,arm,whopes2012,whopes2012-g1,pbo_whopes2012olysetplus_Muheza_2012,Olyset Plus,44,43,,,,B43,PBO arm 56,,,,,72,derived_design,4,44,derived_pct,,,
+Q57,arm,yewhalaw2022,yewhalaw2022-g1,pbo_yewhalaw2022_asendabo_2020,PermaNet 3.0,40,33,,,,B44,PBO arm 57,,,,40,54,printed,3,40,derived_pct,,,
+Q58,arm,zahouli2023,zahouli2023-g1,dual_w33,PermaNet 3.0 (Vestergaard),326,163,164,,,D48,PBO arm 58,,,,326,64,derived_design,125,326,count,,,
+Q6,arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,DuraNet Plus (Shobikaa Impex),785,192,,,,P64,PBO arm 6,,,,785,54,derived_design,139,785,count,,,
+Q7,arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,Olyset Plus (Sumitomo Chemical),306,91,,,,P63,PBO arm 7,,,,306,54,derived_design,133,306,count,,,
+Q8,arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,DuraNet Plus (Shobikaa Impex),283,93,,,,P63,PBO arm 8,,,,283,54,derived_design,97,283,count,,,
+Q9,arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,Olyset Plus,317,44,,,,B6,PBO arm 9,,,,317,36,derived_design,27,317,count,,,
 BA-Nash_trial_3-del-80-15,bioassay,asale2014,asale2014-g2,Nash trial 3,deltamethrin,,,,80,15,,Churcher 51: Nash trial 3,,,,,,,,,,,,
 BA-Nash_trial_4-del-100-85,bioassay,corbel2010,corbel2010-g2,Nash trial 4,deltamethrin,,,,100,85,,Churcher 51: Nash trial 4,,,,,,,,,,,,
 BA-Nash_trial_5-del-100-23,bioassay,corbel2010,corbel2010-g2,Nash trial 5,deltamethrin,,,,100,23,,Churcher 51: Nash trial 5,,,,,,,,,,,,
@@ -325,347 +325,127 @@ BA-dual_w28-del-50-1-dig20,bioassay,oruni2024,oruni2024-g1,dual_w28,deltamethrin
 BA-dual_w28-per-50-11-dig21,bioassay,oruni2024,oruni2024-g1,dual_w28,permethrin,,,,,,,digitised 1 Dec: oruni2024,,,"data_v5 rule 9, not added: Oruni 2024 May 2023 collection, 3 months before the hut trial (26 Aug - 18 Nov 2023); source permethrin 50/11 (digitised row 21)",,,,,,,,,
 BA-dual_w28-alp-50-0-dig22,bioassay,oruni2024,oruni2024-g1,dual_w28,alpha-cypermethrin,,,,,,,digitised 1 Dec: oruni2024,,,"data_v5 rule 9, not added: Oruni 2024 May 2023 collection, 3 months before the hut trial (26 Aug - 18 Nov 2023); source alpha-cypermethrin 50/0 (digitised row 22)",,,,,,,,,
 BA-dual_w28-del-50-0-dig23,bioassay,oruni2024,oruni2024-g1,dual_w28,deltamethrin,,,,,,,digitised 1 Dec: oruni2024,,,"data_v5 rule 9, not added: Oruni 2024 May 2023 collection, 3 months before the hut trial (26 Aug - 18 Nov 2023); source deltamethrin 50/0 (digitised row 23)",,,,,,,,,
-U1,untreated arm,asale2014,asale2014-g1,Nash trial 3,untreated,511,294,,,,,Asale 2014: Nash trial 3,,P1,,511,40,derived_design,301,511,count,211,511,count
-U2,untreated arm,corbel2010,corbel2010-g1,Nash trial 4,untreated,285,12,,,,,Corbel 2010: Nash trial 4,,P2 Q17,,285,72,derived_design,107,285,derived_pct,122,285,derived_pct
-U3,untreated arm,corbel2010,corbel2010-g1,Nash trial 5,untreated,908,44,,,,,Corbel 2010: Nash trial 5,,P3 Q19,,908,36,derived_design,687,908,derived_pct,288,908,derived_pct
-U4,untreated arm,corbel2010,corbel2010-g1,Nash trial 6,untreated,401,52,,,,,Corbel 2010: Nash trial 6,,P4 Q18,,401,36,derived_design,209,401,derived_pct,146,401,derived_pct
-U5,untreated arm,ketoh2018,ketoh2018-g1,Nash trial 7,untreated,465,9,,,,,Ketoh 2018: Nash trial 7,,P5 Q20 Q21,,465,98,printed,391,465,count,61,465,count
-U6,untreated arm,koudou2011,koudou2011-g1,Nash trial 8,untreated,796,54,,,,,Koudou 2011: Nash trial 8,,P8 Q22,,796,60,derived_design,68,796,derived_pct,271,796,count
-U7,untreated arm,kweka2017,kweka2017-g1,Nash trial 9,untreated,75,1,,,,,Kweka 2017: Nash trial 9,,P10 Q23,,75,25,derived_design,3,75,count,7,75,count
-U8,untreated arm,malima2013,malima2013-g1,Nash trial 10,untreated,171,12,,,,,Malima 2013: Malima 2013,,P12,,171,60,derived_design,78,171,count,147,171,count
-U9,untreated arm,malima2013,malima2013-g1,Nash trial 10,untreated,81,11,,,,,Malima 2013: Malima 2013,,P13,,81,60,derived_design,26,81,count,70,81,count
-U10,untreated arm,malima2008,malima2008-g1,Nash trial 11,untreated,112,4,,,,,Malima 2008: Malima 2008,,P14,,112,40,derived_design,30,112,derived_pct,102,112,derived_pct
-U11,untreated arm,malima2008,malima2008-g1,Nash trial 11,untreated,315,25,,,,,Malima 2008: Malima 2008,,P16,,315,40,derived_design,102,315,derived_pct,288,315,derived_pct
-U12,untreated arm,mosha2008,mosha2008-g1,Nash trial 12,untreated,195,0,,,,,Mosha 2008: Nash trial 12,,P18,,195,24,derived_design,134,195,derived_pct,138,195,derived_pct
-U13,untreated arm,nguessan2016,nguessan2016-g1,Nash trial 13,untreated,673,18,32,,,,N'Guessan 2016: Nash trial 13,,A2 P20,,673,73,printed,395,673,count,213,673,count
-U14,untreated arm,ngufor2014a,ngufor2014a-g1,Nash trial 14,untreated,130,20,,,,,Ngufor 2014 (Tiassale): Nash trial 14,,P22,,130,,not_reported,74,130,count,38,130,derived_pct
-U15,untreated arm,ngufor2017,ngufor2017-g1,Nash trial 15,untreated,310,8,16,,,,Ngufor 2017: Nash trial 15,,A3 P23,,310,54,derived_design,210,310,count,,310,not_reported
-U16,untreated arm,ngufor2016stm,ngufor2016stm-g1,Nash trial 16,untreated,2874,159,,,,,Ngufor 2016 (Sci Transl Med): Nash trial 16,,P25,,2874,42,derived_design,1004,2874,count,1325,2874,count
-U17,untreated arm,ngufor2014b,ngufor2014b-g1,Nash trial 17,untreated,81,12,,,,,Ngufor 2014 (VK5): Nash trial 17,,P26,,81,,not_reported,64,81,count,27,81,derived_pct
-U18,untreated arm,ngufor2014b,ngufor2014b-g1,Nash trial 18,untreated,255,24,,,,,Ngufor 2014 (VK5): Nash trial 18,,P27,,255,,not_reported,114,255,count,79,255,derived_pct
-U19,untreated arm,pennetier2013,pennetier2013-g1,Nash trial 21,untreated,69,0,,,,,Pennetier 2013: Nash trial 21,,P28 Q43,,69,72,derived_design,43,69,count,15,69,derived_pct
-U20,untreated arm,toe2018,toe2018-g1,Nash trial 22,untreated,1095,204,,,,,Toe 2018: Nash trial 22,,P29 P31 P33 Q51 Q52,,1095,36,derived_design,644,1095,compilation,332,1095,compilation
-U21,untreated arm,toe2018,toe2018-g2,Nash trial 23,untreated,482,39,,,,,Toe 2018: Nash trial 23,,P35 P37 P39 Q49 Q50,,482,36,derived_design,216,482,compilation,126,482,compilation
-U22,untreated arm,tungu2010,tungu2010-g1,Nash trial 24,untreated,723,108,,,,,Tungu 2010: Nash trial 24,,P41 Q53,,723,54,derived_design,202,723,count,618,723,count
-U23,untreated arm,tungu2021,tungu2021-g1,Nash trial 26,untreated,139,13,29,,,,Tungu 2021 (IG2): Nash trial 26,,A4 P42,,139,54,derived_design,36,139,count,59,139,count
-U24,untreated arm,guillet2001,guillet2001-g1,Nash trial 27,untreated,84,8,,,,,Guillet 2001: Nash trial 27,,P43,,84,42,derived_design,11,84,count,31,84,count
-U25,untreated arm,bayili2017,bayili2017-g1,Nash trial 33,untreated,853,82,94,,,,Bayili 2017: Nash trial 33,,A28 P44,,853,,not_reported,553,853,count,264,853,count
+U1,untreated arm,asale2014,asale2014-g1,Nash trial 3,untreated,511,294,,,,,Asale 2014: Nash trial 3,,P1,,511,40,derived_design,301,511,count,,,
+U2,untreated arm,corbel2010,corbel2010-g1,Nash trial 4,untreated,285,12,,,,,Corbel 2010: Nash trial 4,,P2 Q17,,285,72,derived_design,107,285,derived_pct,,,
+U3,untreated arm,corbel2010,corbel2010-g1,Nash trial 5,untreated,908,44,,,,,Corbel 2010: Nash trial 5,,P3 Q19,,908,36,derived_design,687,908,derived_pct,,,
+U4,untreated arm,corbel2010,corbel2010-g1,Nash trial 6,untreated,401,52,,,,,Corbel 2010: Nash trial 6,,P4 Q18,,401,36,derived_design,209,401,derived_pct,,,
+U5,untreated arm,ketoh2018,ketoh2018-g1,Nash trial 7,untreated,465,9,,,,,Ketoh 2018: Nash trial 7,,P5 Q20 Q21,,465,98,printed,391,465,count,,,
+U6,untreated arm,koudou2011,koudou2011-g1,Nash trial 8,untreated,796,54,,,,,Koudou 2011: Nash trial 8,,P8 Q22,,796,60,derived_design,68,796,derived_pct,,,
+U7,untreated arm,kweka2017,kweka2017-g1,Nash trial 9,untreated,75,1,,,,,Kweka 2017: Nash trial 9,,P10 Q23,,75,25,derived_design,3,75,count,,,
+U8,untreated arm,malima2013,malima2013-g1,Nash trial 10,untreated,171,12,,,,,Malima 2013: Malima 2013,,P12,,171,60,derived_design,78,171,count,,,
+U9,untreated arm,malima2013,malima2013-g1,Nash trial 10,untreated,81,11,,,,,Malima 2013: Malima 2013,,P13,,81,60,derived_design,26,81,count,,,
+U10,untreated arm,malima2008,malima2008-g1,Nash trial 11,untreated,112,4,,,,,Malima 2008: Malima 2008,,P14,,112,40,derived_design,30,112,derived_pct,,,
+U11,untreated arm,malima2008,malima2008-g1,Nash trial 11,untreated,315,25,,,,,Malima 2008: Malima 2008,,P16,,315,40,derived_design,102,315,derived_pct,,,
+U12,untreated arm,mosha2008,mosha2008-g1,Nash trial 12,untreated,195,0,,,,,Mosha 2008: Nash trial 12,,P18,,195,24,derived_design,134,195,derived_pct,,,
+U13,untreated arm,nguessan2016,nguessan2016-g1,Nash trial 13,untreated,673,18,32,,,,N'Guessan 2016: Nash trial 13,,A2 P20,,673,73,printed,395,673,count,,,
+U14,untreated arm,ngufor2014a,ngufor2014a-g1,Nash trial 14,untreated,130,20,,,,,Ngufor 2014 (Tiassale): Nash trial 14,,P22,,130,,not_reported,74,130,count,,,
+U15,untreated arm,ngufor2017,ngufor2017-g1,Nash trial 15,untreated,310,8,16,,,,Ngufor 2017: Nash trial 15,,A3 P23,,310,54,derived_design,210,310,count,,,
+U16,untreated arm,ngufor2016stm,ngufor2016stm-g1,Nash trial 16,untreated,2874,159,,,,,Ngufor 2016 (Sci Transl Med): Nash trial 16,,P25,,2874,42,derived_design,1004,2874,count,,,
+U17,untreated arm,ngufor2014b,ngufor2014b-g1,Nash trial 17,untreated,81,12,,,,,Ngufor 2014 (VK5): Nash trial 17,,P26,,81,,not_reported,64,81,count,,,
+U18,untreated arm,ngufor2014b,ngufor2014b-g1,Nash trial 18,untreated,255,24,,,,,Ngufor 2014 (VK5): Nash trial 18,,P27,,255,,not_reported,114,255,count,,,
+U19,untreated arm,pennetier2013,pennetier2013-g1,Nash trial 21,untreated,69,0,,,,,Pennetier 2013: Nash trial 21,,P28 Q43,,69,72,derived_design,43,69,count,,,
+U20,untreated arm,toe2018,toe2018-g1,Nash trial 22,untreated,1095,204,,,,,Toe 2018: Nash trial 22,,P29 P31 P33 Q51 Q52,,1095,36,derived_design,644,1095,compilation,,,
+U21,untreated arm,toe2018,toe2018-g2,Nash trial 23,untreated,482,39,,,,,Toe 2018: Nash trial 23,,P35 P37 P39 Q49 Q50,,482,36,derived_design,216,482,compilation,,,
+U22,untreated arm,tungu2010,tungu2010-g1,Nash trial 24,untreated,723,108,,,,,Tungu 2010: Nash trial 24,,P41 Q53,,723,54,derived_design,202,723,count,,,
+U23,untreated arm,tungu2021,tungu2021-g1,Nash trial 26,untreated,139,13,29,,,,Tungu 2021 (IG2): Nash trial 26,,A4 P42,,139,54,derived_design,36,139,count,,,
+U24,untreated arm,guillet2001,guillet2001-g1,Nash trial 27,untreated,84,8,,,,,Guillet 2001: Nash trial 27,,P43,,84,42,derived_design,11,84,count,,,
+U25,untreated arm,bayili2017,bayili2017-g1,Nash trial 33,untreated,853,82,94,,,,Bayili 2017: Nash trial 33,,A28 P44,,853,,not_reported,553,853,count,,,
 U26,untreated arm,whopes2017,whopes2017-g1,Nash trial 34,untreated,310,6,16,,,,WHOPES 2017 report: Nash trial 34,,P46,"data_v5 rule 7, dropped: duplicate of U15: Nash trial 34 = Nash trial 15 (Cove 2015); same type, product and n; trial 34's counts are the WHOPES 2017 report's rounded % x n, trial 15's are Ngufor 2017's printed counts, kept",,,,,,,,,
-U27,untreated arm,tungu2021,tungu2021-g2,Nash trial 35,untreated,111,12,14,,,,Tungu 2021 (IG2): Nash trial 35,,A6 P48,,111,36,derived_design,16,111,count,75,111,count
+U27,untreated arm,tungu2021,tungu2021-g2,Nash trial 35,untreated,111,12,14,,,,Tungu 2021 (IG2): Nash trial 35,,A6 P48,,111,36,derived_design,16,111,count,,,
 U28,untreated arm,unpub_pyr,unpub_pyr-g1,Nash trial 36,untreated,105,0,0,,,,"Unpublished: Nash trials 36, 37: Nash trial 36 (unpublished)",,A5 P49,"data_v5 rule 8, dropped: Nash trial 36 dropped: cow-baited (WHOPES 2017 report, Mabogini)",,,,,,,,,
-U29,untreated arm,unpub_pyr,unpub_pyr-g2,Nash trial 37,untreated,812,11,,,,,"Unpublished: Nash trials 36, 37: Nash trial 37 (unpublished)",,P50,,,,not_reported,,,not_reported,,,not_reported
-U30,untreated arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,untreated,723,9,,,,,Agbevo 2025/26 (3 sites): agbevo2025_Cove,,P62 Q3 Q4,,723,54,derived_design,366,723,count,375,723,count
-U31,untreated arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,untreated,618,27,,,,,Agbevo 2025/26 (3 sites): agbevo2025_Mibellon,,P63 Q7 Q8,,618,54,derived_design,410,618,count,120,618,count
-U32,untreated arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,untreated,1366,58,,,,,Agbevo 2025/26 (3 sites): agbevo2025_Mbe,,P64 Q5 Q6,,1366,54,derived_design,532,1366,count,566,1366,count
-U33,untreated arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,untreated,1848,207,,,,,Bayili 2019: bayili2019_VK_2016,,P53 Q15 Q16,,1848,63,derived_design,1190,1848,count,542,1848,count
-U34,untreated arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2016wild,untreated,203,10,,,,,Hughes 2020: hughes2020_Tengrela_2016wild,,P54,,206,10,printed,113,206,derived_pct,56,206,derived_pct
-U35,untreated arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2017wild,untreated,189,10,,,,,Hughes 2020: hughes2020_Tengrela_2017wild,,P55,,194,24,printed,134,194,derived_pct,30,194,derived_pct
-U36,untreated arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,untreated,962,12,,,,,Ngufor 2022: ngufor2022_cove_2017,,P60 Q34 Q35,,962,42,derived_design,496,962,count,429,962,count
-U37,untreated arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,untreated,1055,11,,,,,Nounagnon 2025: nounagnon2025_cove_2022,,P61 Q36 Q37,,1055,42,derived_design,639,1055,count,400,1055,count
-U38,untreated arm,oumbouke2019b,oumbouke2019b-g1,oumbouke2019b_Mbe_2014,untreated,1054,23,,,,,Oumbouke 2019 (Veeralin): oumbouke2019b_Mbe_2014,,P52 Q42,,1054,30,printed,665,1054,count,248,1054,count
-U39,untreated arm,syme2021,syme2021-g1,syme2021_cove_2018,untreated,420,,17,,,,Syme 2021: syme2021_cove_2018,,P59,,420,96,derived_design,231,420,count,165,420,count
-U40,untreated arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,untreated,182,12,,,,,Kweka 2019: Kweka 2019 (MAGNet trial),,P56 P57 P58,,182,36,derived_design,36,182,count,72,182,count
-U41,untreated arm,tungu2021veeralin,tungu2021veeralin-g1,kweka2019_MAGNet,untreated,374,10,,,,,Tungu 2021 (Veeralin): Tungu 2021 (Veeralin trial),,Q54 Q55,,374,36,derived_design,111,374,count,134,374,count
-U42,untreated arm,adeogun2012,adeogun2012-g1,pbo_adeogun2012_NewBussa,untreated,470,20,,,,,Adeogun 2012: pbo_adeogun2012_NewBussa,,B1 Q1,,470,72,derived_design,270,470,count,110,470,count
-U43,untreated arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,untreated,243,14,,,,,Allossogbe 2017: pbo_allossogbe2017_cove,,B6 B7 Q10 Q9,,243,36,derived_design,54,243,count,121,243,count
-U45,untreated arm,mahande2018,mahande2018-g1,pbo_mahande2018_magugu_2015,untreated,385,1,,,,,Mahande 2018: pbo_mahande2018_magugu_2015,,B16 Q24,,385,25,derived_design,176,385,count,118,385,count
-U46,untreated arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,untreated,390,21,,,,,Menze 2020: pbo_menze2020_mibellon_2016,,B23 B24 Q31 Q32,,390,60,derived_design,159,390,derived_pct,27,390,derived_pct
-U47,untreated arm,nguessan2010,nguessan2010-g1,pbo_nguessan2010_Akron_2008,untreated,185,30,,,,,N'Guessan 2010: pbo_nguessan2010_Akron_2008,,B25 Q33,,185,56,derived_design,121,185,count,41,185,derived_pct
-U48,untreated arm,whopes2012,whopes2012-g1,pbo_whopes2012olysetplus_Muheza_2012,untreated,68,6,,,,,WHOPES 2012 report: pbo_whopes2012olysetplus_Muheza_2012,,B43 Q56,,68,72,derived_design,49,68,derived_pct,,,not_reported
-U50,untreated arm,camara2018,camara2018-g1,dual_w1,untreated,611,43,56,,,,Camara 2018: camara2018_T1,,D1 A1,,611,36,derived_design,300,611,count,180,611,count
-U51,untreated arm,syme2023a,syme2023a-g1,dual_w3,untreated,541,,13,,,,Syme 2023 (Sci Rep): syme2023a_cove_2020,,D8 A8 A9 Q45,,541,54,derived_design,265,541,count,208,541,count
-U52,untreated arm,sovegnon2024,sovegnon2024-g1,dual_w10,untreated,325,2,,,,,Sovegnon 2024: sovegnon2024_T1,,D15 A16,,325,36,derived_design,39,325,count,86,325,count
-U53,untreated arm,sovegnon2024,sovegnon2024-g2,dual_w19,untreated,92,11,18,,,,Sovegnon 2024: sovegnon2024_T2,,D24 A26 Q44,,92,36,derived_design,22,92,count,31,92,count
-U54,untreated arm,agbevo2024,agbevo2024-g1,dual_w20,untreated,3060,28,32,,,,Agbevo 2024: agbevo2024_pooled_new,,D25 A27 Q2,,3060,216,derived_design,1922,3060,count,1195,3060,count
-U55,untreated arm,fagbohoun2026,fagbohoun2026-g1,dual_w20,untreated,241,,4,,,,Fagbohoun 2026: fagbohoun2026_6m,,D27 A29,,241,30,derived_design,110,241,count,116,241,count
-U56,untreated arm,syme2023b,syme2023b-g1,dual_w20,untreated,835,,6,,,,Syme 2023 (Malar J): syme2023b_T1,,D45 A47 Q46,,835,120,derived_design,574,835,count,304,835,count
-U57,untreated arm,fagbohoun2026,fagbohoun2026-g2,dual_w21,untreated,268,,2,,,,Fagbohoun 2026: fagbohoun2026_24m,,D28 A30,,268,30,derived_design,165,268,count,98,268,count
-U58,untreated arm,syme2025,syme2025-g1,dual_w21,untreated,882,,9,,,,Syme 2025: syme2025_T1,,D46 A48 Q47,,882,78,derived_design,506,882,count,358,882,count
-U59,untreated arm,kibondo2022,kibondo2022-g1,dual_w22,untreated,612,36,80,,,,Kibondo 2022: kibondo2022_main,,D29 A31,,612,50,derived_design,82,612,count,495,612,count
-U60,untreated arm,kibondo2022,kibondo2022-g2,dual_w22,untreated,48,,1,,,,Kibondo 2022: kibondo2022_design1_exittrap,,D30 A32,,48,5,derived_design,2,48,count,,,not_reported
-U61,untreated arm,kibondo2022,kibondo2022-g3,dual_w22,untreated,469,,195,,,,Kibondo 2022: kibondo2022_design2_exittrap,,D31 A33,,469,25,derived_design,32,469,count,,,not_reported
-U62,untreated arm,kibondo2022,kibondo2022-g3,dual_w23,untreated,22,,6,,,,Kibondo 2022: kibondo2022_design2_exittrap,,D32 A34,,22,25,derived_design,3,22,count,,,not_reported
-U63,untreated arm,lissenden2025,lissenden2025-g1,dual_w24,untreated,2538,0,2,,,,Lissenden 2025: CSRS IG2,,D33 A35,,2538,144,derived_design,2039,2538,count,,,not_reported
-U64,untreated arm,lissenden2025,lissenden2025-g2,dual_w25,untreated,2331,51,63,,,,Lissenden 2025: NIMR IG2,,D34 A36,,2331,108,derived_design,1375,2331,count,,,not_reported
-U65,untreated arm,martin2024a,martin2024a-g1,dual_w26,untreated,203,7,13,,,,Martin 2024: martin2024a_12m,,D35 A37 Q26,,203,144,printed,60,203,count,132,203,count
-U66,untreated arm,martin2024a,martin2024a-g1,dual_w26,untreated,95,3,4,,,,Martin 2024: martin2024a_24m,,D37 A39 Q28,,95,144,printed,32,95,count,64,95,count
-U67,untreated arm,martin2024a,martin2024a-g1,dual_w26,untreated,100,0,3,,,,Martin 2024: martin2024a_36m,,D39 A41 Q30,,100,144,printed,31,100,count,60,100,count
-U68,untreated arm,martin2024a,martin2024a-g2,dual_w27,untreated,67,0,4,,,,Martin 2024: martin2024a_12m,,D36 A38 Q25,,67,144,printed,25,67,count,38,67,count
-U69,untreated arm,martin2024a,martin2024a-g2,dual_w27,untreated,101,0,3,,,,Martin 2024: martin2024a_24m,,D38 A40 Q27,,101,144,printed,35,101,count,64,101,count
-U70,untreated arm,martin2024a,martin2024a-g2,dual_w27,untreated,60,2,5,,,,Martin 2024: martin2024a_36m,,D40 A42 Q29,,60,144,printed,13,60,count,39,60,count
-U71,untreated arm,oruni2026,oruni2026-g1,dual_w28,untreated,343,,46,,,,Oruni 2026: oruni2026_mayuge_wild,,D41 A43 Q38 Q39,,343,36,derived_design,251,343,derived_pct,83,343,derived_pct
-U72,untreated arm,oruni2026,oruni2026-g2,dual_w29,untreated,86,,20,,,,Oruni 2026: oruni2026_mayuge_wild,,D42 A44 Q40 Q41,,86,36,derived_design,54,86,derived_pct,27,86,derived_pct
-U73,untreated arm,sanou2026,sanou2026-g1,dual_w30,untreated,3004,199,263,,,,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,,D43 A45,,3004,,not_reported,1428,3004,count,525,3004,count
-U74,untreated arm,sanou2026,sanou2026-g2,dual_w31,untreated,1098,93,114,,,,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,,D44 A46,,1098,,not_reported,578,1098,count,202,1098,count
-U75,untreated arm,tchouakui2023,tchouakui2023-g1,dual_w32,untreated,213,6,13,,,,Tchouakui 2023: tchouakui2023_T1,,D47 A49 Q48,,213,36,derived_design,57,213,count,82,213,count
-U76,untreated arm,zahouli2023,zahouli2023-g1,dual_w33,untreated,519,2,3,,,,Zahouli 2023: zahouli2023_T1,,D48 A50 A51 Q58,,519,64,derived_design,337,519,count,177,519,count
-G1,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor,774,112,130,,,D25,Agbevo 2024: agbevo2024_12m,12,D25,,774,108,derived_design,211,774,count,532,774,count
-G2,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor G2,627,207,228,,,D25,Agbevo 2024: agbevo2024_12m,12,A27,,627,108,derived_design,187,627,count,471,627,count
-G3,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor,797,103,134,,,D25,Agbevo 2024: agbevo2024_24m,24,D25,,797,54,derived_design,156,797,count,549,797,count
-G4,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor G2,858,255,269,,,D25,Agbevo 2024: agbevo2024_24m,24,A27,,858,54,derived_design,184,858,count,598,858,count
-G5,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor,599,52,66,,,D25,Agbevo 2024: agbevo2024_36m,36,D25,,599,54,derived_design,171,599,count,395,599,count
-G6,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor G2,728,130,147,,,D25,Agbevo 2024: agbevo2024_36m,36,A27,,728,54,derived_design,251,728,count,514,728,count
-G7,field-aged arm,fagbohoun2026,fagbohoun2026-g3,dual_w20,Interceptor G2,141,,78,,,D27,Fagbohoun 2026: fagbohoun2026_6m,6,A29,,141,30,derived_design,18,141,count,103,141,count
-G8,field-aged arm,fagbohoun2026,fagbohoun2026-g3,dual_w21,Interceptor G2,214,,83,,,D28,Fagbohoun 2026: fagbohoun2026_24m,24,A30,,214,30,derived_design,107,214,count,124,214,count
-G9,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor,128,16,28,,,D35,Martin 2024: martin2024a_12m,12,D35,,128,120,printed,17,128,count,105,128,count
-G10,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor,53,7,10,,,D36,Martin 2024: martin2024a_12m,12,D36,,53,120,printed,11,53,count,47,53,count
-G11,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor G2,155,53,64,,,D35,Martin 2024: martin2024a_12m,12,A37,,155,120,printed,29,155,count,112,155,count
-G12,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor G2,38,14,19,,,D36,Martin 2024: martin2024a_12m,12,A38,,38,120,printed,4,38,count,28,38,count
-G13,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor,120,11,23,,,D37,Martin 2024: martin2024a_24m,24,D37,,120,120,printed,28,120,count,89,120,count
-G14,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor,50,7,11,,,D38,Martin 2024: martin2024a_24m,24,D38,,50,120,printed,10,50,count,40,50,count
-G15,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor G2,121,22,28,,,D37,Martin 2024: martin2024a_24m,24,A39,,121,120,printed,34,121,count,79,121,count
-G16,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor G2,59,10,15,,,D38,Martin 2024: martin2024a_24m,24,A40,,59,120,printed,15,59,count,43,59,count
-G17,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor,44,5,7,,,D39,Martin 2024: martin2024a_36m,36,D39,,44,120,printed,11,44,count,32,44,count
-G18,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor,47,1,6,,,D40,Martin 2024: martin2024a_36m,36,D40,,47,120,printed,6,47,count,27,47,count
-G19,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor G2,55,5,7,,,D39,Martin 2024: martin2024a_36m,36,A41,,55,120,printed,7,55,count,34,55,count
-G20,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor G2,40,1,7,,,D40,Martin 2024: martin2024a_36m,36,A42,,40,120,printed,7,40,count,26,40,count
-G21,field-aged arm,sanou2026,sanou2026-g3,dual_w30,Interceptor,1166,134,224,,,D43,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,24,D43,,1166,,not_reported,382,1166,count,237,1166,count
-G22,field-aged arm,sanou2026,sanou2026-g3,dual_w30,Interceptor G2,1845,225,346,,,D43,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,24,A45,,1845,,not_reported,679,1845,count,364,1845,count
-G23,field-aged arm,sanou2026,sanou2026-g3,dual_w31,Interceptor,424,33,88,,,D44,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,24,D44,,424,,not_reported,255,424,count,76,424,count
-G24,field-aged arm,sanou2026,sanou2026-g3,dual_w31,Interceptor G2,443,76,146,,,D44,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,24,A46,,443,,not_reported,218,443,count,92,443,count
-G25,field-aged arm,sovegnon2024,sovegnon2024-g4,dual_w10,Interceptor,235,35,,,,D15,Sovegnon 2024: sovegnon2024_T1,24,D15,,235,36,derived_design,13,235,count,99,235,count
-G26,field-aged arm,sovegnon2024,sovegnon2024-g4,dual_w19,Interceptor G2,108,62,82,,,D24,Sovegnon 2024: sovegnon2024_T2,24,A26,,108,36,derived_design,17,108,count,38,108,count
-G27,field-aged arm,syme2025,syme2025-g3,dual_w21,Interceptor,706,,75,,,D46,Syme 2025: syme2025_T1,36,D46,,706,78,derived_design,206,706,count,472,706,count
-G28,field-aged arm,syme2025,syme2025-g3,dual_w21,Interceptor G2,850,,163,,,D46,Syme 2025: syme2025_T1,36,A48,,850,78,derived_design,314,850,count,587,850,count
-G29,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,PermaNet 3.0,795,149,162,,,D25,Agbevo 2024: agbevo2024_12m,12,Q2,,795,108,derived_design,182,795,count,612,795,count
-G30,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,PermaNet 3.0,1127,156,179,,,D25,Agbevo 2024: agbevo2024_24m,24,Q2,,1127,54,derived_design,240,1127,count,825,1127,count
-G31,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,PermaNet 3.0,682,84,125,,,D25,Agbevo 2024: agbevo2024_36m,36,Q2,,682,54,derived_design,161,682,count,484,682,count
-G32,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Olyset Plus,153,33,43,,,D35,Martin 2024: martin2024a_12m,12,Q26,,153,119,printed,14,153,count,121,153,count
-G33,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Olyset Plus,97,15,20,,,D36,Martin 2024: martin2024a_12m,12,Q25,,97,119,printed,18,97,count,80,97,count
-G34,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Olyset Plus,97,19,23,,,D37,Martin 2024: martin2024a_24m,24,Q28,,97,120,printed,20,97,count,73,97,count
-G35,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Olyset Plus,111,11,26,,,D38,Martin 2024: martin2024a_24m,24,Q27,,111,120,printed,29,111,count,93,111,count
-G36,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Olyset Plus,67,7,15,,,D39,Martin 2024: martin2024a_36m,36,Q30,,67,120,printed,11,67,count,57,67,count
-G37,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Olyset Plus,57,2,7,,,D40,Martin 2024: martin2024a_36m,36,Q29,,57,120,printed,11,57,count,45,57,count
-G38,field-aged arm,sovegnon2024,sovegnon2024-g4,dual_w19,PermaNet 3.0,122,70,92,,,D24,Sovegnon 2024: sovegnon2024_T2,24,Q44,,122,36,derived_design,17,122,count,39,122,count
-G39,field-aged arm,syme2025,syme2025-g3,dual_w21,PermaNet 3.0,823,,146,,,D46,Syme 2025: syme2025_T1,36,Q47,,823,78,derived_design,203,823,count,589,823,count
-B45,arm,nguessan2010,nguessan2010-g2,pbo_nguessan2010_Akron_2008,Olyset Net,197,54,,,,,N'Guessan 2010: Table 1 (4 Dec full-text check),,,,197,56,derived_design,94,197,count,124,197,derived_pct
-B46,arm,allossogbe2017,allossogbe2017-g2,pbo_allossogbe2017_cove,LifeNet,362,33,,,,,Allossogbe 2017: Table 4 (4 Dec full-text check),,,,362,36,derived_design,88,362,count,206,362,count
-B47,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Olyset Net,1514,598,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1514,72,printed,65,1514,count,,,not_reported
-Q59,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Olyset Plus,1489,719,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1489,72,printed,31,1489,count,,,not_reported
-Q60,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,PermaNet 3.0,1170,737,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1170,72,printed,32,1170,count,,,not_reported
-Q61,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Tsara Boost,869,443,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,869,72,printed,48,869,count,,,not_reported
-Q62,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Veeralin,1710,1031,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1710,72,printed,91,1710,count,,,not_reported
-U77,untreated arm,syme2023b,syme2023b-g3,dual_w20,untreated,179,,5,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,Q63 A52 A53,,179,96,derived_design,101,179,count,84,179,count
-Q63,arm,syme2023b,syme2023b-g3,dual_w20,PermaNet 3.0,213,,80,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,,,213,96,derived_design,49,213,count,154,213,count
-A52,arm,syme2023b,syme2023b-g3,dual_w20,Interceptor G2,195,,143,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,,,195,96,derived_design,81,195,count,122,195,count
-A53,arm,syme2023b,syme2023b-g3,dual_w20,PermaNet Dual,164,,111,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,,,164,96,derived_design,69,164,count,104,164,count
-GM-corbel2010-1,marker,corbel2010,corbel2010-g3,Nash trial 4; Nash trial 5; Nash trial 6,Vgsc L1014F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-corbel2010-2,marker,corbel2010,corbel2010-g3,Nash trial 4; Nash trial 5; Nash trial 6,Vgsc L1014F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-corbel2010-3,marker,corbel2010,corbel2010-g3,Nash trial 4; Nash trial 5; Nash trial 6,Vgsc L1014F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-corbel2010-4,marker,corbel2010,corbel2010-g3,Nash trial 4; Nash trial 5; Nash trial 6,Vgsc L1014F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ketoh2018-1,marker,ketoh2018,ketoh2018-g3,Nash trial 7,Vgsc L1014F,133,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ketoh2018-2,marker,ketoh2018,ketoh2018-g3,Nash trial 7,Vgsc L1014F,137,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-toe2018-1,marker,toe2018,toe2018-g4,Nash trial 22; Nash trial 23,Vgsc L1014F,80,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-toe2018-2,marker,toe2018,toe2018-g4,Nash trial 22; Nash trial 23,Vgsc N1575Y,80,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-toe2018-3,marker,toe2018,toe2018-g4,Nash trial 22; Nash trial 23,Vgsc L1014F,78,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-toe2018-4,marker,toe2018,toe2018-g4,Nash trial 22; Nash trial 23,Vgsc N1575Y,77,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-1,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,75,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-2,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,38,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-3,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,16,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-4,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-5,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,25,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-6,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,73,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-7,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,16,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-8,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,16,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-9,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,33,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-10,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,34,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-11,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,16,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-12,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,22,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-13,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-14,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-15,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,12,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-16,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,20,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-17,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,25,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-18,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,45,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-19,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,76,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-20,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,16,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-21,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,77,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-22,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,15,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-23,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,41,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-24,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,62,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-25,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-26,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-27,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-28,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-29,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-30,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,20,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-31,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-32,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,21,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-33,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,11,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-34,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,41,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-35,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,11,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-36,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,42,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-37,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,19,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-38,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Vgsc L1014F,18,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-39,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,19,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-40,marker,ngufor2014a,ngufor2014a-g4,Nash trial 14,Ace-1 G119S,18,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-41,marker,ngufor2014a,ngufor2014a-g3,Nash trial 14,Vgsc L1014F,92,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014a-42,marker,ngufor2014a,ngufor2014a-g3,Nash trial 14,Ace-1 G119S,92,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-1,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,140,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-2,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,97,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-3,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,51,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-4,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,51,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-5,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,9,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-6,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,58,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-7,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,21,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-8,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,28,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-9,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,18,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-10,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,58,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-11,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,36,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-12,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,60,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-13,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,18,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-14,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,61,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-15,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,28,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-16,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,64,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-17,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,3,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-18,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,68,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-19,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,29,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-20,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,66,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-21,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,63,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-22,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,81,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-23,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,9,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-24,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,27,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-25,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,31,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-26,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,34,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-27,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,19,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-28,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,31,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-29,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,23,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-30,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,42,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-31,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Vgsc L1014F,25,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-ngufor2014b-32,marker,ngufor2014b,ngufor2014b-g3,Nash trial 17; Nash trial 18,Ace-1 G119S,40,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-adeogun2012-1,marker,adeogun2012,adeogun2012-g3,pbo_adeogun2012_NewBussa,Vgsc L1014F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-1,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,16,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-2,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,5,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-3,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,1,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-4,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,92,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-5,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,8,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-6,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-7,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-8,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,95,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-9,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,5,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-10,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,97,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-11,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,8,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-12,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,26,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-13,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,25,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-14,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,13,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-15,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,9,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-16,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,797,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-17,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,63,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-18,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,31,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-19,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,147,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-sanou2026-20,marker,sanou2026,sanou2026-g4,dual_w30; dual_w31,Vgsc L1014F,338,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2018-1,marker,menze2018,menze2018-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,110,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2018-2,marker,menze2018,menze2018-g2,pbo_menze2020_mibellon_2016,Rdl A296S,92,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2018-3,marker,menze2018,menze2018-g2,pbo_menze2020_mibellon_2016,Vgsc L1014F,72,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2018-4,marker,menze2018,menze2018-g2,pbo_menze2020_mibellon_2016,Vgsc L1014S,76,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2018-5,marker,menze2018,menze2018-g2,pbo_menze2020_mibellon_2016,Ace-1 G119S,50,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-1,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,110,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-2,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,26,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-3,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,89,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-4,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,24,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-5,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-6,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-7,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,40,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-8,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,40,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-9,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,34,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-10,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,46,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-11,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-12,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-13,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-14,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-15,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-16,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-17,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-menze2020-18,marker,menze2020,menze2020-g2,pbo_menze2020_mibellon_2016,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-1,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,45,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-2,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,82,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-3,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,76,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-4,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,43,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-5,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,42,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-6,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,43,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-7,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,69,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-tchouakui2023-8,marker,tchouakui2023,tchouakui2023-g2,dual_w32,GSTe2 L119F,36,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-1,marker,djokotagne2025,djokotagne2025-g2,dual_w32,CYP9K1 G454A,50,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-2,marker,djokotagne2025,djokotagne2025-g2,dual_w32,CYP9K1 G454A,50,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-3,marker,djokotagne2025,djokotagne2025-g2,dual_w32,CYP9K1 G454A,50,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-4,marker,djokotagne2025,djokotagne2025-g2,dual_w32,CYP9K1 G454A,40,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-5,marker,djokotagne2025,djokotagne2025-g2,dual_w32,CYP9K1 G454A,40,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-6,marker,djokotagne2025,djokotagne2025-g2,dual_w32,CYP9K1 G454A,40,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-7,marker,djokotagne2025,djokotagne2025-g2,dual_w32,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-8,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,40,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-9,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-10,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,37,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-11,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,37,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-12,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-13,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-14,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,36,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-15,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,35,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-16,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,30,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-17,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,32,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-18,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,50,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-19,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,49,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-20,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,73,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-djokotagne2025-21,marker,djokotagne2025,djokotagne2025-g3,dual_w32,CYP9K1 G454A,50,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-1,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-2,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-3,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-4,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-5,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-6,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-7,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-8,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-9,marker,oruni2024,oruni2024-g2,dual_w28,Ace-1 N485I,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-10,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-11,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-12,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-13,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-14,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-15,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-16,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-17,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-18,marker,oruni2024,oruni2024-g2,dual_w28,CYP9K1 G454A,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-19,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-20,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-21,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-22,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-23,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-24,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-25,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-26,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-27,marker,oruni2024,oruni2024-g2,dual_w28,4.3kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-28,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-29,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-30,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-31,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-32,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-33,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-34,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-35,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-36,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9b,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-37,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-38,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-39,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-40,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-41,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-42,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-43,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-44,marker,oruni2024,oruni2024-g2,dual_w28,CYP6P9a,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-45,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-46,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-47,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-48,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-49,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-50,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-51,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-52,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-53,marker,oruni2024,oruni2024-g2,dual_w28,GSTe2 L119F,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-54,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-55,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-56,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-57,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-58,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-59,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-60,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-61,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-62,marker,oruni2024,oruni2024-g2,dual_w28,Rdl A296S,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
-GM-oruni2024-63,marker,oruni2024,oruni2024-g2,dual_w28,6.5kb SV,,,,,,,bioassay_audit/data_v7/markers.csv,,,,,,,,,,,,
+U29,untreated arm,unpub_pyr,unpub_pyr-g2,Nash trial 37,untreated,812,11,,,,,"Unpublished: Nash trials 36, 37: Nash trial 37 (unpublished)",,P50,,,,not_reported,,,not_reported,,,
+U30,untreated arm,agbevo2025,agbevo2025-g1,agbevo2025_Cove,untreated,723,9,,,,,Agbevo 2025/26 (3 sites): agbevo2025_Cove,,P62 Q3 Q4,,723,54,derived_design,366,723,count,,,
+U31,untreated arm,agbevo2025,agbevo2025-g2,agbevo2025_Mibellon,untreated,618,27,,,,,Agbevo 2025/26 (3 sites): agbevo2025_Mibellon,,P63 Q7 Q8,,618,54,derived_design,410,618,count,,,
+U32,untreated arm,agbevo2025,agbevo2025-g3,agbevo2025_Mbe,untreated,1366,58,,,,,Agbevo 2025/26 (3 sites): agbevo2025_Mbe,,P64 Q5 Q6,,1366,54,derived_design,532,1366,count,,,
+U33,untreated arm,bayili2019,bayili2019-g1,bayili2019_VK_2016,untreated,1848,207,,,,,Bayili 2019: bayili2019_VK_2016,,P53 Q15 Q16,,1848,63,derived_design,1190,1848,count,,,
+U34,untreated arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2016wild,untreated,203,10,,,,,Hughes 2020: hughes2020_Tengrela_2016wild,,P54,,206,10,printed,113,206,derived_pct,,,
+U35,untreated arm,hughes2020,hughes2020-g1,hughes2020_Tengrela_2017wild,untreated,189,10,,,,,Hughes 2020: hughes2020_Tengrela_2017wild,,P55,,194,24,printed,134,194,derived_pct,,,
+U36,untreated arm,ngufor2022,ngufor2022-g1,ngufor2022_cove_2017,untreated,962,12,,,,,Ngufor 2022: ngufor2022_cove_2017,,P60 Q34 Q35,,962,42,derived_design,496,962,count,,,
+U37,untreated arm,nounagnon2025,nounagnon2025-g1,nounagnon2025_cove_2022,untreated,1055,11,,,,,Nounagnon 2025: nounagnon2025_cove_2022,,P61 Q36 Q37,,1055,42,derived_design,639,1055,count,,,
+U38,untreated arm,oumbouke2019b,oumbouke2019b-g1,oumbouke2019b_Mbe_2014,untreated,1054,23,,,,,Oumbouke 2019 (Veeralin): oumbouke2019b_Mbe_2014,,P52 Q42,,1054,30,printed,665,1054,count,,,
+U39,untreated arm,syme2021,syme2021-g1,syme2021_cove_2018,untreated,420,,17,,,,Syme 2021: syme2021_cove_2018,,P59,,420,96,derived_design,231,420,count,,,
+U40,untreated arm,kweka2019,kweka2019-g1,kweka2019_MAGNet,untreated,182,12,,,,,Kweka 2019: Kweka 2019 (MAGNet trial),,P56 P57 P58,,182,36,derived_design,36,182,count,,,
+U41,untreated arm,tungu2021veeralin,tungu2021veeralin-g1,kweka2019_MAGNet,untreated,374,10,,,,,Tungu 2021 (Veeralin): Tungu 2021 (Veeralin trial),,Q54 Q55,,374,36,derived_design,111,374,count,,,
+U42,untreated arm,adeogun2012,adeogun2012-g1,pbo_adeogun2012_NewBussa,untreated,470,20,,,,,Adeogun 2012: pbo_adeogun2012_NewBussa,,B1 Q1,,470,72,derived_design,270,470,count,,,
+U43,untreated arm,allossogbe2017,allossogbe2017-g1,pbo_allossogbe2017_cove,untreated,243,14,,,,,Allossogbe 2017: pbo_allossogbe2017_cove,,B6 B7 Q10 Q9,,243,36,derived_design,54,243,count,,,
+U45,untreated arm,mahande2018,mahande2018-g1,pbo_mahande2018_magugu_2015,untreated,385,1,,,,,Mahande 2018: pbo_mahande2018_magugu_2015,,B16 Q24,,385,25,derived_design,176,385,count,,,
+U46,untreated arm,menze2020,menze2020-g1,pbo_menze2020_mibellon_2016,untreated,390,21,,,,,Menze 2020: pbo_menze2020_mibellon_2016,,B23 B24 Q31 Q32,,390,60,derived_design,159,390,derived_pct,,,
+U47,untreated arm,nguessan2010,nguessan2010-g1,pbo_nguessan2010_Akron_2008,untreated,185,30,,,,,N'Guessan 2010: pbo_nguessan2010_Akron_2008,,B25 Q33,,185,56,derived_design,121,185,count,,,
+U48,untreated arm,whopes2012,whopes2012-g1,pbo_whopes2012olysetplus_Muheza_2012,untreated,68,6,,,,,WHOPES 2012 report: pbo_whopes2012olysetplus_Muheza_2012,,B43 Q56,,68,72,derived_design,49,68,derived_pct,,,
+U50,untreated arm,camara2018,camara2018-g1,dual_w1,untreated,611,43,56,,,,Camara 2018: camara2018_T1,,D1 A1,,611,36,derived_design,300,611,count,,,
+U51,untreated arm,syme2023a,syme2023a-g1,dual_w3,untreated,541,,13,,,,Syme 2023 (Sci Rep): syme2023a_cove_2020,,D8 A8 A9 Q45,,541,54,derived_design,265,541,count,,,
+U52,untreated arm,sovegnon2024,sovegnon2024-g1,dual_w10,untreated,325,2,,,,,Sovegnon 2024: sovegnon2024_T1,,D15 A16,,325,36,derived_design,39,325,count,,,
+U53,untreated arm,sovegnon2024,sovegnon2024-g2,dual_w19,untreated,92,11,18,,,,Sovegnon 2024: sovegnon2024_T2,,D24 A26 Q44,,92,36,derived_design,22,92,count,,,
+U54,untreated arm,agbevo2024,agbevo2024-g1,dual_w20,untreated,3060,28,32,,,,Agbevo 2024: agbevo2024_pooled_new,,D25 A27 Q2,,3060,216,derived_design,1922,3060,count,,,
+U55,untreated arm,fagbohoun2026,fagbohoun2026-g1,dual_w20,untreated,241,,4,,,,Fagbohoun 2026: fagbohoun2026_6m,,D27 A29,,241,30,derived_design,110,241,count,,,
+U56,untreated arm,syme2023b,syme2023b-g1,dual_w20,untreated,835,,6,,,,Syme 2023 (Malar J): syme2023b_T1,,D45 A47 Q46,,835,120,derived_design,574,835,count,,,
+U57,untreated arm,fagbohoun2026,fagbohoun2026-g2,dual_w21,untreated,268,,2,,,,Fagbohoun 2026: fagbohoun2026_24m,,D28 A30,,268,30,derived_design,165,268,count,,,
+U58,untreated arm,syme2025,syme2025-g1,dual_w21,untreated,882,,9,,,,Syme 2025: syme2025_T1,,D46 A48 Q47,,882,78,derived_design,506,882,count,,,
+U59,untreated arm,kibondo2022,kibondo2022-g1,dual_w22,untreated,612,36,80,,,,Kibondo 2022: kibondo2022_main,,D29 A31,,612,50,derived_design,82,612,count,,,
+U60,untreated arm,kibondo2022,kibondo2022-g2,dual_w22,untreated,48,,1,,,,Kibondo 2022: kibondo2022_design1_exittrap,,D30 A32,,48,5,derived_design,2,48,count,,,
+U61,untreated arm,kibondo2022,kibondo2022-g3,dual_w22,untreated,469,,195,,,,Kibondo 2022: kibondo2022_design2_exittrap,,D31 A33,,469,25,derived_design,32,469,count,,,
+U62,untreated arm,kibondo2022,kibondo2022-g3,dual_w23,untreated,22,,6,,,,Kibondo 2022: kibondo2022_design2_exittrap,,D32 A34,,22,25,derived_design,3,22,count,,,
+U63,untreated arm,lissenden2025,lissenden2025-g1,dual_w24,untreated,2538,0,2,,,,Lissenden 2025: CSRS IG2,,D33 A35,,2538,144,derived_design,2039,2538,count,,,
+U64,untreated arm,lissenden2025,lissenden2025-g2,dual_w25,untreated,2331,51,63,,,,Lissenden 2025: NIMR IG2,,D34 A36,,2331,108,derived_design,1375,2331,count,,,
+U65,untreated arm,martin2024a,martin2024a-g1,dual_w26,untreated,203,7,13,,,,Martin 2024: martin2024a_12m,,D35 A37 Q26,,203,144,printed,60,203,count,,,
+U66,untreated arm,martin2024a,martin2024a-g1,dual_w26,untreated,95,3,4,,,,Martin 2024: martin2024a_24m,,D37 A39 Q28,,95,144,printed,32,95,count,,,
+U67,untreated arm,martin2024a,martin2024a-g1,dual_w26,untreated,100,0,3,,,,Martin 2024: martin2024a_36m,,D39 A41 Q30,,100,144,printed,31,100,count,,,
+U68,untreated arm,martin2024a,martin2024a-g2,dual_w27,untreated,67,0,4,,,,Martin 2024: martin2024a_12m,,D36 A38 Q25,,67,144,printed,25,67,count,,,
+U69,untreated arm,martin2024a,martin2024a-g2,dual_w27,untreated,101,0,3,,,,Martin 2024: martin2024a_24m,,D38 A40 Q27,,101,144,printed,35,101,count,,,
+U70,untreated arm,martin2024a,martin2024a-g2,dual_w27,untreated,60,2,5,,,,Martin 2024: martin2024a_36m,,D40 A42 Q29,,60,144,printed,13,60,count,,,
+U71,untreated arm,oruni2026,oruni2026-g1,dual_w28,untreated,343,,46,,,,Oruni 2026: oruni2026_mayuge_wild,,D41 A43 Q38 Q39,,343,36,derived_design,251,343,derived_pct,,,
+U72,untreated arm,oruni2026,oruni2026-g2,dual_w29,untreated,86,,20,,,,Oruni 2026: oruni2026_mayuge_wild,,D42 A44 Q40 Q41,,86,36,derived_design,54,86,derived_pct,,,
+U73,untreated arm,sanou2026,sanou2026-g1,dual_w30,untreated,3004,199,263,,,,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,,D43 A45,,3004,,not_reported,1428,3004,count,,,
+U74,untreated arm,sanou2026,sanou2026-g2,dual_w31,untreated,1098,93,114,,,,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,,D44 A46,,1098,,not_reported,578,1098,count,,,
+U75,untreated arm,tchouakui2023,tchouakui2023-g1,dual_w32,untreated,213,6,13,,,,Tchouakui 2023: tchouakui2023_T1,,D47 A49 Q48,,213,36,derived_design,57,213,count,,,
+U76,untreated arm,zahouli2023,zahouli2023-g1,dual_w33,untreated,519,2,3,,,,Zahouli 2023: zahouli2023_T1,,D48 A50 A51 Q58,,519,64,derived_design,337,519,count,,,
+G1,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor,774,112,130,,,D25,Agbevo 2024: agbevo2024_12m,12,D25,,774,108,derived_design,211,774,count,,,
+G2,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor G2,627,207,228,,,D25,Agbevo 2024: agbevo2024_12m,12,A27,,627,108,derived_design,187,627,count,,,
+G3,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor,797,103,134,,,D25,Agbevo 2024: agbevo2024_24m,24,D25,,797,54,derived_design,156,797,count,,,
+G4,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor G2,858,255,269,,,D25,Agbevo 2024: agbevo2024_24m,24,A27,,858,54,derived_design,184,858,count,,,
+G5,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor,599,52,66,,,D25,Agbevo 2024: agbevo2024_36m,36,D25,,599,54,derived_design,171,599,count,,,
+G6,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,Interceptor G2,728,130,147,,,D25,Agbevo 2024: agbevo2024_36m,36,A27,,728,54,derived_design,251,728,count,,,
+G7,field-aged arm,fagbohoun2026,fagbohoun2026-g3,dual_w20,Interceptor G2,141,,78,,,D27,Fagbohoun 2026: fagbohoun2026_6m,6,A29,,141,30,derived_design,18,141,count,,,
+G8,field-aged arm,fagbohoun2026,fagbohoun2026-g3,dual_w21,Interceptor G2,214,,83,,,D28,Fagbohoun 2026: fagbohoun2026_24m,24,A30,,214,30,derived_design,107,214,count,,,
+G9,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor,128,16,28,,,D35,Martin 2024: martin2024a_12m,12,D35,,128,120,printed,17,128,count,,,
+G10,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor,53,7,10,,,D36,Martin 2024: martin2024a_12m,12,D36,,53,120,printed,11,53,count,,,
+G11,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor G2,155,53,64,,,D35,Martin 2024: martin2024a_12m,12,A37,,155,120,printed,29,155,count,,,
+G12,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor G2,38,14,19,,,D36,Martin 2024: martin2024a_12m,12,A38,,38,120,printed,4,38,count,,,
+G13,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor,120,11,23,,,D37,Martin 2024: martin2024a_24m,24,D37,,120,120,printed,28,120,count,,,
+G14,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor,50,7,11,,,D38,Martin 2024: martin2024a_24m,24,D38,,50,120,printed,10,50,count,,,
+G15,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor G2,121,22,28,,,D37,Martin 2024: martin2024a_24m,24,A39,,121,120,printed,34,121,count,,,
+G16,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor G2,59,10,15,,,D38,Martin 2024: martin2024a_24m,24,A40,,59,120,printed,15,59,count,,,
+G17,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor,44,5,7,,,D39,Martin 2024: martin2024a_36m,36,D39,,44,120,printed,11,44,count,,,
+G18,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor,47,1,6,,,D40,Martin 2024: martin2024a_36m,36,D40,,47,120,printed,6,47,count,,,
+G19,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Interceptor G2,55,5,7,,,D39,Martin 2024: martin2024a_36m,36,A41,,55,120,printed,7,55,count,,,
+G20,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Interceptor G2,40,1,7,,,D40,Martin 2024: martin2024a_36m,36,A42,,40,120,printed,7,40,count,,,
+G21,field-aged arm,sanou2026,sanou2026-g3,dual_w30,Interceptor,1166,134,224,,,D43,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,24,D43,,1166,,not_reported,382,1166,count,,,
+G22,field-aged arm,sanou2026,sanou2026-g3,dual_w30,Interceptor G2,1845,225,346,,,D43,Sanou 2026 (preprint): Tengrela 2019-2021 pooled,24,A45,,1845,,not_reported,679,1845,count,,,
+G23,field-aged arm,sanou2026,sanou2026-g3,dual_w31,Interceptor,424,33,88,,,D44,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,24,D44,,424,,not_reported,255,424,count,,,
+G24,field-aged arm,sanou2026,sanou2026-g3,dual_w31,Interceptor G2,443,76,146,,,D44,Sanou 2026 (preprint): Tiefora 2019-2021 pooled,24,A46,,443,,not_reported,218,443,count,,,
+G25,field-aged arm,sovegnon2024,sovegnon2024-g4,dual_w10,Interceptor,235,35,,,,D15,Sovegnon 2024: sovegnon2024_T1,24,D15,,235,36,derived_design,13,235,count,,,
+G26,field-aged arm,sovegnon2024,sovegnon2024-g4,dual_w19,Interceptor G2,108,62,82,,,D24,Sovegnon 2024: sovegnon2024_T2,24,A26,,108,36,derived_design,17,108,count,,,
+G27,field-aged arm,syme2025,syme2025-g3,dual_w21,Interceptor,706,,75,,,D46,Syme 2025: syme2025_T1,36,D46,,706,78,derived_design,206,706,count,,,
+G28,field-aged arm,syme2025,syme2025-g3,dual_w21,Interceptor G2,850,,163,,,D46,Syme 2025: syme2025_T1,36,A48,,850,78,derived_design,314,850,count,,,
+G29,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,PermaNet 3.0,795,149,162,,,D25,Agbevo 2024: agbevo2024_12m,12,Q2,,795,108,derived_design,182,795,count,,,
+G30,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,PermaNet 3.0,1127,156,179,,,D25,Agbevo 2024: agbevo2024_24m,24,Q2,,1127,54,derived_design,240,1127,count,,,
+G31,field-aged arm,agbevo2024,agbevo2024-g2,dual_w20,PermaNet 3.0,682,84,125,,,D25,Agbevo 2024: agbevo2024_36m,36,Q2,,682,54,derived_design,161,682,count,,,
+G32,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Olyset Plus,153,33,43,,,D35,Martin 2024: martin2024a_12m,12,Q26,,153,119,printed,14,153,count,,,
+G33,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Olyset Plus,97,15,20,,,D36,Martin 2024: martin2024a_12m,12,Q25,,97,119,printed,18,97,count,,,
+G34,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Olyset Plus,97,19,23,,,D37,Martin 2024: martin2024a_24m,24,Q28,,97,120,printed,20,97,count,,,
+G35,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Olyset Plus,111,11,26,,,D38,Martin 2024: martin2024a_24m,24,Q27,,111,120,printed,29,111,count,,,
+G36,field-aged arm,martin2024a,martin2024a-g4,dual_w26,Olyset Plus,67,7,15,,,D39,Martin 2024: martin2024a_36m,36,Q30,,67,120,printed,11,67,count,,,
+G37,field-aged arm,martin2024a,martin2024a-g5,dual_w27,Olyset Plus,57,2,7,,,D40,Martin 2024: martin2024a_36m,36,Q29,,57,120,printed,11,57,count,,,
+G38,field-aged arm,sovegnon2024,sovegnon2024-g4,dual_w19,PermaNet 3.0,122,70,92,,,D24,Sovegnon 2024: sovegnon2024_T2,24,Q44,,122,36,derived_design,17,122,count,,,
+G39,field-aged arm,syme2025,syme2025-g3,dual_w21,PermaNet 3.0,823,,146,,,D46,Syme 2025: syme2025_T1,36,Q47,,823,78,derived_design,203,823,count,,,
+B45,arm,nguessan2010,nguessan2010-g2,pbo_nguessan2010_Akron_2008,Olyset Net,197,54,,,,,N'Guessan 2010: Table 1 (4 Dec full-text check),,,,197,56,derived_design,94,197,count,,,
+B46,arm,allossogbe2017,allossogbe2017-g2,pbo_allossogbe2017_cove,LifeNet,362,33,,,,,Allossogbe 2017: Table 4 (4 Dec full-text check),,,,362,36,derived_design,88,362,count,,,
+B47,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Olyset Net,1514,598,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1514,72,printed,65,1514,count,,,
+Q59,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Olyset Plus,1489,719,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1489,72,printed,31,1489,count,,,
+Q60,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,PermaNet 3.0,1170,737,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1170,72,printed,32,1170,count,,,
+Q61,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Tsara Boost,869,443,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,869,72,printed,48,869,count,,,
+Q62,arm,alou2026,alou2026-g3,pbo_alou2026_Lupiro,Veeralin,1710,1031,,,,,Alou 2026: Supp Table S4b (4 Dec full-text check),,,,1710,72,printed,91,1710,count,,,
+U77,untreated arm,syme2023b,syme2023b-g3,dual_w20,untreated,179,,5,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,Q63 A52 A53,,179,96,derived_design,101,179,count,,,
+Q63,arm,syme2023b,syme2023b-g3,dual_w20,PermaNet 3.0,213,,80,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,,,213,96,derived_design,49,213,count,,,
+A52,arm,syme2023b,syme2023b-g3,dual_w20,Interceptor G2,195,,143,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,,,195,96,derived_design,81,195,count,,,
+A53,arm,syme2023b,syme2023b-g3,dual_w20,PermaNet Dual,164,,111,,,,Syme 2023 (Malar J): syme2023b_T2 (4 Dec full-text check),,,,164,96,derived_design,69,164,count,,,

@@ -1091,47 +1091,6 @@ if multi: print("LISTED TWICE:", multi)
 for i, v in primary.items():
     obs[i]["paper"] = v[0][0]; obs[i]["group"] = v[0][1]
 
-# --------------------------------------------------------------------------- resistance markers (5 Dec 2026)
-# bioassay_audit/data_v7/markers.csv (built by bioassay_audit/build_markers.py; columns in data_v7/README.txt): allele
-# frequencies of resistance markers reported in the papers, context only (no fit uses them). Each row becomes an
-# observation of kind "marker" with its stable id (marker_id, GM-<paper>-<k>), in up to two new groups appended after the
-# paper's existing ones ("Resistance markers (5 Dec): random samples" / "... selected ..."), so existing group ids are
-# unchanged. Dataset tag "markers" (filter chip).
-MK_FILE = f"{D}/bioassay_audit/data_v7/markers.csv"
-RANDOM_SEL = ("random_adult", "random_larvae")
-PBY = {p["id"]: p for p in out_papers}
-mk_groups = {}
-for r in rd(MK_FILE):
-    i = r["marker_id"]
-    assert i not in obs and i.startswith("GM-"), i
-    v = {k: na(x) for k, x in r.items()}
-    obs[i] = dict(id=i, kind="marker", marker=r["marker"], allele=r["allele"], marker_class=r["marker_class"],
-                  freq=num(r["freq"]), freq_printed=v["freq_printed"], freq_how=r["freq_how"], n_genotyped=num(r["n_genotyped"]),
-                  genotypes=v["genotypes"], sample_selection=r["sample_selection"], sample_type=v["sample_type"],
-                  exposure=v["exposure"], arm_id=v["arm_id"], outcome_group=v["outcome_group"],
-                  exp_n=num(r["exposure_n_total"]), exp_dead=num(r["exposure_n_dead"]), exp_pct=num(r["exposure_pct_dead_printed"]),
-                  exp_src=v["exposure_totals_source"], in_pooled_row=v["in_pooled_row"], species=v["species"],
-                  site=r["site"], site_trials=r["site_trials"], year=r["collection_year"], year_imputed=False,
-                  trial=r["paper_trials"], where=r["location"], quote=r["quote"], note=v["note"],
-                  flags=[f.strip().replace("_", " ") for f in r["flags"].split(";") if f.strip()],
-                  datasets=["markers"], sources="bioassay_audit/data_v7/markers.csv", paper=r["paper_id"])
-    kind = "random" if r["sample_selection"] in RANDOM_SEL else "selected"
-    mk_groups.setdefault(r["paper_id"], {}).setdefault(kind, []).append(i)
-for pid, gs in mk_groups.items():
-    p = PBY[pid]
-    used = [int(g["id"].rsplit("-g", 1)[1]) for g in p["groups"] + p.get("also", []) if g["id"].startswith(pid + "-g")]
-    k = max(used, default=0)
-    for kind, title in (("random", "Resistance markers (5 Dec): random samples"),
-                        ("selected", "Resistance markers (5 Dec): samples selected by exposure or outcome")):
-        if kind not in gs: continue
-        k += 1
-        gid = f"{pid}-g{k}"
-        p["groups"].append(dict(id=gid, title=title, obs=gs[kind]))
-        for i in gs[kind]: obs[i]["group"] = gid
-    p["datasets"] = sorted(set(p["datasets"]) | {"markers"})
-print("resistance markers:", sum(o["kind"] == "marker" for o in obs.values()), "rows;", len(mk_groups), "papers;",
-      sum(len(g) for g in mk_groups.values()), "groups")
-
 for o in obs.values():
     o["flags"] = [f for f in dict.fromkeys(o["flags"]) if f]
 
@@ -1184,8 +1143,6 @@ with open(f"{ROOT}/src/observations.csv", "w", newline="") as f:
             w.writerow([o["id"], "field-aged arm", o.get("paper"), o.get("group"), o["trial"], o["product"], o["n"], o["d24"], o["d72"], "", "", o["model_comparator"], o["sources"], o["months"], o["ref_new"], o.get("dropped", "")])
         elif o["kind"] == "arm":
             w.writerow([o["id"], "arm", o.get("paper"), o.get("group"), o["trial"], o["product"], o["n"], o["d24"], o["d72"], "", "", o["comparator"], o["sources"], "", "", o.get("dropped", "")])
-        elif o["kind"] == "marker":  # 5 Dec: product_or_insecticide = marker, n = number genotyped; not model data
-            w.writerow([o["id"], "marker", o.get("paper"), o.get("group"), o["trial"], o["marker"], o["n_genotyped"], "", "", "", "", "", o["sources"], "", "", ""])
         else:
             mN, mD = (o["imputed"]["N"], o["imputed"]["D"]) if o.get("imputed") else (o["N"], o["D"])  # the model's values
             w.writerow([o["id"], "bioassay", o.get("paper"), o.get("group"), o["trial"], o["insecticide"], "", "", "", mN, mD, "", o["sources"], "", "", o.get("dropped", "")])
