@@ -74,7 +74,6 @@ pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyh
 #   - rho: the IR cube's overdispersion of the test's insecticide
 if (stage == "tables") {
   source("R/functions.R")   # infer_sample_size()
-  OUT <- file.path(HUT_TMP, "model_data", "tables")
   rd <- function(dir, f) read_csv(file.path(dir, f), show_col_types = FALSE)
   round_half_up <- function(x) floor(x + 0.5 + 1e-9)
 
@@ -349,11 +348,11 @@ if (stage == "tables") {
     !anyDuplicated(arms$arm_id), all(!is.na(arms$d24) | !is.na(arms$d72)), all(arms$d72 >= arms$d24, na.rm = TRUE),
     all(arms$n >= pmax(arms$d24, arms$d72, na.rm = TRUE)), all(arms$type %in% c("untreated", "pyrethroid", "pbo", "dual")),
     all(!is.na(arms$pyrethroid) | arms$type == "untreated"))
-  write_csv(trials, file.path(OUT, "trials.csv"))
-  write_csv(arms, file.path(OUT, "arms.csv"))
-  write_csv(bioassays, file.path(OUT, "bioassays.csv"))
-  write_csv(key, file.path(OUT, "product_key.csv"))
-  write_csv(idx, file.path(OUT, "product_index.csv"))
+  write_csv(trials, file.path(TAB, "trials.csv"))
+  write_csv(arms, file.path(TAB, "arms.csv"))
+  write_csv(bioassays, file.path(TAB, "bioassays.csv"))
+  write_csv(key, file.path(TAB, "product_key.csv"))
+  write_csv(idx, file.path(TAB, "product_index.csv"))
   cat("trials", nrow(trials), "populations", n_distinct(trials$population), "sites", n_distinct(trials$site),
       "| arms", nrow(arms), "| bioassays", nrow(bioassays), "\n")
   print(count(arms, type, aged = age_years > 0))
