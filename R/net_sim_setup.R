@@ -3,12 +3,11 @@
 #   Rscript R/net_sim_setup.R nets <east | west>  the nets of Fig. 5 from the hut-trial model, for one region (with
 #                                                 OpenBLAS)
 #   Rscript R/net_sim_setup.R design              the simulation design, after both regions' nets
-#   Rscript R/net_sim_setup.R sobol_check         a check of the design's scrambled Sobol sequence (prints only)
 # The settings are in R/net_sim_functions.R; the runs in R/net_sim_runs.R.
 source("R/net_sim_functions.R")
 args <- commandArgs(trailingOnly = TRUE)
 stage <- args[1]
-stopifnot(stage %in% c("retention", "nets", "design", "sobol_check"))
+stopifnot(stage %in% c("retention", "nets", "design"))
 
 # ---- retention -------------------------------------------------------------------------------------------------------
 # The simulations' net retention (R/net_sim_functions.R): the share of campaign nets still held at net age t, from the
@@ -457,30 +456,4 @@ if (stage == "design") {
             all(design$hist_dn0 + design$hist_rn0 <= 1))
   write.csv(design, file.path(sim_dir, "design.csv"), row.names = FALSE)
   cat("design:", nrow(design), "runs,", length(unique(design$burn_in)), "burn-ins\n")
-}
-
-# ---- Sobol check -----------------------------------------------------------------------------------------------------
-# Check of sobol_4d_owen() (R/net_sim_functions.R), the design's hand-written scrambled Sobol sequence: the t-value of
-# each 2-D projection of the first 16, 32 and 64 points of one net design (the least t such that every box 2^-a x 2^-b,
-# a + b = m - t, holds 2^t of the first 2^m points; 0 is perfect stratification), and whether the first 64 points
-# fill each of the 64 1-D strata of every dimension. Prints only.
-if (stage == "sobol_check") {
-  t_value <- function(x, y, m) {
-    for (t in 0:m) {
-      filled <- all(sapply(0:(m - t), function(a) {
-        b <- m - t - a
-        boxes <- factor(floor(x * 2^a) * 2^b + floor(y * 2^b), levels = 0:(2^(m - t) - 1))
-        all(table(boxes) == 2^t)
-      }))
-      if (filled) return(t)
-    }
-  }
-  u <- sobol_4d_owen(64, seed = 5001)
-  for (m in c(4, 5, 6)) {
-    n <- 2^m
-    cat("first", n, "points: t of pairs", sapply(combn(4, 2, simplify = FALSE), function(p) {
-      paste0(p[1], p[2], ":", t_value(u[1:n, p[1]], u[1:n, p[2]], m))
-    }), "\n")
-  }
-  cat("1-D strata of 64 all filled:", apply(u, 2, function(x) all(table(floor(x * 64)) == 1)), "\n")
 }
