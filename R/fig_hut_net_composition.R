@@ -169,11 +169,6 @@ for (AGE in c(FALSE, TRUE)) {
     summarise(total = sum(value), prevented = 1 - value[part == fed_part], q_prev = q_prev[1], ess = ess[1], .groups = "drop")
   cat(tag, ": max |sum - 1|", signif(max(abs(chk$total - 1)), 3), "; max |kernel prevented - pointwise quantile|",
       signif(max(abs(chk$prevented - chk$q_prev)), 3), "; effective draws", round(range(chk$ess)), "; BW", BW, "\n")
-  # smoothness: mean |second difference in x| of each part, bounds rows against the mean row
-  rough <- comp %>% group_by(net, row, part) %>% arrange(k, .by_group = TRUE) %>%
-    summarise(rough = mean(abs(diff(value, differences = 2))), .groups = "drop") %>%
-    group_by(row) %>% summarise(mean_abs_2nd_diff = signif(mean(rough), 3), max = signif(max(rough), 3))
-  print(rough)
   # figure: hut-figure theme, muted colours (fed in full red), direct labels. Layers as ribbons between cumulative boundaries (bottom
   # up); Upper / Lower 95% rows washed out (fills blended 35% towards white), the Mean row in full colour. PBO column:
   # fills PBO East; dark grey dashed lines (washed out in the bound rows) the three internal layer boundaries of PBO West
@@ -187,7 +182,6 @@ for (AGE in c(FALSE, TRUE)) {
   labs <- direct_labels(main %>% filter(row == "Mean", net == "Pyrethroid-only") %>% arrange(k), parts)
   labs <- labs %>% mutate(net = factor("Pyrethroid-only", levels(main$net)), row = factor("Mean", levels(main$row)),
                           part = factor(part, parts))
-  print(labs)
   fig <- ggplot(main, aes(k)) +
     geom_ribbon(data = filter(main, row == "Mean"), aes(ymin = ymin, ymax = ymax, fill = part), colour = NA) +
     geom_ribbon(data = filter(main, row != "Mean") %>% mutate(fc = wash(part_cols[as.character(part)])),
@@ -211,19 +205,8 @@ for (AGE in c(FALSE, TRUE)) {
 }
 
 # ---- against Churcher et al. (2024) ---------------------------------------------------------------------------------
-hE <- 2   # alpha_f[2]: East African huts
-k_age <- 0.5
-tb <- hut_tables()
-d <- read_draws()
-set.seed(11)
-products <- net_type_products(tb, d, seq_along(d$alpha))   # all draws
-W <- products$W; NU <- products$NU
-lam_det <- d$lam_det; lam_det_c <- d$lam_det_c; lam_fed <- d$lam_fed; lam_fed_c <- d$lam_fed_c
-zf <- d$zeta_fc; zd <- d$zeta_dc   # powers on the pyrethroid and chlorfenapyr terms
-cs <- d$c_spl; lam1 <- exp(cs[, ncol(cs)])
-ell_B <- d$ell_B; eta_chl <- d$eta_chl
+# the draws, products, hazards and resistance scalings of the part above (all draws)
 bg_surv <- exp(-exp(d$alpha)); fed_u <- exp(-exp(d$alpha_f[, hE]))   # background survival; feeding, untreated net
-rho <- gambiae_scaling(d$lrc)   # resistance scaling by region and outcome
 net_names <- c("Pyrethroid-only", "PBO", "PBO, West and Central", "Dual-AI")
 
 # --- against bioassay survival: Churcher et al.'s classes, deterred merged into repelled --------------------------------------------------------------
@@ -277,12 +260,9 @@ sim <- imap_dfr(c(`Pyrethroid-only` = "pyr", PBO = "pbo_east", `PBO, West and Ce
   function(ty, nm) {
     dn0 <- nd[[paste0("dn0_", ty)]]; rn0 <- nd[[paste0("rn0_", ty)]]; gm <- nd[[paste0("gamman_", ty)]]
     rnm <- nd[[paste0("rnm_", ty)]]
-    cat(nm, ": rnm, posterior mean (95% interval):",
-        sprintf("%.3f (%.3f-%.3f)", mean(rnm), quantile(rnm, 0.025), quantile(rnm, 0.975)), "\n")
     E <- exp(-outer(1 / gm, t_grid * year))
     ms_comp(colMeans(dn0 * E), colMeans((rn0 - rnm) * E + rnm)) %>% mutate(net = nm)
   })
-cat("draws:", nrow(nd), "\n")
 vs_age <- bind_rows(published %>% mutate(row = "Churcher et al."), sim %>% mutate(row = "Hazard model"))
 
 # --- figure: hut-figure theme, muted colours, direct labels; layers as ribbons between cumulative boundaries --------
@@ -299,7 +279,6 @@ plot_comp <- function(comp, parts, rows, xlab, strips) {
   labs <- direct_labels(main %>% filter(row == rows[1], net == "Pyrethroid-only") %>% arrange(k), parts)
   labs <- labs %>% mutate(net = factor("Pyrethroid-only", levels(main$net)), row = factor(rows[1], rows),
                           part = factor(part, parts))
-  print(labs)
   ggplot(main, aes(k)) +
     geom_ribbon(aes(ymin = ymin, ymax = ymax, fill = part), colour = NA) +
     geom_line(data = west, aes(y = ymax, group = part), colour = line_col, linewidth = 0.4, linetype = "22") +
