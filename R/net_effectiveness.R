@@ -1,9 +1,9 @@
 # The break-even effectiveness and susceptibility at which pyrethroid-only and
 # dual-AI nets give the same effective coverage for the same budget, and the
 # maps' classes of the more cost-effective net (#75). Used by
-# R/fig_ento_epi_impact.R, R/cost_effective_maps.R, R/net_sim_curves.R,
-# R/net_sim_ratio_panel.R, R/fig_epi_impact_tornado.R and
-# R/fig_epi_impact_sensitivity_maps.R; needs the tidyverse (R/packages.R)
+# R/fig_ento_epi_impact.R, R/cost_effective_maps.R, R/net_sim_emulator.R curves,
+# R/net_sim_emulator.R ratio_panel, R/fig_epi_impact_supplement.R tornado and
+# R/fig_epi_impact_supplement.R sensitivity_maps; needs the tidyverse (R/packages.R)
 
 # The break-even effectiveness of a pyrethroid-only net (#75). For a fixed
 # budget, a net of price P with delivery cost D (the cost of delivering a net,

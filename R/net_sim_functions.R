@@ -105,11 +105,11 @@ treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 # the mean lifetime gamman (days) of its insecticidal effect and the repelling rnm of a net with no insecticide left:
 # malariasimulation decays killing as dn0 exp(-t / gamman) and repelling as (rn0 - rnm) exp(-t / gamman) + rnm. The
 # history's nets are the hut model's posterior-mean pyrethroid-only net at the burn-in's bioassay mortality k
-# (R/net_sim_design.R); the switch's net is the branch's design net (below).
+# (R/net_sim_setup.R design); the switch's net is the branch's design net (below).
 #   retention  the share of nets still held, malariasimulation's logistic retention (Bhatt et al. 2015's compact
 #              sigmoid) with half-life 2.5 years and k 20, for every net: the all-cause median of the PMI
-#              durability-monitoring campaign cohorts (R/net_sim_retention.R), whose pooled fit is steeper still; k 20
-#              fits the cohorts' shares held at 1-3 years within 0.01
+#              durability-monitoring campaign cohorts (R/net_sim_setup.R retention), whose pooled fit is steeper still;
+#              k 20 fits the cohorts' shares held at 1-3 years within 0.01
 history_use <- 0.4
 net_use <- 0.7
 net_retention_half_life_days <- 2.5 * year
@@ -162,8 +162,8 @@ campaign_cov <- campaign_coverages(campaign_days, c(rep(history_use, length(hist
 #   H    the half-life of the insecticidal decay, log-uniform on half_life_range (years), gamman = 365 H / log 2 days
 #   rnm  the repelling of a net with no insecticide left, uniform on rnm_range
 # so dn0 = q (1 - s), rn0 = (1 - q)(1 - s). The ranges of s and q cover the hut model's draws for every net type,
-# region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); rnm_range bounds R/net_sim_net_draws.R's fit of rnm
-# and holds Churcher et al. (2024)'s rnm 0.24; the curves clamp draws to them
+# region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); rnm_range bounds the fit of rnm in
+# R/net_sim_setup.R nets and holds Churcher et al. (2024)'s rnm 0.24; the curves clamp draws to them
 n_burn_ins <- 80
 log_eir_ranges <- list(seasonal = log(c(0.4, 1000)), perennial = log(c(0.3, 600)))
 n_nets <- 48
@@ -356,11 +356,12 @@ malsim_use_branch <- function(data) {
 }
 
 # ---- effectiveness curves from the emulator --------------------------------------------------------------------------
-# Effectiveness curves from the emulator (R/net_sim_emulator.R), shared by R/net_sim_curves.R, R/net_sim_ratio_panel.R,
-# R/fig_epi_impact_tornado.R and R/fig_epi_impact_ratio_churcher.R. Needs the tidyverse and mgcv, and the settings
-# above. log EIR is the log no-intervention EIR (malariasimulation's init_EIR; R/net_sim_emulator.R).
+# Effectiveness curves from the emulator (R/net_sim_emulator.R), shared by R/net_sim_emulator.R curves,
+# R/net_sim_emulator.R ratio_panel, R/fig_epi_impact_supplement.R tornado and R/fig_epi_impact_supplement.R
+# ratio_churcher. Needs the tidyverse and mgcv, and the settings above. log EIR is the log no-intervention EIR
+# (malariasimulation's init_EIR; R/net_sim_emulator.R).
 
-# the net draws of a region's file (R/net_sim_net_draws.R) in long form: one row per draw, k and net type, with the new
+# the net draws of a region's file (R/net_sim_setup.R nets) in long form: one row per draw, k and net type, with the new
 # net's feeding success s_n0, killed share of blocked attempts q_kill, log gamman and rnm
 net_draws_long <- function(hut, types) {
   map_dfr(types, function(tp) {   # tp, not type: tibble() would read its own column type
@@ -370,6 +371,13 @@ net_draws_long <- function(hut, types) {
            log_g = log(hut[[paste0("gamman_", tp)]]),
            rnm = hut[[paste0("rnm_", tp)]])
   })
+}
+
+# the emulator (R/net_sim_emulator.R), and the net draws of a set: a region (east, west), or a region's draws with
+# PermaNet Dual as the dual-AI net (<region>_permanet_dual)
+read_emulator <- function() readRDS(file.path(sim_dir, "emulator.rds"))
+read_net_draws <- function(set) {
+  read_csv(file.path(fig5_dir, paste0("net_draws_", set, ".csv")), show_col_types = FALSE)
 }
 
 # the draws clamped to the design's ranges (the emulator is not extrapolated)
@@ -455,9 +463,16 @@ strata_curves <- function(emulator, long, levels, eps = NULL) {
     })
 }
 
+# strata_curves() of pyrethroid-only and dual-AI nets from a set of net draws hut (net_draws_long()'s columns), clamped
+# to the design
+pyr_dual_curves <- function(emulator, hut, levels, eps = NULL) {
+  strata_curves(emulator, clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator), levels, eps)
+}
+
 # Churcher et al. (2024)'s nets (data/raw/churcher2024/: appendix 3, pyrethroid-only nets; appendix 5,
 # pyrethroid-pyrrole nets), at resistance 1 - k: their dn0 and rn0 as s = 1 - dn0 - rn0 and q = dn0 / (dn0 + rn0), as
-# R/net_sim_net_draws.R's; gamman, the mean lifetime of the insecticidal effect in years, in days; and their rnm 0.24
+# R/net_sim_setup.R nets does; gamman, the mean lifetime of the insecticidal effect in years, in days; and their rnm
+# 0.24
 churcher_rnm <- 0.24
 churcher_net <- function(file, k) {
   tab <- read_csv(file.path("data/raw/churcher2024", file), show_col_types = FALSE, name_repair = "unique_quiet")
@@ -466,8 +481,8 @@ churcher_net <- function(file, k) {
   tibble(s = 1 - tab$dn0[row] - tab$rn0[row], q = tab$dn0[row] / (tab$dn0[row] + tab$rn0[row]),
          gamman = year * tab$gamman[row], rnm = churcher_rnm)
 }
-# both net types at the switch as Churcher et al.'s, in R/net_sim_net_draws.R's columns: without posterior draws, so one
-# draw
+# both net types at the switch as Churcher et al.'s, in the columns of R/net_sim_setup.R nets: without posterior draws,
+# so one draw
 churcher_nets <- function(k) {
   bind_cols(
     tibble(draw = 0L, k = k),

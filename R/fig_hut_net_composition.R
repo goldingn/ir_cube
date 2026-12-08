@@ -1,7 +1,7 @@
 # The composition of feeding attempts under a new net, from the final hut model: against bioassay mortality and net
 # age (net_composition.png, net_composition_age.png), and against Churcher et al. (2024)
 # (net_composition_vs_churcher.png).
-#   Rscript R/fig_hut_net_composition.R   (after R/net_sim_net_draws.R east)
+#   Rscript R/fig_hut_net_composition.R   (after R/net_sim_setup.R nets east)
 #   writes FIGS/net_composition{,_age,_vs_churcher}.png
 #
 # Composition of feeding attempts under a new net (stacked areas, after Nash et al. 2021's outcome stacks), from the
@@ -42,7 +42,7 @@
 #   Bottom, against net age t (0-3 years) at bioassay mortality k = 50%, in malariasimulation's three per-attempt
 #     classes, fed s = 1 - dn - rn, repelled rn, killed dn, with its decay: dn(t) = dn0 exp(-t / gamman),
 #     rn(t) = (rn0 - rnm) exp(-t / gamman) + rnm. As simulated row: dn0, rn0, gamman and rnm of each net type in the
-#     200 draws of R/net_sim_net_draws.R (east: East African settings; fig5/net_draws_east.csv; gamman and rnm fitted
+#     200 draws of R/net_sim_setup.R nets (east: East African settings; fig5/net_draws_east.csv; gamman and rnm fitted
 #     together to the hut model's decay of killing and repelling); the mean over the draws. Churcher et al. (2024) &
 #     malariasimulation row: their parameter tables (appendices 3-5,
 #     data/raw/churcher2024/pyrethroid_{only,pbo,pyrrole}_nets.csv, row resistance = 1 - k = 0.5; resistance is bioassay
@@ -115,7 +115,6 @@ parts <- c("Fed successfully", "Entered and survived but blocked", "Entered but 
 np <- length(parts)
 fed_part <- parts[1]
 part_cols <- setNames(c("#E41A1C", "#E0A85E", "#6A93BA", "#86AE6E"), parts)
-wash <- function(cl, a = 0.35) { x <- col2rgb(cl) / 255; rgb(t(1 - (1 - a) * (1 - x))) }   # vectorised over colours
 
 for (AGE in c(FALSE, TRUE)) {
   if (!AGE) {   # x = bioassay mortality k, new nets

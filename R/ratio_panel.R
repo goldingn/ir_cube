@@ -1,6 +1,6 @@
 # Fig. 5's panels' axes and its ratio panel (B), shared by
 # R/fig_ento_epi_impact.R and
-# R/fig_epi_impact_ratio_churcher.R. Needs the tidyverse and
+# R/fig_epi_impact_supplement.R ratio_churcher. Needs the tidyverse and
 # break_even (R/net_effectiveness.R).
 
 # the panels' axes: no grid, thin grey axis lines and ticks
@@ -17,7 +17,7 @@ axis_theme <- theme_minimal() +
 # over the population at risk in 2025 (about 50%); the spread over the
 # hut-model draws (strata averaged, the regions mixed) as a 95% band; the
 # break-even 1 / e*(D), above which dual-AI nets are more cost-effective
-# (R/net_sim_ratio_panel.R: ratio_quantiles.csv, k, lo95,
+# (R/net_sim_emulator.R ratio_panel: ratio_quantiles.csv, k, lo95,
 # hi95, mean, prevalence; ratio_crossings.csv, quantity and value of
 # threshold, prevalence, cross_mean, cross_lo95, cross_hi95). Styled as
 # panel C: the posterior mean of the ratio as a solid line, the break-even

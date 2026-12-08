@@ -34,6 +34,10 @@ FIT <- "final"
 KFORM_FITS <- c(spline = "kform_spline", linear = "kform_linear", churcher_fixed = "kform_churcher_fixed",
                 churcher_refit = "kform_churcher_refit", nash_logistic = "kform_nash_logistic")
 
+# a colour blended a share a towards white (vectorised over colours): the washed-out fills of the figures' bound rows
+# and percentile columns
+wash <- function(cl, a = 0.35) { x <- col2rgb(cl) / 255; rgb(t(1 - (1 - a) * (1 - x))) }
+
 # ---- data tables ----------------------------------------------------------------------------------------------------
 # Data tables of the hut model: arms, trials (with each trial's dominant species and hut design) and bioassays of the
 # final fit (in the order of its model data), the product index, survey weights of products within net types,

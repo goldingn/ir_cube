@@ -301,7 +301,7 @@ net_type_files <- c(pyrethroid = net_use_file(selection_design()),
                     pbo = "data/clean/net_use_pbo_cube.tif",
                     dual_ai = "data/clean/net_use_dual_ai_cube.tif")
 
-# The effectiveness curves of each region's nets (R/net_sim_curves.R): for every
+# The effectiveness curves of each region's nets (R/net_sim_emulator.R curves): for every
 # stratum, prevalence level, hut-model draw and k = 0, 0.01, ..., 1, the
 # effectiveness of pyrethroid-only (e), dual-AI (e_d) and PBO nets (e_pbo_east,
 # e_pbo_west), relative to a pyrethroid-only net at k = 1
@@ -662,7 +662,7 @@ cat(sprintf(paste0("Mean of the two sites, D: %.2f (2026 USD); break-even",
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, on each map; written for the tornado's check of its baseline
-# (R/fig_epi_impact_tornado.R)
+# (R/fig_epi_impact_supplement.R tornado)
 class_shares <- class_shares_table(cells, map_classes)
 write_step(class_shares, "class_shares.csv", "fig5", epi_dir("outputs"))
 cat(sprintf(paste0("\nClasses of the maps, at posterior probability %.2f",

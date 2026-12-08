@@ -3,8 +3,8 @@
 # than dual-AI nets, its class (cost_effective_class(),
 # R/net_effectiveness.R), the classes' shares of the population at risk, and
 # the map panel and its legend. Used by R/fig_ento_epi_impact.R (Fig. 5 and
-# the two-map figure) and by R/fig_epi_impact_tornado.R and
-# R/fig_epi_impact_sensitivity_maps.R, from Fig. 5's cached draws (compute_epi_draws()). Needs
+# the two-map figure) and by R/fig_epi_impact_supplement.R tornado and
+# R/fig_epi_impact_supplement.R sensitivity_maps, from Fig. 5's cached draws (compute_epi_draws()). Needs
 # R/packages.R, R/functions.R and R/net_effectiveness.R.
 
 # admin borders, for the maps
@@ -14,7 +14,7 @@ limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 
 # The effectiveness curves of one region as the points of piecewise linear
 # curves, each a setting at each prevalence level, from its stratum curves
-# (R/net_sim_curves.R: stratum, prevalence, draw, k, e, e_d), with the break-even e*
+# (R/net_sim_emulator.R curves: stratum, prevalence, draw, k, e, e_d), with the break-even e*
 # (columns prevalence, setting, susceptibility, effectiveness, threshold):
 #   draw_points    every hut-model draw of every stratum a setting, equally
 #                  likely, so that the map's probability also averages over
