@@ -1,13 +1,12 @@
 # Supplementary: hazard-model figures (draft captions and methods text)
 
-Draft text for `doc/supp.qmd`. The figures are made by `analysis/hut_model/checks/` from the final fit (`FIT` = `final`, `paths.R`), in `figures/hut_model/`:
-- `plot_fit.R`: `fit.png`, `popdev.png`, `resistance.png`, `age.png`;
-- `plot_net_composition.R`: `net_composition.png` and `net_composition_age.png`;
-- `plot_net_composition_churcher.R`: `net_composition_vs_churcher.png`, with its methods in `doc/supp_net_composition_comparison.md`;
-- `plot_prior_post.R`: `prior_post_<group>.png`, one for each group of parameters;
-- `plot_check_panel.R`: `check_panel_primary.png` and `check_panel_grid.png`.
+Draft text for `doc/supp.qmd`. The figures are made by the `R/fig_hut_*.R` scripts from the final fit (`FIT` = `final`, `R/hut_model_functions.R`), in `figures/hut_model/`:
+- `R/fig_hut_fit.R`: `fit.png`, `popdev.png`, `resistance.png`, `age.png`;
+- `R/fig_hut_net_composition.R`: `net_composition.png` and `net_composition_age.png`, and `net_composition_vs_churcher.png`, with its methods in `doc/supp_net_composition_comparison.md`;
+- `R/fig_hut_prior_post.R`: `prior_post_<group>.png`, one for each group of parameters;
+- `R/fig_hut_check_panel.R`: `check_panel_primary.png` and `check_panel_grid.png`.
 
-`bash analysis/hut_model/checks/run_checks.sh` makes them all, and writes the statistics and logs to `outputs/hut_model/`. The k-form figure (`kform_panels.png`) is in `doc/supp_k_form_comparison.md`.
+`bash R/run_hut_checks.sh` makes them all, and writes the statistics and logs to `outputs/hut_model/`. The k-form figure (`kform_panels.png`) is in `doc/supp_k_form_comparison.md`.
 
 ## Which resistance scalings the figures use
 
@@ -53,7 +52,7 @@ Each hazard halves over its own estimated half-life as nets age; the proportion 
 
 The net-composition figures divide a mosquito's attempts to feed under a new net between the outcomes that malariasimulation distinguishes, from the probabilities of the hazard model's section "Probabilities that a net kills, repels or allows feeding": fed successfully (sₙ₀); entered and survived but blocked from feeding; repelled from entering; and entered and killed (dₙ₀). The middle and bottom rows show the expected outcomes conditional on the share of attempts that fail, 1 − sₙ₀, being at its pointwise 97.5% or 2.5% quantile: at each bioassay mortality or age, each outcome is a weighted mean over the posterior draws ranked by 1 − sₙ₀, with Gaussian weights on the rank centred on that quantile (standard deviation 0.01 on the rank scale from 0 to 1).
 
-The prior-against-posterior figures label each parameter with its name in the code (`analysis/hut_model/model/hut_model.R`). The names map to the symbols of the hazard model's supplementary methods as follows.
+The prior-against-posterior figures label each parameter with its name in the code (`R/hut_model.R`). The names map to the symbols of the hazard model's supplementary methods as follows.
 
 | Code name | Symbol | Parameter |
 |---|---|---|

@@ -17,6 +17,7 @@ of https://github.com/EllieSherrardSmith/Mosq-Net-Efficacy (commit 057ac81).
 proportions of feeding attempts) against bioassay survival 0-1, by net type: the pointwise medians of the stacks in
 Churcher et al.'s Fig. 1B (pyrethroid-pyrrole nets) and appendix 1, Figs S5-S6 (pp 28-29; pyrethroid-only and
 pyrethroid-PBO nets). They are the boundaries that their code plots (Mosq-Net-Efficacy, "R code/Fig 1 LGH v2.R",
-`rand_draws()`, with their parameter draws, `set.seed(1)`), recorded from its `polygon()` calls by
-`analysis/hut_model/nash_replicate/scripts/nash_fig1_panels.R` on branch `epi-impact` of this repository (commit
-01f21d8). `checks/plot_net_composition_churcher.R` reads both kinds of file.
+`rand_draws()`, with their parameter draws, `set.seed(1)`), recorded from its `polygon()` calls by the script
+`nash_replicate/scripts/nash_fig1_panels.R` of the hut-model analysis on branch `epi-impact` of this repository
+(commit 01f21d8). `R/fig_hut_net_composition.R` reads both kinds of file, and `R/net_sim_functions.R` (`churcher_net()`) the
+parameter tables.

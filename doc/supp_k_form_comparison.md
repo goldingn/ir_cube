@@ -1,6 +1,6 @@
 # Supplementary methods: form of the relationship between pyrethroid killing and bioassay mortality (draft text)
 
-Draft text and caption for a supplementary section comparing forms of the relationship between the pyrethroid hazard and bioassay mortality. Figure: `figures/hut_model/kform_panels.png`, made in `analysis/hut_model/checks/` from the five k-form fits; evidence table from `analysis/hut_model/model/kform_evidence.R` (`outputs/hut_model/kform_evidence.csv`).
+Draft text and caption for a supplementary section comparing forms of the relationship between the pyrethroid hazard and bioassay mortality. Figure: `figures/hut_model/kform_panels.png`, made by `R/fig_hut_kform.R` from the five k-form fits, with the evidence table (`outputs/hut_model/kform_evidence.csv`).
 
 ## Forms compared
 

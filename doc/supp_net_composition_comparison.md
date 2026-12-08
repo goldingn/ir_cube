@@ -1,6 +1,6 @@
 # Supplementary methods: net composition compared with Churcher et al. (2024) (draft text)
 
-Draft text for `doc/supp.qmd`: how the rows of `figures/hut_model/net_composition_vs_churcher.png` are built. The figure is made by `analysis/hut_model/checks/plot_net_composition_churcher.R`; its caption is in `doc/supp_hut_model_figures.md`.
+Draft text for `doc/supp.qmd`: how the rows of `figures/hut_model/net_composition_vs_churcher.png` are built. The figure is made by `R/fig_hut_net_composition.R`; its caption is in `doc/supp_hut_model_figures.md`.
 
 ## Classes
 
@@ -32,7 +32,7 @@ $$
 
 Repelled thus joins the mosquitoes deterred from entering and those that entered and left alive without feeding. Killed includes background deaths. The probabilities are not scaled by p^succeed-no-net.
 
-**Churcher et al. (2024).** The pointwise medians plotted in their Fig. 1B (pyrethroid-pyrrole nets) and appendix 1, Figs S5–S6 (pyrethroid-only and pyrethroid-PBO nets), from their code (`analysis/hut_model/data/churcher2024/outcome_stack_medians.csv`). Their deterred and repelled classes are summed into repelled.
+**Churcher et al. (2024).** The pointwise medians plotted in their Fig. 1B (pyrethroid-pyrrole nets) and appendix 1, Figs S5–S6 (pyrethroid-only and pyrethroid-PBO nets), from their code (`data/raw/churcher2024/outcome_stack_medians.csv`). Their deterred and repelled classes are summed into repelled.
 
 ## Against net age
 
@@ -48,6 +48,6 @@ $$
 
 and the mosquito feeds and survives with probability sₙ(a) = 1 − rₙ(a) − dₙ(a). Here dₙ₀ and rₙ₀ are a new net's killing and repelling, γₙ is the mean lifetime of its insecticide (days), and rₙₘ is the repelling the net decays to.
 
-**Hazard model.** The nets as simulated: dₙ₀, rₙ₀, γₙ and rₙₘ of each net type in the 200 posterior draws of the simulations for East African settings (`analysis/hut_model/simulation/net_draws.R`; Supplementary methods, transmission simulations, "Insecticidal decay"). For each draw, γₙ and rₙₘ were fitted together to the hazard model's decay of killing and repelling, so rₙₘ is each net type's own end point. The row shows the mean over the draws.
+**Hazard model.** The nets as simulated: dₙ₀, rₙ₀, γₙ and rₙₘ of each net type in the 200 posterior draws of the simulations for East African settings (`R/net_sim_setup.R nets`; Supplementary methods, transmission simulations, "Insecticidal decay"). For each draw, γₙ and rₙₘ were fitted together to the hazard model's decay of killing and repelling, so rₙₘ is each net type's own end point. The row shows the mean over the draws.
 
-**Churcher et al. (2024), against net age.** Churcher et al.'s parameter tables (their appendices 3–5; `analysis/hut_model/data/churcher2024/pyrethroid_only_nets.csv`, `pyrethroid_pbo_nets.csv` and `pyrethroid_pyrrole_nets.csv`), at pyrethroid resistance 0.5. Their resistance is bioassay survival, 1 − k, so this is bioassay mortality 50%. The tables give dₙ₀, rₙ₀ and the mean lifetime of insecticidal decay, G (years), which is the half-life divided by log 2. γₙ = 365 G days. rₙₘ = 0.24 (Churcher et al. 2024, appendix 1 p 11, following Griffin et al. 2010).
+**Churcher et al. (2024), against net age.** Churcher et al.'s parameter tables (their appendices 3–5; `data/raw/churcher2024/pyrethroid_only_nets.csv`, `pyrethroid_pbo_nets.csv` and `pyrethroid_pyrrole_nets.csv`), at pyrethroid resistance 0.5. Their resistance is bioassay survival, 1 − k, so this is bioassay mortality 50%. The tables give dₙ₀, rₙ₀ and the mean lifetime of insecticidal decay, G (years), which is the half-life divided by log 2. γₙ = 365 G days. rₙₘ = 0.24 (Churcher et al. 2024, appendix 1 p 11, following Griffin et al. 2010).
