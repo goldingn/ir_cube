@@ -67,7 +67,7 @@ random numbers depend on it):
    (composition of feeding attempts against k and net age, and against Churcher et al. 2024).
 4. `R/fig_hut_kform.R`: the k-form comparison (the evidence table and the panels).
 
-Outputs: figures in `figures/hut_model/` (PNG; listed in the supplement notes, not in git), statistics and each
+Outputs: figures in `figures/hut_model/` (PNG, in git; listed in the supplement notes), statistics and each
 script's log in `outputs/hut_model/`; the PITs, the check panel's tests and the k-form evidence, which later steps
 read, in `temporary/hut_model/results/`. `R/hut_model_functions.R` holds the model in R for simulation (`model_sim()`),
 and the count statistics, count simulations and PIT summaries the checks share.
