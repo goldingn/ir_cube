@@ -20,8 +20,8 @@ lists its stages.
 Inputs, in `data/raw/hut_trials/`: the tables extracted from the trial reports (`extraction/`, with the feeding and
 entry counts in `extraction/feeding/`), the decisions taken on them (`decisions/`), the product index, survey weights
 of products within net types, and Churcher et al.'s (2024) medians (`churcher_scenario.csv`); and in
-`data/raw/churcher2024/`, their net parameter tables and outcome stacks. `doc/hut_model_data_fields.md` lists the
-model data fields.
+`data/raw/churcher2024/`, their net parameter tables and outcome stacks (with a README of their sources). None of
+these is in git (see below). `doc/hut_model_data_fields.md` lists the model data fields.
 
 1. `Rscript R/prep_hut_data.R tables`: trials, arms, bioassays, products, and feeding and entry counts ->
    `HUT_OUT/model_data/tables/`.
@@ -98,6 +98,11 @@ count statistics, count simulations and PIT summaries the checks share.
 
 - Outputs: model data, fits, marginal likelihoods, simulations and the tables passed between steps (`HUT_OUT`);
   statistics and logs (`outputs/hut_model/`, `outputs/epi_impact/`).
+- The data of the hut-trial model and of Fig. 5, under `data/raw/` like all the analysis's data: the hut-trial
+  tables and decisions (`data/raw/hut_trials/`: `extraction/`, `extraction/feeding/`, `decisions/`,
+  `product_index.csv`, `survey_product_weights.csv`, `churcher_scenario.csv`), Churcher et al.'s (2024) net parameter
+  tables and outcome stacks (`data/raw/churcher2024/`, with its README) and the net costs of Fig. 5's break-even
+  (`data/raw/costs/net_costs.csv`). Which of them go on GitHub is to be decided.
 - Licensed or third-party data, read from the repository root's `data/` and `outputs/` (run from a checkout that
   holds the IR cube's data and outputs): the IR cube bioassay records and raster mask behind the nearby
   bioassays (`data/clean/`), the bioassay overdispersion estimates (`outputs/bioassay_rho_hierarchical.csv`), the
