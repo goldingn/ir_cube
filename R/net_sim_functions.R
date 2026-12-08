@@ -41,7 +41,6 @@ strata <- expand.grid(
 strata$stratum <- seq_len(nrow(strata))
 strata$Q0_target <- ifelse(strata$biting_people == "high", 0.94, 0.61)
 strata$phi_indoors_target <- ifelse(strata$biting_indoors == "high", 0.97, 0.78)
-strata$label <- sprintf("%s people, %s indoors, %s", strata$biting_people, strata$biting_indoors, strata$seasonality)
 
 # MINT's seasonal and perennial Fourier coefficients (g0, g1-3, h1-3), from CosmoNaught/MINT
 # src/simulation_controller/set_seasonality.R
@@ -62,8 +61,7 @@ species_defaults <- data.frame(
   species = c("gamb", "arab", "fun"),
   Q0 = c(0.92, 0.71, 0.94),
   phi_indoors = c(0.9, 0.86, 0.87),
-  phi_bednets = c(0.85, 0.8, 0.78),
-  mum = c(0.132, 0.132, 0.112)
+  phi_bednets = c(0.85, 0.8, 0.78)
 )
 
 # the common logit shift that takes the weighted mean of p to target
