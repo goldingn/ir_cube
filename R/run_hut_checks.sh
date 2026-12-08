@@ -3,8 +3,8 @@
 # the check panel and its figures, prior against posterior, the fit figures, the East's net draws (R/net_sim_setup.R
 # nets east, which the composition figure against Churcher et al. (2024) and the simulations' design need), the
 # composition figures, and the k-form comparison.
-# Run from the repository root, with HUT_OUT set: figures in figures/hut_model, statistics and each step's log in
-# outputs/hut_model, large outputs and the tables the steps pass on in HUT_OUT. The R jobs run in a memory-capped
+# Run from the repository root: figures in figures/hut_model, statistics and each step's log in outputs/hut_model,
+# large outputs and the tables the steps pass on in temporary/hut_model. The R jobs run in a memory-capped
 # scope; the check panel takes about 30 minutes with CORES=4.
 #   bash R/run_hut_checks.sh
 set -euo pipefail

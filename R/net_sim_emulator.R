@@ -14,8 +14,8 @@ stage <- args[1]
 stopifnot(stage %in% c("fit", "curves", "ratio_panel"))
 
 # ---- the emulator ----------------------------------------------------------------------------------------------------
-# The emulator of the simulations (R/net_sim_setup.R design; runs in <HUT_OUT>/sim/runs), per stratum. EIR is the
-# no-intervention EIR throughout: malariasimulation's init_EIR, the EIR at equilibrium without vector control, which
+# The emulator of the simulations (R/net_sim_setup.R design; runs in temporary/hut_model/sim/runs), per stratum. EIR is
+# the no-intervention EIR throughout: malariasimulation's init_EIR, the EIR at equilibrium without vector control, which
 # fixes the mosquito population for the whole run (the EIR during and after the history is lower, an output)
 #   effect      y = log(cases with the switch's campaign / cases without it, branch 0 of the same burn-in), a
 #               tensor-product smooth of log EIR, the bioassay mortality k (which sets the history's nets), the new
@@ -35,7 +35,7 @@ stopifnot(stage %in% c("fit", "curves", "ratio_panel"))
 # nets. The errors in A also by prevalence band: each burn-in's prevalence without nets at its EIR (the stratum's
 # prevalence smooth), in the band of its nearest prevalence level (breaks at the levels' midpoints, as the map's
 # cells), from 2.5% to 65% (half a band beyond the lowest and highest levels), the strata pooled.
-# Writes <HUT_OUT>/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv,
+# Writes temporary/hut_model/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv,
 # outputs/epi_impact/emulator_validation_bands.csv and figures/epi_impact/emulator_validation.png.
 if (stage == "fit") {
   suppressMessages(library(patchwork))
@@ -255,8 +255,8 @@ if (stage == "fit") {
 # on k = 0, 0.01, ..., 1; then, with the 8 strata averaged with equal weight as in Fig. 5, the break-even k* of each
 # draw, where e(k) = e* e_d(k) (break_even and break_even_susceptibility() of R/net_effectiveness.R: 1 = none,
 # dual-AI nets more cost-effective at every k).
-# Writes <HUT_OUT>/fig5/curves_<region>.rds (stratum_curves: every stratum, prevalence, draw and k; levels: each
-# stratum's log EIR at each prevalence level; break_even) and outputs/epi_impact/k_star_<region>.csv.
+# Writes temporary/hut_model/fig5/curves_<region>.rds (stratum_curves: every stratum, prevalence, draw and k; levels:
+# each stratum's log EIR at each prevalence level; break_even) and outputs/epi_impact/k_star_<region>.csv.
 if (stage == "curves") {
   source("R/net_effectiveness.R")
   region <- args[2]
@@ -339,8 +339,8 @@ if (stage == "curves") {
 # convention of Fig. 5's panels over Africa. Spread over the draws, pointwise in k: the 95% band and the posterior mean.
 # Break-even: dual-AI nets are more cost-effective where e_d / e > 1 / e* (pyrethroid-only nets where e > e* e_d).
 # Where the mean and the band's edges cross 1 / e*.
-# Writes <HUT_OUT>/fig5/ratio_quantiles.csv (k, lo95, hi95, mean, prevalence) and ratio_crossings.csv (quantity,
-# value: threshold, prevalence, cross_<mean|lo95|hi95>).
+# Writes temporary/hut_model/fig5/ratio_quantiles.csv (k, lo95, hi95, mean, prevalence) and ratio_crossings.csv
+# (quantity, value: threshold, prevalence, cross_<mean|lo95|hi95>).
 if (stage == "ratio_panel") {
   suppressMessages(library(terra))
   source("R/net_effectiveness.R")

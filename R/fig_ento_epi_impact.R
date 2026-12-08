@@ -11,7 +11,7 @@
 #                                  97.5th (B) percentiles of the break-even
 #                                  difference
 # The numbers for the text are printed after the panels' data; the maps' class
-# shares are written to <HUT_OUT>/fig5/class_shares.csv, for the tornado, with
+# shares are written to temporary/hut_model/fig5/class_shares.csv, for the tornado, with
 # a copy in outputs/epi_impact/.
 
 
@@ -28,9 +28,9 @@ source("R/net_effectiveness.R")
 source("R/cost_effective_maps.R")
 # the panels' axes and the ratio panel (B)
 source("R/ratio_panel.R")
-# the outputs of the hut-model analysis (HUT_OUT): the effectiveness curves
+# the outputs of the hut-model analysis (temporary/hut_model): the effectiveness curves
 source("R/hut_model_functions.R")
-fig5_dir <- out_dir("fig5")
+fig5_dir <- file.path(HUT_TMP, "fig5")
 
 # The panels' data are cached in temporary/fig_ento_epi_impact*.rds
 # (R/figure_cache.R), so changes to the plots alone rerun in seconds

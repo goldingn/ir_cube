@@ -4,15 +4,15 @@
 #   Rscript R/prep_hut_data.R model_data        the model data of the final fit and the k-form fits
 #   Rscript R/prep_hut_data.R product_weights   the survey weights of the products within net types (a tracked input
 #                                               of the others: data/raw/hut_trials/survey_product_weights.csv)
-# Inputs in data/raw/hut_trials/ (EX the extraction tables, DE the decisions); built tables in TAB, HUT_OUT's
-# model_data/tables/ (TAB holds licensed records: it stays in HUT_OUT).
+# Inputs in data/raw/hut_trials/ (EX the extraction tables, DE the decisions); built tables in TAB,
+# temporary/hut_model/model_data/tables/ (TAB holds licensed records: it stays out of git).
 source("R/hut_model_functions.R")
 suppressMessages(library(tidyverse))
 stage <- commandArgs(TRUE)[1]
 stopifnot(stage %in% c("tables", "nearby", "model_data", "product_weights"))
 EX <- "data/raw/hut_trials/extraction"
 DE <- "data/raw/hut_trials/decisions"
-TAB <- file.path(HUT_OUT, "model_data", "tables")
+TAB <- file.path(HUT_TMP, "model_data", "tables")
 pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")
 
 # ---- data tables -----------------------------------------------------------------------------------------------------
@@ -20,8 +20,8 @@ pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyh
 # dead) and one of the trials' own bioassays (each test once), from the extraction tables in
 # data/raw/hut_trials/extraction/ and the decisions in data/raw/hut_trials/decisions/; with each arm's feeding and
 # entering counts and experiment block, each treated arm's product, and each trial's hut design and dominant species.
-# Writes <HUT_OUT>/model_data/tables/: trials.csv, arms.csv, bioassays.csv, product_key.csv, product_index.csv, which
-# the model_data stage, the checks and the figures read.
+# Writes temporary/hut_model/model_data/tables/: trials.csv, arms.csv, bioassays.csv, product_key.csv,
+# product_index.csv, which the model_data stage, the checks and the figures read.
 # Needs R/functions.R (infer_sample_size()) and outputs/bioassay_rho_hierarchical.csv (the IR cube's bioassay
 # overdispersion rho per insecticide, written by R/fig_illustrate_bioassay_variability.R; not in git).
 #
@@ -74,7 +74,7 @@ pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyh
 #   - rho: the IR cube's overdispersion of the test's insecticide
 if (stage == "tables") {
   source("R/functions.R")   # infer_sample_size()
-  OUT <- out_dir("model_data", "tables")
+  OUT <- file.path(HUT_TMP, "model_data", "tables")
   rd <- function(dir, f) read_csv(file.path(dir, f), show_col_types = FALSE)
   round_half_up <- function(x) floor(x + 0.5 + 1e-9)
 
@@ -294,14 +294,14 @@ if (stage == "tables") {
   bioassays <- bio %>% left_join(rho, by = "insecticide") %>%
     transmute(trial, insecticide, N = as.integer(N), D = as.integer(D), rho, paper_id, source_rows = from)
 
-  # ------------------------------------------------------------------------------------------------ feeding and entering
-  # per arm, from the hut-outcome extraction (extraction/feeding/group_<k>_arms.csv; arms of unpublished trials have
-  # none): mosquitoes collected and hut-nights (entering), blood-fed (alive + dead) and its denominator (feeding).
+  # ------------------------------------------------------------------------------------------------ feeding and
+  # entering per arm, from the hut-outcome extraction (extraction/feeding/group_<k>_arms.csv; arms of unpublished trials
+  # have none): mosquitoes collected and hut-nights (entering), blood-fed (alive + dead) and its denominator (feeding).
   # Fagbohoun 2026 S2 Table: A29 and A30 swapped, as their mortality (the full-text check). Not used for feeding or
-  # entering (kept in mortality): U12 (Mosha 2008's control is an untreated bed sheet, not a net, so not the untreated-net
-  # reference); B44, Q57 (Yewhalaw 2022: the per-hut fed % may be human-blood-fed only, 19 fed against 26 in the text).
-  # Experiment block: the trial, except trials pooling separate experiments with their own untreated controls, nights
-  # and seasons (decisions/experiment_blocks.csv); the block carries the untreated feeding and entry.
+  # entering (kept in mortality): U12 (Mosha 2008's control is an untreated bed sheet, not a net, so not the
+  # untreated-net reference); B44, Q57 (Yewhalaw 2022: the per-hut fed % may be human-blood-fed only, 19 fed against 26
+  # in the text). Experiment block: the trial, except trials pooling separate experiments with their own untreated
+  # controls, nights and seasons (decisions/experiment_blocks.csv); the block carries the untreated feeding and entry.
   beh_cols <- c("n_collected", "hut_nights", "fed_total", "fed_denominator")
   beh <- map_dfr(list.files(file.path(EX, "feeding"), "^group_[1-7]_arms\\.csv$", full.names = TRUE),
                  ~ read_csv(.x, col_types = cols(.default = "c"))) %>%
@@ -362,13 +362,13 @@ if (stage == "tables") {
 # ---- nearby bioassays ------------------------------------------------------------------------------------------------
 # Nearby IR cube bioassays of the located hut sites: the pyrethroid WHO tube tests of the IR cube's modelled bioassay
 # set within 25 km of a hut site and within 3 years of a hut population at that site. Writes
-# <HUT_OUT>/model_data/tables/nearby.csv (one row per bioassay, with its site group), which the model_data stage
-# reads.
+# temporary/hut_model/model_data/tables/nearby.csv (one row per bioassay, with its site group), which the model_data
+# stage reads.
 # Source: the IR cube's prepared bioassay data (data/clean/all_gambiae_complex_data.RDS, written by
 # R/prep_bioassays.R from the licensed MTM, IR Mapper and Vector Atlas data, and data/clean/raster_mask.tif; not in
 # git), subset as the IR cube model subsets it (R/bioassay_subset.R: An. gambiae complex, the modal concentration of
 # each insecticide, years from 1995, cells inside the mask), restricted to permethrin, deltamethrin,
-# alpha-cypermethrin and lambda-cyhalothrin. The output holds licensed records: it stays in HUT_OUT.
+# alpha-cypermethrin and lambda-cyhalothrin. The output holds licensed records: it stays out of git.
 # Records never used (by rid, the record's row in that pyrethroid subset; decisions/ is data/raw/hut_trials/decisions/):
 #   decisions/nearby_own_matches.csv  copies of the trials' own bioassays (decision "removed": same place, year,
 #                                     insecticide and counts, or the same source paper; near matches decided by hand)
@@ -422,7 +422,7 @@ if (stage == "nearby") {
 
 # ---- model data ------------------------------------------------------------------------------------------------------
 # Model data of the final fit (FIT) and of the five k-form comparison fits (KFORM_FITS), from the tables of
-# the tables stage and the nearby stage. Writes <HUT_OUT>/model_data/<fit>.rds (fields:
+# the tables stage and the nearby stage. Writes temporary/hut_model/model_data/<fit>.rds (fields:
 # doc/hut_model_data_fields.md).
 # The k-form fits are mortality only: PBO arms carry no likelihood (pbo_likelihood 0) and they have no feeding and
 # entering fields; their k form is k_form.
@@ -501,11 +501,11 @@ if (stage == "model_data") {
   d <- c(d, list(NBS = NBS, knots_s = spline_knots(NBS),
                  chf_v = unname(unlist(ch[1, c("churcher_a", "churcher_b", "alpha_1", "alpha_2")]))))
 
-  # ------------------------------------------------------------------------------------------------ feeding and entering
-  # feeding: arms with a blood-fed count and its denominator; entering: arms with the number collected and hut-nights,
-  # in experiment blocks with at least two such arms (the comparison is within block). Hut design of each feeding
-  # observation: West African, or East African with Ifakara (all three Ifakara-hut trials are at one site, Lupiro, so a
-  # separate Ifakara level would be identified by one site and confounded with its site effect)
+  # ------------------------------------------------------------------------------------------------ feeding and
+  # entering feeding: arms with a blood-fed count and its denominator; entering: arms with the number collected and
+  # hut-nights, in experiment blocks with at least two such arms (the comparison is within block). Hut design of each
+  # feeding observation: West African, or East African with Ifakara (all three Ifakara-hut trials are at one site,
+  # Lupiro, so a separate Ifakara level would be identified by one site and confounded with its site effect)
   x <- arms %>% mutate(a = row_number(), b = as.integer(factor(block)))
   fe <- x %>% filter(!is.na(fed_total), !is.na(fed_denominator), fed_denominator > 0) %>%
     transmute(quantity = "feeding", a, arm_id, trial, block, b, y = as.integer(fed_total), n = as.integer(fed_denominator),
@@ -526,7 +526,7 @@ if (stage == "model_data") {
   fit_data <- function(k_form, final) {
     c(d, list(k_form = k_form, pbo_likelihood = if (final) 1 else 0), if (final) feeding_entering)
   }
-  save <- function(x, fit) { f <- file.path(out_dir("model_data"), paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through
+  save <- function(x, fit) { f <- file.path(HUT_TMP, "model_data", paste0(fit, ".rds")); unlink(f); saveRDS(x, f) }   # a link at f is replaced, not written through
   save(fit_data("spline", TRUE), FIT)
   for (k in names(KFORM_FITS)) save(fit_data(k, FALSE), KFORM_FITS[[k]])
   cat("T", d$T, "S", d$S, "P", d$P, "L", nrow(lat), "NB", nrow(bio), "NN", nrow(nb), "A", d$A, "| feeding", nrow(fe),

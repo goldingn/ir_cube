@@ -1,9 +1,12 @@
-# Fit the hut model (R/hut_model.R) to model data HUT_OUT/model_data/<fit>.rds (R/prep_hut_data.R), one stage per
-# call, from the repository root, in a memory-capped scope (on RunPod: docker/README.md), e.g.
+# Fit the hut model (R/hut_model.R) to model data temporary/hut_model/model_data/<fit>.rds (R/prep_hut_data.R), one
+# stage per call, from the repository root, in a memory-capped scope (on RunPod: docker/README.md), e.g.
 #   systemd-run --user --scope -p MemoryMax=6G Rscript R/fit_hut_model.R fit final
-#   Rscript R/fit_hut_model.R fit <fit> ...   each fit (2000 draws per chain, seed 2026): HUT_OUT/fits/<fit>.rds
-#   Rscript R/fit_hut_model.R rung <fit> <k>  rung k of the fit's stepping stones: HUT_OUT/ml/rungs/<fit>_<k>.csv
-#   Rscript R/fit_hut_model.R ml <fit>        the sum of its K rungs: HUT_OUT/ml/<fit>.csv and ml/steps_<fit>.csv
+#   Rscript R/fit_hut_model.R fit <fit> ...   each fit (2000 draws per chain, seed 2026):
+#   temporary/hut_model/fits/<fit>.rds
+#   Rscript R/fit_hut_model.R rung <fit> <k>  rung k of the fit's stepping stones:
+#   temporary/hut_model/ml/rungs/<fit>_<k>.csv
+#   Rscript R/fit_hut_model.R ml <fit>        the sum of its K rungs: temporary/hut_model/ml/<fit>.csv and
+#   ml/steps_<fit>.csv
 # TensorFlow runs on 2 threads (greta's 4 chains in one process use about 2.4 cores); one R process per fit or rung.
 #
 # The saved fit (fit_hut_model()): draws (hut_model()'s m$draws: the parameters, the bioassay mortality k and site
@@ -61,8 +64,8 @@ fit_hut_model <- function(d, name) {
 
 if (stage == "fit") {
   for (name in args) {
-    d <- readRDS(file.path(HUT_OUT, "model_data", paste0(name, ".rds")))
-    saveRDS(fit_hut_model(d, name), file.path(out_dir("fits"), paste0(name, ".rds")))
+    d <- readRDS(file.path(HUT_TMP, "model_data", paste0(name, ".rds")))
+    saveRDS(fit_hut_model(d, name), file.path(HUT_TMP, "fits", paste0(name, ".rds")))
   }
 }
 
@@ -70,10 +73,10 @@ if (stage == "fit") {
 name <- args[1]; rung <- as.integer(args[2])
 K <- 20L; DRAWS <- 600L   # rungs (also in docker/run_pod_job.sh); draws per chain at each rung, of 4 chains
 powers <- (0:K / K)^3
-rung_file <- function(k) file.path(out_dir("ml", "rungs"), sprintf("%s_%02d.csv", name, k))
+rung_file <- function(k) file.path(HUT_TMP, "ml", "rungs", sprintf("%s_%02d.csv", name, k))
 if (stage == "rung") {
   t0 <- Sys.time()
-  d <- readRDS(file.path(HUT_OUT, "model_data", paste0(name, ".rds")))
+  d <- readRDS(file.path(HUT_TMP, "model_data", paste0(name, ".rds")))
   m <- hut_model(d, weight = powers[rung])
   draws <- sample_hut_model(m, m$likelihood, starting_values[[name]], n_samples = DRAWS, seed = 3000 + rung)
   q <- draws_of(chains_of(draws), names(m$likelihood))
@@ -89,10 +92,10 @@ if (stage == "rung") {
 }
 if (stage == "ml") {
   steps <- do.call(rbind, lapply(seq_len(K), function(k) read.csv(rung_file(k))))
-  write.csv(steps, file.path(out_dir("ml"), paste0("steps_", name, ".csv")), row.names = FALSE)
+  write.csv(steps, file.path(HUT_TMP, "ml", paste0("steps_", name, ".csv")), row.names = FALSE)
   res <- data.frame(model = name, K = K, draws = 4 * DRAWS, log_ml = sum(steps$log_r), se = sqrt(sum(steps$se^2)),
                     min_ess = min(steps$ess), rejections = sum(steps$rejections), max_rhat_ll = max(steps$rhat_ll),
                     minutes = sum(steps$minutes))
-  write.csv(res, file.path(out_dir("ml"), paste0(name, ".csv")), row.names = FALSE)
+  write.csv(res, file.path(HUT_TMP, "ml", paste0(name, ".csv")), row.names = FALSE)
   print(res)
 }

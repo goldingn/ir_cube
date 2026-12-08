@@ -1,6 +1,6 @@
 # The k-form comparison (supplement notes, not in git): the evidence table, then the panels.
-#   Rscript R/fig_hut_kform.R [ml folder]   (default HUT_OUT/ml); writes HUT_OUT/results/kform_evidence.csv (and a copy
-#   in STATS) and FIGS/kform_panels.png
+#   Rscript R/fig_hut_kform.R [ml folder]   (default temporary/hut_model/ml); writes
+#   temporary/hut_model/results/kform_evidence.csv (and a copy in STATS) and FIGS/kform_panels.png
 #
 # Evidence table: the stepping-stone log marginal likelihoods (R/fit_hut_model.R rung, ml; ml/<fit>.csv) of the five
 # k-form fits (KFORM_FITS), their differences from the best (d, nats) and posterior model probabilities with equal
@@ -29,7 +29,7 @@ suppressMessages({library(tidyverse); library(patchwork)})
 source("R/hut_model_functions.R")
 
 # ---- evidence table -------------------------------------------------------------------------------------------------
-dir <- commandArgs(TRUE)[1]; if (is.na(dir)) dir <- file.path(HUT_OUT, "ml")
+dir <- commandArgs(TRUE)[1]; if (is.na(dir)) dir <- file.path(HUT_TMP, "ml")
 ev <- map_dfr(unname(KFORM_FITS), ~ read_csv(file.path(dir, paste0(.x, ".csv")), show_col_types = FALSE) %>% mutate(model = .x)) %>%
   mutate(d = log_ml - max(log_ml), w = exp(d) / sum(exp(d)))
 write_step(ev, "kform_evidence.csv")
@@ -50,7 +50,7 @@ labels <- c(spline = sprintf("Hazard model (%s)", pct(w(cols[["spline"]]))),
                             if (max(w_ch) < 0.001) "all <0.1%" else paste(sapply(w_ch, pct), collapse = ", ")))
 green_line <- "#3D5A3A"; green_pale <- "#B7CDB0"     # all rows in one muted green
 orange_line <- "#B0703A"; orange_pale <- "#E9CBAA"   # Nash et al.'s logistic, behind
-sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(cols[["spline"]], ".rds")))   # arm order and latents (identical in all k-form fits)
+sd <- readRDS(file.path(HUT_TMP, "model_data", paste0(cols[["spline"]], ".rds")))   # arm order and latents (identical in all k-form fits)
 wts <- tb$weights; pidx <- tb$index
 k_grid <- seq(0.005, 1, by = 0.005); u_grid <- seq(0.005, 1, by = 0.005)
 

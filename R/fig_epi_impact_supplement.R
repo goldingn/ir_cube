@@ -13,9 +13,9 @@ stopifnot(stage %in% c("net_decay", "ratio_churcher", "tornado", "sensitivity_ma
 
 # shared by the stages: the regions; each region's effectiveness curves (R/net_sim_emulator.R curves); Fig. 5's map
 # cells, from its caches (temporary/fig_ento_epi_impact_draws.rds and _regions.rds; map_cells(),
-# R/cost_effective_maps.R); the maps' class shares of Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv); and Churcher
-# et al. (2024)'s nets at the switch (churcher_nets()), the same in both regions, with the values of k outside the
-# design (clamped) printed
+# R/cost_effective_maps.R); the maps' class shares of Fig. 5's render (temporary/hut_model/fig5/class_shares.csv); and
+# Churcher et al. (2024)'s nets at the switch (churcher_nets()), the same in both regions, with the values of k outside
+# the design (clamped) printed
 regions <- c(east = "east", west = "west")
 read_curves <- function(region) readRDS(file.path(fig5_dir, paste0("curves_", region, ".rds")))
 fig5_cells <- function() {
@@ -149,16 +149,17 @@ if (stage == "ratio_churcher") {
 # Outcomes: the maps' class shares (% of the 2025 population at risk within the limits of transmission) of the
 # marginal map (every stratum and hut-model draw a setting), and of the maps pinned at the 2.5th and 97.5th
 # percentiles of the hut-model posterior of d(k) = e(k) - e* e_d(k). The baseline is checked against the shares of
-# Fig. 5's render (<HUT_OUT>/fig5/class_shares.csv).
+# Fig. 5's render (temporary/hut_model/fig5/class_shares.csv).
 # Writes outputs/epi_impact/tornado.csv (marginal map) and tornado_pinned.csv (pinned maps), the dual-AI decay
 # and Churcher et al. nets items' curves for their maps (the sensitivity_maps stage) to
-# <HUT_OUT>/fig5/curves_dual_decay.rds and curves_churcher_nets.rds, and figures/epi_impact/tornado.png: one figure of
-# three columns (marginal, 2.5th percentile, 97.5th percentile), each a horizontal 100% stacked bar per item of the
-# shares in the maps' five classes, left to right pyrethroid-only >= 90%, >= 75%, uncertain, dual-AI >= 75%, >= 90%, in
-# the maps' colours, washed out (blended 35% towards white) in the percentile columns as the bound rows of the hut-model
-# net-composition figures; one row order for all three, ranked by the mean class in the marginal column (pyrethroid-only
-# >= 90% = -2, >= 75% = -1, uncertain 0, dual-AI >= 75% = 1, >= 90% = 2, weighted by the shares), highest at the top;
-# the baseline in its place in that ranking, in bold, its bar taller than the others', with a gap either side.
+# temporary/hut_model/fig5/curves_dual_decay.rds and curves_churcher_nets.rds, and figures/epi_impact/tornado.png: one
+# figure of three columns (marginal, 2.5th percentile, 97.5th percentile), each a horizontal 100% stacked bar per item
+# of the shares in the maps' five classes, left to right pyrethroid-only >= 90%, >= 75%, uncertain, dual-AI >= 75%,
+# >= 90%, in the maps' colours, washed out (blended 35% towards white) in the percentile columns as the bound rows of the
+# hut-model net-composition figures; one row order for all three, ranked by the mean class in the marginal column
+# (pyrethroid-only >= 90% = -2, >= 75% = -1, uncertain 0, dual-AI >= 75% = 1, >= 90% = 2, weighted by the shares),
+# highest at the top; the baseline in its place in that ranking, in bold, its bar taller than the others', with a gap
+# either side.
 if (stage == "tornado") {
   suppressMessages({ library(mgcv); library(terra); library(ggtext) })
   source("R/net_effectiveness.R")
@@ -226,8 +227,8 @@ if (stage == "tornado") {
     lapply(sc0, function(sc) filter(sc, stratum %in% strata$stratum[strata[[column]] == level]))
   }
 
-  # an item: its name and value (the tables' columns), its label in the figure, the regions' stratum curves (east, west),
-  # the break-even e* and each band's prevalence level
+  # an item: its name and value (the tables' columns), its label in the figure, the regions' stratum curves (east,
+  # west), the break-even e* and each band's prevalence level
   item <- function(item, value, label, sc, estar = estar0, band_prev = prevalence_levels) {
     list(item = item, value = value, label = label, sc = sc, estar = estar, band_prev = band_prev)
   }
@@ -349,11 +350,11 @@ if (stage == "tornado") {
 # The map of Fig. 5 (panel D: the most cost-effective net type in 2025, marginal over the hut-model posterior) under
 # tornado items, one map per item in map_items: dual_decay, the dual-AI net's gamman Churcher et al. (2024)'s for
 # pyrethroid-pyrrole nets at the same bioassay mortality; and churcher_nets, both net types at the switch Churcher et
-# al.'s nets (the tornado stage, which writes each item's curves to <HUT_OUT>/fig5/curves_<item>.rds). The maps
-# are drawn by Fig. 5's own functions (R/cost_effective_maps.R) from Fig. 5's caches
+# al.'s nets (the tornado stage, which writes each item's curves to temporary/hut_model/fig5/curves_<item>.rds). The
+# maps are drawn by Fig. 5's own functions (R/cost_effective_maps.R) from Fig. 5's caches
 # (temporary/fig_ento_epi_impact_draws.rds and _regions.rds), as the map of the two-map figure, map A, with its legend.
 # Checks: Fig. 5's map from the same functions has the class shares of Fig. 5's render
-# (<HUT_OUT>/fig5/class_shares.csv), and each item's map those of its tornado row (tornado.csv).
+# (temporary/hut_model/fig5/class_shares.csv), and each item's map those of its tornado row (tornado.csv).
 # Writes figures/epi_impact/sensitivity_<item>_map.png and outputs/epi_impact/sensitivity_class_shares.csv (map:
 # baseline, Fig. 5's map, or the item; class; people; share of the population at risk in 2025 within the limits of
 # transmission).

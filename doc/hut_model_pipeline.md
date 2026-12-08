@@ -5,13 +5,13 @@ and entry of pyrethroid-only, PBO and dual-AI nets against bioassay mortality k,
 that turn it into Fig. 5. The model, its figures, the comparison of k forms and the simulations are described in the
 supplement notes (not in git).
 
-Run every script from the repository root, with the environment variable `HUT_OUT` set: `R/hut_model_functions.R`
-stops if it is not. It sets `HUT_OUT` (large outputs, not in git: model data, fits, marginal likelihoods,
-simulations, and the tables one step passes to the next, in `HUT_OUT/results` and `HUT_OUT/fig5`), `FIGS` (the
-supplement's hazard-model figures, in git: `figures/hut_model/`) and `STATS` (the statistics and logs the documents
-quote, not in git: `outputs/hut_model/`). `write_step()` writes a table passed between steps to `HUT_OUT` and a copy
-to `outputs/` for the documents; the next step reads it from `HUT_OUT` (`step_file()`). The fits are `final` (the
-final model) and the five k-form fits in `KFORM_FITS`. Run R jobs in a memory-capped scope (`systemd-run --user
+Run every script from the repository root. `R/hut_model_functions.R` sets `HUT_TMP`, the repository's
+`temporary/hut_model/` (large outputs, not in git: model data, fits, marginal likelihoods, simulations, and the tables
+one step passes to the next, in `results/` and `fig5/`), and makes its folders; `FIGS` (the supplement's hazard-model
+figures, in git: `figures/hut_model/`); and `STATS` (the statistics and logs the documents quote, not in git:
+`outputs/hut_model/`). `write_step()` writes a table passed between steps to `temporary/hut_model/` and a copy to
+`outputs/` for the documents; the next step reads it from `temporary/hut_model/` (`step_file()`). The fits are `final`
+(the final model) and the five k-form fits in `KFORM_FITS`. Run R jobs in a memory-capped scope (`systemd-run --user
 --scope -p MemoryMax=...`). Most scripts run one stage per call, named by their first argument; each script's header
 lists its stages.
 
@@ -24,11 +24,11 @@ of products within net types, and Churcher et al.'s (2024) medians (`churcher_sc
 these is in git (see below). `doc/hut_model_data_fields.md` lists the model data fields.
 
 1. `Rscript R/prep_hut_data.R tables`: trials, arms, bioassays, products, and feeding and entry counts ->
-   `HUT_OUT/model_data/tables/`.
+   `temporary/hut_model/model_data/tables/`.
 2. `Rscript R/prep_hut_data.R nearby`: the nearby IR cube bioassays (within 25 km and 3 years of each hut site) ->
    `tables/nearby.csv`.
 3. `Rscript R/prep_hut_data.R model_data`: the model data of the final fit and the k-form fits ->
-   `HUT_OUT/model_data/<fit>.rds`.
+   `temporary/hut_model/model_data/<fit>.rds`.
 
 `Rscript R/prep_hut_data.R product_weights` writes `data/raw/hut_trials/survey_product_weights.csv` from the DHS/MIS
 survey nets.
@@ -42,10 +42,10 @@ logistic), for the k-form comparison; feeding and entry drop out of fits whose d
 is greta's `hmc()` (4 chains, 1000 warm-up iterations, 30-60 leapfrog steps, a few variables started near the
 posterior). The scripts start greta through `R/greta_setup.R` (`start_greta()`).
 
-- `Rscript R/fit_hut_model.R fit <fit>` (2000 draws per chain) -> `HUT_OUT/fits/<fit>.rds`.
+- `Rscript R/fit_hut_model.R fit <fit>` (2000 draws per chain) -> `temporary/hut_model/fits/<fit>.rds`.
 - Stepping-stone marginal likelihood: `Rscript R/fit_hut_model.R rung <fit> <k>` for each of the 20 power
   posteriors at t = ((k - 1)/20)^3 (600 draws per chain), then `Rscript R/fit_hut_model.R ml <fit>` to sum them ->
-  `HUT_OUT/ml/<fit>.csv`.
+  `temporary/hut_model/ml/<fit>.csv`.
 - On RunPod: `run_pod_job.sh`'s `hut_fits` jobs run a list of fits (with `--ml`, each with its stepping-stone rungs
   and their sum), several at a time; `irpod hut-sync` uploads the model data and `irpod hut-fetch` the results
   (`docker/README.md`). A fit or rung needs about 2.4 cores.
@@ -67,8 +67,8 @@ posterior). The scripts start greta through `R/greta_setup.R` (`start_greta()`).
 
 Outputs: figures in `figures/hut_model/` (PNG; listed in the supplement notes, not in git), statistics and each
 script's log in `outputs/hut_model/`; the PITs, the check panel's tests and the k-form evidence, which later steps
-read, in `HUT_OUT/results/`. `R/hut_model_functions.R` holds the model in R for simulation (`model_sim()`), and the
-count statistics, count simulations and PIT summaries the checks share.
+read, in `temporary/hut_model/results/`. `R/hut_model_functions.R` holds the model in R for simulation (`model_sim()`),
+and the count statistics, count simulations and PIT summaries the checks share.
 
 ## 4. Simulations and Fig. 5
 
@@ -80,7 +80,7 @@ count statistics, count simulations and PIT summaries the checks share.
   regions' nets.
 - The simulations (`R/net_sim_runs.R`): `burn_in <burn_in>` runs one burn-in and its branches; they were run on
   three RunPod pods (`run_pod_job.sh`'s `sims` jobs; `irpod sim-sync` uploads the design and `irpod sim-fetch`
-  copies the results to `HUT_OUT/sim`; `docker/README.md`). `no_nets` runs the simulations without nets.
+  copies the results to `temporary/hut_model/sim`; `docker/README.md`). `no_nets` runs the simulations without nets.
 - `bash R/run_fig5.sh` then runs: `R/net_sim_emulator.R fit` (the emulator), `R/net_sim_emulator.R curves` for each
   region; `R/fig_epi_impact_supplement.R net_decay` (the decay of the nets against its approximation for
   malariasimulation); `R/net_sim_emulator.R ratio_panel` (the data of Fig. 5's ratio panel);
@@ -90,14 +90,14 @@ count statistics, count simulations and PIT summaries the checks share.
   `figures/epi_impact.png` (Fig. 5) and `figures/epi_impact/` (`epi_impact_pinned.png`, `tornado.png`,
   `sensitivity_dual_decay_map.png`, `sensitivity_churcher_nets_map.png`, `ratio_churcher_nets.png`,
   `emulator_validation.png`, `net_decay.png`); the logs and tables the docs quote: `outputs/epi_impact/`; the large
-  intermediates: `HUT_OUT/sim`, `HUT_OUT/fig5`. The break-even and the maps' classes are in `R/net_effectiveness.R`;
-  the maps' probabilities, class shares and map panel, which Fig. 5 and the tornado and sensitivity maps share, in
-  `R/cost_effective_maps.R`; the ratio panel's drawing in `R/ratio_panel.R`.
+  intermediates: `temporary/hut_model/sim/`, `temporary/hut_model/fig5/`. The break-even and the maps' classes are in
+  `R/net_effectiveness.R`; the maps' probabilities, class shares and map panel, which Fig. 5 and the tornado and
+  sensitivity maps share, in `R/cost_effective_maps.R`; the ratio panel's drawing in `R/ratio_panel.R`.
 
 ## Not in the repository
 
-- Outputs: model data, fits, marginal likelihoods, simulations and the tables passed between steps (`HUT_OUT`);
-  statistics and logs (`outputs/hut_model/`, `outputs/epi_impact/`).
+- Outputs: model data, fits, marginal likelihoods, simulations and the tables passed between steps
+  (`temporary/hut_model/`); statistics and logs (`outputs/hut_model/`, `outputs/epi_impact/`).
 - The data of the hut-trial model and of Fig. 5, under `data/raw/` like all the analysis's data: the hut-trial
   tables and decisions (`data/raw/hut_trials/`: `extraction/`, `extraction/feeding/`, `decisions/`,
   `product_index.csv`, `survey_product_weights.csv`, `churcher_scenario.csv`), Churcher et al.'s (2024) net parameter
@@ -107,6 +107,6 @@ count statistics, count simulations and PIT summaries the checks share.
   holds the IR cube's data and outputs): the IR cube bioassay records and raster mask behind the nearby
   bioassays (`data/clean/`), the bioassay overdispersion estimates (`outputs/bioassay_rho_hierarchical.csv`), the
   DHS/MIS net survey (`data/raw/nets_by_ingredients_20240625.csv`) and the PMI durability-monitoring cohorts
-  (`data/raw/durability`). `HUT_OUT/model_data/tables/nearby.csv` holds licensed records.
+  (`data/raw/durability`). `temporary/hut_model/model_data/tables/nearby.csv` holds licensed records.
 - The trial reports and papers the extraction tables were read from.
 - RunPod credentials: `irpod` uses the AWS CLI profile `runpod` in `~/.aws` (`docker/README.md`).

@@ -38,7 +38,7 @@
 suppressMessages({library(tidyverse); library(patchwork)})
 source("R/hut_model_functions.R")
 tb <- hut_tables()
-sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(FIT, ".rds")))
+sd <- readRDS(file.path(HUT_TMP, "model_data", paste0(FIT, ".rds")))
 nets <- c(pyrethroid = "Pyrethroid-only", pbo_west = "PBO, West and Central", pbo_east = "PBO, East",
           dual = "Dual-AI")
 net_cols <- setNames(c("#56B1F7", "#8279BE", "#8279BE", "#AE017E"), nets)

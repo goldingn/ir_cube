@@ -5,12 +5,12 @@
 # Fig. 5 and the two-map figure (R/fig_ento_epi_impact.R), the sensitivity tornado and the maps under its dual-AI decay
 # and Churcher et al. nets items (R/fig_epi_impact_supplement.R tornado, sensitivity_maps). Needs each region's net
 # draws (R/net_sim_setup.R nets, which the design also needs, so they run before the simulations), the simulations in
-# <HUT_OUT>/sim (R/net_sim_setup.R design, R/net_sim_runs.R burn_in; on RunPod) and those without nets
+# temporary/hut_model/sim (R/net_sim_setup.R design, R/net_sim_runs.R burn_in; on RunPod) and those without nets
 # (R/net_sim_runs.R no_nets). Each step runs in a memory-capped scope. The emulator and curves run with OpenBLAS
 # (OPENBLAS, the library's path; reference BLAS is about ten times slower). The figure script reads its caches in temporary/ where they match their inputs, and
 # otherwise computes them, which takes 6 h and 23 GB for the draws of the two-stage posterior: so it runs with 26 GB.
 # Figures: figures/epi_impact.png (Fig. 5) and figures/epi_impact/; the logs and tables the docs quote:
-# outputs/epi_impact/; the large intermediates: <HUT_OUT>/sim and <HUT_OUT>/fig5.
+# outputs/epi_impact/; the large intermediates: temporary/hut_model/sim and fig5.
 #   bash R/run_fig5.sh   (from the repository root)
 set -euo pipefail
 logs=outputs/epi_impact

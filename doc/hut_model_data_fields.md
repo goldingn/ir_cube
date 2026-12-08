@@ -1,10 +1,11 @@
 # Model data fields
 
-The fields of `HUT_OUT/model_data/<fit>.rds`, for the final fit (`final`) and the five k-form fits (`KFORM_FITS`),
-written by `R/prep_hut_data.R` (stage `model_data`) and read by `R/hut_model.R`. Every fit has every field but those of feeding and
-entering, which only the final fit has. The data tables behind them are in `HUT_OUT/model_data/tables/`: `trials.csv` (with
-each trial's hut design and dominant species), `arms.csv` (with each arm's feeding and entering counts and experiment
-block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and `product_index.csv`.
+The fields of `temporary/hut_model/model_data/<fit>.rds`, for the final fit (`final`) and the five k-form fits
+(`KFORM_FITS`), written by `R/prep_hut_data.R` (stage `model_data`) and read by `R/hut_model.R`. Every fit has every
+field but those of feeding and entering, which only the final fit has. The data tables behind them are in
+`temporary/hut_model/model_data/tables/`: `trials.csv` (with each trial's hut design and dominant species), `arms.csv`
+(with each arm's feeding and entering counts and experiment block), `bioassays.csv`, `nearby.csv`, `product_key.csv` and
+`product_index.csv`.
 
 ## Trials, sites and populations
 - `T` number of trials

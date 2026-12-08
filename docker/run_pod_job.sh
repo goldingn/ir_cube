@@ -24,19 +24,20 @@
 #   hut_fits  R/fit_hut_model.R fit <fit> for each fit, and with --ml each of
 #             its 20 stepping-stone rungs (rung <fit> <k>), then their sums
 #             (ml <fit>); N at a time (default one per 3 vCPUs: a fit or rung
-#             uses about 2.4 cores). HUT_OUT is the job's hut_out/, holding
+#             uses about 2.4 cores). The job's temporary/hut_model/ holds
 #             copies of the fits' model data from the volume's
-#             hut_model/model_data/ (irpod hut-sync); fits in hut_out/fits/,
-#             marginal likelihoods in hut_out/ml/, each task's log in logs/,
-#             failed tasks in failures.txt
+#             hut_model/model_data/ (irpod hut-sync), and the fits (fits/) and
+#             marginal likelihoods (ml/); each task's log is in logs/, failed
+#             tasks in failures.txt
 #   sims      the simulation burn-ins (R/net_sim_runs.R burn_in <burn_in>) of
 #             pod P of N: those whose position in the design is P modulo N,
 #             N at a time (default one per vCPU), in two passes (the second
 #             retries failures; finished branches are skipped); it fails if
-#             any of them is missing a run. HUT_OUT is the volume's net_sim/,
-#             shared by the pods: the design in net_sim/sim/design.csv (irpod
-#             sim-sync), the runs and burn-ins written to net_sim/sim/runs/
-#             and burn_ins/; burn-in states on the pod's local disk. Each
+#             any of them is missing a run. The job's temporary/hut_model/sim
+#             is a link to the volume's net_sim/sim/, shared by the pods: the
+#             design in net_sim/sim/design.csv (irpod sim-sync), the runs and
+#             burn-ins written to net_sim/sim/runs/ and burn_ins/; burn-in
+#             states on the pod's local disk. Each
 #             burn-in has its own seeds, so the results do not depend on how
 #             the burn-ins are split between pods.
 #
@@ -67,7 +68,6 @@ run() {  # run <prefix> <command ...>
 # the task runners of hut_fits and sims, in the job's directory (internal)
 if [ "$kind" = _hut_fits ]; then
   workers=$1; shift
-  export HUT_OUT=$PWD/hut_out
   mkdir -p logs; rm -f failures.txt
   Rscript -e 'stopifnot(requireNamespace("greta"), requireNamespace("posterior")); source("R/greta_setup.R"); start_greta(1)' \
     > logs/setup.log 2>&1 || { echo "greta setup failed: logs/setup.log"; exit 1; }
@@ -83,7 +83,8 @@ if [ "$kind" = _hut_fits ]; then
 fi
 if [ "$kind" = _sims ]; then
   workers=$1
-  export HUT_OUT=$root/net_sim SIM_STATE_DIR=/root/state
+  export SIM_STATE_DIR=/root/state
+  sim=temporary/hut_model/sim
   mkdir -p logs "$SIM_STATE_DIR"; rm -f failures.txt
   Rscript -e 'v <- as.character(packageVersion("malariasimulation")); s <- packageDescription("malariasimulation")$RemoteSha;
     cat("malariasimulation", v, s, "; R", R.version.string, "\n");
@@ -94,9 +95,9 @@ if [ "$kind" = _sims ]; then
       "Rscript R/net_sim_runs.R burn_in '{}' >> 'logs/{}.log' 2>&1 || echo 'FAILED {} pass $pass' >> failures.txt" \
       < queue.txt
   done
-  echo "$(date -u '+%F %T UTC') done; $(ls "$HUT_OUT/sim/runs" | wc -l) runs in $HUT_OUT/sim/runs"
-  Rscript -e 'd <- read.csv(file.path(Sys.getenv("HUT_OUT"), "sim/design.csv")); q <- readLines("queue.txt");
-    r <- d$run[d$burn_in %in% q]; miss <- r[!file.exists(file.path(Sys.getenv("HUT_OUT"), "sim/runs", paste0(r, ".rds")))];
+  echo "$(date -u '+%F %T UTC') done; $(ls "$sim/runs" | wc -l) runs in $root/net_sim/sim/runs"
+  Rscript -e 'd <- read.csv("temporary/hut_model/sim/design.csv"); q <- readLines("queue.txt");
+    r <- d$run[d$burn_in %in% q]; miss <- r[!file.exists(file.path("temporary/hut_model/sim/runs", paste0(r, ".rds")))];
     cat(length(r) - length(miss), "of", length(r), "runs of this queue done\n"); if (length(miss)) { print(head(miss)); quit(status = 1) }'
   exit
 fi
@@ -188,18 +189,19 @@ EOF
 cd "$job"
 case $kind in
   hut_fits)  # the fits' model data, copied; the task lists
-    mkdir -p hut_out/model_data
+    mkdir -p temporary/hut_model/model_data
     : > tasks.txt; : > ml_fits.txt
     for f in "${fits[@]}"; do
-      cp "$root/hut_model/model_data/$f.rds" hut_out/model_data/
+      cp "$root/hut_model/model_data/$f.rds" temporary/hut_model/model_data/
       echo "fit $f" >> tasks.txt
       if [ "$ml" = 1 ]; then
         for k in $(seq 1 20); do echo "rung $f $k" >> tasks.txt; done   # K in R/fit_hut_model.R
         echo "$f" >> ml_fits.txt
       fi
     done
-    echo "model data (sha256): $(cd hut_out/model_data && sha256sum ./*.rds | cut -c1-16 | tr '\n' ' ')" >> job.spec ;;
-  sims)  # this pod's burn-ins
+    echo "model data (sha256): $(cd temporary/hut_model/model_data && sha256sum ./*.rds | cut -c1-16 | tr '\n' ' ')" >> job.spec ;;
+  sims)  # the shared simulations folder; this pod's burn-ins
+    mkdir -p temporary/hut_model; ln -s "$root/net_sim/sim" temporary/hut_model/sim
     ROOT=$root POD=$pod N_PODS=$pods Rscript -e 'b <- unique(read.csv(file.path(Sys.getenv("ROOT"), "net_sim/sim/design.csv"))$burn_in);
       writeLines(b[seq_along(b) %% as.integer(Sys.getenv("N_PODS")) == as.integer(Sys.getenv("POD")) %% as.integer(Sys.getenv("N_PODS"))],
                  "queue.txt")' ;;

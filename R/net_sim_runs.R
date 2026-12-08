@@ -9,8 +9,8 @@ stage <- args[1]
 stopifnot(stage %in% c("burn_in", "no_nets"))
 
 # ---- a burn-in and its branches --------------------------------------------------------------------------------------
-# One burn-in of the design and its branches, resumable: the rows of <HUT_OUT>/sim/design.csv with this burn_in (branch
-# 0 has no campaign at the switch; dn0 NA). Writes to <HUT_OUT>/sim/:
+# One burn-in of the design and its branches, resumable: the rows of temporary/hut_model/sim/design.csv with this
+# burn_in (branch 0 has no campaign at the switch; dn0 NA). Writes to temporary/hut_model/sim/:
 #   runs/<run>.rds           one row per branch: the design row, cases, net use, timing
 #   burn_ins/<burn_in>.rds   the burn-in's prevalence, net use and timing
 #   state/<burn_in>.rds      the burn-in's saved state, deleted once every branch is done (SIM_STATE_DIR if set,
@@ -97,10 +97,10 @@ if (stage == "burn_in") {
 # give the same prevalence.) Each stratum has n_no_net log EIRs evenly spaced over no_net_eir_range,
 # wider than the burn-ins' (prevalence without nets is higher than under the history at the same EIR), with the same
 # seeds in the strata of a seasonality.
-# Writes <HUT_OUT>/sim/no_nets/<run>.rds (one row: stratum, log_eir, seasonality, seed, run, pfpr_2_10_last,
+# Writes temporary/hut_model/sim/no_nets/<run>.rds (one row: stratum, log_eir, seasonality, seed, run, pfpr_2_10_last,
 # pfpr_2_10_before, seconds). Finished runs are skipped. Runs in parallel on `cores` cores.
 if (stage == "no_nets") {
-  no_net_dir <- out_dir("sim", "no_nets")
+  no_net_dir <- file.path(HUT_TMP, "sim", "no_nets")
   n_no_net <- 50
   no_net_eir_range <- c(0.02, 1000)
   no_net_years <- 6

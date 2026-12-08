@@ -152,11 +152,11 @@ if (stage == "retention") {
 # net_draws_<region>_check.csv): the weighted RMS over age of the misfit of dn, rn and s = 1 - rn - dn; fits at a
 # bound of gamman or rnm; and s, q against the design's ranges.
 #
-# Writes <HUT_OUT>/fig5/net_draws_<region>.csv (draw, k, s_<type>, q_<type>, dn0_<type>, rn0_<type>, gamman_<type>,
-# days, rnm_<type>), and net_draws_<region>_permanet_dual.csv, the same with the dual-AI net as PermaNet Dual alone (its
-# nu), for the tornado; and, for east only, net_decay_curves_east.csv, the hut model's dn, rn and s of the four net
-# types at k = 0.2, 0.5, 0.8 every 0.05 years with each draw's dn0, rn0, gamman and rnm, for the decay-fit figure
-# (R/fig_epi_impact_supplement.R net_decay).
+# Writes temporary/hut_model/fig5/net_draws_<region>.csv (draw, k, s_<type>, q_<type>, dn0_<type>, rn0_<type>,
+# gamman_<type>, days, rnm_<type>), and net_draws_<region>_permanet_dual.csv, the same with the dual-AI net as PermaNet
+# Dual alone (its nu), for the tornado; and, for east only, net_decay_curves_east.csv, the hut model's dn, rn and s of
+# the four net types at k = 0.2, 0.5, 0.8 every 0.05 years with each draw's dn0, rn0, gamman and rnm, for the decay-fit
+# figure (R/fig_epi_impact_supplement.R net_decay).
 if (stage == "nets") {
   suppressMessages({library(tidyverse); library(parallel)})
   region <- args[2]
@@ -253,8 +253,8 @@ if (stage == "nets") {
   p_succeed_untreated_rows <- per_row(p_succeed_untreated)
 
   # The joint fit of gamman and rnm to the hut model's killing x and repelling y (at the ages): for each log gamman, rnm
-  # is the weighted least-squares value, clamped to rnm_range; log gamman minimises that profile, from the best of a grid
-  # refined by optimize()
+  # is the weighted least-squares value, clamped to rnm_range; log gamman minimises that profile, from the best of a
+  # grid refined by optimize()
   age_days <- age_years * year
   log_gamman_limits <- log(c(1, 1e6))
   log_gamman_grid <- seq(log_gamman_limits[1], log_gamman_limits[2], length.out = 61)
@@ -401,10 +401,11 @@ if (stage == "nets") {
 # The history's net at each burn-in's k is the hut model's posterior-mean pyrethroid-only net: the means over
 # the nets stage's draws of dn0, rn0, the decay rate 1 / gamman (gamman is its inverse; the mean of gamman itself
 # is dominated by the few draws whose killing barely decays) and rnm, in each region (net_draws_<region>.csv), then the
-# mean of the two regions, which differ by less than region_tolerance in dn0 and s_n0 at every k (checked here), linearly interpolated
-# between the draws' k. So the nets stage runs first.
-# Writes <HUT_OUT>/sim/design.csv (the burn-in's history net in hist_dn0, hist_rn0, hist_gamman, hist_rnm) and
-# <HUT_OUT>/sim/history_nets.csv (the posterior-mean pyrethroid-only net by region and k; rate = 1 / gamman, per day).
+# mean of the two regions, which differ by less than region_tolerance in dn0 and s_n0 at every k (checked here),
+# linearly interpolated between the draws' k. So the nets stage runs first.
+# Writes temporary/hut_model/sim/design.csv (the burn-in's history net in hist_dn0, hist_rn0, hist_gamman, hist_rnm) and
+# temporary/hut_model/sim/history_nets.csv (the posterior-mean pyrethroid-only net by region and k; rate = 1 / gamman,
+# per day).
 if (stage == "design") {
   region_tolerance <- 0.02
 

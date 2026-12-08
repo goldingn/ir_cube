@@ -7,8 +7,8 @@
 # a run) and the effectiveness curves from the emulator. Base R where sourced (the simulation code runs on pods with a
 # minimal library); the emulator, curves and figure scripts use the tidyverse and mgcv.
 source("R/hut_model_functions.R")
-sim_dir <- out_dir("sim")     # design, simulation runs and burn-ins, emulator
-fig5_dir <- out_dir("fig5")   # net draws, effectiveness curves, ratio panel, tornado
+sim_dir <- file.path(HUT_TMP, "sim")     # design, simulation runs and burn-ins, emulator
+fig5_dir <- file.path(HUT_TMP, "fig5")   # net draws, effectiveness curves, ratio panel, tornado
 
 year <- 365
 # the simulated population (malsim_parameters(), below)

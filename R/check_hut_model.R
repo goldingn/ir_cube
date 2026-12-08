@@ -15,7 +15,7 @@ sim <- model_sim(); sd <- sim$sd; A <- sd$A
 # ---- leave-one-out PITs ----------------------------------------------------------------------------------------------
 # Leave-one-out PITs of the counts for the error-model checks: by Pareto-smoothed importance sampling, then, for the
 # counts whose PSIS weights are unreliable (Pareto k > 0.7), by integrated leave-one-out. Writes
-# HUT_OUT/results/psis_pit.csv and loo_integrated.csv (and copies in STATS).
+# temporary/hut_model/results/psis_pit.csv and loo_integrated.csv (and copies in STATS).
 #
 # Leave-one-out PITs of the counts for the error-model checks, by Pareto-smoothed importance sampling: each arm's
 # mortality (and its 24 h share), feeding and entering count against its leave-one-out predictive distribution
@@ -26,10 +26,10 @@ sim <- model_sim(); sd <- sim$sd; A <- sd$A
 # unreliable; the integrated leave-one-out scores those.
 #
 # Integrated leave-one-out PITs for the error-model checks: each count whose PSIS leave-one-out is unreliable (Pareto
-# k > 0.7 in HUT_OUT/results/psis_pit.csv, which must exist) scored against its predictive distribution with that count left out,
-# so it is not scored against effects fitted partly from itself (integrated importance sampling, Li et al. 2016).
-# For each of S posterior draws, each trial t (site g) and each outcome, M proposals of the site, trial (and block)
-# effects that outcome depends on:
+# k > 0.7 in temporary/hut_model/results/psis_pit.csv, which must exist) scored against its predictive distribution with
+# that count left out, so it is not scored against effects fitted partly from itself (integrated importance sampling, Li
+# et al. 2016). For each of S posterior draws, each trial t (site g) and each outcome, M proposals of the site, trial
+# (and block) effects that outcome depends on:
 #   mortality and 24 h share: z_r0[g], z_rx[g] (background, exposure; site), z_eps0[t], z_epsx[t], z_f[t] (trial)
 #   feeding: z_r0f[g], z_eps0f[t] (feeding baseline), z_rx[g], z_epsx[t] (exposure)
 #   entering: z_cs[g], z_ct[t], z_c0[b] (entering baseline; site, trial, the block b of the left-out count), z_rx[g], z_epsx[t]
@@ -91,7 +91,8 @@ if (stage == "loo") {
             r0f = dr("sigma_0f", s), e0f = dr("sigma_eps0f", s), c0 = dr("sigma_c0", s), cs = dr("sigma_cs", s), ct = dr("sigma_ct", s))
     zv <- list(r0 = dr("z_r0", s), e0 = dr("z_eps0", s), rx = dr("z_rx", s), ex = dr("z_epsx", s), f = dr("z_f", s), r0f = dr("z_r0f", s),
                e0f = dr("z_eps0f", s), c0 = dr("z_c0", s), cs = dr("z_cs", s), ct = dr("z_ct", s))
-    # one effect for units with group ids `ids` (site, trial or block): fitted, except the group `gid` takes proposal column nm
+    # one effect for units with group ids `ids` (site, trial or block): fitted, except the group `gid` takes proposal
+    # column nm
     eff <- function(Z, nm, ids, gid) { x <- by_draw(sg[nm] * zv[[nm]][ids], M); if (nm %in% colnames(Z)) { i <- ids == gid; x[, i] <- sg[nm] * Z[, nm] }; x }
     # log-likelihood of every count at site g under proposals Z (columns named by effect) for trial t, block b
     site_ll <- function(Z, g, t, b) {
@@ -208,8 +209,8 @@ if (stage == "loo") {
 # the posterior predictive, PITs of a dataset simulated from one draw all lean the same way).
 # Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
 # the 5% quantile of the smallest null p-value over the primary tests (below), the others being exploratory.
-# Reads HUT_OUT/results/psis_pit.csv and loo_integrated.csv; writes HUT_OUT/results/check_panel.csv (and a copy in
-# STATS) and STATS/check_panel_units.csv.
+# Reads temporary/hut_model/results/psis_pit.csv and loo_integrated.csv; writes
+# temporary/hut_model/results/check_panel.csv (and a copy in STATS) and STATS/check_panel_units.csv.
 if (stage == "panel") {
   R <- num(1, 2000); RN <- num(2, 500); M <- num(3, 300)
   sim$check(c(1, 4000))
@@ -352,7 +353,8 @@ if (stage == "panel") {
   gord <- function(t) { i <- tests$idx[[t]]; i[order(paste("arm", U$a1[i]))] }   # the units in the order of the test's site levels
   tests$pit <- lapply(seq_len(nrow(tests)), function(t) if (tests$family[t] == GF) lpit[gord(t)] else pit_of(agg(matrix(y_obs), t)[, 1], agg(Y, t)))
   tests$p <- vapply(tests$pit, ks_p, numeric(1))
-  # null: RN datasets, each from one posterior draw with new effects, its site PITs against M datasets from the same draw
+  # null: RN datasets, each from one posterior draw with new effects, its site PITs against M datasets from the same
+  # draw
   null_one <- function(s) {
     Yr <- vapply(seq_len(M + 1), function(i) rep_one(s), numeric(nrow(U))); un <- runif(nrow(U))
     vapply(seq_len(nrow(tests)), function(t) if (tests$family[t] == GF) ks_p(un[tests$idx[[t]]]) else {

@@ -4,27 +4,26 @@
 # R/hut_model.R. Base R where sourced: the scripts load the packages (the tidyverse) the functions call.
 
 # ---- paths ----------------------------------------------------------------------------------------------------------
-# Run scripts from the repository root, with the environment variable HUT_OUT set:
-#   HUT_OUT  large outputs, not in git (environment variable HUT_OUT, required): model data, fits, marginal
-#            likelihoods, simulations, and the tables one step passes to the next
+# Run scripts from the repository root:
+#   HUT_TMP  large outputs, not in git: temporary/hut_model in the repository (model data, fits, marginal likelihoods,
+#            simulations, and the tables one step passes to the next), with its folders made here
 #   FIGS     the supplement's hut-model figures, in git: figures/hut_model in the repository
 #   STATS    the statistics and logs the documents quote, not in git: outputs/hut_model in the repository
 #   epi_dir("figures"), epi_dir("outputs")  the same for Fig. 5's supplement: figures/epi_impact (in git) and
 #            outputs/epi_impact (not in git)
 #   step_file(name, dir), write_step(x, name, dir, docs)  a table one step passes to the next: read from
-#            HUT_OUT/<dir> (default results), written there and copied to docs (default STATS) for the documents
-if (Sys.getenv("HUT_OUT") == "") {
-  stop("Set the environment variable HUT_OUT to the folder of the hut model's large outputs (model data, fits, ",
-       "marginal likelihoods, simulations), e.g. HUT_OUT=~/ir_cube_checks/hut_model_greta", call. = FALSE)
+#            temporary/hut_model/<dir> (default results), written there and copied to docs (default STATS) for the
+#            documents
+HUT_TMP <- file.path("temporary", "hut_model")
+for (d in c("model_data/tables", "fits", "ml/rungs", "results", "sim/no_nets", "fig5")) {
+  dir.create(file.path(HUT_TMP, d), recursive = TRUE, showWarnings = FALSE)
 }
-HUT_OUT <- path.expand(Sys.getenv("HUT_OUT"))
 FIGS <- file.path("figures", "hut_model")
 STATS <- file.path("outputs", "hut_model")
-out_dir <- function(...) { d <- file.path(HUT_OUT, ...); dir.create(d, recursive = TRUE, showWarnings = FALSE); d }
 fig_file <- function(name) { dir.create(FIGS, recursive = TRUE, showWarnings = FALSE); file.path(FIGS, name) }
 stat_file <- function(name) { dir.create(STATS, recursive = TRUE, showWarnings = FALSE); file.path(STATS, name) }
 epi_dir <- function(root) { d <- file.path(root, "epi_impact"); dir.create(d, recursive = TRUE, showWarnings = FALSE); d }
-step_file <- function(name, dir = "results") file.path(out_dir(dir), name)
+step_file <- function(name, dir = "results") file.path(HUT_TMP, dir, name)
 write_step <- function(x, name, dir = "results", docs = STATS) {
   readr::write_csv(x, step_file(name, dir))
   dir.create(docs, recursive = TRUE, showWarnings = FALSE); readr::write_csv(x, file.path(docs, name))
@@ -41,12 +40,12 @@ wash <- function(cl, a = 0.35) { x <- col2rgb(cl) / 255; rgb(t(1 - (1 - a) * (1 
 # ---- data tables ----------------------------------------------------------------------------------------------------
 # Data tables of the hut model: arms, trials (with each trial's dominant species and hut design) and bioassays of the
 # final fit (in the order of its model data), the product index, survey weights of products within net types,
-# and Churcher et al.'s (2024) curves at their medians. Built tables from HUT_OUT/model_data/tables
+# and Churcher et al.'s (2024) curves at their medians. Built tables from temporary/hut_model/model_data/tables
 # (R/prep_hut_data.R tables), inputs from data/raw/hut_trials/.
 #   tb <- hut_tables()
 hut_tables <- function() {
   rd <- function(...) read_csv(file.path(...), show_col_types = FALSE)
-  tab <- file.path(HUT_OUT, "model_data", "tables")
+  tab <- file.path(HUT_TMP, "model_data", "tables")
   list(arms = rd(tab, "arms.csv"), trials = rd(tab, "trials.csv"), bioassays = rd(tab, "bioassays.csv"),
        index = rd("data/raw/hut_trials", "product_index.csv"),
        weights = rd("data/raw/hut_trials", "survey_product_weights.csv"), churcher = rd("data/raw/hut_trials", "churcher_scenario.csv"))
@@ -63,8 +62,8 @@ spline_basis <- function(k, nb = 12) splines::splineDesign(spline_knots(nb), pmi
 # A hut-model fit (R/hut_model.R) and its posterior draws, the product effects of a net type's products, and the
 # column of a resistance scaling in the fit's lrc.
 
-# a fit (HUT_OUT/fits/<fit>.rds), and its draws
-read_fit <- function(fit = FIT) readRDS(file.path(HUT_OUT, "fits", paste0(fit, ".rds")))
+# a fit (temporary/hut_model/fits/<fit>.rds), and its draws
+read_fit <- function(fit = FIT) readRDS(file.path(HUT_TMP, "fits", paste0(fit, ".rds")))
 read_draws <- function(fit = FIT) read_fit(fit)$draws
 
 # Each product's effect nu on the whole net hazard, for draws i (draws x products, the products the rows of w, a net
@@ -198,7 +197,7 @@ pit_z <- function(u) qnorm(pmin(pmax(u, 5e-4), 1 - 5e-4))
 ks_p <- function(u) suppressWarnings(ks.test(u, "punif")$p.value)
 model_sim <- function(fit = FIT) {
   D <- read_draws(fit)
-  sd <- readRDS(file.path(HUT_OUT, "model_data", paste0(fit, ".rds")))
+  sd <- readRDS(file.path(HUT_TMP, "model_data", paste0(fit, ".rds")))
   dr <- function(nm, s) { x <- D[[nm]]; if (is.matrix(x)) x[s, ] else x[s] }
   A <- sd$A; ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; ea <- sd$east_s[si]; era <- sd$era_t[tr]; age <- sd$age_a
   af <- sd$a_f; ad <- sd$a_d

@@ -112,16 +112,17 @@ session, with the same variables.
 
 The hut-trial model's fits (`R/fit_hut_model.R`) and the simulations behind
 Fig. 5 (`R/net_sim_runs.R`) run as `run_pod_job.sh` jobs of their own kinds,
-from the code of `CODE_REF` like a fit, several R processes at a time. Set
-`HUT_OUT` on this machine to the folder of the hut model's large outputs
-(`doc/hut_model_pipeline.md`); the `irpod` commands below read and write it.
+from the code of `CODE_REF` like a fit, several R processes at a time. Their
+large outputs are in the repository's `temporary/hut_model/`
+(`doc/hut_model_pipeline.md`), here and in each job's folder; run the `irpod`
+commands below from the repository root.
 
 **Fits and stepping stones.** Make the model data (`Rscript
 R/prep_hut_data.R model_data`), upload the fits' model data, and give a pod
 the job:
 
 ```bash
-irpod hut-sync final kform_spline kform_linear   # HUT_OUT/model_data/<fit>.rds to hut_model/model_data/
+irpod hut-sync final kform_spline kform_linear   # temporary/hut_model/model_data/<fit>.rds to hut_model/model_data/
 ```
 
 `JOB="<name> hut_fits <fit> ... [--ml] [--workers N]"`: each fit
@@ -129,13 +130,14 @@ irpod hut-sync final kform_spline kform_linear   # HUT_OUT/model_data/<fit>.rds 
 stepping-stone rungs (`rung <fit> <k>`), then their sums (`ml <fit>`), N at a
 time (default one per 3 vCPUs: a fit or rung uses about 2.4 cores), e.g.
 `JOB="final hut_fits final"` or
-`JOB="kform hut_fits kform_spline kform_linear --ml"`. The job's `HUT_OUT` is
-its `hut_out/`, with copies of the fits' model data; each task's log is in
-`logs/`, failed tasks in `failures.txt`. Then
+`JOB="kform hut_fits kform_spline kform_linear --ml"`. The job's
+`temporary/hut_model/` holds copies of the fits' model data, and the fits and
+marginal likelihoods; each task's log is in `logs/`, failed tasks in
+`failures.txt`. Then
 
 ```bash
 irpod status <name>
-irpod hut-fetch <name>   # fits and marginal likelihoods to HUT_OUT/fits/ and HUT_OUT/ml/, logs to outputs/pod_jobs/<name>/
+irpod hut-fetch <name>   # fits and marginal likelihoods to temporary/hut_model/fits/ and ml/, logs to outputs/pod_jobs/<name>/
 ```
 
 **Simulations.** Make the design (`Rscript R/net_sim_setup.R design`, after
@@ -144,20 +146,21 @@ both regions' nets), upload it, and give each of N pods the job
 32-vCPU pods `sims1`, `sims2`, `sims3`:
 
 ```bash
-irpod sim-sync           # HUT_OUT/sim/design.csv to net_sim/sim/design.csv
+irpod sim-sync           # temporary/hut_model/sim/design.csv to net_sim/sim/design.csv
 ```
 
 Pod p runs the burn-ins whose position in the design is p modulo N
 (`R/net_sim_runs.R burn_in <burn_in>`), W at a time (default one per vCPU),
 in two passes (the second retries failures; finished branches are skipped),
-and fails if any of its runs is missing. The pods share `net_sim/` on the
-volume as their `HUT_OUT`: the runs and burn-ins go to `net_sim/sim/runs/`
+and fails if any of its runs is missing. The pods share `net_sim/sim/` on the
+volume, linked as each job's `temporary/hut_model/sim`: the runs and burn-ins
+go to `net_sim/sim/runs/`
 and `burn_ins/`, each burn-in's state to the pod's local disk. Each burn-in
 has its own seeds, so the results do not depend on how the burn-ins are split
 between pods. Then
 
 ```bash
-irpod sim-fetch          # runs and burn-ins to HUT_OUT/sim/runs/ and burn_ins/
+irpod sim-fetch          # runs and burn-ins to temporary/hut_model/sim/runs/ and burn_ins/
 irpod fetch <name>       # each pod's logs
 ```
 
