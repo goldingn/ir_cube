@@ -20,7 +20,7 @@ break_even_effectiveness <- function(delivery, price_pyrethroid, price_dual_ai) 
   (price_pyrethroid + delivery) / (price_dual_ai + delivery)
 }
 
-# net prices, campaign costs and CPI, with their sources
+# net prices, with their sources
 net_costs <- read_csv("data/raw/costs/net_costs.csv", show_col_types = FALSE)
 cost_value <- function(quantity, item) {
   value <- net_costs$value[net_costs$quantity == quantity &
@@ -29,37 +29,28 @@ cost_value <- function(quantity, item) {
   value
 }
 
-# The delivery cost per net in the mass campaigns of Scates et al. 2020, in
-# Segou and Bamako, Mali. They report the total economic cost in USD and in
-# international dollars (Int$), not the nets' part of it. Nets are tradable
-# goods, so cost the same in both; all other costs are converted at purchasing
-# power parity, k times higher in Int$. With the same net cost N per net at
-# both sites, a site's cost per net is N + D in USD and N + k D in Int$, so k
-# is the ratio of the sites' differences in Int$ and in USD, and
-# D = (Int$ - USD) / (k - 1). Inflated from 2016 to 2026 USD with US CPI-U;
-# the break-even is at the mean of the two sites
-campaigns <- tibble(site = c("segou", "bamako")) %>%
-  mutate(
-    usd = map_dbl(site, ~ cost_value("campaign_cost_usd", .x)),
-    int = map_dbl(site, ~ cost_value("campaign_cost_int", .x)),
-    nets = map_dbl(site, ~ cost_value("nets_distributed", .x)),
-    usd = usd / nets,
-    int = int / nets
+# The delivery cost D per net in a mass campaign: all its costs except the
+# nets, per net delivered (USD). Central: US$2.00, a round indicative value,
+# PMI's planning figure ("about $2.00" for free-standing distributions of more
+# than 5 million nets; US President's Malaria Initiative, FY 2020 Technical
+# Guidance), from the systematic review of Wisniewski et al. 2020 (Acta
+# Tropica 202:105229), whose median financial cost of mass campaigns is
+# US$2.01 per net (2016 USD). Sensitivity: low, US$1.00, the measured costs of
+# recent large campaigns (Nigeria, Eigbiremolen et al. 2026, Malaria Journal;
+# Mozambique and Nigeria, the New Nets Project's final report, PATH 2023);
+# high, US$3.50, the measured cost of a campaign in a high-cost setting,
+# Kasai Occidental, DR Congo (Ntuku et al. 2017, Malaria Journal 16:22;
+# US$2.50-2.53 per net in 2016 USD, Wisniewski et al. 2020, appendix B)
+delivery_costs <- c(low = 1.00, central = 2.00, high = 3.50)
+delivery <- delivery_costs[["central"]]
+net_break_even <- function(delivery) {
+  break_even_effectiveness(
+    delivery = delivery,
+    price_pyrethroid = cost_value("net_price", "pyrethroid_only"),
+    price_dual_ai = cost_value("net_price", "dual_ai")
   )
-ppp_ratio <- diff(campaigns$int) / diff(campaigns$usd)
-inflation <- cost_value("cpi", "2026") / cost_value("cpi", "2016")
-campaigns <- campaigns %>%
-  mutate(
-    delivery_2016 = (int - usd) / (ppp_ratio - 1),
-    net_2016 = usd - delivery_2016,
-    delivery = delivery_2016 * inflation
-  )
-delivery <- mean(campaigns$delivery)
-break_even <- break_even_effectiveness(
-  delivery = delivery,
-  price_pyrethroid = cost_value("net_price", "pyrethroid_only"),
-  price_dual_ai = cost_value("net_price", "dual_ai")
-)
+}
+break_even <- net_break_even(delivery)
 
 # The break-even susceptibility k*: the bioassay mortality above which
 # pyrethroid-only nets are more cost-effective, where the difference between

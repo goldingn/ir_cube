@@ -651,14 +651,10 @@ cat("\nShares of net use in 2024, Africa-wide (% of the people using a net,",
 cat(sprintf("%s %.1f", names(region_shares$use_shares_2024),
             100 * region_shares$use_shares_2024), sep = "\n")
 
-cat("\nDelivery cost per net (USD per net distributed; Scates et al. 2020):",
-    sprintf("\n  PPP ratio k %.3f, net cost %s (2016 USD)", ppp_ratio,
-            paste(sprintf("%.3f", campaigns$net_2016), collapse = ", ")),
-    sprintf("\n  %s: %.2f (2016 USD), %.2f (2026 USD)", campaigns$site,
-            campaigns$delivery_2016, campaigns$delivery),
-    sprintf("\n  CPI 2026 / 2016: %.4f", inflation), "\n")
-cat(sprintf(paste0("Mean of the two sites, D: %.2f (2026 USD); break-even",
-                   " effectiveness e*(D): %.4f\n"), delivery, break_even))
+cat(sprintf(paste0("\nDelivery cost per net D: %.2f USD (low %.2f, high",
+                   " %.2f); break-even effectiveness e*(D): %.4f\n"),
+            delivery, delivery_costs[["low"]], delivery_costs[["high"]],
+            break_even))
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, on each map; written for the tornado's check of its baseline
@@ -717,7 +713,7 @@ effectiveness_panel <- function(y_limits = c(0.5, 1)) {
       list(geom_ribbon(data = data, fill = "#56B1F7", ...),
            geom_line(data = data, colour = grey(0.2), ...))
     }) +
-    # the break-even e*(D) e_d(k) at the mean delivery cost, over the same
+    # the break-even e*(D) e_d(k) at the central delivery cost, over the same
     # population: above it, pyrethroid-only nets give more effective coverage
     # than dual-AI nets for the same budget
     past_and_future(function(data, ...) {

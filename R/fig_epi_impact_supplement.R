@@ -137,12 +137,13 @@ if (stage == "ratio_churcher") {
 # each cell's interval probabilities between k knots, its band of PfPR in 2000 and its region, read from Fig. 5's
 # caches (temporary/fig_ento_epi_impact_draws.rds and _regions.rds).
 # Items: the strata (biting on people, indoor biting, seasonality: the strata with one level only); prevalence (every
-# cell at PfPR 5% or 60%); the break-even e* (0.80, 0.90, 0.855); the dual-AI product (PermaNet Dual, its nu alone:
-# net_draws_<region>_permanet_dual.csv); the dual-AI net's decay as Churcher et al. (2024)'s (the dual-AI net's
-# gamman = their pyrethroid-pyrrole net's at the same bioassay mortality k, every draw: data/raw/churcher2024/, appendix
-# 5; its other inputs, rnm included, unchanged); the nets as Churcher et al. (2024)'s (both net types at the switch take
-# their published dn0, rn0 and gamman at the same bioassay mortality, appendices 3 and 5 of data/raw/churcher2024/, and
-# their rnm 0.24; the same in both regions and for every hut draw; the history's nets unchanged); emulator error (one
+# cell at PfPR 5% or 60%); the delivery cost (US$1.00 and US$3.50 per net, delivery_costs in R/net_effectiveness.R); the
+# dual-AI product (PermaNet Dual, its nu alone: net_draws_<region>_permanet_dual.csv); the dual-AI net's decay as
+# Churcher et al. (2024)'s (the dual-AI net's gamman = their pyrethroid-pyrrole net's at the same bioassay mortality k,
+# every draw: data/raw/churcher2024/, appendix 5; its other inputs, rnm included, unchanged); the nets as Churcher et
+# al. (2024)'s (both net types at the switch take their published dn0, rn0 and gamman at the same bioassay mortality,
+# appendices 3 and 5 of data/raw/churcher2024/, and their rnm 0.24; the same in both regions and for every hut draw; the
+# history's nets unchanged); emulator error (one
 # N(0, RMSE^2) residual on y per stratum, prevalence level, hut draw and net type, the stratum's held-out RMSE of y,
 # emulator_validation.csv; the same residuals in both regions); and the resistance scalings (the East's everywhere,
 # or West and Central's everywhere).
@@ -243,9 +244,8 @@ if (stage == "tornado") {
     item("Seasonality", "perennial", "Seasonality: perennial", strata_subset("seasonality", "perennial")),
     item("Prevalence", "every cell at PfPR 5%", "Prevalence: all at PfPR 5%", sc0, band_prev = every_band(0.05)),
     item("Prevalence", "every cell at PfPR 60%", "Prevalence: all at PfPR 60%", sc0, band_prev = every_band(0.6)),
-    item("Break-even e*", "0.80", "Break-even e*: 0.80", sc0, estar = 0.80),
-    item("Break-even e*", "0.90", "Break-even e*: 0.90", sc0, estar = 0.90),
-    item("Break-even e*", "0.855", "Break-even e*: 0.855", sc0, estar = 0.855),
+    item("Delivery cost", "$1 per net", "Delivery cost: $1", sc0, estar = net_break_even(delivery_costs[["low"]])),
+    item("Delivery cost", "$3.50 per net", "Delivery cost: $3.50", sc0, estar = net_break_even(delivery_costs[["high"]])),
     item("Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual", sc_product),
     item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
          sc_decay),
