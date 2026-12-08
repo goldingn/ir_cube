@@ -1,7 +1,7 @@
 # Effective degrees of freedom of the hut-model fits, split by block of parameters (Hodges & Sargent 2001; partitioned
 # as in Cui, Hodges, Kong & Carlin 2010), from the saved draws:
-#   Rscript R/check_hut_edf.R [root]   root holding fits/ and model_data/ (default HUT_TMP); writes edf_blocks.csv and
-#                                      edf_loo.csv there
+#   Rscript R/check_hut_edf.R [root]   root holding fits/ and model_data/ (default HUT_TMP); writes edf_blocks.csv,
+#                                      edf_parameters.csv and edf_loo.csv there
 # Each parameter is put on an unconstrained scale where the parameters are independent a priori: the model's
 # non-centred form (standard normal raw site, trial, block, product and population effects; the site and trial effects
 # of sites with one trial un-rotated, R/hut_model.R site_trial_effects()), positive parameters on the log scale, (0, 1)
@@ -125,18 +125,20 @@ loo_by_type <- function(q, d) {
 }
 
 fits <- c(FIT, unname(KFORM_FITS))
-blocks <- list(); loos <- list()
+blocks <- list(); loos <- list(); params <- list()
 for (fit in fits) {
   q <- readRDS(file.path(root, "fits", paste0(fit, ".rds")))$draws
   d <- readRDS(file.path(root, "model_data", paste0(fit, ".rds")))
   p <- free_parameters(q, d)
   b <- aggregate(cbind(parameters = 1, edf = contraction) ~ block, p, sum)
   blocks[[fit]] <- cbind(fit = fit, b)
+  params[[fit]] <- cbind(fit = fit, p)
   loos[[fit]] <- cbind(fit = fit, loo_by_type(q, d))
   message(fit, ": ", nrow(p), " free parameters, edf ", round(sum(p$contraction), 1))
   rm(q); gc()
 }
 blocks <- do.call(rbind, blocks); loos <- do.call(rbind, loos)
 write.csv(blocks, file.path(root, "edf_blocks.csv"), row.names = FALSE)
+write.csv(do.call(rbind, params), file.path(root, "edf_parameters.csv"), row.names = FALSE)
 write.csv(loos, file.path(root, "edf_loo.csv"), row.names = FALSE)
 print(blocks, digits = 3); print(loos, digits = 3)
