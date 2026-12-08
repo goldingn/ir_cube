@@ -110,7 +110,7 @@ if (stage == "retention") {
 }
 
 # ---- nets ------------------------------------------------------------------------------------------------------------
-# The nets of Fig. 5 from the hut-trial model (doc/supp_hut_trial_model.md, "Probabilities that a net kills, repels or
+# The nets of Fig. 5 from the hut-trial model (supplement notes, not in git: "Probabilities that a net kills, repels or
 # allows feeding"): for 200 evenly spaced posterior draws of the final fit and bioassay mortality k = 0, 0.01, ..., 1,
 # each net type's new-net probabilities that a mosquito attempting to feed is killed (dn0), repelled (rn0) or feeds
 # successfully (s = s_n0), q = dn0 / (dn0 + rn0), and the mean lifetime gamman (days) of its insecticidal effect, as

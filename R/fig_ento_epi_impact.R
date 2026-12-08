@@ -1,7 +1,7 @@
 # Fig. 5 (#75): where pyrethroid-only or dual-AI nets are more cost-effective
 # across Africa, from the IR cube's susceptibility and the effectiveness curves
 # of our transmission simulations (R/net_sim_*.R). Methods and
-# captions: doc/supp_epi_impact_methods_captions.md. Two figures:
+# captions: the supplement notes (not in git). Two figures:
 #   figures/epi_impact.png         Fig. 5: A effective coverage, B the ratio
 #                                  of dual-AI to pyrethroid-only effectiveness,
 #                                  C effectiveness over time, D the marginal

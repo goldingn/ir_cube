@@ -1,4 +1,4 @@
-# The k-form comparison (doc/supp_k_form_comparison.md): the evidence table, then the panels.
+# The k-form comparison (supplement notes, not in git): the evidence table, then the panels.
 #   Rscript R/fig_hut_kform.R [ml folder]   (default HUT_OUT/ml); writes HUT_OUT/results/kform_evidence.csv (and a copy
 #   in STATS) and FIGS/kform_panels.png
 #
@@ -10,7 +10,7 @@
 # mortality-only k-form fits (KFORM_FITS). Columns: spline, linear, and Churcher et al. refitted, with their curves
 # at their medians (the fixed model) dashed and, behind, Nash et al.'s logistic in Churcher et al.'s model
 # (orange) in that column; posterior model probabilities (equal prior weights over the five models; the evidence table
-# above) in the column titles. Caption: doc/supp_k_form_comparison.md. Rows,
+# above) in the column titles. Caption: supplement notes (not in git). Rows,
 # unused nets at a typical trial (all trial, site and arm effects 0), 72 h: (1) dual-AI / pyrethroid-only hut mortality
 # against bioassay mortality k; (2) dual-AI against pyrethroid-only hut mortality (each draw's dual-AI mortality
 # interpolated at fixed pyrethroid-only mortality over the draws covering it, shown where at least half do); (3) dual-AI

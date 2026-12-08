@@ -2,10 +2,8 @@
 
 The joint model of experimental hut trials and the bioassays of their mosquitoes, which gives the killing, feeding
 and entry of pyrethroid-only, PBO and dual-AI nets against bioassay mortality k, and the transmission simulations
-that turn it into Fig. 5. The model is described in `doc/supp_hut_trial_model.md`, its figures in
-`doc/supp_hut_model_figures.md` (the comparison of net composition with Churcher et al.'s (2024) in
-`doc/supp_net_composition_comparison.md`), the comparison of k forms in `doc/supp_k_form_comparison.md`, and the
-simulations in `doc/supp_net_simulation_draft.md` (index of the drafts: `doc/SUPP_DRAFTS_README.md`).
+that turn it into Fig. 5. The model, its figures, the comparison of k forms and the simulations are described in the
+supplement notes (not in git).
 
 Run every script from the repository root, with the environment variable `HUT_OUT` set: `R/hut_model_functions.R`
 stops if it is not. It sets `HUT_OUT` (large outputs, not in git: model data, fits, marginal likelihoods,
@@ -67,7 +65,7 @@ posterior). The scripts start greta through `R/greta_setup.R` (`start_greta()`).
    against Churcher et al. 2024).
 4. `R/fig_hut_kform.R`: the k-form comparison (the evidence table and the panels).
 
-Outputs: figures in `figures/hut_model/` (PNG; listed in `doc/supp_hut_model_figures.md`), statistics and each
+Outputs: figures in `figures/hut_model/` (PNG; listed in the supplement notes, not in git), statistics and each
 script's log in `outputs/hut_model/`; the PITs, the check panel's tests and the k-form evidence, which later steps
 read, in `HUT_OUT/results/`. `R/hut_model_functions.R` holds the model in R for simulation (`model_sim()`), and the
 count statistics, count simulations and PIT summaries the checks share.

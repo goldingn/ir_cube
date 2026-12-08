@@ -1,7 +1,7 @@
 # The hut-trial model in greta (#75): the model, its greta extensions and its sampler.
 #
 # The model: hut mortality, blood feeding and entry, and the bioassays of the local mosquitoes
-# (doc/supp_hut_trial_model.md; the k forms: doc/supp_k_form_comparison.md). For a model data list d of
+# (supplement notes, not in git). For a model data list d of
 # R/prep_hut_data.R model_data (fields: doc/hut_model_data_fields.md):
 #   m <- hut_model(d)               m$draws the greta arrays a fit saves; m$likelihood the quantities of the hut-trial
 #                                   likelihood (R/hut_model_functions.R); m$start the variables given starting values

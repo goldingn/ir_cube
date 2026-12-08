@@ -6,10 +6,10 @@
 #
 # Composition of feeding attempts under a new net (stacked areas, after Nash et al. 2021's outcome stacks), from the
 # final hut model: East African huts, typical site and trial, p_succeed_no_net = 0.699, the split into
-# malariasimulation's probabilities of doc/supp_hut_trial_model.md, products averaged with survey weights. Per draw the
-# attempts partition into, bottom up: fed successfully s_n0; entered and survived but blocked p_enter p_survive (1 -
-# p_feed p_succeed_untreated_net / 0.699); entered but killed p_enter (1 - p_survive); repelled from entering 1 -
-# p_enter. Colours: Nash's hues for the closest class (Fed red, Repelled orange = blocked, Deterred green = repelled from
+# malariasimulation's probabilities of the hazard model (supplement notes, not in git), products averaged with survey
+# weights. Per draw the attempts partition into, bottom up: fed successfully s_n0; entered and survived but blocked
+# p_enter p_survive (1 - p_feed p_succeed_untreated_net / 0.699); entered but killed p_enter (1 - p_survive); repelled
+# from entering 1 - p_enter. Colours: Nash's hues for the closest class (Fed red, Repelled orange = blocked, Deterred green = repelled from
 # entering, Killed blue = killed), muted except fed, the main contrast, in full red. Direct labels in the Mean row's
 # pyrethroid-only panel, no legend.
 # Columns: pyrethroid-only, PBO (fills East, phi_E; dashed boundaries West and Central, phi), dual-AI. Rows:
@@ -29,7 +29,7 @@
 # figure, two parts, each with its own x axis; in each, the hazard model (ours, the posterior mean) above Churcher et
 # al. Columns: pyrethroid-only, PBO (fills East, phi_E; dashed boundaries West and Central, phi), dual-AI. Colours: muted
 # versions of Churcher et al.'s hues (Fed red, Repelled orange, Killed blue); direct labels in each part's first row,
-# pyrethroid-only panel, no legend. Methods: doc/supp_net_composition_comparison.md.
+# pyrethroid-only panel, no legend. Methods: supplement notes (not in git).
 #   Top, against bioassay survival 1 - k, new nets, East African huts, typical site and trial, products averaged with
 #     survey weights. Churcher et al.'s classes, by their construction on hut-scale probabilities (with n1n0 = p_enter
 #     the entry relative to an untreated net, and among entrants hut mortality mort_hut and successful feeding
