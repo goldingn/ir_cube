@@ -1,6 +1,6 @@
 # Fig. 5 (#75): where pyrethroid-only or dual-AI nets are more cost-effective
 # across Africa, from the IR cube's susceptibility and the effectiveness curves
-# of our transmission simulations (analysis/hut_model/simulation/). Methods and
+# of our transmission simulations (R/net_sim_*.R). Methods and
 # captions: doc/supp_epi_impact_methods_captions.md. Two figures:
 #   figures/epi_impact.png         Fig. 5: A effective coverage, B the ratio
 #                                  of dual-AI to pyrethroid-only effectiveness,
@@ -29,7 +29,7 @@ source("R/cost_effective_maps.R")
 # the panels' axes and the ratio panel (B)
 source("R/ratio_panel.R")
 # the outputs of the hut-model analysis (HUT_OUT): the effectiveness curves
-source("analysis/hut_model/paths.R")
+source("R/hut_model_functions.R")
 fig5_dir <- out_dir("fig5")
 
 # The panels' data are cached in temporary/fig_ento_epi_impact*.rds
@@ -301,7 +301,7 @@ net_type_files <- c(pyrethroid = net_use_file(selection_design()),
                     pbo = "data/clean/net_use_pbo_cube.tif",
                     dual_ai = "data/clean/net_use_dual_ai_cube.tif")
 
-# The effectiveness curves of each region's nets (curves.R): for every
+# The effectiveness curves of each region's nets (R/net_sim_curves.R): for every
 # stratum, prevalence level, hut-model draw and k = 0, 0.01, ..., 1, the
 # effectiveness of pyrethroid-only (e), dual-AI (e_d) and PBO nets (e_pbo_east,
 # e_pbo_west), relative to a pyrethroid-only net at k = 1
@@ -662,7 +662,7 @@ cat(sprintf(paste0("Mean of the two sites, D: %.2f (2026 USD); break-even",
 
 # the classes' shares of the population at risk in 2025 within the limits of
 # transmission, on each map; written for the tornado's check of its baseline
-# (analysis/hut_model/simulation/tornado.R)
+# (R/fig_epi_impact_tornado.R)
 class_shares <- class_shares_table(cells, map_classes)
 write_step(class_shares, "class_shares.csv", "fig5", epi_dir("outputs"))
 cat(sprintf(paste0("\nClasses of the maps, at posterior probability %.2f",
