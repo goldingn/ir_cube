@@ -210,7 +210,7 @@ if (stage == "loo") {
 # Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
 # the 5% quantile of the smallest null p-value over the primary tests (below), the others being exploratory.
 # Reads temporary/hut_model/results/psis_pit.csv and loo_integrated.csv; writes
-# temporary/hut_model/results/check_panel.csv (and a copy in STATS) and STATS/check_panel_units.csv.
+# temporary/hut_model/results/check_panel.csv (and a copy in STATS).
 if (stage == "panel") {
   R <- num(1, 2000); RN <- num(2, 500); M <- num(3, 300)
   sim$check(c(1, 4000))
@@ -368,13 +368,7 @@ if (stage == "panel") {
   tests <- tests %>% mutate(fail = factor(case_when(primary & p < thr_adj ~ "Fails (adjusted)", p < thr05 ~ "Fails (0.05, calibrated)", TRUE ~ "Passes"),
                                           c("Passes", "Fails (0.05, calibrated)", "Fails (adjusted)")),
                             mean_z = vapply(pit, \(u) mean(pit_z(u)), numeric(1)))
-  pit_obs <- pit_of(y_obs, Y)   # unit-level PITs, for plots only (not independent within site)
-  pit_obs[U$family == GF] <- lpit[U$family == GF]   # error-model units: leave-one-out
   write_step(tests %>% select(-idx, -site, -pit) %>% mutate(thr_adj = thr_adj), "check_panel.csv")
-  write_csv(U %>% select(family, outcome, a1, a2, tp, type, region, hut, era, species, source, pyrethroid, age, reported, kband) %>%
-              mutate(arm1 = arms$arm_id[a1], arm2 = arms$arm_id[a2], trial = arms$trial[a1], y = y_obs, pit = pit_obs,
-                     pred = apply(Y, 1, median), pred_lo = apply(Y, 1, quantile, 0.025), pred_hi = apply(Y, 1, quantile, 0.975)),
-            stat_file("check_panel_units.csv"))
   cat("\n==", FIT, ": familywise threshold", signif(thr_adj, 3), "over", sum(tests$primary), "primary tests\n")
   options(width = 200)
   print(tests %>% filter(primary) %>% transmute(component, family, outcome, var, level, sites = n, p = signif(p, 2), thr05 = signif(thr05, 2), fail) %>% as.data.frame())
