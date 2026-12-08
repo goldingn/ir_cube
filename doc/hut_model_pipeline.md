@@ -40,7 +40,8 @@ intra-class correlation, the negative binomial on the log scale and the B-spline
 sampler. Its one choice is the k form (`k_form`: spline, linear, Churcher et al. fixed or refitted, Nash et al.
 logistic), for the k-form comparison; feeding and entry drop out of fits whose data have no such counts. The sampler
 is greta's `hmc()` (4 chains, 1000 warm-up iterations, 30-60 leapfrog steps, a few variables started near the
-posterior). The scripts start greta through `R/greta_setup.R` (`start_greta()`).
+posterior). The scripts start greta through `R/greta_setup.R` (`start_greta()`), which needs greta at or after
+`43f9c52` (0.6.0.9000) and its python environment (`doc/cv_run_plan.md`, section 1).
 
 - `Rscript R/fit_hut_model.R fit <fit>` (2000 draws per chain) -> `temporary/hut_model/fits/<fit>.rds`.
 - Stepping-stone marginal likelihood: `Rscript R/fit_hut_model.R rung <fit> <k>` for each of the 20 power
@@ -52,7 +53,8 @@ posterior). The scripts start greta through `R/greta_setup.R` (`start_greta()`).
 
 ## 3. Checks and supplement figures
 
-`bash R/run_hut_checks.sh` runs, in order (about 45 minutes):
+`bash R/run_hut_checks.sh` runs, in order (the checks use `CORES` workers, default 4 as for the final outputs; their
+random numbers depend on it):
 
 1. `R/check_hut_model.R loo`: leave-one-out PITs of every count, by PSIS where Pareto k <= 0.7 and by integrated
    leave-one-out elsewhere.
@@ -78,9 +80,10 @@ and the count statistics, count simulations and PIT summaries the checks share.
 - Set-up (`R/net_sim_setup.R`): `retention` fits the net retention the simulations use; `nets <east | west>` makes
   the nets of each region from the hut model; `design` writes the design, taking the history's nets from both
   regions' nets.
-- The simulations (`R/net_sim_runs.R`): `burn_in <burn_in>` runs one burn-in and its branches; they were run on
-  three RunPod pods (`run_pod_job.sh`'s `sims` jobs; `irpod sim-sync` uploads the design and `irpod sim-fetch`
-  copies the results to `temporary/hut_model/sim`; `docker/README.md`). `no_nets` runs the simulations without nets.
+- The simulations (`R/net_sim_runs.R`): `burn_in <burn_in>` runs one burn-in and its branches; they were run on eight
+  RunPod pods (`run_pod_job.sh`'s `sims` jobs, which set `SIM_STATE_DIR` for the burn-in states; `irpod sim-sync`
+  uploads the design and `irpod sim-fetch` copies the results to `temporary/hut_model/sim`; `docker/README.md`).
+  `no_nets` runs the simulations without nets.
 - `bash R/run_fig5.sh` then runs: `R/net_sim_emulator.R fit` (the emulator), `R/net_sim_emulator.R curves` for each
   region; `R/fig_epi_impact_supplement.R net_decay` (the decay of the nets against its approximation for
   malariasimulation); `R/net_sim_emulator.R ratio_panel` (the data of Fig. 5's ratio panel);
@@ -91,8 +94,9 @@ and the count statistics, count simulations and PIT summaries the checks share.
   `sensitivity_dual_decay_map.png`, `sensitivity_churcher_nets_map.png`, `ratio_churcher_nets.png`,
   `emulator_validation.png`, `net_decay.png`); the logs and tables the docs quote: `outputs/epi_impact/`; the large
   intermediates: `temporary/hut_model/sim/`, `temporary/hut_model/fig5/`. The break-even and the maps' classes are in
-  `R/net_effectiveness.R`; the maps' probabilities, class shares and map panel, which Fig. 5 and the tornado and
-  sensitivity maps share, in `R/cost_effective_maps.R`; the ratio panel's drawing in `R/ratio_panel.R`.
+  `R/net_effectiveness.R`; the maps' probabilities, the fraction of the population at risk in each class and the map
+  panel, which Fig. 5, the tornado and the sensitivity maps use, in `R/cost_effective_maps.R`; the ratio panel's
+  drawing in `R/ratio_panel.R`.
 
 ## Not in the repository
 
@@ -103,10 +107,13 @@ and the count statistics, count simulations and PIT summaries the checks share.
   `product_index.csv`, `survey_product_weights.csv`, `churcher_scenario.csv`), Churcher et al.'s (2024) net parameter
   tables and outcome stacks (`data/raw/churcher2024/`, with its README) and the net costs of Fig. 5's break-even
   (`data/raw/costs/net_costs.csv`). Which of them go on GitHub is to be decided.
-- Licensed or third-party data, read from the repository root's `data/` and `outputs/` (run from a checkout that
+- Third-party data, read from the repository root's `data/` and `outputs/` (run from a checkout that
   holds the IR cube's data and outputs): the IR cube bioassay records and raster mask behind the nearby
   bioassays (`data/clean/`), the bioassay overdispersion estimates (`outputs/bioassay_rho_hierarchical.csv`), the
   DHS/MIS net survey (`data/raw/nets_by_ingredients_20240625.csv`) and the PMI durability-monitoring cohorts
-  (`data/raw/durability`). `temporary/hut_model/model_data/tables/nearby.csv` holds licensed records.
+  (`data/raw/durability`).
+- Fig. 5's IR cube inputs, made by the main pipeline (`README.md`): the two-stage model's maps and fit files
+  (`outputs/two_stage/`, `temporary/ingredient_weights.RDS`), the rasters in `data/clean/` (including the net-use
+  cubes from `R/prep_net_use_pyrethroid.R`) and `data/raw/UNSD — Methodology.csv`.
 - The trial reports and papers the extraction tables were read from.
 - RunPod credentials: `irpod` uses the AWS CLI profile `runpod` in `~/.aws` (`docker/README.md`).

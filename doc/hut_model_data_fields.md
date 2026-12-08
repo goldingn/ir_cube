@@ -67,7 +67,7 @@ field but those of feeding and entering, which only the final fit has. The data 
 - `NBK` number of experiment blocks
 - `NF` number of arms with blood-fed counts
 - `a_f[NF]`, `blk_f[NF]` arm and block of each
-- `n_f[NF]` denominator (mosquitoes collected)
+- `n_f[NF]` denominator of the blood-fed fraction (the source's `fed_denominator`)
 - `y_f[NF]` blood-fed (alive + dead)
 - `NH` number of hut designs for feeding (2: West African; East African with Ifakara)
 - `hut_f[NF]` hut design of each feeding observation

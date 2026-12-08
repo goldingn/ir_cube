@@ -175,7 +175,7 @@ rnm_range <- c(0.20, 0.95)
 # flipped by a random bit drawn once for each prefix of the digits before it): n x 4. Dimension 1 is the van der
 # Corput sequence (the 1-D Sobol sequence); dimensions 2-4 have Joe and Kuo's direction numbers v_c = m_c / 2^c from
 # the primitive polynomials x + 1 (s = 1, a = 0, m_1 = 1, then m_c = 2 m_(c-1) XOR m_(c-1): 1, 3, 5, 15, ...),
-# x^2 + x + 1 (s = 2, a = 1, m_1 = 1, m_2 = 3, then m_c = 2 m_(c-1) XOR 4 m_(c-2) XOR m_(c-2): 1, 3, 3, 15, ...) and
+# x^2 + x + 1 (s = 2, a = 1, m_1 = 1, m_2 = 3, then m_c = 2 m_(c-1) XOR 4 m_(c-2) XOR m_(c-2): 1, 3, 3, 9, ...) and
 # x^3 + x + 1 (s = 3, a = 1, m_1 = 1, m_2 = 3, m_3 = 1, then m_c = 4 m_(c-2) XOR 8 m_(c-3) XOR m_(c-3): 1, 3, 1, 5,
 # 31, ...), so binary digit j of point i is the XOR over the bits c >= j of i of bit c - j of m_c
 sobol_4d_owen <- function(n, seed, bits = 30) {
