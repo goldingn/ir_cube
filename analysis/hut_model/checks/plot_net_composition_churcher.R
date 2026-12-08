@@ -70,7 +70,7 @@ ours <- imap_dfr(nets, function(n, nm) {
   tibble(k = 1 - rep(k_grid, each = length(ms_parts)), part = rep(ms_parts, length(k_grid)),
          value = as.vector(t(sapply(pr, colMeans))), net = nm, row = "Hazard model")
 })
-churcher <- read_csv(file.path(HUT, "data/churcher2024/outcome_stack_medians.csv"), show_col_types = FALSE) %>%
+churcher <- read_csv("data/raw/churcher2024/outcome_stack_medians.csv", show_col_types = FALSE) %>%
   mutate(net = c(`Pyrethroid-only` = "Pyrethroid-only", PBO = "PBO", `Pyrethroid-pyrrole` = "Dual-AI")[net]) %>%
   mutate(Repelled = Repelled + Deterred) %>% pivot_longer(all_of(ms_parts), names_to = "part", values_to = "value") %>%
   transmute(k = survival, part, value, net, row = "Churcher et al.")
@@ -82,7 +82,7 @@ ms_comp <- function(dn, rn) tibble(k = rep(t_grid, 3), part = rep(c("Fed", "Kill
                                    value = c(1 - dn - rn, dn, rn))
 published <- imap_dfr(c(`Pyrethroid-only` = "pyrethroid_only_nets.csv", PBO = "pyrethroid_pbo_nets.csv", `Dual-AI` = "pyrethroid_pyrrole_nets.csv"),
   function(f, nm) {
-    x <- read_csv(file.path(HUT, "data/churcher2024", f), show_col_types = FALSE, name_repair = "unique_quiet") %>%
+    x <- read_csv(file.path("data/raw/churcher2024", f), show_col_types = FALSE, name_repair = "unique_quiet") %>%
       filter(abs(resistance - (1 - k_age)) < 1e-9)
     stopifnot(nrow(x) == 1)   # gamman: the mean lifetime in years, so malariasimulation's gamman is 365 gamman days
     e <- exp(-t_grid / x$gamman)

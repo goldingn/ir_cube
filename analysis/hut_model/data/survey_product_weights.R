@@ -14,7 +14,7 @@
 #      not part of the chlorfenapyr dual-AI type of the hut model.
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
-OUT <- file.path(HUT, "data")
+OUT <- "data/raw/hut_trials"
 IDX <- file.path(OUT, "product_index.csv")
 
 nets <- read_csv("data/raw/nets_by_ingredients_20240625.csv", show_col_types = FALSE) %>%

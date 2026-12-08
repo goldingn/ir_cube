@@ -57,8 +57,8 @@
 source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages(library(tidyverse))
 source("R/functions.R")   # infer_sample_size()
-EX <- file.path(HUT, "data/extraction")
-DE <- file.path(HUT, "data/decisions")
+EX <- "data/raw/hut_trials/extraction"
+DE <- "data/raw/hut_trials/decisions"
 OUT <- out_dir("model_data", "tables")
 rd <- function(dir, f) read_csv(file.path(dir, f), show_col_types = FALSE)
 round_half_up <- function(x) floor(x + 0.5 + 1e-9)
@@ -317,7 +317,7 @@ key <- arms %>% filter(type != "untreated") %>%
               str_remove(" (LN|LLIN)$") %>%
               str_replace("^VEERALIN$", "Veeralin") %>%
               str_replace("^Olyset$", "Olyset Net"))
-idx <- rd(HUT, "data/product_index.csv")
+idx <- rd("data/raw/hut_trials", "product_index.csv")
 stopifnot(all(key$product %in% idx$product), key %>% distinct(product, type) %>% count(product) %>% pull(n) == 1)
 
 # ------------------------------------------------------------------------------------------------ trials and checks

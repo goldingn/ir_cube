@@ -8,6 +8,6 @@ hut_tables <- function() {
   rd <- function(...) read_csv(file.path(...), show_col_types = FALSE)
   tab <- file.path(HUT_OUT, "model_data", "tables")
   list(arms = rd(tab, "arms.csv"), trials = rd(tab, "trials.csv"), bioassays = rd(tab, "bioassays.csv"),
-       index = rd(HUT, "data", "product_index.csv"),
-       weights = rd(HUT, "data", "survey_product_weights.csv"), churcher = rd(HUT, "data", "churcher_scenario.csv"))
+       index = rd("data/raw/hut_trials", "product_index.csv"),
+       weights = rd("data/raw/hut_trials", "survey_product_weights.csv"), churcher = rd("data/raw/hut_trials", "churcher_scenario.csv"))
 }

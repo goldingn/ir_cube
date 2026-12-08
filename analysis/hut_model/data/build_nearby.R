@@ -17,8 +17,8 @@ source(file.path(Sys.getenv("HUT_DIR", "analysis/hut_model"), "paths.R"))
 suppressMessages({library(tidyverse); library(terra)})
 source("R/functions.R"); source("R/bioassay_subset.R")
 IRC <- "data/clean"
-EX <- file.path(HUT, "data/extraction")
-DE <- file.path(HUT, "data/decisions")
+EX <- "data/raw/hut_trials/extraction"
+DE <- "data/raw/hut_trials/decisions"
 TAB <- file.path(HUT_OUT, "model_data", "tables")
 KM <- 25; WINDOW <- 3
 pyrethroids <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")

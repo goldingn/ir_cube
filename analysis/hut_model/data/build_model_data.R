@@ -78,7 +78,7 @@ stopifnot(!anyNA(d$lat_a), !anyNA(d$lat_b), all(d$x24[d$has24 & d$has72] >= d$x7
 # spline k form: 12 cubic B-splines on clamped knots over [0, 1]. Churcher et al. 2024's curves (k form
 # churcher_fixed): their medians of the pyrethroid-only log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
 NBS <- 12L
-ch <- read_csv(file.path(HUT, "data/churcher_scenario.csv"), show_col_types = FALSE)
+ch <- read_csv("data/raw/hut_trials/churcher_scenario.csv", show_col_types = FALSE)
 d <- c(d, list(NBS = NBS, knots_s = spline_knots(NBS),
                chf_v = unname(unlist(ch[1, c("churcher_a", "churcher_b", "alpha_1", "alpha_2")]))))
 
