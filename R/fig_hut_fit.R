@@ -160,14 +160,11 @@ popdev_row <- function(s, h) {
     mean(if (h == 72) m72 else plogis(switch(pts$type[r], pyrethroid = p$beta_pyr, pbo = p$beta_pbo, dual = p$beta_dual)) * m72)
   }
   pts <- pts %>% mutate(ey = map_dbl(seq_len(n()), ~ mean(fitted(.x))), ty = map_dbl(seq_len(n()), typical))
-  th <- seq(0, 2 * pi, length.out = 80); u <- rbind(cos(th), sin(th)) * sqrt(qchisq(0.3, 2))
-  ell <- map_dfr(seq_len(nrow(pts)), function(r) {
-    xy <- cbind(k_draws[, pts$lat[r]], fitted(r)); e <- t(colMeans(xy) + t(chol(cov(xy))) %*% u)
-    tibble(arm = r, net = pts$net[r], ex = e[, 1], ey = e[, 2])
-  })
+  ell <- map_dfr(seq_len(nrow(pts)), function(r) tibble(arm = r, net = pts$net[r], ex = k_draws[, pts$lat[r]], ey = fitted(r)))
   ggplot(s, aes(x)) + curve_layers() +
-    geom_polygon(data = ell, aes(ex, ey, group = arm), fill = scales::alpha(grey(0.45), 0.09),
-                 colour = scales::alpha(grey(0.45), 0.45), linewidth = 0.15, inherit.aes = FALSE) +
+    stat_ellipse(data = ell, aes(ex, ey, group = arm), type = "norm", level = 0.3, geom = "polygon",
+                 fill = scales::alpha(grey(0.45), 0.09), colour = scales::alpha(grey(0.45), 0.45), linewidth = 0.15,
+                 inherit.aes = FALSE) +
     geom_segment(data = pts, aes(x = x_raw, y = y, xend = ex, yend = ey), colour = grey(0.6), linewidth = 0.25) +
     geom_segment(data = pts, aes(x = ex, y = ey, xend = ex, yend = ty), colour = grey(0.6), linewidth = 0.3, linetype = "22") +
     geom_point(data = pts, aes(x_raw, y, shape = has_bio), size = 0.7, colour = grey(0.55), fill = "white", stroke = 0.3) +

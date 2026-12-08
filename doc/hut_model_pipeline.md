@@ -59,10 +59,10 @@ posterior). The scripts start greta through `R/greta_setup.R` (`start_greta()`).
 2. `R/check_hut_model.R panel`: new-trial posterior predictive checks: 51 primary tests with a familywise min-p
    threshold and 355 exploratory tests, with thresholds calibrated on 500 simulated datasets. Figures:
    `R/fig_hut_check_panel.R` (grids of the primary and of the exploratory tests).
-3. `R/fig_hut_prior_post.R` (prior against posterior), `R/fig_hut_fit.R` (fit, population deviation, resistance and
-   age figures), `R/net_sim_setup.R nets east` (the East's net draws, which the next figure and the simulations'
-   design need) and `R/fig_hut_net_composition.R` (composition of feeding attempts against k and net age, and
-   against Churcher et al. 2024).
+3. `R/fig_hut_prior_post.R` (prior against posterior; the priors simulated from the model with greta's `calculate()`),
+   `R/fig_hut_fit.R` (fit, population deviation, resistance and age figures), `R/net_sim_setup.R nets east` (the
+   East's net draws, which the next figure and the simulations' design need) and `R/fig_hut_net_composition.R`
+   (composition of feeding attempts against k and net age, and against Churcher et al. 2024).
 4. `R/fig_hut_kform.R`: the k-form comparison (the evidence table and the panels).
 
 Outputs: figures in `figures/hut_model/` (PNG; listed in the supplement notes, not in git), statistics and each

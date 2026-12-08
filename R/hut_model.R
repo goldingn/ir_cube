@@ -434,7 +434,7 @@ hut_model <- function(d, weight = 1) {
 # R/fit_hut_model.R (fits and stepping-stone rungs), after start_greta() (R/greta_setup.R).
 #   draws <- sample_hut_model(m, arrays, start, n_samples, seed)   m from hut_model(); greta draws of the named greta
 #                                                                   arrays `arrays` (the model's targets)
-#   q <- draws_of(chains_of(draws), names)   named arrays at every draw: draws first, scalars as vectors
+#   q <- draws_of(draws, names)   named arrays at every draw: draws first, scalars as vectors
 CHAINS <- 4
 
 # Starting values near the posterior, by fit, of the variables of hut_model()'s m$start: warm-up starts there rather
@@ -480,21 +480,13 @@ sample_hut_model <- function(m, arrays, start, n_samples, seed) {
 # proposals rejected while sampling for a non-finite log density or gradient
 numerical_rejections <- function(draws) attr(draws, "model_info")$samplers[[1]]$numerical_rejections
 
-# greta draws per chain as a matrix, iterations x elements, columns "name" or "name[i]"
-chains_of <- function(draws) {
-  lapply(draws, function(x) {
-    x <- as.matrix(x)
-    colnames(x) <- sub(",1\\]$", "]", colnames(x))
-    x
-  })
-}
-
-# each named array's columns of `chains`, chains stacked: draws first, scalars as vectors
-draws_of <- function(chains, names) {
-  x <- do.call(rbind, chains)
-  variable <- sub("\\[.*$", "", colnames(x))
+# each named array of greta draws `draws`, chains stacked: draws first, then the array's elements in column-major order
+# (scalars as vectors)
+draws_of <- function(draws, names) {
+  rv <- posterior::as_draws_rvars(draws)
   sapply(names, function(name) {
-    v <- unname(x[, variable == name, drop = FALSE])
+    v <- posterior::draws_of(rv[[name]])
+    v <- matrix(v, nrow = dim(v)[1])
     if (ncol(v) == 1) as.vector(v) else v
   }, simplify = FALSE)
 }

@@ -38,21 +38,21 @@ fit_hut_model <- function(d, name) {
   arrays <- c(m$draws, m$likelihood[setdiff(names(m$likelihood), names(m$draws))])
   draws <- sample_hut_model(m, arrays, starting_values[[name]], n_samples = 2000, seed = 2026)
   minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
-  chains <- chains_of(draws)
   # the parameters: what is saved but the arrays by population, arm, product and random effect, and constants (m of
-  # the reference pyrethroid), as iterations x chains x elements
+  # the reference pyrethroid); greta's column vectors "x[i,1]" named "x[i]"
   per_unit <- c("k", "lev_s", "slope_s", "L72", "lf", "Hn", "Hc", "Hf", "Hd", grep("^z_", names(m$draws), value = TRUE))
   main <- setdiff(names(m$draws), per_unit)
-  columns <- colnames(chains[[1]])[sub("\\[.*$", "", colnames(chains[[1]])) %in% main]
-  parameters <- aperm(simplify2array(lapply(chains, function(x) x[, columns, drop = FALSE])), c(1, 3, 2))
-  parameters <- parameters[, , apply(parameters, 3, sd) > 0, drop = FALSE]
-  summ <- posterior::summarise_draws(posterior::as_draws_array(parameters), mean, sd, ~quantile(.x, c(0.025, 0.975)),
-                                     posterior::ess_bulk, posterior::rhat)
+  parameters <- posterior::as_draws_array(draws)
+  posterior::variables(parameters) <- sub(",1\\]$", "]", posterior::variables(parameters))
+  parameters <- posterior::subset_draws(parameters, variable = main)
+  parameters <- parameters[, , apply(parameters, 3, sd) > 0]
+  summ <- posterior::summarise_draws(parameters, mean, sd, ~quantile(.x, c(0.025, 0.975)), posterior::ess_bulk,
+                                     posterior::rhat)
   summary <- `dimnames<-`(as.matrix(summ[, -1]), list(summ$variable, c("mean", "sd", "2.5%", "97.5%", "ess_bulk", "rhat")))
   diag <- data.frame(name = name, minutes = minutes, rejections = numerical_rejections(draws),
                      max_rhat = max(summary[, "rhat"]), min_ess = min(summary[, "ess_bulk"]),
                      worst = rownames(summary)[which.min(summary[, "ess_bulk"])])
-  q <- draws_of(chains, names(arrays))
+  q <- draws_of(draws, names(arrays))
   ll <- mort_ll(q, d)
   by_type <- function(t) rowSums(ll[, d$type_a == t, drop = FALSE])
   q <- c(q[names(m$draws)], list(ll_untr = by_type(0), ll_pyr = by_type(1), ll_pbo = by_type(2), ll_dual = by_type(3)),
@@ -79,7 +79,7 @@ if (stage == "rung") {
   d <- readRDS(file.path(HUT_TMP, "model_data", paste0(name, ".rds")))
   m <- hut_model(d, weight = powers[rung])
   draws <- sample_hut_model(m, m$likelihood, starting_values[[name]], n_samples = DRAWS, seed = 3000 + rung)
-  q <- draws_of(chains_of(draws), names(m$likelihood))
+  q <- draws_of(draws, names(m$likelihood))
   ll_chains <- matrix(hut_ll(q, d), ncol = length(draws))   # iterations x chains
   ess <- posterior::ess_bulk(ll_chains)
   lw <- (powers[rung + 1] - powers[rung]) * as.vector(ll_chains)

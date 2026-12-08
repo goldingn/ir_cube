@@ -1,57 +1,58 @@
 # Prior against posterior for every parameter of the final hut model, in groups, to judge which sets of parameters the
 # data inform. Per parameter: prior 95% interval (light grey line) and mean (mid grey point), posterior 95% interval
-# (dark grey thick line) and mean (black point), each parameter on its own axis (prior drawn just above). Priors as the
-# model states them, simulated (derived parameters through their definitions: sigma = sqrt(V s) etc.; spline
-# coefficients c_spl = c1 + tau cumsum(dz); product effects nu_p = sigma_nu z_p; phi_E = logit^-1(logit phi + delta_E)).
-# Posteriors from the fit's summary (nu_p from its draws). Left out: standardised random effects (z).
+# (dark grey thick line) and mean (black point), each parameter on its own axis (prior drawn just above). Priors
+# simulated from the model itself (greta::calculate() on hut_model()'s parameters, so derived parameters such as
+# sigma = sqrt(V s), c_spl and phi_E follow their definitions); product effects nu_p = sigma_nu z_p. Posteriors from the
+# fit's summary (nu_p from its draws). Left out: standardised random effects (z). Needs greta (R/greta_setup.R).
 #   Rscript R/fig_hut_prior_post.R   writes STATS/prior_post.csv, FIGS/prior_post_<group>.png
+source("R/greta_setup.R"); start_greta(threads = 2)
 suppressMessages(library(tidyverse))
-source("R/hut_model_functions.R")
+source("R/hut_model_functions.R"); source("R/hut_model.R")
 F <- read_fit(); s <- F$summary; D <- F$draws
 sd <- readRDS(file.path(HUT_TMP, "model_data", paste0(FIT, ".rds")))
-T_half_mu <- log(3); T_half_sd <- 1.5; sg_sd <- 2   # priors T_half ~ lognormal(log 3, 1.5^2), sigma_g ~ N+(0, 2^2)
-set.seed(1); N <- 40000
-hn <- function(sc) abs(rnorm(N, 0, sc)); lgn <- function(m, s) plogis(rnorm(N, m, s)); ln <- function(m, s) rlnorm(N, m, s)
-V0 <- rexp(N, 0.5); s0 <- rbeta(N, 0.5, 0.5); Vx <- rexp(N, 0.5); sx <- rbeta(N, 0.5, 0.5)
-c1 <- rnorm(N, log(0.1), 1.5); tau <- hn(1)
-dz <- matrix(abs(rnorm(N * (sd$NBS - 1))), N); csp <- c1 + cbind(0, t(apply(tau * dz, 1, cumsum)))
+arrays <- hut_model(sd)$draws
+arrays <- arrays[!names(arrays) %in% c("k", "lev_s", "slope_s", "L72", "lf", "Hn", "Hc", "Hf", "Hd") &
+                   (!startsWith(names(arrays), "z_") | names(arrays) == "z_nu")]
+prior <- eval(as.call(c(quote(greta::calculate), lapply(names(arrays), as.name), nsim = 40000, seed = 1)), arrays)
+prior_of <- function(row) prior[[sub("\\[.*$", "", row)]][, coalesce(as.integer(str_match(row, "\\[(\\d+)\\]")[, 2]), 1L), 1]
 pyr <- c("permethrin", "deltamethrin", "alpha-cypermethrin", "lambda-cyhalothrin")   # the bioassay data's order of the pyrethroids
 prod <- hut_tables()$index %>% arrange(p)
 # group, label, summary row (or NA: from draws), prior draws
 P <- list()
-add <- function(group, label, row, prior, post = NULL) P[[length(P) + 1]] <<- list(group = group, label = label, row = row, prior = prior, post = post)
-for (r in seq_len(sd$R)) add("Bioassay model", sprintf("mu[%d] (region level)", r), sprintf("mu[%d]", r), rnorm(N, 0, 2))
-for (r in seq_len(sd$R)) add("Bioassay model", sprintf("beta[%d] (region trend)", r), sprintf("beta[%d]", r), rnorm(N, 0, 2))
-for (i in setdiff(seq_len(sd$I), sd$ref_i)) add("Bioassay model", sprintf("m, %s vs deltamethrin", pyr[i]), sprintf("m[%d]", i), rnorm(N, 0, 1))
-for (v in c("sigma_a", "sigma_g", "sigma_d", "sigma_c")) add("Bioassay model", v, v, hn(if (v == "sigma_g") sg_sd else 1))
-add("Mortality baseline and error", "alpha (log background hazard)", "alpha", rnorm(N, -2.8, 1.5))
-add("Mortality baseline and error", "sigma_0 (site)", "sigma_0", sqrt(V0 * s0)); add("Mortality baseline and error", "sigma_eps0 (trial)", "sigma_eps0", sqrt(V0 * (1 - s0)))
-add("Mortality baseline and error", "rho_h (beta-binomial ICC)", "rho_h", lgn(qlogis(0.15), 1))
-for (t in 1:4) add("Mortality baseline and error", sprintf("beta_f[%s] (24 h share)", c("untreated", "pyrethroid-only", "PBO", "dual-AI")[t]), sprintf("beta_f[%d]", t), rnorm(N, 1.5, 1))
-for (t in 1:3) add("Mortality baseline and error", sprintf("gamma_f[%s] (aged, 24 h share)", c("pyrethroid-only", "PBO", "dual-AI")[t]), sprintf("gamma_f[%d]", t), rnorm(N, 0, 1))
-add("Mortality baseline and error", "sigma_f (trial, 24 h share)", "sigma_f", hn(1)); add("Mortality baseline and error", "mu_f (early era, 24 h share)", "mu_f", rnorm(N))
-add("Exposure and products", "sigma_x (site)", "sigma_x", sqrt(Vx * sx)); add("Exposure and products", "sigma_epsx (trial)", "sigma_epsx", sqrt(Vx * (1 - sx)))
-add("Exposure and products", "mu_x (early era)", "mu_x", rnorm(N)); add("Exposure and products", "sigma_nu (products)", "sigma_nu", hn(0.5))
-signu <- hn(0.5)
-for (q in seq_len(sd$NP)) add("Exposure and products", sprintf("nu: %s", str_trunc(prod$product[q], 40)), NA, signu * rnorm(N), D$sigma_nu * D$z_nu[, q])
-for (j in seq_len(sd$NBS)) add("Pyrethroid curve and decay", sprintf("c_spl[%d] (log hazard, spline)", j), sprintf("c_spl[%d]", j), csp[, j])
-for (t in 1:3) add("Pyrethroid curve and decay", sprintf("T_half, %s (years)", c("pyrethroid", "PBO", "chlorfenapyr")[t]), sprintf("T_half[%d]", t), ln(T_half_mu, T_half_sd))
-add("Net types", "eta_chl (chlorfenapyr hazard)", "eta_chl", hn(1.5)); add("Net types", "ell_B (PBO net pyrethroid level)", "ell_B", ln(0, 0.5))
-phi_pr <- runif(N); dE <- rnorm(N, 0, 0.5)
-add("Net types", "phi (PBO share, shared)", "phi", phi_pr)
-add("Net types", "delta_E (East deviation, logit PBO share)", "delta_E", dE)
-add("Net types", "phi_E (PBO share, East)", "phi_E", plogis(qlogis(phi_pr) + dE))
-for (j in 1:4) add("Resistance scaling", sprintf("lr_main: %s", c("feeding", "entering", "East", "An. funestus")[j]), sprintf("lr_main[%d]", j), rnorm(N, 0, 0.5))
-add("Feeding", "lam_fed (pyrethroid)", "lam_fed", ln(0, 1)); add("Feeding", "lam_fed_c (chlorfenapyr)", "lam_fed_c", ln(0, 1))
-add("Feeding", "zeta_fc, pyrethroid power", "zeta_fc[1]", ln(0, 0.5)); add("Feeding", "zeta_fc, chlorfenapyr power", "zeta_fc[2]", ln(0, 0.5))
-for (h in seq_len(sd$NH)) add("Feeding", sprintf("alpha_f[%d] (log baseline, hut design)", h), sprintf("alpha_f[%d]", h), rnorm(N, log(0.7), 1))
-add("Feeding", "sigma_0f (site)", "sigma_0f", hn(1)); add("Feeding", "sigma_eps0f (trial)", "sigma_eps0f", hn(1))
-for (h in seq_len(sd$NH)) add("Feeding", sprintf("rho_fed[%d] (beta-binomial ICC)", h), sprintf("rho_fed[%d]", h), lgn(qlogis(0.15), 1))
-add("Entering", "lam_det (pyrethroid)", "lam_det", ln(0, 1)); add("Entering", "lam_det_c (chlorfenapyr)", "lam_det_c", ln(0, 1))
-add("Entering", "zeta_dc, pyrethroid power", "zeta_dc[1]", ln(0, 0.5)); add("Entering", "zeta_dc, chlorfenapyr power", "zeta_dc[2]", ln(0, 0.5))
-add("Entering", "mu_c0 (log baseline)", "mu_c0", rnorm(N, 1.5, 2)); add("Entering", "sigma_c0 (block)", "sigma_c0", hn(2))
-add("Entering", "sigma_cs (site)", "sigma_cs", hn(2)); add("Entering", "sigma_ct (trial)", "sigma_ct", hn(2))
-add("Entering", "isp_det (1 / sqrt(NB size))", "isp_det", hn(1))
+add <- function(group, label, row, prior = prior_of(row), post = NULL) {
+  P[[length(P) + 1]] <<- list(group = group, label = label, row = row, prior = prior, post = post)
+}
+for (r in seq_len(sd$R)) add("Bioassay model", sprintf("mu[%d] (region level)", r), sprintf("mu[%d]", r))
+for (r in seq_len(sd$R)) add("Bioassay model", sprintf("beta[%d] (region trend)", r), sprintf("beta[%d]", r))
+for (i in setdiff(seq_len(sd$I), sd$ref_i)) add("Bioassay model", sprintf("m, %s vs deltamethrin", pyr[i]), sprintf("m[%d]", i))
+for (v in c("sigma_a", "sigma_g", "sigma_d", "sigma_c")) add("Bioassay model", v, v)
+add("Mortality baseline and error", "alpha (log background hazard)", "alpha")
+add("Mortality baseline and error", "sigma_0 (site)", "sigma_0"); add("Mortality baseline and error", "sigma_eps0 (trial)", "sigma_eps0")
+add("Mortality baseline and error", "rho_h (beta-binomial ICC)", "rho_h")
+for (t in 1:4) add("Mortality baseline and error", sprintf("beta_f[%s] (24 h share)", c("untreated", "pyrethroid-only", "PBO", "dual-AI")[t]), sprintf("beta_f[%d]", t))
+for (t in 1:3) add("Mortality baseline and error", sprintf("gamma_f[%s] (aged, 24 h share)", c("pyrethroid-only", "PBO", "dual-AI")[t]), sprintf("gamma_f[%d]", t))
+add("Mortality baseline and error", "sigma_f (trial, 24 h share)", "sigma_f"); add("Mortality baseline and error", "mu_f (early era, 24 h share)", "mu_f")
+add("Exposure and products", "sigma_x (site)", "sigma_x"); add("Exposure and products", "sigma_epsx (trial)", "sigma_epsx")
+add("Exposure and products", "mu_x (early era)", "mu_x"); add("Exposure and products", "sigma_nu (products)", "sigma_nu")
+for (q in seq_len(sd$NP)) add("Exposure and products", sprintf("nu: %s", str_trunc(prod$product[q], 40)), NA,
+                              prior_of("sigma_nu") * prior_of(sprintf("z_nu[%d]", q)), D$sigma_nu * D$z_nu[, q])
+for (j in seq_len(sd$NBS)) add("Pyrethroid curve and decay", sprintf("c_spl[%d] (log hazard, spline)", j), sprintf("c_spl[%d]", j))
+for (t in 1:3) add("Pyrethroid curve and decay", sprintf("T_half, %s (years)", c("pyrethroid", "PBO", "chlorfenapyr")[t]), sprintf("T_half[%d]", t))
+add("Net types", "eta_chl (chlorfenapyr hazard)", "eta_chl"); add("Net types", "ell_B (PBO net pyrethroid level)", "ell_B")
+add("Net types", "phi (PBO share, shared)", "phi")
+add("Net types", "delta_E (East deviation, logit PBO share)", "delta_E")
+add("Net types", "phi_E (PBO share, East)", "phi_E")
+for (j in 1:4) add("Resistance scaling", sprintf("lr_main: %s", c("feeding", "entering", "East", "An. funestus")[j]), sprintf("lr_main[%d]", j))
+add("Feeding", "lam_fed (pyrethroid)", "lam_fed"); add("Feeding", "lam_fed_c (chlorfenapyr)", "lam_fed_c")
+add("Feeding", "zeta_fc, pyrethroid power", "zeta_fc[1]"); add("Feeding", "zeta_fc, chlorfenapyr power", "zeta_fc[2]")
+for (h in seq_len(sd$NH)) add("Feeding", sprintf("alpha_f[%d] (log baseline, hut design)", h), sprintf("alpha_f[%d]", h))
+add("Feeding", "sigma_0f (site)", "sigma_0f"); add("Feeding", "sigma_eps0f (trial)", "sigma_eps0f")
+for (h in seq_len(sd$NH)) add("Feeding", sprintf("rho_fed[%d] (beta-binomial ICC)", h), sprintf("rho_fed[%d]", h))
+add("Entering", "lam_det (pyrethroid)", "lam_det"); add("Entering", "lam_det_c (chlorfenapyr)", "lam_det_c")
+add("Entering", "zeta_dc, pyrethroid power", "zeta_dc[1]"); add("Entering", "zeta_dc, chlorfenapyr power", "zeta_dc[2]")
+add("Entering", "mu_c0 (log baseline)", "mu_c0"); add("Entering", "sigma_c0 (block)", "sigma_c0")
+add("Entering", "sigma_cs (site)", "sigma_cs"); add("Entering", "sigma_ct (trial)", "sigma_ct")
+add("Entering", "isp_det (1 / sqrt(NB size))", "isp_det")
 tab <- map_dfr(P, function(p) {
   post <- if (!is.na(p$row)) s[p$row, c("mean", "2.5%", "97.5%")] else c(mean(p$post), quantile(p$post, c(0.025, 0.975)))
   tibble(group = p$group, label = p$label, pr_m = mean(p$prior), pr_lo = quantile(p$prior, 0.025), pr_hi = quantile(p$prior, 0.975),

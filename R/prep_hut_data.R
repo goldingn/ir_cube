@@ -252,12 +252,9 @@ if (stage == "tables") {
     filter(!is.na(b), b != "", a != b) %>%
     filter(b != "hughes2020_Tengrela_2016wild", !(a %in% c("dual_w20", "dual_w21") & b %in% c("dual_w20", "dual_w21"))) %>%
     transmute(lo = pmin(a, b), hi = pmax(a, b)) %>% distinct(a = lo, b = hi)
-  pop <- set_names(trials$trial, trials$trial)
-  repeat {
-    old <- pop
-    for (i in seq_len(nrow(pairs))) { ids <- pop[c(pairs$a[i], pairs$b[i])]; pop[pop %in% ids] <- min(ids) }
-    if (identical(old, pop)) break
-  }
+  # a population is a connected group of trials, named by its first trial
+  group <- igraph::components(igraph::graph_from_data_frame(pairs, directed = FALSE, vertices = trials["trial"]))$membership
+  pop <- set_names(ave(names(group), group, FUN = min), names(group))
   # a test serving several trials of a population enters once
   bio <- bio %>% mutate(population = unname(pop[trial])) %>%
     arrange(trial) %>%
@@ -396,16 +393,13 @@ if (stage == "nearby") {
                       as.data.frame(drop %>% select(year, N, D) %>% mutate(across(everything(), as.numeric)))))
   cube <- cube %>% filter(!rid %in% drop$rid)
 
-  # nearest located site within KM (haversine, Earth radius 6371 km, rounded to 0.01 km)
+  # nearest located site within KM (great-circle distance on sf's s2 sphere, rounded to 0.01 km)
   sites <- read_csv(file.path(EX, "sites.csv"), show_col_types = FALSE) %>% filter(!is.na(latitude))
-  km_between <- function(lat1, lon1, lat2, lon2) {
-    r <- pi / 180
-    a <- sin((lat2 - lat1) * r / 2)^2 + cos(lat1 * r) * cos(lat2 * r) * sin((lon2 - lon1) * r / 2)^2
-    2 * 6371 * asin(pmin(1, sqrt(a)))
-  }
+  points <- function(lon, lat) sf::st_as_sf(tibble(lon, lat), coords = c("lon", "lat"), crs = 4326)
   att <- sites %>% select(site, s_lat = latitude, s_lon = longitude) %>%
     cross_join(cube %>% select(rid, latitude, longitude)) %>%
-    mutate(km = round(km_between(s_lat, s_lon, latitude, longitude), 2)) %>%
+    mutate(m = sf::st_distance(points(s_lon, s_lat), points(longitude, latitude), by_element = TRUE),
+           km = round(as.numeric(m) / 1000, 2)) %>%
     filter(km <= KM) %>% group_by(rid) %>% filter(km == min(km)) %>%
     summarise(sites = list(sort(unique(site))), km = first(km), .groups = "drop")
   # within WINDOW years of a hut population at its site(s) (a population's year: the mean of its trials' years)
