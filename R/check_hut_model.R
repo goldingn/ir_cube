@@ -65,10 +65,9 @@ if (stage == "loo") {
   # integrated leave-one-out
   S <- 400; M <- 4000; RR <- 5
   dr <- sim$dr
-  ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
+  ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d
   o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1
   # units scored: mortality (arms), 24 h share (arms reporting both), feeding and entering observations
-  sha <- which(both)
   K <- bind_rows(tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)), tibble(outcome = "24 h share", a = sha, j = sha),
                  tibble(outcome = "Feeding", a = af, j = seq_len(sd$NF)), tibble(outcome = "Entering", a = ad, j = seq_len(sd$ND))) %>% mutate(k = row_number())
   need <- read_csv(step_file("psis_pit.csv"), show_col_types = FALSE) %>%
@@ -76,7 +75,6 @@ if (stage == "loo") {
   K <- K %>% mutate(need = paste(outcome, a) %in% need$key | (outcome == "Mortality" & paste("24 h share", a) %in% need$key))
   cat("counts to score:", sum(K$need), "of", nrow(K), "\n")
   kof <- function(o, j) K$k[K$outcome == o][match(j, K$j[K$outcome == o])]
-  yobs <- sim$count_stats(n - sd$x24, n - sd$x72, sd$y_f, sd$y_d)
   stopifnot(length(yobs) == nrow(K))
 
   one_draw <- function(s) {
