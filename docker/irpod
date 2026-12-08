@@ -8,6 +8,17 @@
 #   irpod status <job>   the job's spec, markers and the end of its log
 #   irpod fetch <job>    download the job's results (not its code or inputs)
 #                        to outputs/pod_jobs/<job>/
+# The hut-trial model and its simulations (#75), with HUT_OUT set:
+#   irpod hut-sync <fit> ...  upload the fits' model data, HUT_OUT/model_data/
+#                        <fit>.rds, for run_pod_job.sh hut_fits
+#   irpod hut-fetch <job>     download a hut_fits job's fits and marginal
+#                        likelihoods to HUT_OUT/fits/ and HUT_OUT/ml/, and its
+#                        logs to outputs/pod_jobs/<job>/
+#   irpod sim-sync       upload the simulation design, HUT_OUT/sim/design.csv,
+#                        for run_pod_job.sh sims
+#   irpod sim-fetch      download the simulations' runs and burn-ins to
+#                        HUT_OUT/sim/runs/ and burn_ins/ (each pod's logs:
+#                        irpod fetch <job>)
 #
 # Credentials: an S3 API key from the RunPod console, as the profile "runpod"
 # in ~/.aws/credentials. The aws command is the one in the virtual environment
@@ -19,6 +30,9 @@ remote=s3://$volume/ir_cube
 s3() {
   "$aws" --profile runpod --region eu-ro-1 \
     --endpoint-url https://s3api-eu-ro-1.runpod.io s3 "$@"
+}
+hut_out() {
+  [ -n "${HUT_OUT:-}" ] || { echo "irpod: set HUT_OUT" >&2; exit 1; }
 }
 job_name() {
   [[ ${1:-} =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || {
@@ -44,8 +58,32 @@ case ${1:-} in
     s3 sync "$remote/jobs/$2" "outputs/pod_jobs/$2" \
       --exclude 'R/*' --exclude 'tmb/*' --exclude 'data' --exclude 'data/*'
     ;;
+  hut-sync)
+    hut_out; shift
+    [ $# -gt 0 ] || { echo "irpod: hut-sync <fit> ..." >&2; exit 1; }
+    for f in "$@"; do
+      [[ $f =~ ^[A-Za-z0-9_]+$ ]] || { echo "irpod: invalid fit '$f'" >&2; exit 1; }
+      s3 cp "$HUT_OUT/model_data/$f.rds" "$remote/hut_model/model_data/"
+    done
+    ;;
+  hut-fetch)
+    hut_out; job_name "${2:-}"
+    s3 sync "$remote/jobs/$2/hut_out/fits" "$HUT_OUT/fits"
+    s3 sync "$remote/jobs/$2/hut_out/ml" "$HUT_OUT/ml"
+    s3 sync "$remote/jobs/$2" "outputs/pod_jobs/$2" \
+      --exclude 'R/*' --exclude 'tmb/*' --exclude 'data' --exclude 'data/*' --exclude 'hut_out/*'
+    ;;
+  sim-sync)
+    hut_out
+    s3 cp "$HUT_OUT/sim/design.csv" "$remote/net_sim/sim/design.csv"
+    ;;
+  sim-fetch)
+    hut_out
+    for d in runs burn_ins; do s3 sync "$remote/net_sim/sim/$d" "$HUT_OUT/sim/$d"; done
+    echo "runs: $(ls "$HUT_OUT/sim/runs" | wc -l), burn-ins: $(ls "$HUT_OUT/sim/burn_ins" | wc -l)"
+    ;;
   *)
-    sed -n '2,15p' "$0" >&2
+    sed -n '2,27p' "$0" >&2
     exit 1
     ;;
 esac
