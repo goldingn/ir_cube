@@ -1,6 +1,6 @@
 # The k-form comparison (supplement notes, not in git): the evidence table, then the panels.
-#   Rscript R/fig_hut_kform.R [ml folder]   (default temporary/hut_model/ml); writes
-#   temporary/hut_model/results/kform_evidence.csv (and a copy in STATS) and FIGS/kform_panels.png
+#   Rscript R/fig_hut_kform.R   writes temporary/hut_model/results/kform_evidence.csv (and a copy in STATS) and
+#   FIGS/kform_panels.png
 #
 # Evidence table: the stepping-stone log marginal likelihoods (R/fit_hut_model.R rung, ml; ml/<fit>.csv) of the five
 # k-form fits (KFORM_FITS), their differences from the best (d, nats) and posterior model probabilities with equal
@@ -29,8 +29,7 @@ suppressMessages({library(tidyverse); library(patchwork)})
 source("R/hut_model_functions.R")
 
 # ---- evidence table -------------------------------------------------------------------------------------------------
-dir <- commandArgs(TRUE)[1]; if (is.na(dir)) dir <- file.path(HUT_TMP, "ml")
-ev <- map_dfr(unname(KFORM_FITS), ~ read_csv(file.path(dir, paste0(.x, ".csv")), show_col_types = FALSE) %>% mutate(model = .x)) %>%
+ev <- map_dfr(unname(KFORM_FITS), ~ read_csv(file.path(HUT_TMP, "ml", paste0(.x, ".csv")), show_col_types = FALSE) %>% mutate(model = .x)) %>%
   mutate(d = log_ml - max(log_ml), w = exp(d) / sum(exp(d)))
 write_step(ev, "kform_evidence.csv")
 print(ev %>% transmute(model, log_ml = round(log_ml, 1), se = round(se, 1), d = round(d, 1), w = signif(w, 2), min_ess = round(min_ess), rejections, max_rhat_ll = round(max_rhat_ll, 3)) %>% as.data.frame())
@@ -40,7 +39,6 @@ tb <- hut_tables(); ch <- tb$churcher
 cols <- c(spline = KFORM_FITS[["spline"]], linear = KFORM_FITS[["linear"]], cfree = KFORM_FITS[["churcher_refit"]],
           nash = KFORM_FITS[["nash_logistic"]])
 # column titles: posterior model probabilities, the Churcher column's the largest of its three models
-ev <- read_csv(step_file("kform_evidence.csv"), show_col_types = FALSE)
 w <- function(f) ev$w[match(f, ev$model)]
 pct <- function(w) if (w < 0.001) "<0.1%" else if (w < 0.01) "<1%" else sprintf("%.0f%%", 100 * w)
 w_ch <- w(KFORM_FITS[c("churcher_fixed", "churcher_refit", "nash_logistic")])
@@ -109,7 +107,6 @@ set.seed(7)
 rq <- t(mapply(function(dd, nd, dp, np) quantile(rbeta(1e4, dd + 0.5, nd - dd + 0.5) / rbeta(1e4, dp + 0.5, np - dp + 0.5),
                                                  c(0.025, 0.975)), pairs$d_d, pairs$n_d, pairs$d_p, pairs$n_p))
 pairs <- mutate(pairs, r_lo = rq[, 1], r_hi = rq[, 2])
-cat("ratio intervals cut by the 0-6 limit:", sum(pairs$r_hi > 6), "of", nrow(pairs), "(points above 6:", sum(pairs$d_d / pairs$n_d / (pairs$d_p / pairs$n_p) > 6), ")\n")
 points <- map_dfr(setdiff(names(cols), "nash"), function(m) {
   kd <- fit_k[[m]]; km <- colMeans(kd); klo <- apply(kd, 2, quantile, 0.025); khi <- apply(kd, 2, quantile, 0.975)
   bind_rows(
@@ -123,7 +120,6 @@ points <- map_dfr(setdiff(names(cols), "nash"), function(m) {
                                                        ymin = jlo(dd, n), ymax = jhi(dd, n), n, has_bio, tp)) %>%
     mutate(sh = paste(tp, has_bio), model = m)
 })
-print(count(pairs, tp)); print(count(new, type, tp))
 
 panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
   lv <- function(x) mutate(x, model = factor(labels[model], levels = labels))
@@ -160,4 +156,3 @@ fig <- panel_row("ratio", "Dual AI / pyrethroid-only\n hut mortality ratio", "Bi
   (panel_row("dual", "Dual-AI hut mortality", "Bioassay mortality", c(0, 1)) + pct_y) /
   (panel_row("pyr", "Pyrethroid-only hut mortality", "Bioassay mortality", c(0, 1)) + pct_y)
 ggsave(fig_file("kform_panels.png"), fig, width = 8.6, height = 11, dpi = 220, bg = "white")
-cat("ratio points above 6:", sum(points$row == "ratio" & points$model == "spline" & points$y > 6, na.rm = TRUE), "\n")
