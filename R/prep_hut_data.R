@@ -508,12 +508,10 @@ if (stage == "model_data") {
   # Lupiro, so a separate Ifakara level would be identified by one site and confounded with its site effect)
   x <- arms %>% mutate(a = row_number(), b = as.integer(factor(block)))
   fe <- x %>% filter(!is.na(fed_total), !is.na(fed_denominator), fed_denominator > 0) %>%
-    transmute(quantity = "feeding", a, arm_id, trial, block, b, y = as.integer(fed_total), n = as.integer(fed_denominator),
-              off = NA_real_)
+    transmute(a, trial, b, y = as.integer(fed_total), n = as.integer(fed_denominator))
   de <- x %>% filter(!is.na(n_collected), !is.na(hut_nights), hut_nights > 0) %>%
     group_by(block) %>% filter(n() >= 2) %>% ungroup() %>%
-    transmute(quantity = "deterrence", a, arm_id, trial, block, b, y = as.integer(n_collected), n = NA_integer_,
-              off = log(hut_nights))
+    transmute(a, b, y = as.integer(n_collected), off = log(hut_nights))
   stopifnot(all(fe$y <= fe$n))
   hut_lv <- c("West African", "East African")
   hut_f <- match(str_replace(trials$hut_design[match(fe$trial, trials$trial)], "^Ifakara$", "East African"), hut_lv)
