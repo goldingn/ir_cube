@@ -1,13 +1,12 @@
 # Posterior predictive checks of the final hut model (#75), one stage per call, from the repository root:
-#   Rscript R/check_hut_model.R loo [S=400] [M=4000] [RR=5]    leave-one-out PITs of every count
-#   Rscript R/check_hut_model.R panel [R=2000] [RN=500] [M=300]  the check panel (after loo; about 30 minutes)
+#   Rscript R/check_hut_model.R loo     leave-one-out PITs of every count
+#   Rscript R/check_hut_model.R panel   the check panel (after loo; about 30 minutes)
 # Both simulate from the final model in R (model_sim(), R/hut_model_functions.R) on CORES cores (default 4); the random
 # numbers depend on CORES (one stream per worker). Figures of the panel: R/fig_hut_check_panel.R.
 suppressMessages({library(tidyverse); library(parallel)})
 source("R/hut_model_functions.R")
-args <- commandArgs(TRUE); stage <- args[1]; args <- args[-1]
+stage <- commandArgs(TRUE)[1]
 stopifnot(stage %in% c("loo", "panel"))
-num <- function(i, d) if (length(args) >= i) as.integer(args[i]) else d
 CORES <- as.integer(Sys.getenv("CORES", "4"))   # the random numbers depend on CORES (one stream per worker)
 RNGkind("L'Ecuyer-CMRG")                        # reproducible streams in the parallel workers
 sim <- model_sim(); sd <- sim$sd; A <- sd$A
@@ -64,7 +63,7 @@ if (stage == "loo") {
                                                 sd_z_k_ok = round(sd(pit_z(pit[k <= 0.7])), 2), ks_p_k_ok = ks(pit[k <= 0.7])) %>% as.data.frame())
 
   # integrated leave-one-out
-  S <- num(1, 400); M <- num(2, 4000); RR <- num(3, 5)
+  S <- 400; M <- 4000; RR <- 5
   dr <- sim$dr
   ty <- sd$type_a; tr <- sd$trial_a; si <- sd$site_t[tr]; af <- sd$a_f; ad <- sd$a_d; n <- sd$n_a
   o24 <- sd$has24 == 1 & sd$has72 == 0; both <- sd$has24 == 1 & sd$has72 == 1
@@ -212,7 +211,7 @@ if (stage == "loo") {
 # Reads temporary/hut_model/results/psis_pit.csv and loo_integrated.csv; writes
 # temporary/hut_model/results/check_panel.csv (and a copy in STATS).
 if (stage == "panel") {
-  R <- num(1, 2000); RN <- num(2, 500); M <- num(3, 300)
+  R <- 2000; RN <- 500; M <- 300
   sim$check(c(1, 4000))
 
   # arm and trial attributes
