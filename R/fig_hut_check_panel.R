@@ -1,4 +1,4 @@
-# Figures of the check panel (R/check_hut_panel.R) of the final model, from its results
+# Figures of the check panel (R/check_hut_model.R panel) of the final model, from its results
 # (HUT_OUT/results/check_panel.csv): grids of the tests' Kolmogorov-Smirnov p-values, printed in square cells; cells of
 # a grid with no test are outlined in light grey.
 #   check_panel_primary.png: the primary tests, one grid per model component (rows the test's grouping, columns the

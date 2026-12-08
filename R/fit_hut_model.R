@@ -1,19 +1,34 @@
-# Fit the hut model (R/hut_model.R): model data HUT_OUT/model_data/<fit>.rds, fit HUT_OUT/fits/<fit>.rds. From the
-# repository root, in a memory-capped scope (on a pod: docker/README.md), e.g.
-#   systemd-run --user --scope -p MemoryMax=6G Rscript R/fit_hut_model.R final
-# TensorFlow runs on 2 threads (greta's 4 chains in one process use about 2.4 cores).
-# fit_hut_model(d, name) samples 2000 draws per chain, seed 2026, and returns the saved fit.
-# The saved fit: draws (hut_model()'s m$draws: the parameters, the bioassay mortality k and site trajectories, the
-# random effects, the 72 h hazard L72 and logit 24 h share lf of every arm and the net hazards Hn, Hc, Hf, Hd; and the
-# log-likelihoods of R/hut_model_functions.R: mortality summed by net type, ll_untr, ll_pyr, ll_pbo, ll_dual, and, with
-# feeding and entry, ll_fed_i, ll_det_i pointwise), diag (one row: name, minutes, rejections (numerical rejections while
-# sampling), max_rhat, min_ess and the parameter of min_ess, worst) and summary (mean, sd, 2.5% and 97.5% quantiles,
-# bulk ESS and R-hat of each parameter element, rows "name" or "name[i]").
+# Fit the hut model (R/hut_model.R) to model data HUT_OUT/model_data/<fit>.rds (R/prep_hut_data.R), one stage per
+# call, from the repository root, in a memory-capped scope (on RunPod: docker/README.md), e.g.
+#   systemd-run --user --scope -p MemoryMax=6G Rscript R/fit_hut_model.R fit final
+#   Rscript R/fit_hut_model.R fit <fit> ...   each fit (2000 draws per chain, seed 2026): HUT_OUT/fits/<fit>.rds
+#   Rscript R/fit_hut_model.R rung <fit> <k>  rung k of the fit's stepping stones: HUT_OUT/ml/rungs/<fit>_<k>.csv
+#   Rscript R/fit_hut_model.R ml <fit>        the sum of its K rungs: HUT_OUT/ml/<fit>.csv and ml/steps_<fit>.csv
+# TensorFlow runs on 2 threads (greta's 4 chains in one process use about 2.4 cores); one R process per fit or rung.
+#
+# The saved fit (fit_hut_model()): draws (hut_model()'s m$draws: the parameters, the bioassay mortality k and site
+# trajectories, the random effects, the 72 h hazard L72 and logit 24 h share lf of every arm and the net hazards Hn,
+# Hc, Hf, Hd; and the log-likelihoods of R/hut_model_functions.R: mortality summed by net type, ll_untr, ll_pyr, ll_pbo,
+# ll_dual, and, with feeding and entry, ll_fed_i, ll_det_i pointwise), diag (one row: name, minutes, rejections
+# (numerical rejections while sampling), max_rhat, min_ess and the parameter of min_ess, worst) and summary (mean, sd,
+# 2.5% and 97.5% quantiles, bulk ESS and R-hat of each parameter element, rows "name" or "name[i]").
+#
+# Stepping stones: the log marginal likelihood of the hut-trial data given the bioassays, log p(y_hut | bioassays).
+# Powers t_k = ((k - 1) / K)^3, rung k = 1..K (K = 20); at each rung the posterior with every hut-trial likelihood to
+# the power t_k (hut_model()'s weight) is sampled (R/hut_model.R's sampler, DRAWS = 600 draws per chain, seed
+# 3000 + k), and log r_k = log mean exp((t_{k+1} - t_k) ll), ll the hut-trial log-likelihood of each draw (hut_ll(),
+# R/hut_model_functions.R). SE by the delta method from each rung's variance / squared mean of the weights over the
+# bulk ESS of ll.
 source("R/hut_model_functions.R")
-source("R/greta_setup.R")
-start_greta(threads = 2)
-source("R/hut_model.R")
+args <- commandArgs(TRUE); stage <- args[1]; args <- args[-1]
+stopifnot(stage %in% c("fit", "rung", "ml"))
+if (stage != "ml") {
+  source("R/greta_setup.R")
+  start_greta(threads = 2)
+  source("R/hut_model.R")
+}
 
+# ---- fits ------------------------------------------------------------------------------------------------------------
 fit_hut_model <- function(d, name) {
   t0 <- Sys.time()
   m <- hut_model(d)
@@ -44,7 +59,40 @@ fit_hut_model <- function(d, name) {
   list(draws = q, diag = diag, summary = summary)
 }
 
-for (name in commandArgs(TRUE)) {
+if (stage == "fit") {
+  for (name in args) {
+    d <- readRDS(file.path(HUT_OUT, "model_data", paste0(name, ".rds")))
+    saveRDS(fit_hut_model(d, name), file.path(out_dir("fits"), paste0(name, ".rds")))
+  }
+}
+
+# ---- stepping stones -------------------------------------------------------------------------------------------------
+name <- args[1]; rung <- as.integer(args[2])
+K <- 20L; DRAWS <- 600L   # rungs (also in docker/run_pod_job.sh); draws per chain at each rung, of 4 chains
+powers <- (0:K / K)^3
+rung_file <- function(k) file.path(out_dir("ml", "rungs"), sprintf("%s_%02d.csv", name, k))
+if (stage == "rung") {
+  t0 <- Sys.time()
   d <- readRDS(file.path(HUT_OUT, "model_data", paste0(name, ".rds")))
-  saveRDS(fit_hut_model(d, name), file.path(out_dir("fits"), paste0(name, ".rds")))
+  m <- hut_model(d, weight = powers[rung])
+  draws <- sample_hut_model(m, m$likelihood, starting_values[[name]], n_samples = DRAWS, seed = 3000 + rung)
+  q <- draws_of(chains_of(draws), names(m$likelihood))
+  ll_chains <- matrix(hut_ll(q, d), ncol = length(draws))   # iterations x chains
+  ess <- posterior::ess_bulk(ll_chains)
+  lw <- (powers[rung + 1] - powers[rung]) * as.vector(ll_chains)
+  w <- exp(lw - max(lw))
+  r <- data.frame(step = rung, power = powers[rung], next_power = powers[rung + 1], log_r = max(lw) + log(mean(w)),
+                  se = sqrt(var(w) / mean(w)^2 / ess), ess = ess, rejections = numerical_rejections(draws),
+                  rhat_ll = posterior::rhat(ll_chains), minutes = as.numeric(difftime(Sys.time(), t0, units = "mins")))
+  print(r)
+  write.csv(r, rung_file(rung), row.names = FALSE)
+}
+if (stage == "ml") {
+  steps <- do.call(rbind, lapply(seq_len(K), function(k) read.csv(rung_file(k))))
+  write.csv(steps, file.path(out_dir("ml"), paste0("steps_", name, ".csv")), row.names = FALSE)
+  res <- data.frame(model = name, K = K, draws = 4 * DRAWS, log_ml = sum(steps$log_r), se = sqrt(sum(steps$se^2)),
+                    min_ess = min(steps$ess), rejections = sum(steps$rejections), max_rhat_ll = max(steps$rhat_ll),
+                    minutes = sum(steps$minutes))
+  write.csv(res, file.path(out_dir("ml"), paste0(name, ".csv")), row.names = FALSE)
+  print(res)
 }

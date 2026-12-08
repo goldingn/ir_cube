@@ -2,7 +2,7 @@
 #
 # The model: hut mortality, blood feeding and entry, and the bioassays of the local mosquitoes
 # (doc/supp_hut_trial_model.md; the k forms: doc/supp_k_form_comparison.md). For a model data list d of
-# R/prep_hut_model_data.R (fields: doc/hut_model_data_fields.md):
+# R/prep_hut_data.R model_data (fields: doc/hut_model_data_fields.md):
 #   m <- hut_model(d)               m$draws the greta arrays a fit saves; m$likelihood the quantities of the hut-trial
 #                                   likelihood (R/hut_model_functions.R); m$start the variables given starting values
 #                                   (the sampler, below)
@@ -431,7 +431,7 @@ hut_model <- function(d, weight = 1) {
 # ---- the sampler ----------------------------------------------------------------------------------------------------
 # Sampling the hut model with greta's hmc(): 4 chains, 1000 warm-up iterations, the number of leapfrog steps drawn from
 # 30-60 afresh for each batch of 10 iterations, a few variables started near the posterior (starting_values). Used by
-# R/fit_hut_model.R and R/fit_hut_stepping_stones.R, after start_greta() (R/greta_setup.R).
+# R/fit_hut_model.R (fits and stepping-stone rungs), after start_greta() (R/greta_setup.R).
 #   draws <- sample_hut_model(m, arrays, start, n_samples, seed)   m from hut_model(); greta draws of the named greta
 #                                                                   arrays `arrays` (the model's targets)
 #   q <- draws_of(chains_of(draws), names)   named arrays at every draw: draws first, scalars as vectors

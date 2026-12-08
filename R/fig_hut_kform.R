@@ -2,7 +2,7 @@
 #   Rscript R/fig_hut_kform.R [ml folder]   (default HUT_OUT/ml); writes HUT_OUT/results/kform_evidence.csv (and a copy
 #   in STATS) and FIGS/kform_panels.png
 #
-# Evidence table: the stepping-stone log marginal likelihoods (R/fit_hut_stepping_stones.R, ml/<fit>.csv) of the five
+# Evidence table: the stepping-stone log marginal likelihoods (R/fit_hut_model.R rung, ml; ml/<fit>.csv) of the five
 # k-form fits (KFORM_FITS), their differences from the best (d, nats) and posterior model probabilities with equal
 # prior weights (w).
 #
