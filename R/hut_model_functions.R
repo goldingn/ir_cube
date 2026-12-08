@@ -42,7 +42,7 @@ wash <- function(cl, a = 0.35) { x <- col2rgb(cl) / 255; rgb(t(1 - (1 - a) * (1 
 # Data tables of the hut model: arms, trials (with each trial's dominant species and hut design) and bioassays of the
 # final fit (in the order of its model data), the product index, survey weights of products within net types,
 # and Churcher et al.'s (2024) curves at their medians. Built tables from HUT_OUT/model_data/tables
-# (R/prep_hut_tables.R), inputs from data/raw/hut_trials/.
+# (R/prep_hut_data.R tables), inputs from data/raw/hut_trials/.
 #   tb <- hut_tables()
 hut_tables <- function() {
   rd <- function(...) read_csv(file.path(...), show_col_types = FALSE)
