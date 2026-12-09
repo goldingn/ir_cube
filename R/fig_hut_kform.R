@@ -45,7 +45,9 @@ suppressMessages({
 source("R/hut_model_functions.R")
 
 # ---- evidence table ----------------------------------------------------------
-ev <- map_dfr(
+# each fit's log marginal likelihood, its difference d from the best, and the
+# posterior model probability w
+evidence <- map_dfr(
   unname(KFORM_FITS),
   ~ read_csv(
     file.path(HUT_TMP, "ml", paste0(.x, ".csv")),
@@ -54,9 +56,9 @@ ev <- map_dfr(
     mutate(model = .x)
 ) %>%
   mutate(d = log_ml - max(log_ml), w = exp(d) / sum(exp(d)))
-write_step(ev, "kform_evidence.csv")
+write_step(evidence, "kform_evidence.csv")
 print(
-  ev %>%
+  evidence %>%
     transmute(
       model,
       log_ml = round(log_ml, 1),
@@ -71,36 +73,46 @@ print(
 )
 
 # ---- panels ------------------------------------------------------------------
-tb <- hut_tables()
-ch <- tb$churcher
-cols <- c(
+tables <- hut_tables()
+churcher_medians <- tables$churcher
+# the fit behind each column of panels (and Nash et al.'s logistic, drawn in the
+# Churcher column)
+column_fits <- c(
   spline = KFORM_FITS[["spline"]],
   linear = KFORM_FITS[["linear"]],
   cfree = KFORM_FITS[["churcher_refit"]],
   nash = KFORM_FITS[["nash_logistic"]]
 )
 # column titles: posterior model probabilities, the Churcher column's the
-# largest of its three models
-w <- function(f) ev$w[match(f, ev$model)]
-pct <- function(w) {
-  if (w < 0.001) {
+# largest of its three models. w(): a fit's posterior model probability
+w <- function(f) evidence$w[match(f, evidence$model)]
+# a probability as a percentage label
+pct_label <- function(prob) {
+  if (prob < 0.001) {
     "<0.1%"
-  } else if (w < 0.01) {
+  } else if (prob < 0.01) {
     "<1%"
   } else {
-    sprintf("%.0f%%", 100 * w)
+    sprintf("%.0f%%", 100 * prob)
   }
 }
-w_ch <- w(KFORM_FITS[c("churcher_fixed", "churcher_refit", "nash_logistic")])
-labels <- c(
-  spline = sprintf("Hazard model (%s)", pct(w(cols[["spline"]]))),
-  linear = sprintf("Linear hazard model (%s)", pct(w(cols[["linear"]]))),
+churcher_probs <- w(KFORM_FITS[c(
+  "churcher_fixed",
+  "churcher_refit",
+  "nash_logistic"
+)])
+column_titles <- c(
+  spline = sprintf("Hazard model (%s)", pct_label(w(column_fits[["spline"]]))),
+  linear = sprintf(
+    "Linear hazard model (%s)",
+    pct_label(w(column_fits[["linear"]]))
+  ),
   cfree = sprintf(
     "Nash/Churcher models (%s)",
-    if (max(w_ch) < 0.001) {
+    if (max(churcher_probs) < 0.001) {
       "all <0.1%"
     } else {
-      paste(sapply(w_ch, pct), collapse = ", ")
+      paste(sapply(churcher_probs, pct_label), collapse = ", ")
     }
   )
 )
@@ -111,110 +123,137 @@ orange_pale <- "#E9CBAA" # Nash et al.'s logistic, behind
 sd <- readRDS(file.path(
   HUT_TMP,
   "model_data",
-  paste0(cols[["spline"]], ".rds")
+  paste0(column_fits[["spline"]], ".rds")
 )) # arm order and latents (identical in all k-form fits)
-wts <- tb$weights
-pidx <- tb$index
+survey_weights <- tables$weights
+product_index <- tables$index
 k_grid <- seq(0.005, 1, by = 0.005)
 u_grid <- seq(0.005, 1, by = 0.005)
 
-# model curves and each fit's k draws
-fit_k <- list()
-curves <- map_dfr(names(cols), function(m) {
-  d <- read_draws(cols[[m]])
-  fit_k[[m]] <<- d$k
+# ---- model curves ------------------------------------------------------------
+# model curves and each fit's k draws: for each column's fit, 2000 evenly spaced
+# draws of the four rows' curves (ratio, paired, dual, pyr) at a typical trial,
+# summarised as posterior mean and 95% interval
+k_draws_by_fit <- list()
+model_curves <- map_dfr(names(column_fits), function(model_col) {
+  draws <- read_draws(column_fits[[model_col]])
+  k_draws_by_fit[[model_col]] <<- draws$k
   set.seed(11)
-  i <- round(seq(1, length(d$alpha), length.out = 2000))
-  chf <- m %in% c("cfree", "nash")
+  draw_idx <- round(seq(1, length(draws$alpha), length.out = 2000))
+  is_churcher <- model_col %in% c("cfree", "nash")
   # Churcher et al., Nash et al.: no background on treated arms
-  bg <- if (chf) 0 else exp(d$alpha[i])
+  background <- if (is_churcher) 0 else exp(draws$alpha[draw_idx])
   # pyrethroid-only hut mortality: Churcher et al.'s 1 / (1 + (k / b)^-a), Nash
   # et al.'s inv_logit(beta_N (k - alpha_N))
-  Pk <- switch(
-    m,
-    cfree = plogis(d$chf_a[i] * outer(-log(d$chf_b[i]), log(k_grid), "+")),
-    nash = plogis(d$nash_beta[i] * outer(-d$nash_alpha[i], k_grid, "+"))
+  churcher_P <- switch(
+    model_col,
+    cfree = plogis(
+      draws$chf_a[draw_idx] *
+        outer(-log(draws$chf_b[draw_idx]), log(k_grid), "+")
+    ),
+    nash = plogis(
+      draws$nash_beta[draw_idx] *
+        outer(-draws$nash_alpha[draw_idx], k_grid, "+")
+    )
   )
-  hp <- switch(
-    m,
-    spline = exp(d$c_spl[i, ] %*% t(spline_basis(k_grid, ncol(d$c_spl)))),
-    linear = d$eta0[i] + outer(d$eta1[i], k_grid),
-    -log1p(-Pk)
+  # unused-net hazards of pyrethroid-only (haz_pyr) and dual-AI nets (haz_dual)
+  # under the column's k form (draws x k)
+  haz_pyr <- switch(
+    model_col,
+    spline = exp(
+      draws$c_spl[draw_idx, ] %*% t(spline_basis(k_grid, ncol(draws$c_spl)))
+    ),
+    linear = draws$eta0[draw_idx] + outer(draws$eta1[draw_idx], k_grid),
+    -log1p(-churcher_P)
   )
-  hd <- if (chf) {
-    -log1p(-plogis(d$chf_al1[i] + d$chf_al2[i] * Pk))
+  haz_dual <- if (is_churcher) {
+    -log1p(
+      -plogis(draws$chf_al1[draw_idx] + draws$chf_al2[draw_idx] * churcher_P)
+    )
   } else {
-    hp + d$eta_chl[i]
+    haz_pyr + draws$eta_chl[draw_idx]
   }
   # product effects (spline, linear): survey-weighted average over each type's
   # products; Churcher et al.: none
-  nu_of <- function(type) {
-    w <- filter(wts, type == .env$type)
+  products_of <- function(type) {
+    type_weights <- filter(survey_weights, type == .env$type)
     list(
-      nu = if (chf) {
-        matrix(0, length(i), nrow(w))
+      nu = if (is_churcher) {
+        matrix(0, length(draw_idx), nrow(type_weights))
       } else {
-        product_nu(d, i, w, pidx)
+        product_nu(draws, draw_idx, type_weights, product_index)
       },
-      w = w$weight / sum(w$weight)
+      w = type_weights$weight / sum(type_weights$weight)
     )
   }
-  wk <- function(H, x) {
+  # hut mortality from a net type's hazard, averaged over its products with
+  # their survey weights (background included where the k form has it)
+  weighted_kill <- function(hazard, products) {
     Reduce(
       `+`,
-      lapply(seq_along(x$w), \(q) {
-        x$w[q] * -expm1(-(bg + H + expm1(x$nu[, q]) * H))
+      lapply(seq_along(products$w), \(product) {
+        products$w[product] *
+          -expm1(
+            -(background + hazard + expm1(products$nu[, product]) * hazard)
+          )
       })
     )
   }
-  mp <- wk(hp, nu_of("Pyrethroid-only"))
-  md <- wk(hd, nu_of("Dual-AI"))
-  summ <- function(v, row) {
+  mort_pyr <- weighted_kill(haz_pyr, products_of("Pyrethroid-only"))
+  mort_dual <- weighted_kill(haz_dual, products_of("Dual-AI"))
+  # one row's curve: posterior mean and 95% interval at each k
+  summarise_draws <- function(mort_draws, row) {
     tibble(
       row = row,
       x = k_grid,
-      mean = colMeans(v),
-      lo = apply(v, 2, quantile, 0.025),
-      hi = apply(v, 2, quantile, 0.975)
+      mean = colMeans(mort_draws),
+      lo = apply(mort_draws, 2, quantile, 0.025),
+      hi = apply(mort_draws, 2, quantile, 0.975)
     )
   }
-  md_u <- t(sapply(seq_along(i), function(j) {
-    approx(mp[j, ], md[j, ], xout = u_grid)$y
+  # row 2: each draw's dual-AI mortality interpolated at fixed pyrethroid-only
+  # mortality u (u_grid), shown where at least half the draws cover u
+  mort_dual_at_u <- t(sapply(seq_along(draw_idx), function(draw) {
+    approx(mort_pyr[draw, ], mort_dual[draw, ], xout = u_grid)$y
   }))
-  cover <- colMeans(!is.na(md_u)) >= 0.5
+  covered <- colMeans(!is.na(mort_dual_at_u)) >= 0.5
   paired <- tibble(
     row = "paired",
     x = u_grid,
-    mean = colMeans(md_u, na.rm = TRUE),
-    lo = apply(md_u, 2, quantile, 0.025, na.rm = TRUE),
-    hi = apply(md_u, 2, quantile, 0.975, na.rm = TRUE)
-  )[cover, ]
+    mean = colMeans(mort_dual_at_u, na.rm = TRUE),
+    lo = apply(mort_dual_at_u, 2, quantile, 0.025, na.rm = TRUE),
+    hi = apply(mort_dual_at_u, 2, quantile, 0.975, na.rm = TRUE)
+  )[covered, ]
   bind_rows(
-    summ(md / mp, "ratio"),
+    summarise_draws(mort_dual / mort_pyr, "ratio"),
     paired,
-    summ(md, "dual"),
-    summ(mp, "pyr")
+    summarise_draws(mort_dual, "dual"),
+    summarise_draws(mort_pyr, "pyr")
   ) %>%
-    mutate(model = m)
+    mutate(model = model_col)
 })
 # Churcher et al.'s curves at their medians, as they define them: no background
 # added
-P <- 1 / (1 + (k_grid / ch$churcher_b)^(-ch$churcher_a))
-m_D <- plogis(ch$alpha_1 + ch$alpha_2 * P)
-churcher <- bind_rows(
-  tibble(row = "ratio", x = k_grid, y = m_D / P),
-  tibble(row = "paired", x = P, y = m_D),
-  tibble(row = "dual", x = k_grid, y = m_D),
-  tibble(row = "pyr", x = k_grid, y = P)
+median_pyr <- 1 /
+  (1 + (k_grid / churcher_medians$churcher_b)^(-churcher_medians$churcher_a))
+median_dual <- plogis(
+  churcher_medians$alpha_1 + churcher_medians$alpha_2 * median_pyr
+)
+churcher_curves <- bind_rows(
+  tibble(row = "ratio", x = k_grid, y = median_dual / median_pyr),
+  tibble(row = "paired", x = median_pyr, y = median_dual),
+  tibble(row = "dual", x = k_grid, y = median_dual),
+  tibble(row = "pyr", x = k_grid, y = median_pyr)
 ) %>%
   mutate(model = "cfree")
 
+# ---- data points -------------------------------------------------------------
 # data
-arms <- tb$arms
+arms <- tables$arms
 stopifnot(nrow(arms) == sd$A)
 # arms with 72 h counts use them; 24 h-only arms (squares) their 24 h counts, on
 # the same axes (scales differ)
-new <- arms %>%
+new_arms <- arms %>%
   mutate(lat = sd$lat_a, has_bio = lat %in% sd$lat_b) %>%
   filter(
     age_years == 0,
@@ -222,11 +261,13 @@ new <- arms %>%
     type %in% c("pyrethroid", "dual")
   ) %>%
   mutate(tp = if_else(is.na(d72), "24 h only", "72 h"), dd = coalesce(d72, d24))
-pairs <- new %>%
+# a trial's dual-AI arm with its pyrethroid-only arms of the same pyrethroid
+# (else all), pooled
+arm_pairs <- new_arms %>%
   filter(type == "dual") %>%
   select(trial, lat, has_bio, tp, pyrethroid, n_d = n, d_d = dd) %>%
   inner_join(
-    new %>%
+    new_arms %>%
       filter(type == "pyrethroid") %>%
       select(trial, tp, pyr = pyrethroid, n_p = n, d_p = dd),
     by = c("trial", "tp"),
@@ -236,114 +277,134 @@ pairs <- new %>%
   filter(if (any(pyr == pyrethroid)) pyr == pyrethroid else TRUE) %>%
   summarise(n_p = sum(n_p), d_p = sum(d_p), .groups = "drop") %>%
   mutate(n = n_d + n_p)
-jlo <- function(x, n) qbeta(0.025, x + 0.5, n - x + 0.5)
-jhi <- function(x, n) qbeta(0.975, x + 0.5, n - x + 0.5)
+# Jeffreys 95% interval of a proportion x / n
+jeffreys_lo <- function(x, n) qbeta(0.025, x + 0.5, n - x + 0.5)
+jeffreys_hi <- function(x, n) qbeta(0.975, x + 0.5, n - x + 0.5)
 # ratio intervals: Monte Carlo from independent Jeffreys posteriors of the
 # dual-AI arm and its pooled pyrethroid-only arms
 set.seed(7)
-rq <- t(mapply(
-  function(dd, nd, dp, np) {
+ratio_ci <- t(mapply(
+  function(dead_dual, n_dual, dead_pyr, n_pyr) {
     quantile(
-      rbeta(1e4, dd + 0.5, nd - dd + 0.5) / rbeta(1e4, dp + 0.5, np - dp + 0.5),
+      rbeta(1e4, dead_dual + 0.5, n_dual - dead_dual + 0.5) /
+        rbeta(1e4, dead_pyr + 0.5, n_pyr - dead_pyr + 0.5),
       c(0.025, 0.975)
     )
   },
-  pairs$d_d,
-  pairs$n_d,
-  pairs$d_p,
-  pairs$n_p
+  arm_pairs$d_d,
+  arm_pairs$n_d,
+  arm_pairs$d_p,
+  arm_pairs$n_p
 ))
-pairs <- mutate(pairs, r_lo = rq[, 1], r_hi = rq[, 2])
-points <- map_dfr(setdiff(names(cols), "nash"), function(m) {
-  kd <- fit_k[[m]]
-  km <- colMeans(kd)
-  klo <- apply(kd, 2, quantile, 0.025)
-  khi <- apply(kd, 2, quantile, 0.975)
-  bind_rows(
-    pairs %>%
-      transmute(
-        row = "ratio",
-        x = km[lat],
-        xmin = klo[lat],
-        xmax = khi[lat],
-        y = (d_d / n_d) / (d_p / n_p),
-        ymin = r_lo,
-        ymax = r_hi,
-        n,
-        has_bio,
-        tp
-      ),
-    pairs %>%
-      transmute(
-        row = "paired",
-        x = d_p / n_p,
-        xmin = jlo(d_p, n_p),
-        xmax = jhi(d_p, n_p),
-        y = d_d / n_d,
-        ymin = jlo(d_d, n_d),
-        ymax = jhi(d_d, n_d),
-        n,
-        has_bio,
-        tp
-      ),
-    new %>%
-      filter(type == "dual") %>%
-      transmute(
-        row = "dual",
-        x = km[lat],
-        xmin = klo[lat],
-        xmax = khi[lat],
-        y = dd / n,
-        ymin = jlo(dd, n),
-        ymax = jhi(dd, n),
-        n,
-        has_bio,
-        tp
-      ),
-    new %>%
-      filter(type == "pyrethroid") %>%
-      transmute(
-        row = "pyr",
-        x = km[lat],
-        xmin = klo[lat],
-        xmax = khi[lat],
-        y = dd / n,
-        ymin = jlo(dd, n),
-        ymax = jhi(dd, n),
-        n,
-        has_bio,
-        tp
-      )
-  ) %>%
-    mutate(sh = paste(tp, has_bio), model = m)
-})
+arm_pairs <- mutate(arm_pairs, r_lo = ratio_ci[, 1], r_hi = ratio_ci[, 2])
+# the data points of each column and row: at the posterior mean k of the arm's
+# population under the column's fit (with its 95% interval), or, in row 2, at
+# the pooled pyrethroid-only proportion
+data_points <- map_dfr(
+  setdiff(names(column_fits), "nash"),
+  function(model_col) {
+    k_fit <- k_draws_by_fit[[model_col]]
+    k_mean <- colMeans(k_fit)
+    k_lo <- apply(k_fit, 2, quantile, 0.025)
+    k_hi <- apply(k_fit, 2, quantile, 0.975)
+    bind_rows(
+      arm_pairs %>%
+        transmute(
+          row = "ratio",
+          x = k_mean[lat],
+          xmin = k_lo[lat],
+          xmax = k_hi[lat],
+          y = (d_d / n_d) / (d_p / n_p),
+          ymin = r_lo,
+          ymax = r_hi,
+          n,
+          has_bio,
+          tp
+        ),
+      arm_pairs %>%
+        transmute(
+          row = "paired",
+          x = d_p / n_p,
+          xmin = jeffreys_lo(d_p, n_p),
+          xmax = jeffreys_hi(d_p, n_p),
+          y = d_d / n_d,
+          ymin = jeffreys_lo(d_d, n_d),
+          ymax = jeffreys_hi(d_d, n_d),
+          n,
+          has_bio,
+          tp
+        ),
+      new_arms %>%
+        filter(type == "dual") %>%
+        transmute(
+          row = "dual",
+          x = k_mean[lat],
+          xmin = k_lo[lat],
+          xmax = k_hi[lat],
+          y = dd / n,
+          ymin = jeffreys_lo(dd, n),
+          ymax = jeffreys_hi(dd, n),
+          n,
+          has_bio,
+          tp
+        ),
+      new_arms %>%
+        filter(type == "pyrethroid") %>%
+        transmute(
+          row = "pyr",
+          x = k_mean[lat],
+          xmin = k_lo[lat],
+          xmax = k_hi[lat],
+          y = dd / n,
+          ymin = jeffreys_lo(dd, n),
+          ymax = jeffreys_hi(dd, n),
+          n,
+          has_bio,
+          tp
+        )
+    ) %>%
+      mutate(sh = paste(tp, has_bio), model = model_col)
+  }
+)
 
-panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
-  lv <- function(x) mutate(x, model = factor(labels[model], levels = labels))
-  cv <- lv(filter(curves, row == r, model != "nash"))
-  pt <- lv(filter(points, row == r))
-  chl <- lv(filter(churcher, row == r))
-  nv <- lv(
-    filter(curves, row == r, model == "nash") %>% mutate(model = "cfree")
+# ---- one row of panels -------------------------------------------------------
+# one row of the figure (row_name: ratio, paired, dual or pyr), a panel per
+# column: data, then Nash et al.'s ribbon and line, the column's ribbon,
+# Churcher et al.'s medians dashed, and the mean line on top; `ref` a reference
+# line; column titles only in the `top` row
+panel_row <- function(row_name, ylab, xlab, ylim, ref = NULL, top = FALSE) {
+  with_titles <- function(x) {
+    mutate(x, model = factor(column_titles[model], levels = column_titles))
+  }
+  row_curves <- with_titles(filter(
+    model_curves,
+    row == row_name,
+    model != "nash"
+  ))
+  row_points <- with_titles(filter(data_points, row == row_name))
+  row_churcher <- with_titles(filter(churcher_curves, row == row_name))
+  row_nash <- with_titles(
+    filter(model_curves, row == row_name, model == "nash") %>%
+      mutate(model = "cfree")
   ) # in the Churcher column
-  p <- ggplot(cv, aes(x)) +
+  panel <- ggplot(row_curves, aes(x)) +
     ref +
     geom_linerange(
-      data = pt,
+      data = row_points,
       aes(y = y, xmin = xmin, xmax = xmax),
       colour = grey(0.8),
       linewidth = 0.25,
       inherit.aes = FALSE
     ) +
     geom_linerange(
-      data = filter(pt, !is.na(ymin)),
+      data = filter(row_points, !is.na(ymin)),
       aes(x = x, ymin = ymin, ymax = ymax),
       colour = grey(0.8),
       linewidth = 0.25,
       inherit.aes = FALSE
     ) +
     geom_point(
-      data = pt,
+      data = row_points,
       aes(x, y, size = n, shape = sh),
       colour = grey(0.6),
       fill = "white",
@@ -351,15 +412,20 @@ panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
       inherit.aes = FALSE
     ) +
     geom_ribbon(
-      data = nv,
+      data = row_nash,
       aes(ymin = lo, ymax = hi),
       fill = orange_pale,
       alpha = 0.6
     ) +
-    geom_line(data = nv, aes(y = mean), colour = orange_line, linewidth = 0.6) +
+    geom_line(
+      data = row_nash,
+      aes(y = mean),
+      colour = orange_line,
+      linewidth = 0.6
+    ) +
     geom_ribbon(aes(ymin = lo, ymax = hi), fill = green_pale, alpha = 0.6) +
     geom_line(
-      data = chl,
+      data = row_churcher,
       aes(x, y),
       linetype = "42",
       colour = grey(0.25),
@@ -378,7 +444,7 @@ panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
     ) +
     scale_size_area(
       max_size = 3,
-      limits = c(0, max(points$n)),
+      limits = c(0, max(data_points$n)),
       guide = "none"
     ) +
     scale_x_continuous(labels = scales::percent, breaks = c(0, 0.5, 1)) +
@@ -392,10 +458,11 @@ panel_row <- function(r, ylab, xlab, ylim, ref = NULL, top = FALSE) {
       axis.title.y = element_text(vjust = 0)
     ) # titles against the axis
   if (!top) {
-    p <- p + theme(strip.text = element_blank())
+    panel <- panel + theme(strip.text = element_blank())
   }
-  p
+  panel
 }
+# ---- the figure --------------------------------------------------------------
 pct_y <- scale_y_continuous(labels = scales::percent)
 fig <- panel_row(
   "ratio",

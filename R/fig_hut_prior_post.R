@@ -14,42 +14,51 @@ start_greta(threads = 2)
 suppressMessages(library(tidyverse))
 source("R/hut_model_functions.R")
 source("R/hut_model.R")
-F <- read_fit()
-s <- F$summary
-D <- F$draws
+
+# ---- priors from the model ---------------------------------------------------
+# the final fit's summary and draws, and the model built on its data
+fit <- read_fit()
+post_summary <- fit$summary
+draws <- fit$draws
 sd <- readRDS(file.path(HUT_TMP, "model_data", paste0(FIT, ".rds")))
-arrays <- hut_model(sd)$draws
-arrays <- arrays[
-  !names(arrays) %in%
+model_arrays <- hut_model(sd)$draws
+# the parameters: not k, the site trajectories, the arms' hazards, or the
+# standardised random effects (z_nu kept, for the product effects)
+model_arrays <- model_arrays[
+  !names(model_arrays) %in%
     c("k", "lev_s", "slope_s", "L72", "lf", "Hn", "Hc", "Hf", "Hd") &
-    (!startsWith(names(arrays), "z_") | names(arrays) == "z_nu")
+    (!startsWith(names(model_arrays), "z_") | names(model_arrays) == "z_nu")
 ]
-prior <- eval(
+# 40000 prior draws of every parameter, by greta::calculate() on the model's
+# arrays (named by their names in hut_model()'s list)
+prior_draws <- eval(
   as.call(c(
     quote(greta::calculate),
-    lapply(names(arrays), as.name),
+    lapply(names(model_arrays), as.name),
     nsim = 40000,
     seed = 1
   )),
-  arrays
+  model_arrays
 )
+# a parameter's prior draws, from its summary row name ("name" or "name[i]")
 prior_of <- function(row) {
-  prior[[sub("\\[.*$", "", row)]][,
+  prior_draws[[sub("\\[.*$", "", row)]][,
     coalesce(as.integer(str_match(row, "\\[(\\d+)\\]")[, 2]), 1L),
     1
   ]
 }
-pyr <- c(
+pyrethroids <- c(
   "permethrin",
   "deltamethrin",
   "alpha-cypermethrin",
   "lambda-cyhalothrin"
 ) # the bioassay data's order of the pyrethroids
-prod <- hut_tables()$index %>% arrange(p)
+products <- hut_tables()$index %>% arrange(p)
+# ---- the parameters, in groups -----------------------------------------------
 # group, label, summary row (or NA: from draws), prior draws
-P <- list()
+params <- list()
 add <- function(group, label, row, prior = prior_of(row), post = NULL) {
-  P[[length(P) + 1]] <<- list(
+  params[[length(params) + 1]] <<- list(
     group = group,
     label = label,
     row = row,
@@ -74,7 +83,7 @@ for (r in seq_len(sd$R)) {
 for (i in setdiff(seq_len(sd$I), sd$ref_i)) {
   add(
     "Bioassay model",
-    sprintf("m, %s vs deltamethrin", pyr[i]),
+    sprintf("m, %s vs deltamethrin", pyrethroids[i]),
     sprintf("m[%d]", i)
   )
 }
@@ -114,10 +123,10 @@ add("Exposure and products", "sigma_nu (products)", "sigma_nu")
 for (q in seq_len(sd$NP)) {
   add(
     "Exposure and products",
-    sprintf("nu: %s", str_trunc(prod$product[q], 40)),
+    sprintf("nu: %s", str_trunc(products$product[q], 40)),
     NA,
     prior_of("sigma_nu") * prior_of(sprintf("z_nu[%d]", q)),
-    D$sigma_nu * D$z_nu[, q]
+    draws$sigma_nu * draws$z_nu[, q]
   )
 }
 for (j in seq_len(sd$NBS)) {
@@ -175,18 +184,20 @@ add("Entering", "sigma_c0 (block)", "sigma_c0")
 add("Entering", "sigma_cs (site)", "sigma_cs")
 add("Entering", "sigma_ct (trial)", "sigma_ct")
 add("Entering", "isp_det (1 / sqrt(NB size))", "isp_det")
-tab <- map_dfr(P, function(p) {
-  post <- if (!is.na(p$row)) {
-    s[p$row, c("mean", "2.5%", "97.5%")]
+# ---- table and figures -------------------------------------------------------
+# each parameter's prior and posterior mean and 95% interval
+prior_post <- map_dfr(params, function(param) {
+  post <- if (!is.na(param$row)) {
+    post_summary[param$row, c("mean", "2.5%", "97.5%")]
   } else {
-    c(mean(p$post), quantile(p$post, c(0.025, 0.975)))
+    c(mean(param$post), quantile(param$post, c(0.025, 0.975)))
   }
   tibble(
-    group = p$group,
-    label = p$label,
-    pr_m = mean(p$prior),
-    pr_lo = quantile(p$prior, 0.025),
-    pr_hi = quantile(p$prior, 0.975),
+    group = param$group,
+    label = param$label,
+    pr_m = mean(param$prior),
+    pr_lo = quantile(param$prior, 0.025),
+    pr_hi = quantile(param$prior, 0.975),
     po_m = post[[1]],
     po_lo = post[[2]],
     po_hi = post[[3]]
@@ -194,12 +205,13 @@ tab <- map_dfr(P, function(p) {
 }) %>%
   # posterior / prior 95% width
   mutate(shrink = (po_hi - po_lo) / (pr_hi - pr_lo))
-write_csv(tab, stat_file("prior_post.csv"))
-for (g in unique(tab$group)) {
-  x <- tab %>%
-    filter(group == g) %>%
+write_csv(prior_post, stat_file("prior_post.csv"))
+# one figure per group
+for (group_name in unique(prior_post$group)) {
+  group_rows <- prior_post %>%
+    filter(group == group_name) %>%
     mutate(label = factor(label, rev(unique(label))))
-  pl <- ggplot(x, aes(y = 1)) +
+  fig <- ggplot(group_rows, aes(y = 1)) +
     geom_segment(
       aes(x = pr_lo, xend = pr_hi, y = 1.6, yend = 1.6),
       colour = grey(0.8),
@@ -214,7 +226,7 @@ for (g in unique(tab$group)) {
     geom_point(aes(x = po_m), colour = "black", size = 2) +
     scale_y_continuous(limits = c(0.6, 2)) +
     facet_wrap(~label, ncol = 1, scales = "free_x", strip.position = "left") +
-    labs(x = NULL, y = NULL, title = g) +
+    labs(x = NULL, y = NULL, title = group_name) +
     theme_minimal(base_size = 8) +
     theme(
       axis.text.y = element_blank(),
@@ -227,12 +239,12 @@ for (g in unique(tab$group)) {
   ggsave(
     fig_file(paste0(
       "prior_post_",
-      str_replace_all(tolower(g), "[^a-z]+", "_"),
+      str_replace_all(tolower(group_name), "[^a-z]+", "_"),
       ".png"
     )),
-    pl,
+    fig,
     width = 7,
-    height = 0.9 + 0.42 * nrow(x),
+    height = 0.9 + 0.42 * nrow(group_rows),
     dpi = 200,
     bg = "white",
     limitsize = FALSE
@@ -240,5 +252,7 @@ for (g in unique(tab$group)) {
 }
 options(width = 200)
 print(
-  tab %>% mutate(across(where(is.numeric), ~ signif(.x, 2))) %>% as.data.frame()
+  prior_post %>%
+    mutate(across(where(is.numeric), ~ signif(.x, 2))) %>%
+    as.data.frame()
 )

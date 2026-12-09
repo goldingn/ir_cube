@@ -24,7 +24,7 @@
 #   Upper 95% / Lower 95% (of feeding prevented, 1 - s_n0): at each x
 #   separately, the draws ranked by 1 - s_n0, and each part's kernel-weighted
 #   mean over draws, Gaussian weights in rank space (u = (rank - 0.5) / n)
-#   centred on 0.975 / 0.025 with SD BW = 0.01 (all 8000 draws, about 280
+#   centred on 0.975 / 0.025 with SD kernel_sd = 0.01 (all 8000 draws, about 280
 #   effective draws): the expected composition given feeding prevented at its
 #   pointwise 97.5% / 2.5% quantile. The parts sum to 1 by construction; the fed
 #   / blocked boundary is the kernel-weighted mean of 1 - s_n0, checked against
@@ -86,17 +86,21 @@ lab_size <- 2.4
 
 # resistance scaling of the An. gambiae complex by outcome and region, psi =
 # exp(lrc) (killing in West and Central:
-# 1); R_o = R^psi_o, R = g(k) / g(1). lr: the fit's lrc at the draws used (draws
-# x cells)
-gambiae_scaling <- function(lr) {
-  psi <- function(o, east) exp(lr[, lrc_column(o, east)])
+# 1); R_o = R^psi_o, R = g(k) / g(1). lrc_draws: the fit's lrc at the draws used
+# (draws x cells)
+gambiae_scaling <- function(lrc_draws) {
+  psi <- function(outcome, east) exp(lrc_draws[, lrc_column(outcome, east)])
   list(
     East = list(kill = psi(1, 1), feed = psi(2, 1), enter = psi(3, 1)),
-    WC = list(kill = rep(1, nrow(lr)), feed = psi(2, 0), enter = psi(3, 0))
+    WC = list(
+      kill = rep(1, nrow(lrc_draws)),
+      feed = psi(2, 0),
+      enter = psi(3, 0)
+    )
   )
 }
 
-# Direct labels of the areas of one panel, pl (its rows: x k, area `part`,
+# Direct labels of the areas of one panel, `panel` (its rows: x k, area `part`,
 # boundaries ymin, ymax; parts, the areas bottom up): each label centred on the
 # window (its estimated text width) where the area's free height, min(ymax) -
 # max(ymin) over the window, is largest, so a horizontal label there lies inside
@@ -106,196 +110,258 @@ gambiae_scaling <- function(lr) {
 # own label clear of that one.
 # Returns one row per part: label centre k, y; leader (TRUE: a leader from y0 to
 # y1 at x xa).
-direct_labels <- function(pl, parts) {
-  sp <- diff(range(pl$k))
-  hw_of <- function(lab) min(0.48, 0.012 * nchar(lab) + 0.02) * sp
-  place <- function(x, hw, avoid = NULL) {
-    # best window centre for area x (rows over x), clear of label `avoid`
-    cand <- x$k[x$k >= min(x$k) + hw & x$k <= max(x$k) - hw]
-    free <- sapply(cand, \(c0) {
-      s <- abs(x$k - c0) <= hw
-      c(min(x$ymax[s]) - max(x$ymin[s]), (min(x$ymax[s]) + max(x$ymin[s])) / 2)
+direct_labels <- function(panel, parts) {
+  x_span <- diff(range(panel$k))
+  # half a label's estimated width, in units of x
+  half_width_of <- function(lab) min(0.48, 0.012 * nchar(lab) + 0.02) * x_span
+  place_label <- function(area, half_width, avoid = NULL) {
+    # best window centre for area `area` (rows over x), clear of label `avoid`:
+    # for each candidate centre, the area's free height over the window and its
+    # middle
+    centres <- area$k[
+      area$k >= min(area$k) + half_width & area$k <= max(area$k) - half_width
+    ]
+    windows <- sapply(centres, \(centre) {
+      in_window <- abs(area$k - centre) <= half_width
+      c(
+        min(area$ymax[in_window]) - max(area$ymin[in_window]),
+        (min(area$ymax[in_window]) + max(area$ymin[in_window])) / 2
+      )
     })
-    sc <- free[1, ]
+    score <- windows[1, ]
     if (!is.null(avoid)) {
-      sc[
-        abs(cand - avoid$k) < hw + avoid$hw & abs(free[2, ] - avoid$y) < 0.09
+      score[
+        abs(centres - avoid$k) < half_width + avoid$hw &
+          abs(windows[2, ] - avoid$y) < 0.09
       ] <- -Inf
     }
-    j <- which.max(sc)
-    tibble(k = cand[j], y = free[2, j], free = free[1, j], hw = hw)
+    best <- which.max(score)
+    tibble(
+      k = centres[best],
+      y = windows[2, best],
+      free = windows[1, best],
+      hw = half_width
+    )
   }
-  labs <- map_dfr(parts, \(pt) {
-    place(filter(pl, part == pt), hw_of(pt)) %>%
+  # first, each label in its area's best window
+  placed <- map_dfr(parts, \(area_name) {
+    place_label(filter(panel, part == area_name), half_width_of(area_name)) %>%
       mutate(
-        part = pt,
+        part = area_name,
         leader = FALSE,
         y0 = NA_real_,
         y1 = NA_real_,
         xa = NA_real_
       )
   })
-  for (pt in labs$part[labs$free < 0.06]) {
-    x <- filter(pl, part == pt)
-    hw <- hw_of(pt)
-    r <- range(x$k)
-    ok <- x$k >= r[1] + 0.03 * sp & x$k <= r[2] - 0.03 * sp
+  # then each area too thin for its label: the label just outside it, with a
+  # leader, and the neighbouring area's label placed again clear of it
+  for (area_name in placed$part[placed$free < 0.06]) {
+    area <- filter(panel, part == area_name)
+    half_width <- half_width_of(area_name)
+    k_range <- range(area$k)
+    inner <- area$k >= k_range[1] + 0.03 * x_span &
+      area$k <= k_range[2] - 0.03 * x_span
     # leader at the area's thickest point
-    xa <- x$k[ok][which.max((x$ymax - x$ymin)[ok])]
-    c0 <- min(max(xa, r[1] + hw), r[2] - hw)
-    s <- abs(x$k - c0) <= hw # label window, as near the leader as fits
+    leader_x <- area$k[inner][which.max((area$ymax - area$ymin)[inner])]
+    centre <- min(
+      max(leader_x, k_range[1] + half_width),
+      k_range[2] - half_width
+    )
+    # label window, as near the leader as fits
+    in_window <- abs(area$k - centre) <= half_width
     # below it, unless it is the bottom area: then above
-    bel <- match(pt, parts) > 1
-    ya <- approx(x$k, (x$ymin + x$ymax) / 2, xa)$y
-    yl <- if (bel) min(x$ymin[s]) - 0.035 else max(x$ymax[s]) + 0.035
-    labs[labs$part == pt, c("k", "y", "y0", "y1", "xa", "leader")] <- list(
-      c0,
-      yl,
-      ya,
-      yl + if (bel) 0.025 else -0.025,
-      xa,
+    below <- match(area_name, parts) > 1
+    leader_y <- approx(area$k, (area$ymin + area$ymax) / 2, leader_x)$y
+    label_y <- if (below) {
+      min(area$ymin[in_window]) - 0.035
+    } else {
+      max(area$ymax[in_window]) + 0.035
+    }
+    placed[
+      placed$part == area_name,
+      c("k", "y", "y0", "y1", "xa", "leader")
+    ] <- list(
+      centre,
+      label_y,
+      leader_y,
+      label_y + if (below) 0.025 else -0.025,
+      leader_x,
       TRUE
     )
-    up <- parts[match(pt, parts) + if (bel) -1 else 1]
-    labs[labs$part == up, c("k", "y", "free", "hw")] <- place(
-      filter(pl, part == up),
-      hw_of(up),
-      filter(labs, part == pt)
+    neighbour <- parts[match(area_name, parts) + if (below) -1 else 1]
+    placed[placed$part == neighbour, c("k", "y", "free", "hw")] <- place_label(
+      filter(panel, part == neighbour),
+      half_width_of(neighbour),
+      filter(placed, part == area_name)
     )
   }
-  labs
+  placed
 }
 
 # ---- against bioassay mortality and net age ----------------------------------
-K0 <- 0.699
-hE <- 2 # p_succeed_no_net; alpha_f[2]: East African huts
-BW <- 0.01
-tb <- hut_tables()
-d <- read_draws()
-i <- seq_along(d$alpha)
-n_i <- length(i) # all draws
-v <- function(x) x[i]
+# settings: p_succeed_no_net; alpha_f[2] (hut_east): East African huts; the
+# kernel's SD in rank space (header)
+p_succeed_no_net <- 0.699
+hut_east <- 2
+kernel_sd <- 0.01
+# the final fit's draws (all of them), and each net type's survey products'
+# weights and effects per draw
+tables <- hut_tables()
+draws <- read_draws()
+draw_idx <- seq_along(draws$alpha)
+n_draws <- length(draw_idx) # all draws
+at_draws <- function(x) x[draw_idx]
 set.seed(11)
-products <- net_type_products(tb, d, i)
-W <- products$W
-NU <- products$NU
-lam_det <- v(d$lam_det)
-lam_det_c <- v(d$lam_det_c)
-lam_fed <- v(d$lam_fed)
-lam_fed_c <- v(d$lam_fed_c)
-zf <- d$zeta_fc[i, , drop = FALSE]
+products <- net_type_products(tables, draws, draw_idx)
+product_weights <- products$W
+product_nu <- products$NU
+# the parameters of entering, killing and feeding, per draw
+lam_det <- at_draws(draws$lam_det)
+lam_det_c <- at_draws(draws$lam_det_c)
+lam_fed <- at_draws(draws$lam_fed)
+lam_fed_c <- at_draws(draws$lam_fed_c)
 # powers on the pyrethroid and chlorfenapyr terms
-zd <- d$zeta_dc[i, , drop = FALSE]
-p_succ_u <- exp(-exp(d$alpha_f[i, hE])) * exp(-exp(v(d$alpha)))
-cs <- d$c_spl[i, ]
-lam1 <- exp(cs[, ncol(cs)])
-ell_B <- v(d$ell_B)
-eta_chl <- v(d$eta_chl)
+zeta_fc <- draws$zeta_fc[draw_idx, , drop = FALSE]
+zeta_dc <- draws$zeta_dc[draw_idx, , drop = FALSE]
+# feeding success under an untreated net in East African huts, with background
+# survival
+p_succeed_untreated <- exp(-exp(draws$alpha_f[draw_idx, hut_east])) *
+  exp(-exp(at_draws(draws$alpha)))
+c_spl <- draws$c_spl[draw_idx, ]
+lam1 <- exp(c_spl[, ncol(c_spl)])
+ell_B <- at_draws(draws$ell_B)
+eta_chl <- at_draws(draws$eta_chl)
 k_age <- 0.5
 # resistance scaling by region and outcome
-rho <- gambiae_scaling(d$lrc[i, , drop = FALSE])
+gambiae_psi <- gambiae_scaling(draws$lrc[draw_idx, , drop = FALSE])
 parts <- c(
   "Fed successfully",
   "Entered and survived but blocked",
   "Entered but killed",
   "Repelled from entering"
 ) # bottom up
-np <- length(parts)
+n_parts <- length(parts)
 fed_part <- parts[1]
 part_cols <- setNames(c("#E41A1C", "#E0A85E", "#6A93BA", "#86AE6E"), parts)
 
-for (AGE in c(FALSE, TRUE)) {
-  if (!AGE) {
+# the two figures: against k (by_age FALSE), then against net age
+for (by_age in c(FALSE, TRUE)) {
+  if (!by_age) {
     # x = bioassay mortality k, new nets
     k_grid <- seq(0, 1, by = 0.01)
     # draws x k: fraction of the susceptible hazard left
-    R <- exp(cs %*% t(spline_basis(k_grid, ncol(cs)))) / lam1
-    dp <- dpb <- dc <- 1
+    R <- exp(c_spl %*% t(spline_basis(k_grid, ncol(c_spl)))) / lam1
+    decay_pyr <- decay_pbo <- decay_chl <- 1
   } else {
     # x = net age t (years), k = k_age; draws x t
     k_grid <- seq(0, 3, by = 0.05)
-    R <- as.vector(exp(cs %*% t(spline_basis(k_age, ncol(cs))))) /
+    R <- as.vector(exp(c_spl %*% t(spline_basis(k_age, ncol(c_spl))))) /
       lam1 +
-      0 * outer(rep(1, n_i), k_grid)
-    dec <- function(Th) 2^(-outer(1 / v(Th), k_grid))
-    dp <- dec(d$T_half[, 1])
-    dpb <- dec(d$T_half[, 2])
-    dc <- dec(d$T_half[, 3])
+      0 * outer(rep(1, n_draws), k_grid)
+    decay_of <- function(half_life) 2^(-outer(1 / at_draws(half_life), k_grid))
+    decay_pyr <- decay_of(draws$T_half[, 1])
+    decay_pbo <- decay_of(draws$T_half[, 2])
+    decay_chl <- decay_of(draws$T_half[, 3])
   }
-  Chl <- eta_chl * dc + 0 * R
-  # pyrethroid part of each net type for each outcome in region rg (phi: the
-  # region's PBO restoration)
-  hp <- function(lev, rg, phi = 0) {
-    map(rho[[rg]], function(r) {
-      Ro <- R^r
-      lam1 * (lev * Ro * dp + phi * (1 - Ro) * dpb)
+  chl_hazard <- eta_chl * decay_chl + 0 * R
+  # pyrethroid part of each net type for each outcome in region `region` (phi:
+  # the region's PBO restoration)
+  pyr_hazards <- function(level, region, phi = 0) {
+    map(gambiae_psi[[region]], function(psi) {
+      R_o <- R^psi
+      lam1 * (level * R_o * decay_pyr + phi * (1 - R_o) * decay_pbo)
     })
   }
+  # each net: its product set (tk), its pyrethroid and PBO hazards for each
+  # outcome (Hp) and its chlorfenapyr hazard (Hc)
   nets <- list(
-    `Pyrethroid-only` = list(tk = "pyr", Hp = hp(1, "East"), Hc = 0 * R),
-    PBO = list(tk = "pbo", Hp = hp(ell_B, "East", v(d$phi_E)), Hc = 0 * R),
-    `PBO, West and Central` = list(
-      tk = "pbo",
-      Hp = hp(ell_B, "WC", v(d$phi)),
+    `Pyrethroid-only` = list(
+      tk = "pyr",
+      Hp = pyr_hazards(1, "East"),
       Hc = 0 * R
     ),
-    `Dual-AI` = list(tk = "dual", Hp = hp(1, "East"), Hc = Chl)
+    PBO = list(
+      tk = "pbo",
+      Hp = pyr_hazards(ell_B, "East", at_draws(draws$phi_E)),
+      Hc = 0 * R
+    ),
+    `PBO, West and Central` = list(
+      tk = "pbo",
+      Hp = pyr_hazards(ell_B, "WC", at_draws(draws$phi)),
+      Hc = 0 * R
+    ),
+    `Dual-AI` = list(tk = "dual", Hp = pyr_hazards(1, "East"), Hc = chl_hazard)
   )
-  tag <- paste0("net_composition", if (AGE) "_age")
+  fig_name <- paste0("net_composition", if (by_age) "_age")
   # product-weighted parts (draws x x), bottom up
-  probs <- function(n) {
-    out <- rep(list(0), np)
-    nu <- NU[[n$tk]]
-    w <- W[[n$tk]]
-    for (q in seq_along(w)) {
-      f <- exp(nu[, q])
-      Hk <- f * n$Hp$kill
-      Hf <- f * n$Hp$feed
-      He <- f * n$Hp$enter
-      Hc <- f * n$Hc
-      pe <- exp(-(lam_det * He^zd[, 1] + lam_det_c * Hc^zd[, 2]))
-      ps <- exp(-(Hk + Hc))
-      pf <- exp(-(lam_fed * Hf^zf[, 1] + lam_fed_c * Hc^zf[, 2]))
-      x <- list(
-        pe * ps * pf * p_succ_u / K0,
-        pe * ps * (1 - pf * p_succ_u / K0),
-        pe * (1 - ps),
-        1 - pe
+  part_probs <- function(net_def) {
+    sums <- rep(list(0), n_parts)
+    nu_draws <- product_nu[[net_def$tk]]
+    weights <- product_weights[[net_def$tk]]
+    for (product in seq_along(weights)) {
+      # the product's hazards, and its probabilities of entering, surviving and
+      # feeding
+      nu_factor <- exp(nu_draws[, product])
+      Hk <- nu_factor * net_def$Hp$kill
+      Hf <- nu_factor * net_def$Hp$feed
+      He <- nu_factor * net_def$Hp$enter
+      Hc <- nu_factor * net_def$Hc
+      p_enter <- exp(-(lam_det * He^zeta_dc[, 1] + lam_det_c * Hc^zeta_dc[, 2]))
+      p_survive <- exp(-(Hk + Hc))
+      p_feed <- exp(-(lam_fed * Hf^zeta_fc[, 1] + lam_fed_c * Hc^zeta_fc[, 2]))
+      classes <- list(
+        p_enter * p_survive * p_feed * p_succeed_untreated / p_succeed_no_net,
+        p_enter *
+          p_survive *
+          (1 - p_feed * p_succeed_untreated / p_succeed_no_net),
+        p_enter * (1 - p_survive),
+        1 - p_enter
       )
-      out <- map2(out, x, \(a, b) a + w[q] * b)
+      sums <- map2(sums, classes, \(a, b) a + weights[product] * b)
     }
-    setNames(out, parts)
+    setNames(sums, parts)
   }
   # composition given feeding prevented at rank u0: kernel weights over draws
   # ranked by 1 - s_n0, at each x
-  cond_comp <- function(pr, u0) {
-    map_dfr(seq_along(k_grid), function(j) {
-      u <- (rank(1 - pr[[fed_part]][, j], ties.method = "first") - 0.5) / n_i
-      w <- dnorm(u, u0, BW)
-      w <- w / sum(w)
+  conditional_composition <- function(probs_by_part, u0) {
+    map_dfr(seq_along(k_grid), function(x_index) {
+      rank_u <- (rank(
+        1 - probs_by_part[[fed_part]][, x_index],
+        ties.method = "first"
+      ) -
+        0.5) /
+        n_draws
+      kernel_w <- dnorm(rank_u, u0, kernel_sd)
+      kernel_w <- kernel_w / sum(kernel_w)
       tibble(
-        k = k_grid[j],
+        k = k_grid[x_index],
         part = parts,
-        value = map_dbl(pr, \(m) sum(w * m[, j])),
-        q_prev = quantile(1 - pr[[fed_part]][, j], u0),
-        ess = 1 / sum(w^2)
+        value = map_dbl(probs_by_part, \(part_draws) {
+          sum(kernel_w * part_draws[, x_index])
+        }),
+        q_prev = quantile(1 - probs_by_part[[fed_part]][, x_index], u0),
+        ess = 1 / sum(kernel_w^2)
       )
     })
   }
-  comp <- imap_dfr(nets, function(n, nm) {
-    pr <- probs(n)
-    stopifnot(max(abs(Reduce(`+`, pr) - 1)) < 1e-10)
+  # each net's composition: the Mean row, and the Upper and Lower 95% rows
+  comp <- imap_dfr(nets, function(net_def, net_name) {
+    probs_by_part <- part_probs(net_def)
+    stopifnot(max(abs(Reduce(`+`, probs_by_part) - 1)) < 1e-10)
     bind_rows(
-      cond_comp(pr, 0.975) %>% mutate(row = "Upper 95%"),
+      conditional_composition(probs_by_part, 0.975) %>%
+        mutate(row = "Upper 95%"),
       tibble(
-        k = rep(k_grid, each = np),
+        k = rep(k_grid, each = n_parts),
         part = rep(parts, length(k_grid)),
-        value = as.vector(t(sapply(pr, colMeans)))
+        value = as.vector(t(sapply(probs_by_part, colMeans)))
       ) %>%
         mutate(row = "Mean"),
-      cond_comp(pr, 0.025) %>% mutate(row = "Lower 95%")
+      conditional_composition(probs_by_part, 0.025) %>%
+        mutate(row = "Lower 95%")
     ) %>%
-      mutate(net = nm)
+      mutate(net = net_name)
   }) %>%
     mutate(
       net = factor(net, names(nets)),
@@ -304,7 +370,7 @@ for (AGE in c(FALSE, TRUE)) {
     )
   # checks: parts sum to 1; the fed / blocked boundary (1 - fed) against the
   # pointwise quantile of feeding prevented
-  chk <- comp %>%
+  checks <- comp %>%
     filter(row != "Mean") %>%
     group_by(net, row, k) %>%
     summarise(
@@ -315,15 +381,15 @@ for (AGE in c(FALSE, TRUE)) {
       .groups = "drop"
     )
   cat(
-    tag,
+    fig_name,
     ": max |sum - 1|",
-    signif(max(abs(chk$total - 1)), 3),
+    signif(max(abs(checks$total - 1)), 3),
     "; max |kernel prevented - pointwise quantile|",
-    signif(max(abs(chk$prevented - chk$q_prev)), 3),
+    signif(max(abs(checks$prevented - checks$q_prev)), 3),
     "; effective draws",
-    round(range(chk$ess)),
+    round(range(checks$ess)),
     "; BW",
-    BW,
+    kernel_sd,
     "\n"
   )
   # figure: hut-figure theme, muted colours (fed in full red), direct labels.
@@ -332,56 +398,58 @@ for (AGE in c(FALSE, TRUE)) {
   # colour. PBO column: fills PBO East; dark grey dashed lines (washed out in
   # the bound rows) the three internal layer boundaries of PBO West and Central
   # (same definitions, ranked by its own feeding prevented)
-  cum <- comp %>%
+  cumulative <- comp %>%
     mutate(part = factor(as.character(part), parts)) %>%
     arrange(net, row, k, part) %>%
     group_by(net, row, k) %>%
     mutate(ymax = cumsum(value), ymin = ymax - value) %>%
     ungroup()
-  main <- cum %>%
+  main_panels <- cumulative %>%
     filter(net != "PBO, West and Central") %>%
     mutate(net = droplevels(net))
-  west <- cum %>%
-    filter(net == "PBO, West and Central", part != parts[np]) %>%
-    mutate(net = factor("PBO", levels(main$net)))
+  west_pbo <- cumulative %>%
+    filter(net == "PBO, West and Central", part != parts[n_parts]) %>%
+    mutate(net = factor("PBO", levels(main_panels$net)))
   # direct labels, Mean row, pyrethroid-only panel (direct_labels(), above)
-  labs <- direct_labels(
-    main %>% filter(row == "Mean", net == "Pyrethroid-only") %>% arrange(k),
+  area_labels <- direct_labels(
+    main_panels %>%
+      filter(row == "Mean", net == "Pyrethroid-only") %>%
+      arrange(k),
     parts
   )
-  labs <- labs %>%
+  area_labels <- area_labels %>%
     mutate(
-      net = factor("Pyrethroid-only", levels(main$net)),
-      row = factor("Mean", levels(main$row)),
+      net = factor("Pyrethroid-only", levels(main_panels$net)),
+      row = factor("Mean", levels(main_panels$row)),
       part = factor(part, parts)
     )
-  fig <- ggplot(main, aes(k)) +
+  fig <- ggplot(main_panels, aes(k)) +
     geom_ribbon(
-      data = filter(main, row == "Mean"),
+      data = filter(main_panels, row == "Mean"),
       aes(ymin = ymin, ymax = ymax, fill = part),
       colour = NA
     ) +
     geom_ribbon(
-      data = filter(main, row != "Mean") %>%
+      data = filter(main_panels, row != "Mean") %>%
         mutate(fc = wash(part_cols[as.character(part)])),
       aes(ymin = ymin, ymax = ymax, group = part, fill = I(fc)),
       colour = NA
     ) +
     geom_line(
-      data = west %>%
+      data = west_pbo %>%
         mutate(lc = if_else(row == "Mean", line_col, wash(line_col))),
       aes(y = ymax, group = part, colour = I(lc)),
       linewidth = 0.4,
       linetype = "22"
     ) +
     geom_segment(
-      data = filter(labs, leader),
+      data = filter(area_labels, leader),
       aes(x = xa, xend = xa, y = y0, yend = y1),
       colour = "grey10",
       linewidth = 0.3
     ) +
     geom_text(
-      data = labs,
+      data = area_labels,
       aes(k, y, label = part),
       colour = "grey10",
       size = lab_size
@@ -394,7 +462,7 @@ for (AGE in c(FALSE, TRUE)) {
       name = NULL
     ) +
     coord_cartesian(ylim = c(0, 1)) +
-    (if (AGE) {
+    (if (by_age) {
       scale_x_continuous(
         breaks = 0:3,
         expand = c(0, 0),
@@ -418,7 +486,7 @@ for (AGE in c(FALSE, TRUE)) {
       plot.margin = margin(5.5, 14, 5.5, 5.5)
     )
   ggsave(
-    fig_file(paste0(tag, ".png")),
+    fig_file(paste0(fig_name, ".png")),
     fig,
     width = 7.2,
     height = 6.6,
@@ -427,7 +495,7 @@ for (AGE in c(FALSE, TRUE)) {
   )
   print(
     comp %>%
-      filter(abs(k - if (AGE) 1 else 0.5) < 1e-9) %>%
+      filter(abs(k - if (by_age) 1 else 0.5) < 1e-9) %>%
       mutate(value = round(value, 3)) %>%
       pivot_wider(names_from = part, values_from = value) %>%
       select(net, row, all_of(parts)) %>%
@@ -439,71 +507,76 @@ for (AGE in c(FALSE, TRUE)) {
 # ---- against Churcher et al. (2024) ------------------------------------------
 # the draws, products, hazards and resistance scalings of the part above (all
 # draws)
-bg_surv <- exp(-exp(d$alpha))
+#
 # background survival; feeding, untreated net
-fed_u <- exp(-exp(d$alpha_f[, hE]))
+bg_surv <- exp(-exp(draws$alpha))
+fed_untreated <- exp(-exp(draws$alpha_f[, hut_east]))
 net_names <- c("Pyrethroid-only", "PBO", "PBO, West and Central", "Dual-AI")
 
 # --- against bioassay survival: Churcher et al.'s classes, deterred merged into
 #     repelled
 k_grid <- seq(0, 1, by = 0.01)
 # draws x k: fraction of the susceptible hazard left
-R <- exp(cs %*% t(spline_basis(k_grid, ncol(cs)))) / lam1
-Chl <- eta_chl + 0 * R
-# pyrethroid part of each net type for each outcome in region rg (phi: the
+R <- exp(c_spl %*% t(spline_basis(k_grid, ncol(c_spl)))) / lam1
+chl_hazard <- eta_chl + 0 * R
+# pyrethroid part of each net type for each outcome in region `region` (phi: the
 # region's PBO restoration)
-hp <- function(lev, rg, phi = 0) {
-  map(rho[[rg]], function(r) {
-    Ro <- R^r
-    lam1 * (lev * Ro + phi * (1 - Ro))
+pyr_hazards <- function(level, region, phi = 0) {
+  map(gambiae_psi[[region]], function(psi) {
+    R_o <- R^psi
+    lam1 * (level * R_o + phi * (1 - R_o))
   })
 }
 nets <- setNames(
   list(
-    list(tk = "pyr", Hp = hp(1, "East"), Hc = 0 * R),
-    list(tk = "pbo", Hp = hp(ell_B, "East", d$phi_E), Hc = 0 * R),
-    list(tk = "pbo", Hp = hp(ell_B, "WC", d$phi), Hc = 0 * R),
-    list(tk = "dual", Hp = hp(1, "East"), Hc = Chl)
+    list(tk = "pyr", Hp = pyr_hazards(1, "East"), Hc = 0 * R),
+    list(tk = "pbo", Hp = pyr_hazards(ell_B, "East", draws$phi_E), Hc = 0 * R),
+    list(tk = "pbo", Hp = pyr_hazards(ell_B, "WC", draws$phi), Hc = 0 * R),
+    list(tk = "dual", Hp = pyr_hazards(1, "East"), Hc = chl_hazard)
   ),
   net_names
 )
 # malariasimulation's classes, bottom up
 ms_parts <- c("Fed", "Killed", "Repelled")
 # product-weighted parts (draws x k), bottom up
-probs <- function(n) {
-  out <- rep(list(0), length(ms_parts))
-  nu <- NU[[n$tk]]
-  w <- W[[n$tk]]
-  for (q in seq_along(w)) {
-    f <- exp(nu[, q])
-    Hk <- f * n$Hp$kill
-    Hf <- f * n$Hp$feed
-    He <- f * n$Hp$enter
-    Hc <- f * n$Hc
-    pe <- exp(-(lam_det * He^zd[, 1] + lam_det_c * Hc^zd[, 2]))
-    ps <- exp(-(Hk + Hc))
-    pf <- exp(-(lam_fed * Hf^zf[, 1] + lam_fed_c * Hc^zf[, 2]))
-    x <- list(
-      pe * bg_surv * ps * fed_u * pf,
-      pe * (1 - bg_surv * ps),
-      pe * bg_surv * ps * (1 - fed_u * pf) + 1 - pe
+part_probs <- function(net_def) {
+  sums <- rep(list(0), length(ms_parts))
+  nu_draws <- product_nu[[net_def$tk]]
+  weights <- product_weights[[net_def$tk]]
+  for (product in seq_along(weights)) {
+    # the product's hazards, and its probabilities of entering, surviving and
+    # feeding
+    nu_factor <- exp(nu_draws[, product])
+    Hk <- nu_factor * net_def$Hp$kill
+    Hf <- nu_factor * net_def$Hp$feed
+    He <- nu_factor * net_def$Hp$enter
+    Hc <- nu_factor * net_def$Hc
+    p_enter <- exp(-(lam_det * He^zeta_dc[, 1] + lam_det_c * Hc^zeta_dc[, 2]))
+    p_survive <- exp(-(Hk + Hc))
+    p_feed <- exp(-(lam_fed * Hf^zeta_fc[, 1] + lam_fed_c * Hc^zeta_fc[, 2]))
+    classes <- list(
+      p_enter * bg_surv * p_survive * fed_untreated * p_feed,
+      p_enter * (1 - bg_surv * p_survive),
+      p_enter * bg_surv * p_survive * (1 - fed_untreated * p_feed) + 1 - p_enter
     )
-    out <- map2(out, x, \(a, b) a + w[q] * b)
+    sums <- map2(sums, classes, \(a, b) a + weights[product] * b)
   }
-  setNames(out, ms_parts)
+  setNames(sums, ms_parts)
 }
-ours <- imap_dfr(nets, function(n, nm) {
-  pr <- probs(n)
-  stopifnot(max(abs(Reduce(`+`, pr) - 1)) < 1e-10)
+# the hazard model's posterior-mean classes against bioassay survival 1 - k
+hazard_model_stack <- imap_dfr(nets, function(net_def, net_name) {
+  probs_by_part <- part_probs(net_def)
+  stopifnot(max(abs(Reduce(`+`, probs_by_part) - 1)) < 1e-10)
   tibble(
     k = 1 - rep(k_grid, each = length(ms_parts)),
     part = rep(ms_parts, length(k_grid)),
-    value = as.vector(t(sapply(pr, colMeans))),
-    net = nm,
+    value = as.vector(t(sapply(probs_by_part, colMeans))),
+    net = net_name,
     row = "Hazard model"
   )
 })
-churcher <- read_csv(
+# Churcher et al.'s pointwise medians
+churcher_stack <- read_csv(
   "data/raw/churcher2024/outcome_stack_medians.csv",
   show_col_types = FALSE
 ) %>%
@@ -517,10 +590,11 @@ churcher <- read_csv(
   mutate(Repelled = Repelled + Deterred) %>%
   pivot_longer(all_of(ms_parts), names_to = "part", values_to = "value") %>%
   transmute(k = survival, part, value, net, row = "Churcher et al.")
-vs_bioassay <- bind_rows(churcher, ours)
+vs_bioassay <- bind_rows(churcher_stack, hazard_model_stack)
 
 # --- against net age at k = 50%: malariasimulation's classes and decay --------
 t_grid <- seq(0, 3, by = 0.05)
+# the three classes against net age from killing dn and repelling rn
 ms_comp <- function(dn, rn) {
   tibble(
     k = rep(t_grid, 3),
@@ -528,63 +602,68 @@ ms_comp <- function(dn, rn) {
     value = c(1 - dn - rn, dn, rn)
   )
 }
+# Churcher et al. (2024) & malariasimulation: their parameter tables at
+# resistance 1 - k_age
 published <- imap_dfr(
   c(
     `Pyrethroid-only` = "pyrethroid_only_nets.csv",
     PBO = "pyrethroid_pbo_nets.csv",
     `Dual-AI` = "pyrethroid_pyrrole_nets.csv"
   ),
-  function(f, nm) {
-    x <- read_csv(
-      file.path("data/raw/churcher2024", f),
+  function(file_name, net_name) {
+    pars <- read_csv(
+      file.path("data/raw/churcher2024", file_name),
       show_col_types = FALSE,
       name_repair = "unique_quiet"
     ) %>%
       filter(abs(resistance - (1 - k_age)) < 1e-9)
     # gamman: the mean lifetime in years, so malariasimulation's gamman is 365
     # gamman days
-    stopifnot(nrow(x) == 1)
-    e <- exp(-t_grid / x$gamman)
-    ms_comp(x$dn0 * e, (x$rn0 - 0.24) * e + 0.24) %>% mutate(net = nm)
+    stopifnot(nrow(pars) == 1)
+    decay_t <- exp(-t_grid / pars$gamman)
+    ms_comp(pars$dn0 * decay_t, (pars$rn0 - 0.24) * decay_t + 0.24) %>%
+      mutate(net = net_name)
   }
 )
-nd <- read_csv(
+# the hazard model as simulated: the nets of R/net_sim_setup.R nets east at
+# k_age, the mean over its draws
+net_draws <- read_csv(
   file.path(fig5_dir, "net_draws_east.csv"),
   show_col_types = FALSE
 ) %>%
   filter(abs(k - k_age) < 1e-9)
-sim <- imap_dfr(
+simulated <- imap_dfr(
   c(
     `Pyrethroid-only` = "pyr",
     PBO = "pbo_east",
     `PBO, West and Central` = "pbo_west",
     `Dual-AI` = "dual"
   ),
-  function(ty, nm) {
-    dn0 <- nd[[paste0("dn0_", ty)]]
-    rn0 <- nd[[paste0("rn0_", ty)]]
-    gm <- nd[[paste0("gamman_", ty)]]
-    rnm <- nd[[paste0("rnm_", ty)]]
-    E <- exp(-outer(1 / gm, t_grid * year))
-    ms_comp(colMeans(dn0 * E), colMeans((rn0 - rnm) * E + rnm)) %>%
-      mutate(net = nm)
+  function(net_key, net_name) {
+    dn0 <- net_draws[[paste0("dn0_", net_key)]]
+    rn0 <- net_draws[[paste0("rn0_", net_key)]]
+    gamman <- net_draws[[paste0("gamman_", net_key)]]
+    rnm <- net_draws[[paste0("rnm_", net_key)]]
+    decay_t <- exp(-outer(1 / gamman, t_grid * year))
+    ms_comp(colMeans(dn0 * decay_t), colMeans((rn0 - rnm) * decay_t + rnm)) %>%
+      mutate(net = net_name)
   }
 )
 vs_age <- bind_rows(
   published %>% mutate(row = "Churcher et al."),
-  sim %>% mutate(row = "Hazard model")
+  simulated %>% mutate(row = "Hazard model")
 )
 
 # --- figure: hut-figure theme, muted colours, direct labels; layers as ribbons
 #     between cumulative boundaries
 # one part (two rows); column titles in the top part only
 plot_comp <- function(comp, parts, rows, xlab, strips) {
-  np <- length(parts)
+  n_parts <- length(parts)
   part_cols <- setNames(
     c(Fed = "#C0625A", Repelled = "#E0A85E", Killed = "#6A93BA")[parts],
     parts
   )
-  cum <- comp %>%
+  cumulative <- comp %>%
     mutate(
       part = factor(part, parts),
       net = factor(net, net_names),
@@ -594,41 +673,43 @@ plot_comp <- function(comp, parts, rows, xlab, strips) {
     group_by(net, row, k) %>%
     mutate(ymax = cumsum(value), ymin = ymax - value) %>%
     ungroup()
-  main <- cum %>%
+  main_panels <- cumulative %>%
     filter(net != "PBO, West and Central") %>%
     mutate(net = droplevels(net))
-  west <- cum %>%
-    filter(net == "PBO, West and Central", part != parts[np]) %>%
-    mutate(net = factor("PBO", levels(main$net)))
+  west_pbo <- cumulative %>%
+    filter(net == "PBO, West and Central", part != parts[n_parts]) %>%
+    mutate(net = factor("PBO", levels(main_panels$net)))
   # direct labels, first row (ours), pyrethroid-only panel (direct_labels(),
   # above)
-  labs <- direct_labels(
-    main %>% filter(row == rows[1], net == "Pyrethroid-only") %>% arrange(k),
+  area_labels <- direct_labels(
+    main_panels %>%
+      filter(row == rows[1], net == "Pyrethroid-only") %>%
+      arrange(k),
     parts
   )
-  labs <- labs %>%
+  area_labels <- area_labels %>%
     mutate(
-      net = factor("Pyrethroid-only", levels(main$net)),
+      net = factor("Pyrethroid-only", levels(main_panels$net)),
       row = factor(rows[1], rows),
       part = factor(part, parts)
     )
-  ggplot(main, aes(k)) +
+  ggplot(main_panels, aes(k)) +
     geom_ribbon(aes(ymin = ymin, ymax = ymax, fill = part), colour = NA) +
     geom_line(
-      data = west,
+      data = west_pbo,
       aes(y = ymax, group = part),
       colour = line_col,
       linewidth = 0.4,
       linetype = "22"
     ) +
     geom_segment(
-      data = filter(labs, leader),
+      data = filter(area_labels, leader),
       aes(x = xa, xend = xa, y = y0, yend = y1),
       colour = "grey10",
       linewidth = 0.3
     ) +
     geom_text(
-      data = labs,
+      data = area_labels,
       aes(k, y, label = part),
       colour = "grey10",
       size = lab_size
