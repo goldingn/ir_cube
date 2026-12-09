@@ -16,15 +16,21 @@
 # varies with susceptibility k, so the break-even does too. This assumes a
 # fixed budget, the same delivery cost for every net type, and effective
 # coverage as the outcome
-break_even_effectiveness <- function(delivery, price_pyrethroid, price_dual_ai) {
+break_even_effectiveness <- function(
+  delivery,
+  price_pyrethroid,
+  price_dual_ai
+) {
   (price_pyrethroid + delivery) / (price_dual_ai + delivery)
 }
 
 # net prices, with their sources
 net_costs <- read_csv("data/raw/costs/net_costs.csv", show_col_types = FALSE)
 cost_value <- function(quantity, item) {
-  value <- net_costs$value[net_costs$quantity == quantity &
-                             net_costs$item == item]
+  value <- net_costs$value[
+    net_costs$quantity == quantity &
+      net_costs$item == item
+  ]
   stopifnot(length(value) == 1)
   value
 }
@@ -66,8 +72,10 @@ break_even_susceptibility <- function(susceptibility, difference) {
   if (i == length(difference)) {
     return(1)
   }
-  susceptibility[i] + diff(susceptibility[i + 0:1]) *
-    -difference[i] / diff(difference[i + 0:1])
+  susceptibility[i] +
+    diff(susceptibility[i + 0:1]) *
+      -difference[i] /
+      diff(difference[i + 0:1])
 }
 
 # The maps' classes of the more cost-effective net in a cell, from the
@@ -76,14 +84,21 @@ break_even_susceptibility <- function(susceptibility, difference) {
 # where 1 - p is; uncertain between (1 to 5, in the order of class_names)
 confidence <- 0.9
 probable <- 0.75
-class_names <- c("pyrethroid", "pyrethroid_probable", "uncertain",
-                 "dual_ai_probable", "dual_ai")
+class_names <- c(
+  "pyrethroid",
+  "pyrethroid_probable",
+  "uncertain",
+  "dual_ai_probable",
+  "dual_ai"
+)
 cost_effective_class <- function(p) {
-  case_when(p >= confidence ~ 1,
-            p >= probable ~ 2,
-            1 - p >= confidence ~ 5,
-            1 - p >= probable ~ 4,
-            .default = 3)
+  case_when(
+    p >= confidence ~ 1,
+    p >= probable ~ 2,
+    1 - p >= confidence ~ 5,
+    1 - p >= probable ~ 4,
+    .default = 3
+  )
 }
 
 # the classes' colours: those of Fig. 5's pyrethroid-only (blue) and dual-AI

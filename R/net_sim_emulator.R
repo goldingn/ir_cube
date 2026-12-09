@@ -42,20 +42,30 @@ if (stage == "fit") {
   # the runs, and the burn-ins' prevalence before the switch
   design <- read_csv(file.path(sim_dir, "design.csv"), show_col_types = FALSE)
   files <- file.path(sim_dir, "runs", paste0(design$run, ".rds"))
-  burn_files <- file.path(sim_dir, "burn_ins", paste0(unique(design$burn_in), ".rds"))
+  burn_files <- file.path(
+    sim_dir,
+    "burn_ins",
+    paste0(unique(design$burn_in), ".rds")
+  )
   stopifnot(all(file.exists(c(files, burn_files))))
   runs <- map_dfr(files, readRDS) %>%
     select(all_of(names(design)), starts_with("cases"))
   burn <- map_dfr(burn_files, readRDS) %>%
     select(stratum, burn_in, log_eir, k, pfpr_2_10_mean365)
-  no_nets <- map_dfr(list.files(file.path(sim_dir, "no_nets"), "\\.rds$", full.names = TRUE), readRDS) %>%
+  no_nets <- map_dfr(
+    list.files(file.path(sim_dir, "no_nets"), "\\.rds$", full.names = TRUE),
+    readRDS
+  ) %>%
     arrange(stratum, log_eir) %>%
     group_by(stratum) %>%
     mutate(fold = row_number() %% 5) %>%
     ungroup()
   stopifnot(setequal(no_nets$stratum, strata$stratum))
   if (any(no_nets$pfpr_2_10_last == 0)) {
-    message(sum(no_nets$pfpr_2_10_last == 0), " runs without nets with no prevalence: left out of the no-net smooth")
+    message(
+      sum(no_nets$pfpr_2_10_last == 0),
+      " runs without nets with no prevalence: left out of the no-net smooth"
+    )
     no_nets <- filter(no_nets, pfpr_2_10_last > 0)
   }
 
@@ -64,27 +74,37 @@ if (stage == "fit") {
   # cases keeps a finite y; reported when it happens
   floor_cases <- 1 / (malsim_population * post_years)
   if (any(runs$cases < floor_cases)) {
-    message(sum(runs$cases < floor_cases), " runs with no cases: floored at ", signif(floor_cases, 3),
-            " per person per year")
+    message(
+      sum(runs$cases < floor_cases),
+      " runs with no cases: floored at ",
+      signif(floor_cases, 3),
+      " per person per year"
+    )
   }
   nets <- runs %>%
     group_by(burn_in) %>%
     mutate(cases_0 = cases[branch == 0]) %>%
     ungroup() %>%
     filter(branch > 0) %>%
-    mutate(y = log(pmax(cases, floor_cases) / pmax(cases_0, floor_cases)),
-           log_g = log(gamman_days))
+    mutate(
+      y = log(pmax(cases, floor_cases) / pmax(cases_0, floor_cases)),
+      log_g = log(gamman_days)
+    )
   cat(n_distinct(runs$burn_in), "burn-ins,", nrow(nets), "net branches\n")
-  cat("Annual mean PfPR2-10 (%) in the year before the switch, with the history's nets, by stratum: lowest and highest",
-      "over the burn-ins, with their EIR (infectious bites per person per year) and bioassay mortality k:\n")
+  cat(
+    "Annual mean PfPR2-10 (%) in the year before the switch, with the history's nets, by stratum: lowest and highest",
+    "over the burn-ins, with their EIR (infectious bites per person per year) and bioassay mortality k:\n"
+  )
   burn %>%
     group_by(stratum) %>%
-    summarise(lowest = 100 * min(pfpr_2_10_mean365),
-              eir_lowest = exp(log_eir[which.min(pfpr_2_10_mean365)]),
-              k_lowest = k[which.min(pfpr_2_10_mean365)],
-              highest = 100 * max(pfpr_2_10_mean365),
-              eir_highest = exp(log_eir[which.max(pfpr_2_10_mean365)]),
-              k_highest = k[which.max(pfpr_2_10_mean365)]) %>%
+    summarise(
+      lowest = 100 * min(pfpr_2_10_mean365),
+      eir_lowest = exp(log_eir[which.min(pfpr_2_10_mean365)]),
+      k_lowest = k[which.min(pfpr_2_10_mean365)],
+      highest = 100 * max(pfpr_2_10_mean365),
+      eir_highest = exp(log_eir[which.max(pfpr_2_10_mean365)]),
+      k_highest = k[which.max(pfpr_2_10_mean365)]
+    ) %>%
     as.data.frame() %>%
     print(digits = 3, row.names = FALSE)
 
@@ -93,12 +113,23 @@ if (stage == "fit") {
   # bam()'s fREML iteration can fail to converge, with one smoothing parameter running off to infinity, and leave a
   # poor fit: then the fit is redone by gam()'s REML, slower but reliable (reported)
   fit_effect <- function(data) {
-    form <- y ~ te(log_eir, k, s_n0, q_kill, log_g, rnm, bs = "cr", k = effect_basis)
-    tryCatch(bam(form, data = data, method = "fREML", discrete = TRUE),
-             warning = function(w) {
-               message("bam() warned (", conditionMessage(w), "): refitted by gam()")
-               gam(form, data = data, method = "REML")
-             })
+    form <- y ~ te(
+      log_eir,
+      k,
+      s_n0,
+      q_kill,
+      log_g,
+      rnm,
+      bs = "cr",
+      k = effect_basis
+    )
+    tryCatch(
+      bam(form, data = data, method = "fREML", discrete = TRUE),
+      warning = function(w) {
+        message("bam() warned (", conditionMessage(w), "): refitted by gam()")
+        gam(form, data = data, method = "REML")
+      }
+    )
   }
   # the effect's fit without what prediction does not use, its penalty and covariance matrices (each 1,728 x 1,728),
   # which would make the emulator about 2 GB
@@ -120,8 +151,10 @@ if (stage == "fit") {
       effect = for_prediction(fit_effect(filter(nets, stratum == s))),
       prevalence = fit_no_net(filter(no_nets, stratum == s)),
       log_eir_range = range(nets$log_eir[nets$stratum == s]),
-      s_range = c(0, s_max), q_range = c(0, q_max),
-      log_g_range = log(year * half_life_range / log(2)), rnm_range = rnm_range
+      s_range = c(0, s_max),
+      q_range = c(0, q_max),
+      log_g_range = log(year * half_life_range / log(2)),
+      rnm_range = rnm_range
     )
   })
   saveRDS(emulator, file.path(sim_dir, "emulator.rds"))
@@ -130,18 +163,30 @@ if (stage == "fit") {
   # prevalence level lies outside it)
   eir_at <- function(s, p) {
     em <- emulator[[s]]
-    grid <- seq(min(no_nets$log_eir), max(no_nets$log_eir), length.out = 2001)   # the no-net runs' range
+    grid <- seq(min(no_nets$log_eir), max(no_nets$log_eir), length.out = 2001) # the no-net runs' range
     z <- as.vector(predict(em$prevalence, tibble(log_eir = grid)))
-    if (qlogis(p) < min(z) || qlogis(p) > max(z)) return(NA_real_)
+    if (qlogis(p) < min(z) || qlogis(p) > max(z)) {
+      return(NA_real_)
+    }
     exp(approx(z, grid, xout = qlogis(p), ties = mean)$y)
   }
-  cat("No-intervention EIR (infectious bites per person per year) at no-net PfPR2-10 of 5%, 10% and 60%, and the",
-      "burn-ins' range:\n")
-  print(as.data.frame(tibble(stratum = strata$stratum, seasonality = strata$seasonality,
-                             eir_5 = map_dbl(stratum, eir_at, 0.05), eir_10 = map_dbl(stratum, eir_at, 0.1),
-                             eir_60 = map_dbl(stratum, eir_at, 0.6),
-                             burn_in_min = map_dbl(emulator, ~ exp(.x$log_eir_range[1])),
-                             burn_in_max = map_dbl(emulator, ~ exp(.x$log_eir_range[2])))), digits = 3, row.names = FALSE)
+  cat(
+    "No-intervention EIR (infectious bites per person per year) at no-net PfPR2-10 of 5%, 10% and 60%, and the",
+    "burn-ins' range:\n"
+  )
+  print(
+    as.data.frame(tibble(
+      stratum = strata$stratum,
+      seasonality = strata$seasonality,
+      eir_5 = map_dbl(stratum, eir_at, 0.05),
+      eir_10 = map_dbl(stratum, eir_at, 0.1),
+      eir_60 = map_dbl(stratum, eir_at, 0.6),
+      burn_in_min = map_dbl(emulator, ~ exp(.x$log_eir_range[1])),
+      burn_in_max = map_dbl(emulator, ~ exp(.x$log_eir_range[2]))
+    )),
+    digits = 3,
+    row.names = FALSE
+  )
 
   # cross-validation
   folds <- 5
@@ -149,7 +194,11 @@ if (stage == "fit") {
     held_out <- map_dfr(0:(folds - 1), function(f) {
       train <- filter(nets, stratum == s, burn_in_index %% folds != f)
       test <- filter(nets, stratum == s, burn_in_index %% folds == f)
-      test$y_hat <- as.vector(predict(fit_effect(train), test, discrete = FALSE))
+      test$y_hat <- as.vector(predict(
+        fit_effect(train),
+        test,
+        discrete = FALSE
+      ))
       test
     })
     cat(format(Sys.time(), "%H:%M"), "stratum", s, "cross-validated\n")
@@ -160,7 +209,13 @@ if (stage == "fit") {
   no_net_cv <- map_dfr(strata$stratum, function(s) {
     map_dfr(0:(folds - 1), function(f) {
       test <- filter(no_nets, stratum == s, fold == f)
-      mutate(test, z_hat = as.vector(predict(fit_no_net(filter(no_nets, stratum == s, fold != f)), test)))
+      mutate(
+        test,
+        z_hat = as.vector(predict(
+          fit_no_net(filter(no_nets, stratum == s, fold != f)),
+          test
+        ))
+      )
     })
   })
 
@@ -169,7 +224,10 @@ if (stage == "fit") {
     mutate(stratum = as.character(stratum)) %>%
     bind_rows(mutate(no_net_cv, stratum = "all")) %>%
     group_by(stratum) %>%
-    summarise(no_net_prevalence_logit_rmse = rmse(z_hat - qlogis(pfpr_2_10_last)), .groups = "drop")
+    summarise(
+      no_net_prevalence_logit_rmse = rmse(z_hat - qlogis(pfpr_2_10_last)),
+      .groups = "drop"
+    )
   validation <- cv %>%
     mutate(stratum = as.character(stratum)) %>%
     bind_rows(mutate(cv, stratum = "all")) %>%
@@ -184,53 +242,108 @@ if (stage == "fit") {
       .groups = "drop"
     ) %>%
     left_join(no_net_rmse, by = "stratum")
-  write_csv(validation, file.path(epi_dir("outputs"), "emulator_validation.csv"))
-  cat("\nHeld-out error (5-fold CV by burn-in). y: log(cases with the campaign / without), no units; a: share of cases",
-      "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10 without nets:\n")
+  write_csv(
+    validation,
+    file.path(epi_dir("outputs"), "emulator_validation.csv")
+  )
+  cat(
+    "\nHeld-out error (5-fold CV by burn-in). y: log(cases with the campaign / without), no units; a: share of cases",
+    "averted, 1 - exp(y), no units; prevalence: logit PfPR2-10 without nets:\n"
+  )
   print(as.data.frame(validation), digits = 3, row.names = FALSE)
 
   # by prevalence band
   mids <- (head(prevalence_levels, -1) + tail(prevalence_levels, -1)) / 2
   edges <- c(0, 0.025, mids, 0.65, 1)
-  band_names <- c("below 2.5%", paste0(100 * prevalence_levels, "%"), "above 65%")
+  band_names <- c(
+    "below 2.5%",
+    paste0(100 * prevalence_levels, "%"),
+    "above 65%"
+  )
   cv_bands <- cv %>%
     group_by(stratum) %>%
-    mutate(prevalence = plogis(as.vector(predict(emulator[[stratum[1]]]$prevalence, tibble(log_eir = log_eir))))) %>%
+    mutate(
+      prevalence = plogis(as.vector(predict(
+        emulator[[stratum[1]]]$prevalence,
+        tibble(log_eir = log_eir)
+      )))
+    ) %>%
     ungroup() %>%
-    mutate(band = factor(band_names[findInterval(prevalence, edges, rightmost.closed = TRUE)], band_names)) %>%
+    mutate(
+      band = factor(
+        band_names[findInterval(prevalence, edges, rightmost.closed = TRUE)],
+        band_names
+      )
+    ) %>%
     group_by(band, .drop = FALSE) %>%
-    summarise(burn_ins = n_distinct(burn_in), a_rmse = rmse(a_hat - a), a_q95_abs = quantile(abs(a_hat - a), 0.95),
-              a_max_abs = max(abs(a_hat - a)), .groups = "drop")
-  write_csv(cv_bands, file.path(epi_dir("outputs"), "emulator_validation_bands.csv"))
-  cat("\nHeld-out error in a by prevalence band (PfPR2-10 without nets at the burn-in's EIR; bands of the prevalence",
-      "levels, as the map's cells), the strata pooled:\n")
+    summarise(
+      burn_ins = n_distinct(burn_in),
+      a_rmse = rmse(a_hat - a),
+      a_q95_abs = quantile(abs(a_hat - a), 0.95),
+      a_max_abs = max(abs(a_hat - a)),
+      .groups = "drop"
+    )
+  write_csv(
+    cv_bands,
+    file.path(epi_dir("outputs"), "emulator_validation_bands.csv")
+  )
+  cat(
+    "\nHeld-out error in a by prevalence band (PfPR2-10 without nets at the burn-in's EIR; bands of the prevalence",
+    "levels, as the map's cells), the strata pooled:\n"
+  )
   print(as.data.frame(cv_bands), digits = 3, row.names = FALSE)
 
   # the figure: held-out against simulated (y, a), and the error in y against log EIR and against the half-life
   blues <- c("#C6DBEF", "#08306B")
-  colour_m <- scale_colour_gradient(low = blues[1], high = blues[2], name = "Feeding\nsuccess s")
+  colour_m <- scale_colour_gradient(
+    low = blues[1],
+    high = blues[2],
+    name = "Feeding\nsuccess s"
+  )
   p_y <- ggplot(cv, aes(y, y_hat, colour = s_n0)) +
     geom_abline(colour = grey(0.6), linewidth = 0.3) +
-    geom_point(size = 0.4) + colour_m +
-    labs(x = "Simulated log(cases with campaign / without)", y = "Emulated (held out)", title = "Log cases ratio") +
+    geom_point(size = 0.4) +
+    colour_m +
+    labs(
+      x = "Simulated log(cases with campaign / without)",
+      y = "Emulated (held out)",
+      title = "Log cases ratio"
+    ) +
     theme_minimal(base_size = 9)
   p_a <- ggplot(cv, aes(a, a_hat, colour = s_n0)) +
     geom_abline(colour = grey(0.6), linewidth = 0.3) +
-    geom_point(size = 0.4) + colour_m + guides(colour = "none") +
-    labs(x = "Simulated share of cases averted", y = "Emulated (held out)", title = "Cases averted") +
+    geom_point(size = 0.4) +
+    colour_m +
+    guides(colour = "none") +
+    labs(
+      x = "Simulated share of cases averted",
+      y = "Emulated (held out)",
+      title = "Cases averted"
+    ) +
     theme_minimal(base_size = 9)
   p_e <- ggplot(cv, aes(log_eir, y_hat - y, colour = s_n0)) +
     geom_hline(yintercept = 0, colour = grey(0.6), linewidth = 0.3) +
-    geom_point(size = 0.3) + colour_m + guides(colour = "none") +
-    facet_wrap(~ stratum, nrow = 2) +
-    labs(x = "log EIR", y = "Held-out error in log cases ratio", title = "Error by stratum") +
+    geom_point(size = 0.3) +
+    colour_m +
+    guides(colour = "none") +
+    facet_wrap(~stratum, nrow = 2) +
+    labs(
+      x = "log EIR",
+      y = "Held-out error in log cases ratio",
+      title = "Error by stratum"
+    ) +
     theme_minimal(base_size = 8)
   p_h <- ggplot(cv, aes(half_life_years, y_hat - y, colour = s_n0)) +
     geom_hline(yintercept = 0, colour = grey(0.6), linewidth = 0.3) +
-    geom_point(size = 0.3) + colour_m + guides(colour = "none") +
+    geom_point(size = 0.3) +
+    colour_m +
+    guides(colour = "none") +
     scale_x_log10() +
-    labs(x = "Half-life of insecticidal decay (years)", y = "Held-out error in log cases ratio",
-         title = "Error by half-life") +
+    labs(
+      x = "Half-life of insecticidal decay (years)",
+      y = "Held-out error in log cases ratio",
+      title = "Error by half-life"
+    ) +
     theme_minimal(base_size = 8)
   fig <- (p_y | p_a) / p_e / p_h + plot_layout(heights = c(1, 1.1, 0.7))
   file <- file.path(epi_dir("figures"), "emulator_validation.png")
@@ -267,12 +380,30 @@ if (stage == "curves") {
   types <- c("pyr", "pbo_east", "pbo_west", "dual")
   draw_file <- file.path(fig5_dir, paste0("net_draws_", region, ".csv"))
   hut <- read_csv(draw_file, show_col_types = FALSE)
-  stopifnot(all(c("draw", "k", paste0(c("s_", "q_", "gamman_", "rnm_"), rep(types, each = 4))) %in% names(hut)),
-            all(near(sort(unique(hut$k)), k_grid)))
+  stopifnot(
+    all(
+      c(
+        "draw",
+        "k",
+        paste0(c("s_", "q_", "gamman_", "rnm_"), rep(types, each = 4))
+      ) %in%
+        names(hut)
+    ),
+    all(near(sort(unique(hut$k)), k_grid))
+  )
   # the simulations' history nets are these draws' posterior-mean pyrethroid-only nets (R/net_sim_setup.R design)
-  history <- read_csv(file.path(sim_dir, "history_nets.csv"), show_col_types = FALSE) %>% filter(region == !!region)
-  means <- hut %>% group_by(k) %>% summarise(dn0 = mean(dn0_pyr), rnm = mean(rnm_pyr), .groups = "drop")
-  stopifnot(isTRUE(all.equal(history$dn0, means$dn0)), isTRUE(all.equal(history$rnm, means$rnm)))
+  history <- read_csv(
+    file.path(sim_dir, "history_nets.csv"),
+    show_col_types = FALSE
+  ) %>%
+    filter(region == !!region)
+  means <- hut %>%
+    group_by(k) %>%
+    summarise(dn0 = mean(dn0_pyr), rnm = mean(rnm_pyr), .groups = "drop")
+  stopifnot(
+    isTRUE(all.equal(history$dn0, means$dn0)),
+    isTRUE(all.equal(history$rnm, means$rnm))
+  )
   hut_long <- net_draws_long(hut, types)
   clamped <- clamped_shares(hut_long, emulator)
   hut_long <- clamp_to_design(hut_long, emulator)
@@ -282,8 +413,10 @@ if (stage == "curves") {
   levels <- eir_levels(emulator, prevalence_levels)
   if (anyNA(levels$log_eir)) {
     print(filter(levels, is.na(log_eir)))
-    stop("prevalence levels above lie outside the burn-ins' range of EIR (R/net_sim_emulator.R's log): needs burn-ins at those ",
-         "EIRs")
+    stop(
+      "prevalence levels above lie outside the burn-ins' range of EIR (R/net_sim_emulator.R's log): needs burn-ins at those ",
+      "EIRs"
+    )
   }
 
   # A at every draw, k and type, per stratum and level; relative to the draw's pyrethroid-only net at k = 1
@@ -291,38 +424,87 @@ if (stage == "curves") {
 
   curves <- stratum_curves %>%
     group_by(draw, prevalence, k) %>%
-    summarise(across(c(e, e_d, e_pbo_east, e_pbo_west), mean), .groups = "drop") %>%
+    summarise(
+      across(c(e, e_d, e_pbo_east, e_pbo_west), mean),
+      .groups = "drop"
+    ) %>%
     mutate(threshold = break_even * e_d)
   k_star <- curves %>%
     group_by(draw, prevalence) %>%
-    summarise(k_star = break_even_susceptibility(k, e - threshold), .groups = "drop")
+    summarise(
+      k_star = break_even_susceptibility(k, e - threshold),
+      .groups = "drop"
+    )
 
-  saveRDS(list(region = region, levels = levels, stratum_curves = stratum_curves, break_even = break_even),
-          file.path(fig5_dir, paste0("curves_", region, ".rds")))
+  saveRDS(
+    list(
+      region = region,
+      levels = levels,
+      stratum_curves = stratum_curves,
+      break_even = break_even
+    ),
+    file.path(fig5_dir, paste0("curves_", region, ".rds"))
+  )
 
   pct <- function(x) if_else(x >= 1, "none", sprintf("%.1f", 100 * x))
   k_table <- k_star %>%
     group_by(prevalence) %>%
-    summarise(median = median(k_star),
-              lower = quantile(k_star, 0.025, type = 1),
-              upper = quantile(k_star, 0.975, type = 1),
-              p_none = mean(k_star >= 1), .groups = "drop") %>%
-    mutate(text = sprintf("%2.0f%%: %s [%s, %s], P(none) %.2f", 100 * prevalence, pct(median), pct(lower),
-                          pct(upper), p_none))
-  write_csv(select(k_table, -text), file.path(epi_dir("outputs"), paste0("k_star_", region, ".csv")))
-  cat(sprintf("\nregion %s, draws %s: e* = %.4f; %d draws\n", region, draw_file, break_even, n_draws_used))
-  cat("Shares of draw values clamped to the design (s above", s_max, "; q above", q_max, "; half-life below or above",
-      paste(half_life_range, collapse = "-"), "years; rnm below or above", paste(rnm_range, collapse = "-"), "):\n")
+    summarise(
+      median = median(k_star),
+      lower = quantile(k_star, 0.025, type = 1),
+      upper = quantile(k_star, 0.975, type = 1),
+      p_none = mean(k_star >= 1),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      text = sprintf(
+        "%2.0f%%: %s [%s, %s], P(none) %.2f",
+        100 * prevalence,
+        pct(median),
+        pct(lower),
+        pct(upper),
+        p_none
+      )
+    )
+  write_csv(
+    select(k_table, -text),
+    file.path(epi_dir("outputs"), paste0("k_star_", region, ".csv"))
+  )
+  cat(sprintf(
+    "\nregion %s, draws %s: e* = %.4f; %d draws\n",
+    region,
+    draw_file,
+    break_even,
+    n_draws_used
+  ))
+  cat(
+    "Shares of draw values clamped to the design (s above",
+    s_max,
+    "; q above",
+    q_max,
+    "; half-life below or above",
+    paste(half_life_range, collapse = "-"),
+    "years; rnm below or above",
+    paste(rnm_range, collapse = "-"),
+    "):\n"
+  )
   print(as.data.frame(clamped), digits = 3, row.names = FALSE)
-  cat("\nBreak-even k* (bioassay mortality, %) by PfPR: posterior median [95% interval],",
-      "P(none = dual-AI more cost-effective at every k):\n")
+  cat(
+    "\nBreak-even k* (bioassay mortality, %) by PfPR: posterior median [95% interval],",
+    "P(none = dual-AI more cost-effective at every k):\n"
+  )
   cat(k_table$text, sep = "\n")
-  cat("\nEffectiveness at k = 0, 0.5, 1 by PfPR (posterior median, strata averaged; relative to pyrethroid-only nets",
-      "at k = 1):\n")
+  cat(
+    "\nEffectiveness at k = 0, 0.5, 1 by PfPR (posterior median, strata averaged; relative to pyrethroid-only nets",
+    "at k = 1):\n"
+  )
   curves %>%
     filter(round(k, 2) %in% c(0, 0.5, 1)) %>%
     group_by(prevalence, k) %>%
-    summarise(across(c(e, e_d, e_pbo_east, e_pbo_west), median), .groups = "drop") %>%
+    summarise(
+      across(c(e, e_d, e_pbo_east, e_pbo_west), median),
+      .groups = "drop"
+    ) %>%
     as.data.frame() %>%
     print(digits = 3, row.names = FALSE)
 }
@@ -346,28 +528,46 @@ if (stage == "ratio_panel") {
   source("R/net_effectiveness.R")
 
   # --- the mean pre-intervention prevalence over the population at risk, and the East's share of it ---------------
-  ir <- rast(file.path("outputs/two_stage/ir_maps/llin_effective", "ir_2025_susceptibility.tif"))
+  ir <- rast(file.path(
+    "outputs/two_stage/ir_maps/llin_effective",
+    "ir_2025_susceptibility.tif"
+  ))
   pr2000 <- rast("data/clean/pfpr_2000.tif")
-  pop <- c(rast("data/clean/pop_cube.tif"), rast("data/clean/pop_cube_future.tif"))
+  pop <- c(
+    rast("data/clean/pop_cube.tif"),
+    rast("data/clean/pop_cube_future.tif")
+  )
   names(pop) <- str_remove(names(pop), "^pop_")
   par_2025 <- mask(pop[["2025"]] * pr2000, ir)
-  people <- values(par_2025, mat = FALSE)   # the population at risk in 2025, by raster cell
+  people <- values(par_2025, mat = FALSE) # the population at risk in 2025, by raster cell
   pfpr <- values(pr2000, mat = FALSE)
   at_risk <- !is.na(people) & !is.na(pfpr) & people > 0
-  country <- as.character(terra::extract(rast("data/clean/country_raster.tif"), which(at_risk))$country_name)
+  country <- as.character(
+    terra::extract(
+      rast("data/clean/country_raster.tif"),
+      which(at_risk)
+    )$country_name
+  )
   # only cells in a country, as Fig. 5's (compute_epi_draws(), R/fig_ento_epi_impact.R)
   at_risk[which(at_risk)[is.na(country)]] <- FALSE
   country <- country[!is.na(country)]
   prev <- sum(people[at_risk] * pfpr[at_risk]) / sum(people[at_risk])
-  cat(sprintf("mean PfPR2-10 in 2000 over the population at risk in 2025: %.4f\n", prev))
+  cat(sprintf(
+    "mean PfPR2-10 in 2000 over the population at risk in 2025: %.4f\n",
+    prev
+  ))
   # the UN M49 regions (country_region_lookup(), R/functions.R, read into its own environment for this one function)
   functions <- new.env()
   sys.source("R/functions.R", envir = functions)
   regions <- functions$country_region_lookup()
-  east <- regions$region[match(country, regions$country_name)] %in% c("Eastern Africa", "Southern Africa") |
+  east <- regions$region[match(country, regions$country_name)] %in%
+    c("Eastern Africa", "Southern Africa") |
     country %in% "Sudan"
   east_share <- sum(people[at_risk][east]) / sum(people[at_risk])
-  cat(sprintf("East share of the population at risk in 2025: %.4f\n", east_share))
+  cat(sprintf(
+    "East share of the population at risk in 2025: %.4f\n",
+    east_share
+  ))
   rm(ir, pr2000, pop, par_2025, people, pfpr, at_risk)
 
   # --- curves at that prevalence (as the curves stage) -------------------------------------------------------
@@ -377,28 +577,55 @@ if (stage == "ratio_panel") {
   stopifnot(!anyNA(levels$log_eir))
   region_curves <- function(region) {
     pyr_dual_curves(emulator, read_net_draws(region), levels) %>%
-      group_by(draw, k) %>% summarise(e = mean(e), e_d = mean(e_d), .groups = "drop")
+      group_by(draw, k) %>%
+      summarise(e = mean(e), e_d = mean(e_d), .groups = "drop")
   }
   # the regions' curves mixed, draw by draw
   west <- region_curves("west")
-  curves <- inner_join(region_curves("east"), west, by = c("draw", "k"), suffix = c("", "_w")) %>%
-    mutate(e = east_share * e + (1 - east_share) * e_w, e_d = east_share * e_d + (1 - east_share) * e_d_w) %>%
+  curves <- inner_join(
+    region_curves("east"),
+    west,
+    by = c("draw", "k"),
+    suffix = c("", "_w")
+  ) %>%
+    mutate(
+      e = east_share * e + (1 - east_share) * e_w,
+      e_d = east_share * e_d + (1 - east_share) * e_d_w
+    ) %>%
     select(draw, k, e, e_d)
   stopifnot(nrow(curves) == nrow(west))
   curves <- curves %>% mutate(ratio = e_d / e)
-  q <- curves %>% group_by(k) %>%
-    summarise(lo95 = quantile(ratio, 0.025), hi95 = quantile(ratio, 0.975), mean = mean(ratio), .groups = "drop")
+  q <- curves %>%
+    group_by(k) %>%
+    summarise(
+      lo95 = quantile(ratio, 0.025),
+      hi95 = quantile(ratio, 0.975),
+      mean = mean(ratio),
+      .groups = "drop"
+    )
   threshold <- 1 / e_star
-  crossing <- function(x, y, h) {   # first k where y falls through h, by linear interpolation
+  crossing <- function(x, y, h) {
+    # first k where y falls through h, by linear interpolation
     i <- which(diff(sign(y - h)) != 0)[1]
-    if (is.na(i)) return(NA_real_)
+    if (is.na(i)) {
+      return(NA_real_)
+    }
     x[i] + (h - y[i]) * (x[i + 1] - x[i]) / (y[i + 1] - y[i])
   }
   cross <- tibble(quantile = c("mean", "lo95", "hi95")) %>%
     mutate(k = map_dbl(quantile, \(x) crossing(q$k, q[[x]], threshold)))
-  cat(sprintf("break-even ratio 1/e* = %.4f (e* = %.4f)\n", threshold, e_star)); print(cross)
-  write_csv(mutate(q, prevalence = prev), file.path(fig5_dir, "ratio_quantiles.csv"))
-  write_csv(bind_rows(tibble(quantity = "threshold", value = threshold), tibble(quantity = "prevalence", value = prev),
-                      transmute(cross, quantity = paste0("cross_", quantile), value = k)),
-            file.path(fig5_dir, "ratio_crossings.csv"))
+  cat(sprintf("break-even ratio 1/e* = %.4f (e* = %.4f)\n", threshold, e_star))
+  print(cross)
+  write_csv(
+    mutate(q, prevalence = prev),
+    file.path(fig5_dir, "ratio_quantiles.csv")
+  )
+  write_csv(
+    bind_rows(
+      tibble(quantity = "threshold", value = threshold),
+      tibble(quantity = "prevalence", value = prev),
+      transmute(cross, quantity = paste0("cross_", quantile), value = k)
+    ),
+    file.path(fig5_dir, "ratio_crossings.csv")
+  )
 }

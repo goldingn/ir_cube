@@ -7,8 +7,8 @@
 # a run) and the effectiveness curves from the emulator. Base R where sourced (the simulation code runs on pods with a
 # minimal library); the emulator, curves and figure scripts use the tidyverse and mgcv.
 source("R/hut_model_functions.R")
-sim_dir <- file.path(HUT_TMP, "sim")     # design, simulation runs and burn-ins, emulator
-fig5_dir <- file.path(HUT_TMP, "fig5")   # net draws, effectiveness curves, ratio panel, tornado
+sim_dir <- file.path(HUT_TMP, "sim") # design, simulation runs and burn-ins, emulator
+fig5_dir <- file.path(HUT_TMP, "fig5") # net draws, effectiveness curves, ratio panel, tornado
 
 year <- 365
 # the simulated population (malsim_parameters(), below)
@@ -45,8 +45,24 @@ strata$phi_indoors_target <- ifelse(strata$biting_indoors == "high", 0.97, 0.78)
 # MINT's seasonal and perennial Fourier coefficients (g0, g1-3, h1-3), from CosmoNaught/MINT
 # src/simulation_controller/set_seasonality.R
 mint_seasonality <- list(
-  seasonal = c(0.285505, -0.1328150, 0.0109352, 0.0139190, 0.3253520, -0.1046750, 0.0779865),
-  perennial = c(0.285277, -0.0216681, 0.0529426, 0.0073646, 0.0248801, 0.0242904, -0.0168910)
+  seasonal = c(
+    0.285505,
+    -0.1328150,
+    0.0109352,
+    0.0139190,
+    0.3253520,
+    -0.1046750,
+    0.0779865
+  ),
+  perennial = c(
+    0.285277,
+    -0.0216681,
+    0.0529426,
+    0.0073646,
+    0.0248801,
+    0.0242904,
+    -0.0168910
+  )
 )
 
 # --- vector species ----------------------------------------------------------
@@ -122,7 +138,11 @@ compact_sigmoid <- function(t, k, l) {
 compact_sigmoid_end <- function(h, k) h / sqrt(log(2) / (k + log(2)))
 # the share of nets still held t days after distribution: malariasimulation's logistic_net_retention_time()
 net_retained <- function(t) {
-  compact_sigmoid(t, net_retention_k, compact_sigmoid_end(net_retention_half_life_days, net_retention_k))
+  compact_sigmoid(
+    t,
+    net_retention_k,
+    compact_sigmoid_end(net_retention_half_life_days, net_retention_k)
+  )
 }
 
 # the share of people given nets at campaigns on days times, each to bring use to its target (MINT's top-up rule). A
@@ -141,7 +161,10 @@ campaign_coverages <- function(times, targets) {
   cov
 }
 campaign_days <- c(history_campaign_days, t_dist)
-campaign_cov <- campaign_coverages(campaign_days, c(rep(history_use, length(history_campaign_days)), net_use))
+campaign_cov <- campaign_coverages(
+  campaign_days,
+  c(rep(history_use, length(history_campaign_days)), net_use)
+)
 
 # --- design ------------------------------------------------------------------
 # Per stratum, n_burn_ins burn-ins placed by a scrambled 2-D Sobol sequence (the first two dimensions of
@@ -163,7 +186,10 @@ campaign_cov <- campaign_coverages(campaign_days, c(rep(history_use, length(hist
 # region and bioassay mortality (s_n0 at most 0.36, q at most 0.73); rnm_range bounds the fit of rnm in
 # R/net_sim_setup.R nets and holds Churcher et al. (2024)'s rnm 0.24; the curves clamp draws to them
 n_burn_ins <- 80
-log_eir_ranges <- list(seasonal = log(c(0.4, 1000)), perennial = log(c(0.3, 600)))
+log_eir_ranges <- list(
+  seasonal = log(c(0.4, 1000)),
+  perennial = log(c(0.3, 600))
+)
 n_nets <- 48
 n_sobol <- 64
 s_max <- 0.5
@@ -190,7 +216,9 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
   }
   m2 <- numeric(bits)
   m2[1] <- 1
-  for (c in seq_len(bits)[-1]) m2[c] <- bitwXor(2 * m2[c - 1], m2[c - 1])
+  for (c in seq_len(bits)[-1]) {
+    m2[c] <- bitwXor(2 * m2[c - 1], m2[c - 1])
+  }
   m3 <- numeric(bits)
   m3[1:2] <- c(1, 3)
   for (c in 3:bits) {
@@ -201,8 +229,12 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
   for (c in 4:bits) {
     m4[c] <- bitwXor(bitwXor(4 * m4[c - 2], 8 * m4[c - 3]), m4[c - 3])
   }
-  digits <- list(index_bits, (index_bits %*% t(generator(m2))) %% 2,
-                 (index_bits %*% t(generator(m3))) %% 2, (index_bits %*% t(generator(m4))) %% 2)
+  digits <- list(
+    index_bits,
+    (index_bits %*% t(generator(m2))) %% 2,
+    (index_bits %*% t(generator(m3))) %% 2,
+    (index_bits %*% t(generator(m4))) %% 2
+  )
   sapply(digits, function(d) {
     flips <- new.env()
     out <- numeric(n)
@@ -227,9 +259,11 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
 # averaged over the 30 and 365 days before it (R/net_sim_emulator.R prints the range of the annual mean PfPR2-10). Net
 # use (the share of people using a net) the day after each campaign, just before the switch, and averaged over t_dist to
 # t_end
-prevalence_windows <- list(point = t_dist - 1,
-                           mean30 = (t_dist - 30):(t_dist - 1),
-                           mean365 = (t_dist - 365):(t_dist - 1))
+prevalence_windows <- list(
+  point = t_dist - 1,
+  mean30 = (t_dist - 30):(t_dist - 1),
+  mean365 = (t_dist - 365):(t_dist - 1)
+)
 
 # --- curves ------------------------------------------------------------------
 # MINT's prevalence levels, read as PfPR2-10 (each map cell takes the level nearest its PfPR in 2000); the grid of
@@ -253,17 +287,25 @@ k_grid <- seq(0, 1, by = 0.01)
 malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
   sp <- stratum_species(stratum)
   s <- mint_seasonality[[strata$seasonality[strata$stratum == stratum]]]
-  p <- malariasimulation::get_parameters(overrides = list(
-    human_population = malsim_population,
-    prevalence_rendering_min_ages = c(2, 0) * year,
-    prevalence_rendering_max_ages = c(10, 5) * year,
-    clinical_incidence_rendering_min_ages = 0,
-    clinical_incidence_rendering_max_ages = 100 * year,
-    model_seasonality = TRUE,
-    g0 = s[1], g = s[2:4], h = s[5:7],
-    individual_mosquitoes = FALSE
-  ))
-  base <- list(malariasimulation::gamb_params, malariasimulation::arab_params, malariasimulation::fun_params)
+  p <- malariasimulation::get_parameters(
+    overrides = list(
+      human_population = malsim_population,
+      prevalence_rendering_min_ages = c(2, 0) * year,
+      prevalence_rendering_max_ages = c(10, 5) * year,
+      clinical_incidence_rendering_min_ages = 0,
+      clinical_incidence_rendering_max_ages = 100 * year,
+      model_seasonality = TRUE,
+      g0 = s[1],
+      g = s[2:4],
+      h = s[5:7],
+      individual_mosquitoes = FALSE
+    )
+  )
+  base <- list(
+    malariasimulation::gamb_params,
+    malariasimulation::arab_params,
+    malariasimulation::fun_params
+  )
   species <- lapply(seq_along(base), function(i) {
     x <- base[[i]]
     stopifnot(x$species == sp$species[i])
@@ -272,14 +314,38 @@ malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
     x$phi_bednets <- sp$phi_bednets[i]
     x
   })
-  p <- malariasimulation::set_species(p, species = species, proportions = sp$proportion)
-  p <- malariasimulation::set_drugs(p, list(malariasimulation::AL_params, malariasimulation::SP_AQ_params))
-  p <- malariasimulation::set_clinical_treatment(p, drug = 1, timesteps = 1, coverages = treatment[["AL"]])
-  p <- malariasimulation::set_clinical_treatment(p, drug = 2, timesteps = 1, coverages = treatment[["SP_AQ"]])
-  campaigns <- c(rep(list(history), length(history_campaign_days)), if (!is.null(switch)) list(switch))
+  p <- malariasimulation::set_species(
+    p,
+    species = species,
+    proportions = sp$proportion
+  )
+  p <- malariasimulation::set_drugs(
+    p,
+    list(malariasimulation::AL_params, malariasimulation::SP_AQ_params)
+  )
+  p <- malariasimulation::set_clinical_treatment(
+    p,
+    drug = 1,
+    timesteps = 1,
+    coverages = treatment[["AL"]]
+  )
+  p <- malariasimulation::set_clinical_treatment(
+    p,
+    drug = 2,
+    timesteps = 1,
+    coverages = treatment[["SP_AQ"]]
+  )
+  campaigns <- c(
+    rep(list(history), length(history_campaign_days)),
+    if (!is.null(switch)) list(switch)
+  )
   n_species <- length(species)
   net_matrix <- function(name) {
-    matrix(rep(sapply(campaigns, `[[`, name), n_species), nrow = length(campaigns), ncol = n_species)
+    matrix(
+      rep(sapply(campaigns, `[[`, name), n_species),
+      nrow = length(campaigns),
+      ncol = n_species
+    )
   }
   nets <- list(
     parameters = p,
@@ -303,7 +369,9 @@ malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
 # dn + rn <= 1 at every age). nets: set_bednets()'s arguments
 set_bednets_any_rnm <- function(nets) {
   rnm <- nets$rnm
-  if (any(nets$rnm >= nets$rn)) nets$rnm <- nets$rn / 2
+  if (any(nets$rnm >= nets$rn)) {
+    nets$rnm <- nets$rn / 2
+  }
   p <- do.call(malariasimulation::set_bednets, nets)
   p$bednet_rnm <- rnm
   p
@@ -314,8 +382,12 @@ malsim_prevalence <- function(data) {
   res <- list()
   for (w in names(prevalence_windows)) {
     rows <- data$timestep %in% prevalence_windows[[w]]
-    res[[paste0("pfpr_2_10_", w)]] <- mean(data$n_detect_lm_730_3650[rows] / data$n_age_730_3650[rows])
-    res[[paste0("pfpr_0_5_", w)]] <- mean(data$n_detect_lm_0_1825[rows] / data$n_age_0_1825[rows])
+    res[[paste0("pfpr_2_10_", w)]] <- mean(
+      data$n_detect_lm_730_3650[rows] / data$n_age_730_3650[rows]
+    )
+    res[[paste0("pfpr_0_5_", w)]] <- mean(
+      data$n_detect_lm_0_1825[rows] / data$n_age_0_1825[rows]
+    )
   }
   as.data.frame(res)
 }
@@ -324,7 +396,9 @@ malsim_prevalence <- function(data) {
 malsim_cases <- function(data) {
   per_year <- function(from, to) {
     rows <- data$timestep >= from & data$timestep <= to
-    sum(data$n_inc_clinical_0_36500[rows]) / mean(data$n_age_0_36500[rows]) / ((to - from + 1) / year)
+    sum(data$n_inc_clinical_0_36500[rows]) /
+      mean(data$n_age_0_36500[rows]) /
+      ((to - from + 1) / year)
   }
   starts <- t_dist + (seq_len(post_years) - 1) * year
   res <- data.frame(cases = per_year(t_dist, t_end))
@@ -342,15 +416,27 @@ malsim_net_use <- function(data, days, names) {
 
 # the burn-in's net use: the day after each history campaign, and the day before the switch
 malsim_use_history <- function(data) {
-  malsim_net_use(data, c(history_campaign_days + 1, t_dist - 1),
-                 c(paste0("use_after_y", (history_campaign_days - 1) / year), "use_before_switch"))
+  malsim_net_use(
+    data,
+    c(history_campaign_days + 1, t_dist - 1),
+    c(
+      paste0("use_after_y", (history_campaign_days - 1) / year),
+      "use_before_switch"
+    )
+  )
 }
 
 # a branch's net use: the day after the switch, at t_end, and averaged over t_dist..t_end
 malsim_use_branch <- function(data) {
   rows <- data$timestep >= t_dist & data$timestep <= t_end
-  cbind(malsim_net_use(data, c(t_dist + 1, t_end), c("use_after_switch", "use_end")),
-        use_mean = mean(data$n_use_net[rows]) / malsim_population)
+  cbind(
+    malsim_net_use(
+      data,
+      c(t_dist + 1, t_end),
+      c("use_after_switch", "use_end")
+    ),
+    use_mean = mean(data$n_use_net[rows]) / malsim_population
+  )
 }
 
 # ---- effectiveness curves from the emulator --------------------------------------------------------------------------
@@ -362,12 +448,17 @@ malsim_use_branch <- function(data) {
 # the net draws of a region's file (R/net_sim_setup.R nets) in long form: one row per draw, k and net type, with the new
 # net's feeding success s_n0, killed share of blocked attempts q_kill, log gamman and rnm
 net_draws_long <- function(hut, types) {
-  map_dfr(types, function(tp) {   # tp, not type: tibble() would read its own column type
-    tibble(draw = hut$draw, k = hut$k, type = tp,
-           s_n0 = hut[[paste0("s_", tp)]],
-           q_kill = hut[[paste0("q_", tp)]],
-           log_g = log(hut[[paste0("gamman_", tp)]]),
-           rnm = hut[[paste0("rnm_", tp)]])
+  map_dfr(types, function(tp) {
+    # tp, not type: tibble() would read its own column type
+    tibble(
+      draw = hut$draw,
+      k = hut$k,
+      type = tp,
+      s_n0 = hut[[paste0("s_", tp)]],
+      q_kill = hut[[paste0("q_", tp)]],
+      log_g = log(hut[[paste0("gamman_", tp)]]),
+      rnm = hut[[paste0("rnm_", tp)]]
+    )
   })
 }
 
@@ -375,17 +466,22 @@ net_draws_long <- function(hut, types) {
 # PermaNet Dual as the dual-AI net (<region>_permanet_dual)
 read_emulator <- function() readRDS(file.path(sim_dir, "emulator.rds"))
 read_net_draws <- function(set) {
-  read_csv(file.path(fig5_dir, paste0("net_draws_", set, ".csv")), show_col_types = FALSE)
+  read_csv(
+    file.path(fig5_dir, paste0("net_draws_", set, ".csv")),
+    show_col_types = FALSE
+  )
 }
 
 # the draws clamped to the design's ranges (the emulator is not extrapolated)
 clamp_to_design <- function(long, emulator) {
   em <- emulator[[1]]
-  mutate(long,
-         s_n0 = pmin(pmax(s_n0, em$s_range[1]), em$s_range[2]),
-         q_kill = pmin(pmax(q_kill, em$q_range[1]), em$q_range[2]),
-         log_g = pmin(pmax(log_g, em$log_g_range[1]), em$log_g_range[2]),
-         rnm = pmin(pmax(rnm, em$rnm_range[1]), em$rnm_range[2]))
+  mutate(
+    long,
+    s_n0 = pmin(pmax(s_n0, em$s_range[1]), em$s_range[2]),
+    q_kill = pmin(pmax(q_kill, em$q_range[1]), em$q_range[2]),
+    log_g = pmin(pmax(log_g, em$log_g_range[1]), em$log_g_range[2]),
+    rnm = pmin(pmax(rnm, em$rnm_range[1]), em$rnm_range[2])
+  )
 }
 
 # the shares of each net type's draw values outside the design, by input (clamped by clamp_to_design())
@@ -393,12 +489,15 @@ clamped_shares <- function(long, emulator) {
   em <- emulator[[1]]
   long %>%
     group_by(type) %>%
-    summarise(s_above = mean(s_n0 > em$s_range[2]),
-              q_above = mean(q_kill > em$q_range[2]),
-              half_life_below = mean(log_g < em$log_g_range[1]),
-              half_life_above = mean(log_g > em$log_g_range[2]),
-              rnm_below = mean(rnm < em$rnm_range[1]),
-              rnm_above = mean(rnm > em$rnm_range[2]), .groups = "drop")
+    summarise(
+      s_above = mean(s_n0 > em$s_range[2]),
+      q_above = mean(q_kill > em$q_range[2]),
+      half_life_below = mean(log_g < em$log_g_range[1]),
+      half_life_above = mean(log_g > em$log_g_range[2]),
+      rnm_below = mean(rnm < em$rnm_range[1]),
+      rnm_above = mean(rnm > em$rnm_range[2]),
+      .groups = "drop"
+    )
 }
 
 # a stratum's log EIR at which prevalence without nets is p: the inverse of its prevalence smooth (NA outside its
@@ -415,17 +514,27 @@ inverse_prevalence <- function(fit, range, p) {
 # burn-ins' range)
 eir_levels <- function(emulator, prevalence) {
   expand_grid(stratum = strata$stratum, prevalence = prevalence) %>%
-    mutate(log_eir = map2_dbl(stratum, prevalence, function(s, p) {
-      inverse_prevalence(emulator[[s]]$prevalence, emulator[[s]]$log_eir_range, p)
-    }))
+    mutate(
+      log_eir = map2_dbl(stratum, prevalence, function(s, p) {
+        inverse_prevalence(
+          emulator[[s]]$prevalence,
+          emulator[[s]]$log_eir_range,
+          p
+        )
+      })
+    )
 }
 
 # the emulated y = log(cases with the switch's campaign / without) of a stratum at a log EIR, for every row of long.
 # Exact, not discretised, prediction, so that a row's prediction does not depend on the other rows; in blocks of
 # 10,000 rows (each a 10,000 x 1,728 model matrix)
 emulated_y <- function(emulator, stratum, long, log_eir) {
-  as.vector(predict(emulator[[stratum]]$effect, mutate(long, log_eir = log_eir), discrete = FALSE,
-                    block.size = 10000))
+  as.vector(predict(
+    emulator[[stratum]]$effect,
+    mutate(long, log_eir = log_eir),
+    discrete = FALSE,
+    block.size = 10000
+  ))
 }
 
 # the share of cases averted A = 1 - exp(y) of each row of long, relative to the draw's pyrethroid-only net at k = 1:
@@ -451,20 +560,43 @@ strata_curves <- function(emulator, long, levels, eps = NULL) {
     pmap_dfr(function(stratum, prevalence, log_eir) {
       y <- emulated_y(emulator, stratum, long, log_eir)
       if (!is.null(eps)) {
-        y <- y + left_join(mutate(select(long, draw, type), stratum = stratum, prevalence = prevalence), eps,
-                           by = c("stratum", "prevalence", "draw", "type"))$eps
+        y <- y +
+          left_join(
+            mutate(
+              select(long, draw, type),
+              stratum = stratum,
+              prevalence = prevalence
+            ),
+            eps,
+            by = c("stratum", "prevalence", "draw", "type")
+          )$eps
       }
       relative_averted(long, y) %>%
         mutate(stratum = stratum, prevalence = prevalence) %>%
-        select(stratum, prevalence, draw, k,
-               any_of(c(e = "pyr", e_d = "dual", e_pbo_east = "pbo_east", e_pbo_west = "pbo_west")))
+        select(
+          stratum,
+          prevalence,
+          draw,
+          k,
+          any_of(c(
+            e = "pyr",
+            e_d = "dual",
+            e_pbo_east = "pbo_east",
+            e_pbo_west = "pbo_west"
+          ))
+        )
     })
 }
 
 # strata_curves() of pyrethroid-only and dual-AI nets from a set of net draws hut (net_draws_long()'s columns), clamped
 # to the design
 pyr_dual_curves <- function(emulator, hut, levels, eps = NULL) {
-  strata_curves(emulator, clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator), levels, eps)
+  strata_curves(
+    emulator,
+    clamp_to_design(net_draws_long(hut, c("pyr", "dual")), emulator),
+    levels,
+    eps
+  )
 }
 
 # Churcher et al. (2024)'s nets (data/raw/churcher2024/: appendix 3, pyrethroid-only nets; appendix 5,
@@ -473,18 +605,32 @@ pyr_dual_curves <- function(emulator, hut, levels, eps = NULL) {
 # 0.24
 churcher_rnm <- 0.24
 churcher_net <- function(file, k) {
-  tab <- read_csv(file.path("data/raw/churcher2024", file), show_col_types = FALSE, name_repair = "unique_quiet")
+  tab <- read_csv(
+    file.path("data/raw/churcher2024", file),
+    show_col_types = FALSE,
+    name_repair = "unique_quiet"
+  )
   row <- match(round(100 * (1 - k)), round(100 * tab$resistance))
   stopifnot(!anyNA(row))
-  tibble(s = 1 - tab$dn0[row] - tab$rn0[row], q = tab$dn0[row] / (tab$dn0[row] + tab$rn0[row]),
-         gamman = year * tab$gamman[row], rnm = churcher_rnm)
+  tibble(
+    s = 1 - tab$dn0[row] - tab$rn0[row],
+    q = tab$dn0[row] / (tab$dn0[row] + tab$rn0[row]),
+    gamman = year * tab$gamman[row],
+    rnm = churcher_rnm
+  )
 }
 # both net types at the switch as Churcher et al.'s, in the columns of R/net_sim_setup.R nets: without posterior draws,
 # so one draw
 churcher_nets <- function(k) {
   bind_cols(
     tibble(draw = 0L, k = k),
-    rename_with(churcher_net("pyrethroid_only_nets.csv", k), ~ paste0(.x, "_pyr")),
-    rename_with(churcher_net("pyrethroid_pyrrole_nets.csv", k), ~ paste0(.x, "_dual"))
+    rename_with(
+      churcher_net("pyrethroid_only_nets.csv", k),
+      ~ paste0(.x, "_pyr")
+    ),
+    rename_with(
+      churcher_net("pyrethroid_pyrrole_nets.csv", k),
+      ~ paste0(.x, "_dual")
+    )
   )
 }

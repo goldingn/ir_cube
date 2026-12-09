@@ -23,7 +23,9 @@
 # R/hut_model_functions.R). SE by the delta method from each rung's variance / squared mean of the weights over the
 # bulk ESS of ll.
 source("R/hut_model_functions.R")
-args <- commandArgs(TRUE); stage <- args[1]; args <- args[-1]
+args <- commandArgs(TRUE)
+stage <- args[1]
+args <- args[-1]
 stopifnot(stage %in% c("fit", "rung", "ml"))
 if (stage != "ml") {
   source("R/greta_setup.R")
@@ -35,28 +37,76 @@ if (stage != "ml") {
 fit_hut_model <- function(d, name) {
   t0 <- Sys.time()
   m <- hut_model(d)
-  arrays <- c(m$draws, m$likelihood[setdiff(names(m$likelihood), names(m$draws))])
-  draws <- sample_hut_model(m, arrays, starting_values[[name]], n_samples = 2000, seed = 2026)
+  arrays <- c(
+    m$draws,
+    m$likelihood[setdiff(names(m$likelihood), names(m$draws))]
+  )
+  draws <- sample_hut_model(
+    m,
+    arrays,
+    starting_values[[name]],
+    n_samples = 2000,
+    seed = 2026
+  )
   minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
   # the parameters: what is saved but the arrays by population, arm, product and random effect, and constants (m of
   # the reference pyrethroid); greta's column vectors "x[i,1]" named "x[i]"
-  per_unit <- c("k", "lev_s", "slope_s", "L72", "lf", "Hn", "Hc", "Hf", "Hd", grep("^z_", names(m$draws), value = TRUE))
+  per_unit <- c(
+    "k",
+    "lev_s",
+    "slope_s",
+    "L72",
+    "lf",
+    "Hn",
+    "Hc",
+    "Hf",
+    "Hd",
+    grep("^z_", names(m$draws), value = TRUE)
+  )
   main <- setdiff(names(m$draws), per_unit)
   parameters <- posterior::as_draws_array(draws)
-  posterior::variables(parameters) <- sub(",1\\]$", "]", posterior::variables(parameters))
+  posterior::variables(parameters) <- sub(
+    ",1\\]$",
+    "]",
+    posterior::variables(parameters)
+  )
   parameters <- posterior::subset_draws(parameters, variable = main)
-  parameters <- parameters[, , apply(parameters, 3, sd) > 0]
-  summ <- posterior::summarise_draws(parameters, mean, sd, ~quantile(.x, c(0.025, 0.975)), posterior::ess_bulk,
-                                     posterior::rhat)
-  summary <- `dimnames<-`(as.matrix(summ[, -1]), list(summ$variable, c("mean", "sd", "2.5%", "97.5%", "ess_bulk", "rhat")))
-  diag <- data.frame(name = name, minutes = minutes, rejections = numerical_rejections(draws),
-                     max_rhat = max(summary[, "rhat"]), min_ess = min(summary[, "ess_bulk"]),
-                     worst = rownames(summary)[which.min(summary[, "ess_bulk"])])
+  parameters <- parameters[,, apply(parameters, 3, sd) > 0]
+  summ <- posterior::summarise_draws(
+    parameters,
+    mean,
+    sd,
+    ~ quantile(.x, c(0.025, 0.975)),
+    posterior::ess_bulk,
+    posterior::rhat
+  )
+  summary <- `dimnames<-`(
+    as.matrix(summ[, -1]),
+    list(summ$variable, c("mean", "sd", "2.5%", "97.5%", "ess_bulk", "rhat"))
+  )
+  diag <- data.frame(
+    name = name,
+    minutes = minutes,
+    rejections = numerical_rejections(draws),
+    max_rhat = max(summary[, "rhat"]),
+    min_ess = min(summary[, "ess_bulk"]),
+    worst = rownames(summary)[which.min(summary[, "ess_bulk"])]
+  )
   q <- draws_of(draws, names(arrays))
   ll <- mort_ll(q, d)
   by_type <- function(t) rowSums(ll[, d$type_a == t, drop = FALSE])
-  q <- c(q[names(m$draws)], list(ll_untr = by_type(0), ll_pyr = by_type(1), ll_pbo = by_type(2), ll_dual = by_type(3)),
-         if (!is.null(d$y_f)) list(ll_fed_i = fed_ll(q, d), ll_det_i = entry_ll(q, d)))
+  q <- c(
+    q[names(m$draws)],
+    list(
+      ll_untr = by_type(0),
+      ll_pyr = by_type(1),
+      ll_pbo = by_type(2),
+      ll_dual = by_type(3)
+    ),
+    if (!is.null(d$y_f)) {
+      list(ll_fed_i = fed_ll(q, d), ll_det_i = entry_ll(q, d))
+    }
+  )
   print(diag)
   print(round(summary[, c("mean", "2.5%", "97.5%", "ess_bulk", "rhat")], 3))
   list(draws = q, diag = diag, summary = summary)
@@ -65,37 +115,77 @@ fit_hut_model <- function(d, name) {
 if (stage == "fit") {
   for (name in args) {
     d <- readRDS(file.path(HUT_TMP, "model_data", paste0(name, ".rds")))
-    saveRDS(fit_hut_model(d, name), file.path(HUT_TMP, "fits", paste0(name, ".rds")))
+    saveRDS(
+      fit_hut_model(d, name),
+      file.path(HUT_TMP, "fits", paste0(name, ".rds"))
+    )
   }
 }
 
 # ---- stepping stones -------------------------------------------------------------------------------------------------
-name <- args[1]; rung <- as.integer(args[2])
-K <- 20L; DRAWS <- 600L   # rungs (also in docker/run_pod_job.sh); draws per chain at each rung, of 4 chains
+name <- args[1]
+rung <- as.integer(args[2])
+K <- 20L
+DRAWS <- 600L # rungs (also in docker/run_pod_job.sh); draws per chain at each rung, of 4 chains
 powers <- (0:K / K)^3
-rung_file <- function(k) file.path(HUT_TMP, "ml", "rungs", sprintf("%s_%02d.csv", name, k))
+rung_file <- function(k) {
+  file.path(HUT_TMP, "ml", "rungs", sprintf("%s_%02d.csv", name, k))
+}
 if (stage == "rung") {
   t0 <- Sys.time()
   d <- readRDS(file.path(HUT_TMP, "model_data", paste0(name, ".rds")))
   m <- hut_model(d, weight = powers[rung])
-  draws <- sample_hut_model(m, m$likelihood, starting_values[[name]], n_samples = DRAWS, seed = 3000 + rung)
+  draws <- sample_hut_model(
+    m,
+    m$likelihood,
+    starting_values[[name]],
+    n_samples = DRAWS,
+    seed = 3000 + rung
+  )
   q <- draws_of(draws, names(m$likelihood))
-  ll_chains <- matrix(hut_ll(q, d), ncol = length(draws))   # iterations x chains
+  ll_chains <- matrix(hut_ll(q, d), ncol = length(draws)) # iterations x chains
   ess <- posterior::ess_bulk(ll_chains)
   lw <- (powers[rung + 1] - powers[rung]) * as.vector(ll_chains)
   w <- exp(lw - max(lw))
-  r <- data.frame(step = rung, power = powers[rung], next_power = powers[rung + 1], log_r = max(lw) + log(mean(w)),
-                  se = sqrt(var(w) / mean(w)^2 / ess), ess = ess, rejections = numerical_rejections(draws),
-                  rhat_ll = posterior::rhat(ll_chains), minutes = as.numeric(difftime(Sys.time(), t0, units = "mins")))
+  r <- data.frame(
+    step = rung,
+    power = powers[rung],
+    next_power = powers[rung + 1],
+    log_r = max(lw) + log(mean(w)),
+    se = sqrt(var(w) / mean(w)^2 / ess),
+    ess = ess,
+    rejections = numerical_rejections(draws),
+    rhat_ll = posterior::rhat(ll_chains),
+    minutes = as.numeric(difftime(Sys.time(), t0, units = "mins"))
+  )
   print(r)
   write.csv(r, rung_file(rung), row.names = FALSE)
 }
 if (stage == "ml") {
-  steps <- do.call(rbind, lapply(seq_len(K), function(k) read.csv(rung_file(k))))
-  write.csv(steps, file.path(HUT_TMP, "ml", paste0("steps_", name, ".csv")), row.names = FALSE)
-  res <- data.frame(model = name, K = K, draws = 4 * DRAWS, log_ml = sum(steps$log_r), se = sqrt(sum(steps$se^2)),
-                    min_ess = min(steps$ess), rejections = sum(steps$rejections), max_rhat_ll = max(steps$rhat_ll),
-                    minutes = sum(steps$minutes))
-  write.csv(res, file.path(HUT_TMP, "ml", paste0(name, ".csv")), row.names = FALSE)
+  steps <- do.call(
+    rbind,
+    lapply(seq_len(K), function(k) read.csv(rung_file(k)))
+  )
+  write.csv(
+    steps,
+    file.path(HUT_TMP, "ml", paste0("steps_", name, ".csv")),
+    row.names = FALSE
+  )
+  res <- data.frame(
+    model = name,
+    K = K,
+    draws = 4 * DRAWS,
+    log_ml = sum(steps$log_r),
+    se = sqrt(sum(steps$se^2)),
+    min_ess = min(steps$ess),
+    rejections = sum(steps$rejections),
+    max_rhat_ll = max(steps$rhat_ll),
+    minutes = sum(steps$minutes)
+  )
+  write.csv(
+    res,
+    file.path(HUT_TMP, "ml", paste0(name, ".csv")),
+    row.names = FALSE
+  )
   print(res)
 }

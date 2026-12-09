@@ -27,14 +27,22 @@ limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 #                  threshold 0
 draw_points <- function(stratum_curves, e_star) {
   stratum_curves %>%
-    transmute(prevalence, setting = paste(stratum, draw), draw,
-              susceptibility = k, effectiveness = e, threshold = e_star * e_d)
+    transmute(
+      prevalence,
+      setting = paste(stratum, draw),
+      draw,
+      susceptibility = k,
+      effectiveness = e,
+      threshold = e_star * e_d
+    )
 }
 pinned_points <- function(stratum_curves, e_star, q) {
   stratum_curves %>%
     group_by(prevalence, setting = stratum, susceptibility = k) %>%
-    summarise(effectiveness = quantile(e - e_star * e_d, q),
-              .groups = "drop") %>%
+    summarise(
+      effectiveness = quantile(e - e_star * e_d, q),
+      .groups = "drop"
+    ) %>%
     mutate(threshold = 0)
 }
 
@@ -43,9 +51,13 @@ pinned_points <- function(stratum_curves, e_star, q) {
 band_curves <- function(points, k, column = "effectiveness") {
   lapply(sort(unique(points$prevalence)), function(level) {
     band <- filter(points, prevalence == level)
-    vapply(split(band, band$setting), function(curve) {
-      approx(curve$susceptibility, curve[[column]], xout = k)$y
-    }, numeric(length(k)))
+    vapply(
+      split(band, band$setting),
+      function(curve) {
+        approx(curve$susceptibility, curve[[column]], xout = k)$y
+      },
+      numeric(length(k))
+    )
   })
 }
 
@@ -56,16 +68,19 @@ band_curves <- function(points, k, column = "effectiveness") {
 # between knots of the cell's 2025 susceptibility (cells x intervals), from
 # its counts of draws at or below the knots, k taken as uniform between knots
 map_cells <- function(draws, east) {
-  list(cell = draws$cells$cell,
-       band = draws$cells$band,
-       people = draws$cells$people_2025,
-       east = east,
-       in_limits = !is.na(terra::values(limits_mask,
-                                        mat = FALSE)[draws$cells$cell]),
-       knots = draws$knots,
-       interval_probability = (draws$below[, -1] -
-                                 draws$below[, -length(draws$knots)]) /
-         draws$n_draws)
+  list(
+    cell = draws$cells$cell,
+    band = draws$cells$band,
+    people = draws$cells$people_2025,
+    east = east,
+    in_limits = !is.na(terra::values(limits_mask, mat = FALSE)[
+      draws$cells$cell
+    ]),
+    knots = draws$knots,
+    interval_probability = (draws$below[, -1] -
+      draws$below[, -length(draws$knots)]) /
+      draws$n_draws
+  )
 }
 
 # The posterior probability p that pyrethroid-only nets are more
@@ -75,23 +90,36 @@ map_cells <- function(draws, east) {
 # probability of each interval between knots, times the share of the interval
 # where the curve is above the break-even (their difference linear across it)
 band_probability <- function(cells, points, band) {
-  differences <- map2(band_curves(points, cells$knots),
-                      band_curves(points, cells$knots, "threshold"), `-`)
+  differences <- map2(
+    band_curves(points, cells$knots),
+    band_curves(points, cells$knots, "threshold"),
+    `-`
+  )
   shares <- sapply(differences, function(d) {
-    rowMeans(above_share(d[-nrow(d), , drop = FALSE], d[-1, , drop = FALSE],
-                         0))
+    rowMeans(above_share(d[-nrow(d), , drop = FALSE], d[-1, , drop = FALSE], 0))
   })
   (cells$interval_probability %*% shares)[cbind(seq_along(band), band)]
 }
-cost_effective_probability <- function(cells, east_points, west_points,
-                                       band = cells$band) {
-  if_else(cells$east, band_probability(cells, east_points, band),
-          band_probability(cells, west_points, band))
+cost_effective_probability <- function(
+  cells,
+  east_points,
+  west_points,
+  band = cells$band
+) {
+  if_else(
+    cells$east,
+    band_probability(cells, east_points, band),
+    band_probability(cells, west_points, band)
+  )
 }
 # the cells' classes (1 to 5, in the order of class_names)
 cell_classes <- function(cells, east_points, west_points, band = cells$band) {
-  cost_effective_class(cost_effective_probability(cells, east_points,
-                                                  west_points, band))
+  cost_effective_class(cost_effective_probability(
+    cells,
+    east_points,
+    west_points,
+    band
+  ))
 }
 
 # the classes' shares of the population at risk in 2025 within the limits of
@@ -99,9 +127,11 @@ cell_classes <- function(cells, east_points, west_points, band = cells$band) {
 # columns map, class, people, share
 class_shares_table <- function(cells, classes) {
   map_dfr(names(classes), function(map) {
-    tibble(map = map,
-           class = factor(class_names[classes[[map]]], levels = class_names),
-           people = cells$people)[cells$in_limits, ]
+    tibble(
+      map = map,
+      class = factor(class_names[classes[[map]]], levels = class_names),
+      people = cells$people
+    )[cells$in_limits, ]
   }) %>%
     group_by(map, class) %>%
     summarise(people = sum(people), .groups = "drop_last") %>%
@@ -119,9 +149,7 @@ cost_effective_map <- function(cells, classes) {
 }
 
 # grey background for Africa
-africa_bg <- geom_sf(data = borders,
-                     linewidth = 0,
-                     fill = grey(0.75))
+africa_bg <- geom_sf(data = borders, linewidth = 0, fill = grey(0.75))
 
 border_col <- grey(0.4)
 
@@ -132,10 +160,12 @@ cost_effective_panel <- function(cells, classes) {
     geom_spatraster(
       data = cost_effective_map(cells, classes)
     ) +
-    geom_sf(data = borders,
-            col = border_col,
-            linewidth = 0.1,
-            fill = "transparent") +
+    geom_sf(
+      data = borders,
+      col = border_col,
+      linewidth = 0.1,
+      fill = "transparent"
+    ) +
     scale_fill_manual(
       values = class_colours,
       na.value = "transparent",
@@ -157,17 +187,30 @@ cost_effective_legend <- function(text_scale = 1) {
     class = factor(names(class_colours), levels = names(class_colours)),
     y = rev(seq_along(class_colours)),
     type = c("Pyrethroid-only", "", "Uncertain", "", "Dual-AI"),
-    probability = c("≥90%", "≥75%", "<75%", "≥75%",
-                    "≥90%")
+    probability = c("≥90%", "≥75%", "<75%", "≥75%", "≥90%")
   )
   ggplot(rows, aes(y = y)) +
     geom_tile(aes(x = 0.93, fill = class), width = 0.14, height = 1) +
-    geom_text(aes(x = 0.12, label = type), hjust = 0,
-              size = text_scale * 0.7 * 11 / .pt) +
-    geom_text(aes(x = 0.83, label = probability), hjust = 1,
-              size = text_scale * 0.62 * 11 / .pt, colour = grey(0.4)) +
-    annotate("text", x = 1, y = 5.7, label = "Most cost-effective",
-             hjust = 1, vjust = 0, size = text_scale * 0.8 * 11 / .pt) +
+    geom_text(
+      aes(x = 0.12, label = type),
+      hjust = 0,
+      size = text_scale * 0.7 * 11 / .pt
+    ) +
+    geom_text(
+      aes(x = 0.83, label = probability),
+      hjust = 1,
+      size = text_scale * 0.62 * 11 / .pt,
+      colour = grey(0.4)
+    ) +
+    annotate(
+      "text",
+      x = 1,
+      y = 5.7,
+      label = "Most cost-effective",
+      hjust = 1,
+      vjust = 0,
+      size = text_scale * 0.8 * 11 / .pt
+    ) +
     scale_fill_manual(values = class_colours, guide = "none") +
     scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
     scale_y_continuous(limits = c(0.5, 6.4), expand = c(0, 0)) +
@@ -185,7 +228,13 @@ cost_effective_legend <- function(text_scale = 1) {
 # map that it has in the single-map figure
 pinned_map_width <- 4.46
 pinned_legend_inset <- function() {
-  inset_element(cost_effective_legend(), left = -0.0716, bottom = 0.1446,
-                right = 0.2713, top = 0.3988, align_to = "panel",
-                ignore_tag = TRUE)
+  inset_element(
+    cost_effective_legend(),
+    left = -0.0716,
+    bottom = 0.1446,
+    right = 0.2713,
+    top = 0.3988,
+    align_to = "panel",
+    ignore_tag = TRUE
+  )
 }

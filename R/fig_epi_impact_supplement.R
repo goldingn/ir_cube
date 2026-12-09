@@ -9,7 +9,9 @@ source("R/net_sim_functions.R")
 suppressMessages(library(tidyverse))
 args <- commandArgs(trailingOnly = TRUE)
 stage <- args[1]
-stopifnot(stage %in% c("net_decay", "ratio_churcher", "tornado", "sensitivity_maps"))
+stopifnot(
+  stage %in% c("net_decay", "ratio_churcher", "tornado", "sensitivity_maps")
+)
 
 # shared by the stages: the regions; each region's effectiveness curves (R/net_sim_emulator.R curves); Fig. 5's map
 # cells, from its caches (temporary/fig_ento_epi_impact_draws.rds and _regions.rds; map_cells(),
@@ -17,17 +19,33 @@ stopifnot(stage %in% c("net_decay", "ratio_churcher", "tornado", "sensitivity_ma
 # Churcher et al. (2024)'s nets at the switch (churcher_nets()), the same in both regions, with the values of k outside
 # the design (clamped) printed
 regions <- c(east = "east", west = "west")
-read_curves <- function(region) readRDS(file.path(fig5_dir, paste0("curves_", region, ".rds")))
+read_curves <- function(region) {
+  readRDS(file.path(fig5_dir, paste0("curves_", region, ".rds")))
+}
 fig5_cells <- function() {
   draws <- readRDS("temporary/fig_ento_epi_impact_draws.rds")$data
-  map_cells(draws, readRDS("temporary/fig_ento_epi_impact_regions.rds")$data$east)
+  map_cells(
+    draws,
+    readRDS("temporary/fig_ento_epi_impact_regions.rds")$data$east
+  )
 }
-read_rendered <- function() read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FALSE)
+read_rendered <- function() {
+  read_csv(step_file("class_shares.csv", "fig5"), show_col_types = FALSE)
+}
 churcher_switch_nets <- function(emulator) {
   nets <- churcher_nets(k_grid)
-  cat("Churcher et al.'s nets: values of k (of", length(k_grid), ") outside the design, clamped:\n")
-  print(as.data.frame(clamped_shares(net_draws_long(nets, c("pyr", "dual")), emulator) %>%
-                        mutate(across(-type, ~ .x * length(k_grid)))), row.names = FALSE)
+  cat(
+    "Churcher et al.'s nets: values of k (of",
+    length(k_grid),
+    ") outside the design, clamped:\n"
+  )
+  print(
+    as.data.frame(
+      clamped_shares(net_draws_long(nets, c("pyr", "dual")), emulator) %>%
+        mutate(across(-type, ~ .x * length(k_grid)))
+    ),
+    row.names = FALSE
+  )
   nets
 }
 
@@ -44,59 +62,152 @@ churcher_switch_nets <- function(emulator) {
 # approximation minus hut model at 3 years, the mean over the draws. All in probability per feeding attempt.
 #   writes figures/epi_impact/net_decay.png and outputs/epi_impact/net_decay_misfit.csv
 if (stage == "net_decay") {
-  hut_curves <- read_csv(file.path(fig5_dir, "net_decay_curves_east.csv"), show_col_types = FALSE)
+  hut_curves <- read_csv(
+    file.path(fig5_dir, "net_decay_curves_east.csv"),
+    show_col_types = FALSE
+  )
   # the approximation: dn0 exp(-t / gamman), (rn0 - rnm) exp(-t / gamman) + rnm, s = 1 - r - d
   approx_curves <- hut_curves %>%
-    mutate(e = exp(-t * year / gamman), dn = dn0 * e, rn = (rn0 - rnm) * e + rnm, s = 1 - rn - dn)
+    mutate(
+      e = exp(-t * year / gamman),
+      dn = dn0 * e,
+      rn = (rn0 - rnm) * e + rnm,
+      s = 1 - rn - dn
+    )
   models <- c("Hazard model", "Approximation for malariasimulation")
-  long_parts <- function(x, model) x %>% select(draw, k, type, t, Killed = dn, Repelled = rn, Fed = s) %>%
-    pivot_longer(Killed:Fed, names_to = "part") %>% mutate(model = model)
-  curve_summary <- bind_rows(long_parts(hut_curves, models[1]), long_parts(approx_curves, models[2])) %>%
+  long_parts <- function(x, model) {
+    x %>%
+      select(draw, k, type, t, Killed = dn, Repelled = rn, Fed = s) %>%
+      pivot_longer(Killed:Fed, names_to = "part") %>%
+      mutate(model = model)
+  }
+  curve_summary <- bind_rows(
+    long_parts(hut_curves, models[1]),
+    long_parts(approx_curves, models[2])
+  ) %>%
     group_by(model, k, type, t, part) %>%
-    summarise(mean = mean(value), lo = quantile(value, 0.025), hi = quantile(value, 0.975), .groups = "drop")
-  nets <- c(pyr = "Pyrethroid-only", pbo_east = "PBO, East", pbo_west = "PBO, West and Central", dual = "Dual-AI")
+    summarise(
+      mean = mean(value),
+      lo = quantile(value, 0.025),
+      hi = quantile(value, 0.975),
+      .groups = "drop"
+    )
+  nets <- c(
+    pyr = "Pyrethroid-only",
+    pbo_east = "PBO, East",
+    pbo_west = "PBO, West and Central",
+    dual = "Dual-AI"
+  )
   parts <- c("Repelled", "Killed", "Fed")
   part_cols <- setNames(c("#E0A85E", "#6A93BA", "#E41A1C"), parts)
   curve_summary <- curve_summary %>%
-    mutate(net = factor(nets[type], nets), part = factor(part, parts), model = factor(model, models),
-           kl = factor(paste0("Bioassay mortality ", 100 * k, "%")))
-  part_labels <- curve_summary %>% filter(model == models[1], t == 3, type == "pyr", k == 0.2)
+    mutate(
+      net = factor(nets[type], nets),
+      part = factor(part, parts),
+      model = factor(model, models),
+      kl = factor(paste0("Bioassay mortality ", 100 * k, "%"))
+    )
+  part_labels <- curve_summary %>%
+    filter(model == models[1], t == 3, type == "pyr", k == 0.2)
   fig <- ggplot(curve_summary, aes(t)) +
-    geom_ribbon(data = filter(curve_summary, model == models[1]), aes(ymin = lo, ymax = hi, fill = part),
-                alpha = 0.25) +
+    geom_ribbon(
+      data = filter(curve_summary, model == models[1]),
+      aes(ymin = lo, ymax = hi, fill = part),
+      alpha = 0.25
+    ) +
     geom_line(aes(y = mean, colour = part, linetype = model), linewidth = 0.6) +
-    geom_text(data = part_labels, aes(x = 2.95, y = mean, label = part), colour = "grey10", hjust = 1, vjust = -0.6,
-              size = 2.8) +
+    geom_text(
+      data = part_labels,
+      aes(x = 2.95, y = mean, label = part),
+      colour = "grey10",
+      hjust = 1,
+      vjust = -0.6,
+      size = 2.8
+    ) +
     facet_grid(kl ~ net) +
-    scale_colour_manual(values = part_cols, guide = "none") + scale_fill_manual(values = part_cols, guide = "none") +
-    scale_linetype_manual(values = setNames(c("solid", "22"), models), name = NULL) +
-    scale_x_continuous(breaks = 0:3, expand = c(0, 0), name = "Net age (years)") +
-    scale_y_continuous(labels = scales::percent, limits = c(0, 1), expand = c(0, 0), name = "Outcome of feeding attempt") +
+    scale_colour_manual(values = part_cols, guide = "none") +
+    scale_fill_manual(values = part_cols, guide = "none") +
+    scale_linetype_manual(
+      values = setNames(c("solid", "22"), models),
+      name = NULL
+    ) +
+    scale_x_continuous(
+      breaks = 0:3,
+      expand = c(0, 0),
+      name = "Net age (years)"
+    ) +
+    scale_y_continuous(
+      labels = scales::percent,
+      limits = c(0, 1),
+      expand = c(0, 0),
+      name = "Outcome of feeding attempt"
+    ) +
     theme_classic(base_size = 9) +
-    theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 9),
-          strip.placement = "outside", panel.spacing.x = unit(1.2, "lines"), panel.spacing.y = unit(0.8, "lines"),
-          legend.position = "bottom", legend.key.width = unit(2, "lines"), plot.margin = margin(5.5, 14, 5.5, 5.5))
+    theme(
+      strip.background = element_blank(),
+      strip.text = element_text(face = "bold", size = 9),
+      strip.placement = "outside",
+      panel.spacing.x = unit(1.2, "lines"),
+      panel.spacing.y = unit(0.8, "lines"),
+      legend.position = "bottom",
+      legend.key.width = unit(2, "lines"),
+      plot.margin = margin(5.5, 14, 5.5, 5.5)
+    )
   out <- file.path(epi_dir("figures"), "net_decay.png")
-  ggsave(out, fig, width = 8, height = 6.4, dpi = 300, bg = "white"); cat("wrote", out, "\n")
+  ggsave(out, fig, width = 8, height = 6.4, dpi = 300, bg = "white")
+  cat("wrote", out, "\n")
 
   # the misfit table: the weighted RMS of each draw (R/net_sim_setup.R nets), and the difference at 3 years from the
   # curves
-  at_3y <- bind_rows(long_parts(hut_curves, "hut_model"), long_parts(approx_curves, "approximation")) %>%
+  at_3y <- bind_rows(
+    long_parts(hut_curves, "hut_model"),
+    long_parts(approx_curves, "approximation")
+  ) %>%
     filter(near(t, 3)) %>%
     pivot_wider(names_from = model, values_from = value) %>%
-    group_by(type, k, outcome = part) %>% summarise(at_3y = mean(approximation - hut_model), .groups = "drop")
-  rms <- read_csv(file.path(fig5_dir, "net_draws_east_check.csv"), show_col_types = FALSE) %>%
-    mutate(k = round(k, 2)) %>% filter(type %in% names(nets), k %in% unique(hut_curves$k)) %>%
-    pivot_longer(c(rms_dn, rms_rn, rms_s), names_to = "outcome", values_to = "rms") %>%
-    mutate(outcome = c(rms_dn = "Killed", rms_rn = "Repelled", rms_s = "Fed")[outcome]) %>%
-    group_by(type, k, outcome) %>% summarise(rms_median = median(rms), rms_q975 = quantile(rms, 0.975), .groups = "drop") %>%
+    group_by(type, k, outcome = part) %>%
+    summarise(at_3y = mean(approximation - hut_model), .groups = "drop")
+  rms <- read_csv(
+    file.path(fig5_dir, "net_draws_east_check.csv"),
+    show_col_types = FALSE
+  ) %>%
+    mutate(k = round(k, 2)) %>%
+    filter(type %in% names(nets), k %in% unique(hut_curves$k)) %>%
+    pivot_longer(
+      c(rms_dn, rms_rn, rms_s),
+      names_to = "outcome",
+      values_to = "rms"
+    ) %>%
+    mutate(
+      outcome = c(rms_dn = "Killed", rms_rn = "Repelled", rms_s = "Fed")[
+        outcome
+      ]
+    ) %>%
+    group_by(type, k, outcome) %>%
+    summarise(
+      rms_median = median(rms),
+      rms_q975 = quantile(rms, 0.975),
+      .groups = "drop"
+    ) %>%
     left_join(at_3y, by = c("type", "k", "outcome")) %>%
-    mutate(type = factor(type, names(nets)), outcome = factor(outcome, parts)) %>% arrange(type, k, outcome)
+    mutate(
+      type = factor(type, names(nets)),
+      outcome = factor(outcome, parts)
+    ) %>%
+    arrange(type, k, outcome)
   stopifnot(nrow(rms) == length(nets) * 3 * length(parts), !anyNA(rms))
   out <- file.path(epi_dir("outputs"), "net_decay_misfit.csv")
-  write_csv(rms, out); cat("wrote", out, "\n")
-  print(rms %>% mutate(across(c(rms_median, rms_q975, at_3y), ~ signif(.x, 2))) %>%
-          pivot_wider(names_from = outcome, values_from = c(rms_median, rms_q975, at_3y)), width = 250)
+  write_csv(rms, out)
+  cat("wrote", out, "\n")
+  print(
+    rms %>%
+      mutate(across(c(rms_median, rms_q975, at_3y), ~ signif(.x, 2))) %>%
+      pivot_wider(
+        names_from = outcome,
+        values_from = c(rms_median, rms_q975, at_3y)
+      ),
+    width = 250
+  )
 }
 
 # ---- the ratio panel with Churcher et al.'s nets ---------------------------------------------------------------------
@@ -111,22 +222,48 @@ if (stage == "ratio_churcher") {
   source("R/net_effectiveness.R")
   source("R/ratio_panel.R")
 
-  crossings <- read_csv(file.path(fig5_dir, "ratio_crossings.csv"), show_col_types = FALSE)
+  crossings <- read_csv(
+    file.path(fig5_dir, "ratio_crossings.csv"),
+    show_col_types = FALSE
+  )
   prev <- crossings$value[crossings$quantity == "prevalence"]
 
   # Churcher et al.'s nets at panel B's prevalence
   emulator <- read_emulator()
   levels <- eir_levels(emulator, prev)
   stopifnot(!anyNA(levels$log_eir))
-  churcher <- pyr_dual_curves(emulator, churcher_switch_nets(emulator), levels) %>%
-    group_by(k) %>% summarise(e = mean(e), e_d = mean(e_d), .groups = "drop") %>%
+  churcher <- pyr_dual_curves(
+    emulator,
+    churcher_switch_nets(emulator),
+    levels
+  ) %>%
+    group_by(k) %>%
+    summarise(e = mean(e), e_d = mean(e_d), .groups = "drop") %>%
     mutate(ratio = e_d / e)
-  cat(sprintf("prevalence %.4f; break-even ratio 1/e* %.4f\n", prev, 1 / break_even))
-  cat("Churcher et al.'s nets, ratio at k = 0, 0.25, 0.5, 0.75, 1:",
-      sprintf("%.3f", churcher$ratio[match(c(0, 25, 50, 75, 100), round(100 * churcher$k))]), "\n")
+  cat(sprintf(
+    "prevalence %.4f; break-even ratio 1/e* %.4f\n",
+    prev,
+    1 / break_even
+  ))
+  cat(
+    "Churcher et al.'s nets, ratio at k = 0, 0.25, 0.5, 0.75, 1:",
+    sprintf(
+      "%.3f",
+      churcher$ratio[match(c(0, 25, 50, 75, 100), round(100 * churcher$k))]
+    ),
+    "\n"
+  )
 
   file <- file.path(epi_dir("figures"), "ratio_churcher_nets.png")
-  ggsave(file, ratio_panel(fig5_dir, churcher), bg = "white", width = 3.5, height = 2.7, scale = 0.75, dpi = 400)
+  ggsave(
+    file,
+    ratio_panel(fig5_dir, churcher),
+    bg = "white",
+    width = 3.5,
+    height = 2.7,
+    scale = 0.75,
+    dpi = 400
+  )
   cat("wrote", file, "\n")
 }
 
@@ -162,15 +299,24 @@ if (stage == "ratio_churcher") {
 # highest at the top; the baseline in its place in that ranking, in bold, its bar taller than the others', with a gap
 # either side.
 if (stage == "tornado") {
-  suppressMessages({ library(mgcv); library(terra); library(ggtext) })
+  suppressMessages({
+    library(mgcv)
+    library(terra)
+    library(ggtext)
+  })
   source("R/net_effectiveness.R")
   source("R/cost_effective_maps.R")
   emulator <- read_emulator()
   base <- lapply(regions, read_curves)
-  stopifnot(isTRUE(all.equal(base$east$levels, base$west$levels)), base$east$break_even == base$west$break_even)
+  stopifnot(
+    isTRUE(all.equal(base$east$levels, base$west$levels)),
+    base$east$break_even == base$west$break_even
+  )
   levels_tab <- base$east$levels
   estar0 <- base$east$break_even
-  sc0 <- lapply(base, function(b) select(b$stratum_curves, stratum, prevalence, draw, k, e, e_d))
+  sc0 <- lapply(base, function(b) {
+    select(b$stratum_curves, stratum, prevalence, draw, k, e, e_d)
+  })
 
   # the map cells (Fig. 5's caches; map_cells(), R/cost_effective_maps.R)
   cells <- fig5_cells()
@@ -178,100 +324,271 @@ if (stage == "tornado") {
 
   # curves from net draws (as R/net_sim_emulator.R curves, pyrethroid-only and dual-AI nets; clamped to the design);
   # eps: optional residuals on y (stratum, prevalence, draw, type)
-  curves_from <- function(hut, eps = NULL) pyr_dual_curves(emulator, hut, levels_tab, eps)
+  curves_from <- function(hut, eps = NULL) {
+    pyr_dual_curves(emulator, hut, levels_tab, eps)
+  }
   hut0 <- lapply(regions, read_net_draws)
   chk <- curves_from(hut0$east)
-  cat("curves_from vs saved curves (East), max |diff| e, e_d:", max(abs(chk$e - sc0$east$e)),
-      max(abs(chk$e_d - sc0$east$e_d)), "\n")
-  stopifnot(max(abs(chk$e - sc0$east$e)) < 1e-8, max(abs(chk$e_d - sc0$east$e_d)) < 1e-8)
+  cat(
+    "curves_from vs saved curves (East), max |diff| e, e_d:",
+    max(abs(chk$e - sc0$east$e)),
+    max(abs(chk$e_d - sc0$east$e_d)),
+    "\n"
+  )
+  stopifnot(
+    max(abs(chk$e - sc0$east$e)) < 1e-8,
+    max(abs(chk$e_d - sc0$east$e_d)) < 1e-8
+  )
   rm(chk)
 
   # the classes' shares (%) of the map from the regions' stratum curves sc (east, west), as Fig. 5's maps
   # (R/cost_effective_maps.R): marginal over the hut-model draws, or pinned at their quantile q; each cell at the
   # prevalence level band_prev of its band
-  classes <- function(sc, estar = estar0, band_prev = prevalence_levels, q = NULL) {
-    points <- function(s) if (is.null(q)) draw_points(s, estar) else pinned_points(s, estar, q)
+  classes <- function(
+    sc,
+    estar = estar0,
+    band_prev = prevalence_levels,
+    q = NULL
+  ) {
+    points <- function(s) {
+      if (is.null(q)) draw_points(s, estar) else pinned_points(s, estar, q)
+    }
     band <- match(band_prev, prevalence_levels)[cells$band]
-    shares <- class_shares_table(cells, list(map = cell_classes(cells, points(sc$east), points(sc$west), band)))
+    shares <- class_shares_table(
+      cells,
+      list(map = cell_classes(cells, points(sc$east), points(sc$west), band))
+    )
     round(100 * setNames(shares$share, shares$class)[class_names], 1)
   }
   # the items' curves; Churcher et al. (2024)'s nets from churcher_net() and churcher_nets() (R/net_sim_functions.R)
   # dual-AI decay: the dual-AI net's gamman Churcher et al.'s for pyrethroid-pyrrole nets at each k
-  hut_decay <- lapply(hut0, function(h) mutate(h, gamman_dual = churcher_net("pyrethroid_pyrrole_nets.csv", k)$gamman))
+  hut_decay <- lapply(hut0, function(h) {
+    mutate(
+      h,
+      gamman_dual = churcher_net("pyrethroid_pyrrole_nets.csv", k)$gamman
+    )
+  })
   log_g_range <- emulator[[1]]$log_g_range
-  cat("Dual-AI decay item: Churcher et al. (2024) half-life",
-      paste(sprintf("%.2f", range(churcher_net("pyrethroid_pyrrole_nets.csv", k_grid)$gamman) * log(2) / year),
-            collapse = "-"), "years; rows (draw, k) with the dual-AI gamman outside the design, clamped (of",
-      nrow(hut_decay$east), "per region):\n")
-  print(map_dfr(hut_decay, function(h) {
-    tibble(below = sum(log(h$gamman_dual) < log_g_range[1]), above = sum(log(h$gamman_dual) > log_g_range[2]))
-  }, .id = "region"))
+  cat(
+    "Dual-AI decay item: Churcher et al. (2024) half-life",
+    paste(
+      sprintf(
+        "%.2f",
+        range(churcher_net("pyrethroid_pyrrole_nets.csv", k_grid)$gamman) *
+          log(2) /
+          year
+      ),
+      collapse = "-"
+    ),
+    "years; rows (draw, k) with the dual-AI gamman outside the design, clamped (of",
+    nrow(hut_decay$east),
+    "per region):\n"
+  )
+  print(map_dfr(
+    hut_decay,
+    function(h) {
+      tibble(
+        below = sum(log(h$gamman_dual) < log_g_range[1]),
+        above = sum(log(h$gamman_dual) > log_g_range[2])
+      )
+    },
+    .id = "region"
+  ))
   sc_decay <- lapply(hut_decay, curves_from)
   saveRDS(sc_decay, file.path(fig5_dir, "curves_dual_decay.rds"))
-  sc_product <- lapply(regions, function(r) curves_from(read_net_draws(paste0(r, "_permanet_dual"))))
+  sc_product <- lapply(regions, function(r) {
+    curves_from(read_net_draws(paste0(r, "_permanet_dual")))
+  })
   # Churcher et al.'s nets for both net types: without posterior draws, so one draw, the same in both regions
   hut_churcher <- churcher_switch_nets(emulator)
   sc_churcher <- curves_from(hut_churcher)
   sc_churcher <- list(east = sc_churcher, west = sc_churcher)
   saveRDS(sc_churcher, file.path(fig5_dir, "curves_churcher_nets.rds"))
-  validation <- read_csv(file.path(epi_dir("outputs"), "emulator_validation.csv"), show_col_types = FALSE) %>%
-    filter(stratum != "all") %>% mutate(stratum = as.integer(stratum))
+  validation <- read_csv(
+    file.path(epi_dir("outputs"), "emulator_validation.csv"),
+    show_col_types = FALSE
+  ) %>%
+    filter(stratum != "all") %>%
+    mutate(stratum = as.integer(stratum))
   eps_of <- function(seed) {
     set.seed(seed)
-    expand_grid(select(levels_tab, stratum, prevalence), draw = unique(hut0$east$draw), type = c("pyr", "dual")) %>%
+    expand_grid(
+      select(levels_tab, stratum, prevalence),
+      draw = unique(hut0$east$draw),
+      type = c("pyr", "dual")
+    ) %>%
       left_join(select(validation, stratum, y_rmse), by = "stratum") %>%
-      mutate(eps = rnorm(n(), 0, y_rmse)) %>% select(-y_rmse)
+      mutate(eps = rnorm(n(), 0, y_rmse)) %>%
+      select(-y_rmse)
   }
   sc_err <- lapply(hut0, curves_from, eps = eps_of(2026))
   # the strata with one level of a setting
   strata_subset <- function(column, level) {
-    lapply(sc0, function(sc) filter(sc, stratum %in% strata$stratum[strata[[column]] == level]))
+    lapply(sc0, function(sc) {
+      filter(sc, stratum %in% strata$stratum[strata[[column]] == level])
+    })
   }
 
   # an item: its name and value (the tables' columns), its label in the figure, the regions' stratum curves (east,
   # west), the break-even e* and each band's prevalence level
-  item <- function(item, value, label, sc, estar = estar0, band_prev = prevalence_levels) {
-    list(item = item, value = value, label = label, sc = sc, estar = estar, band_prev = band_prev)
+  item <- function(
+    item,
+    value,
+    label,
+    sc,
+    estar = estar0,
+    band_prev = prevalence_levels
+  ) {
+    list(
+      item = item,
+      value = value,
+      label = label,
+      sc = sc,
+      estar = estar,
+      band_prev = band_prev
+    )
   }
   every_band <- function(prevalence) rep(prevalence, length(prevalence_levels))
   items <- list(
     item("Baseline", "as Fig. 5", "Baseline", sc0),
-    item("Biting on people", "high", "Biting on people: high", strata_subset("biting_people", "high")),
-    item("Biting on people", "low", "Biting on people: low", strata_subset("biting_people", "low")),
-    item("Indoor biting", "high", "Indoor biting: high", strata_subset("biting_indoors", "high")),
-    item("Indoor biting", "low", "Indoor biting: low", strata_subset("biting_indoors", "low")),
-    item("Seasonality", "seasonal", "Seasonality: seasonal", strata_subset("seasonality", "seasonal")),
-    item("Seasonality", "perennial", "Seasonality: perennial", strata_subset("seasonality", "perennial")),
-    item("Prevalence", "every cell at PfPR 5%", "Prevalence: all at PfPR 5%", sc0, band_prev = every_band(0.05)),
-    item("Prevalence", "every cell at PfPR 60%", "Prevalence: all at PfPR 60%", sc0, band_prev = every_band(0.6)),
-    item("Delivery cost", "$1 per net", "Delivery cost: $1", sc0, estar = net_break_even(delivery_costs[["low"]])),
-    item("Delivery cost", "$3.50 per net", "Delivery cost: $3.50", sc0, estar = net_break_even(delivery_costs[["high"]])),
-    item("Dual-AI product", "PermaNet Dual", "Dual-AI product: PermaNet Dual", sc_product),
-    item("Dual-AI decay", "Churcher et al. (2024): pyrethroid-pyrrole gamman", "Dual-AI decay: Churcher et al.",
-         sc_decay),
-    item("Nets", "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24", "Nets: Churcher et al.", sc_churcher),
+    item(
+      "Biting on people",
+      "high",
+      "Biting on people: high",
+      strata_subset("biting_people", "high")
+    ),
+    item(
+      "Biting on people",
+      "low",
+      "Biting on people: low",
+      strata_subset("biting_people", "low")
+    ),
+    item(
+      "Indoor biting",
+      "high",
+      "Indoor biting: high",
+      strata_subset("biting_indoors", "high")
+    ),
+    item(
+      "Indoor biting",
+      "low",
+      "Indoor biting: low",
+      strata_subset("biting_indoors", "low")
+    ),
+    item(
+      "Seasonality",
+      "seasonal",
+      "Seasonality: seasonal",
+      strata_subset("seasonality", "seasonal")
+    ),
+    item(
+      "Seasonality",
+      "perennial",
+      "Seasonality: perennial",
+      strata_subset("seasonality", "perennial")
+    ),
+    item(
+      "Prevalence",
+      "every cell at PfPR 5%",
+      "Prevalence: all at PfPR 5%",
+      sc0,
+      band_prev = every_band(0.05)
+    ),
+    item(
+      "Prevalence",
+      "every cell at PfPR 60%",
+      "Prevalence: all at PfPR 60%",
+      sc0,
+      band_prev = every_band(0.6)
+    ),
+    item(
+      "Delivery cost",
+      "$1 per net",
+      "Delivery cost: $1",
+      sc0,
+      estar = net_break_even(delivery_costs[["low"]])
+    ),
+    item(
+      "Delivery cost",
+      "$3.50 per net",
+      "Delivery cost: $3.50",
+      sc0,
+      estar = net_break_even(delivery_costs[["high"]])
+    ),
+    item(
+      "Dual-AI product",
+      "PermaNet Dual",
+      "Dual-AI product: PermaNet Dual",
+      sc_product
+    ),
+    item(
+      "Dual-AI decay",
+      "Churcher et al. (2024): pyrethroid-pyrrole gamman",
+      "Dual-AI decay: Churcher et al.",
+      sc_decay
+    ),
+    item(
+      "Nets",
+      "Churcher et al. (2024): dn0, rn0, gamman, rnm 0.24",
+      "Nets: Churcher et al.",
+      sc_churcher
+    ),
     item("Emulator error", "added", "Emulator error: added", sc_err),
-    item("Resistance scalings", "East everywhere", "Resistance scalings: East everywhere",
-         list(east = sc0$east, west = sc0$east)),
-    item("Resistance scalings", "West and Central everywhere", "Resistance scalings: West/Central everywhere",
-         list(east = sc0$west, west = sc0$west))
+    item(
+      "Resistance scalings",
+      "East everywhere",
+      "Resistance scalings: East everywhere",
+      list(east = sc0$east, west = sc0$east)
+    ),
+    item(
+      "Resistance scalings",
+      "West and Central everywhere",
+      "Resistance scalings: West/Central everywhere",
+      list(east = sc0$west, west = sc0$west)
+    )
   )
   class_cols <- function(cl) as_tibble(as.list(cl[class_names]))
   tab <- map_dfr(items, function(x) {
-    bind_cols(tibble(item = x$item, value = x$value), class_cols(classes(x$sc, x$estar, x$band_prev)))
+    bind_cols(
+      tibble(item = x$item, value = x$value),
+      class_cols(classes(x$sc, x$estar, x$band_prev))
+    )
   })
   pinned <- map_dfr(items, function(x) {
-    map_dfr(c(0.025, 0.975), function(q) bind_cols(tibble(item = x$item, value = x$value, quantile = q),
-                                                class_cols(classes(x$sc, x$estar, x$band_prev, q))))
+    map_dfr(c(0.025, 0.975), function(q) {
+      bind_cols(
+        tibble(item = x$item, value = x$value, quantile = q),
+        class_cols(classes(x$sc, x$estar, x$band_prev, q))
+      )
+    })
   })
   # the baseline against Fig. 5's render
   rendered <- read_rendered()
-  render_shares <- function(m) with(filter(rendered, map == m), setNames(100 * share, class)[class_names])
+  render_shares <- function(m) {
+    with(filter(rendered, map == m), setNames(100 * share, class)[class_names])
+  }
   b <- unlist(tab[1, class_names])
   bp <- as.matrix(pinned[pinned$item == "Baseline", class_names])
-  stopifnot(isTRUE(all.equal(b, render_shares("marginal"), check.attributes = FALSE, tolerance = 0.002)),
-            isTRUE(all.equal(bp[1, ], render_shares("pinned_lo"), check.attributes = FALSE, tolerance = 0.002)),
-            isTRUE(all.equal(bp[2, ], render_shares("pinned_hi"), check.attributes = FALSE, tolerance = 0.002)))
+  stopifnot(
+    isTRUE(all.equal(
+      b,
+      render_shares("marginal"),
+      check.attributes = FALSE,
+      tolerance = 0.002
+    )),
+    isTRUE(all.equal(
+      bp[1, ],
+      render_shares("pinned_lo"),
+      check.attributes = FALSE,
+      tolerance = 0.002
+    )),
+    isTRUE(all.equal(
+      bp[2, ],
+      render_shares("pinned_hi"),
+      check.attributes = FALSE,
+      tolerance = 0.002
+    ))
+  )
   write_csv(tab, file.path(epi_dir("outputs"), "tornado.csv"))
   write_csv(pinned, file.path(epi_dir("outputs"), "tornado_pinned.csv"))
   options(width = 250)
@@ -281,16 +598,33 @@ if (stage == "tornado") {
   # --- the figure ---------------------------------------------------------------------------------------------------
   plot_tab <- bind_rows(
     select(tab, item, value, all_of(class_names)) %>% mutate(map = "Marginal"),
-    pinned %>% mutate(map = sprintf("%.1fth percentile", 100 * quantile)) %>% select(-quantile)
+    pinned %>%
+      mutate(map = sprintf("%.1fth percentile", 100 * quantile)) %>%
+      select(-quantile)
   ) %>%
-    mutate(map = factor(map, c("Marginal", "2.5th percentile", "97.5th percentile")))
+    mutate(
+      map = factor(map, c("Marginal", "2.5th percentile", "97.5th percentile"))
+    )
   stopifnot(!anyNA(plot_tab$map), all(count(plot_tab, item, value)$n == 3))
 
-  class_labels <- c(pyrethroid = "Pyrethroid-only ≥90%", pyrethroid_probable = "Pyrethroid-only ≥75%",
-                    uncertain = "Uncertain", dual_ai_probable = "Dual-AI ≥75%", dual_ai = "Dual-AI ≥90%")
-  class_values <- c(pyrethroid = -2, pyrethroid_probable = -1, uncertain = 0, dual_ai_probable = 1, dual_ai = 2)
+  class_labels <- c(
+    pyrethroid = "Pyrethroid-only ≥90%",
+    pyrethroid_probable = "Pyrethroid-only ≥75%",
+    uncertain = "Uncertain",
+    dual_ai_probable = "Dual-AI ≥75%",
+    dual_ai = "Dual-AI ≥90%"
+  )
+  class_values <- c(
+    pyrethroid = -2,
+    pyrethroid_probable = -1,
+    uncertain = 0,
+    dual_ai_probable = 1,
+    dual_ai = 2
+  )
 
-  labels <- map_dfr(items, function(x) tibble(item = x$item, value = x$value, label = x$label))
+  labels <- map_dfr(items, function(x) {
+    tibble(item = x$item, value = x$value, label = x$label)
+  })
 
   # the rows ranked by the mean class in the marginal column; y with the baseline at 0 and a gap of half a row either
   # side
@@ -299,47 +633,88 @@ if (stage == "tornado") {
   rows <- long %>%
     filter(map == "Marginal") %>%
     group_by(item, value) %>%
-    summarise(score = sum(share * class_values[class]) / 100, .groups = "drop") %>%
+    summarise(
+      score = sum(share * class_values[class]) / 100,
+      .groups = "drop"
+    ) %>%
     left_join(labels, by = c("item", "value")) %>%
     arrange(desc(score)) %>%
-    mutate(r = seq_len(n()), rb = r[item == "Baseline"],
-           y = case_when(r < rb ~ rb - r + 0.5, r > rb ~ rb - r - 0.5, TRUE ~ 0),
-           side = if_else(item == "Baseline", "baseline", "other"))
+    mutate(
+      r = seq_len(n()),
+      rb = r[item == "Baseline"],
+      y = case_when(r < rb ~ rb - r + 0.5, r > rb ~ rb - r - 0.5, TRUE ~ 0),
+      side = if_else(item == "Baseline", "baseline", "other")
+    )
   stopifnot(!anyNA(rows$label))
   cat("rows from the top (mean class, marginal map):\n")
-  print(as.data.frame(select(rows, label, score)), digits = 3, row.names = FALSE)
+  print(
+    as.data.frame(select(rows, label, score)),
+    digits = 3,
+    row.names = FALSE
+  )
 
   # the percentile columns washed out: the maps' colours blended 35% towards white, as the bound rows of the hut-model
   # net-composition figures (R/fig_hut_net_composition.R); the legend in full colour
-  fill_values <- c(class_colours, setNames(wash(class_colours), paste0(names(class_colours), "_wash")))
+  fill_values <- c(
+    class_colours,
+    setNames(wash(class_colours), paste0(names(class_colours), "_wash"))
+  )
   plot_data <- long %>%
     left_join(select(rows, item, value, y), by = c("item", "value")) %>%
-    mutate(fill = if_else(map == "Marginal", class, paste0(class, "_wash")),
-           class = factor(class, rev(names(class_colours))),
-           share = share / 100)
+    mutate(
+      fill = if_else(map == "Marginal", class, paste0(class, "_wash")),
+      class = factor(class, rev(names(class_colours))),
+      share = share / 100
+    )
   stopifnot(!anyNA(plot_data$y), all(plot_data$fill %in% names(fill_values)))
 
   # the baseline's bars taller than the others'
   fig <- ggplot(plot_data, aes(x = share, y = y, fill = fill, group = class)) +
-    geom_col(data = filter(plot_data, item != "Baseline"), orientation = "y", width = 0.6, position = position_fill()) +
-    geom_col(data = filter(plot_data, item == "Baseline"), orientation = "y", width = 0.9, position = position_fill()) +
-    facet_wrap(~ map, nrow = 1) +
-    scale_fill_manual(values = fill_values, labels = class_labels,
-                      breaks = names(class_colours), name = NULL) +
-    scale_x_continuous(labels = scales::percent, breaks = c(0, 0.5, 1), expand = c(0, 0)) +
-    scale_y_continuous(breaks = rows$y,
-                       labels = if_else(rows$side == "baseline", paste0("**", rows$label, "**"), rows$label),
-                       expand = expansion(add = 0.5)) +
+    geom_col(
+      data = filter(plot_data, item != "Baseline"),
+      orientation = "y",
+      width = 0.6,
+      position = position_fill()
+    ) +
+    geom_col(
+      data = filter(plot_data, item == "Baseline"),
+      orientation = "y",
+      width = 0.9,
+      position = position_fill()
+    ) +
+    facet_wrap(~map, nrow = 1) +
+    scale_fill_manual(
+      values = fill_values,
+      labels = class_labels,
+      breaks = names(class_colours),
+      name = NULL
+    ) +
+    scale_x_continuous(
+      labels = scales::percent,
+      breaks = c(0, 0.5, 1),
+      expand = c(0, 0)
+    ) +
+    scale_y_continuous(
+      breaks = rows$y,
+      labels = if_else(
+        rows$side == "baseline",
+        paste0("**", rows$label, "**"),
+        rows$label
+      ),
+      expand = expansion(add = 0.5)
+    ) +
     labs(x = "Population at risk", y = NULL) +
     theme_minimal(base_size = 9) +
-    theme(panel.grid = element_blank(),
-          axis.text.y.left = element_markdown(colour = "black"),
-          strip.text = element_text(size = 9),
-          panel.spacing.x = unit(0.8, "cm"),
-          legend.position = "bottom",
-          legend.text = element_text(size = 7),
-          legend.key.size = unit(0.35, "cm"),
-          plot.margin = margin(5.5, 14, 5.5, 5.5)) +
+    theme(
+      panel.grid = element_blank(),
+      axis.text.y.left = element_markdown(colour = "black"),
+      strip.text = element_text(size = 9),
+      panel.spacing.x = unit(0.8, "cm"),
+      legend.position = "bottom",
+      legend.text = element_text(size = 7),
+      legend.key.size = unit(0.35, "cm"),
+      plot.margin = margin(5.5, 14, 5.5, 5.5)
+    ) +
     guides(fill = guide_legend(nrow = 1))
   file <- file.path(epi_dir("figures"), "tornado.png")
   ggsave(file, fig, width = 7, height = 4.6, dpi = 300, bg = "white")
@@ -372,40 +747,90 @@ if (stage == "sensitivity_maps") {
   map_items <- c(dual_decay = "Dual-AI decay", churcher_nets = "Nets")
   # the stratum curves of each region: Fig. 5's and the items'
   curve_sets <- c(
-    list(baseline = lapply(regions, function(region) {
-      curves <- read_curves(region)
-      stopifnot(isTRUE(all.equal(curves$break_even, break_even)))
-      curves$stratum_curves
-    })),
-    lapply(setNames(nm = names(map_items)), function(set) readRDS(file.path(fig5_dir, paste0("curves_", set, ".rds"))))
+    list(
+      baseline = lapply(regions, function(region) {
+        curves <- read_curves(region)
+        stopifnot(isTRUE(all.equal(curves$break_even, break_even)))
+        curves$stratum_curves
+      })
+    ),
+    lapply(setNames(nm = names(map_items)), function(set) {
+      readRDS(file.path(fig5_dir, paste0("curves_", set, ".rds")))
+    })
   )
   prevalence_levels <- sort(unique(curve_sets$baseline$east$prevalence))
-  stopifnot(all(map_lgl(curve_sets, ~ identical(sort(unique(.x$east$prevalence)), prevalence_levels))))
+  stopifnot(all(map_lgl(
+    curve_sets,
+    ~ identical(sort(unique(.x$east$prevalence)), prevalence_levels)
+  )))
 
   # the maps' classes, every stratum and hut-model draw a setting (the marginal map), and their shares
   classes <- lapply(curve_sets, function(sc) {
-    cell_classes(cells, draw_points(sc$east, break_even), draw_points(sc$west, break_even))
+    cell_classes(
+      cells,
+      draw_points(sc$east, break_even),
+      draw_points(sc$west, break_even)
+    )
   })
   class_shares <- class_shares_table(cells, classes)
-  shares_of <- function(m) with(filter(class_shares, map == m), setNames(100 * share, as.character(class))[class_names])
+  shares_of <- function(m) {
+    with(
+      filter(class_shares, map == m),
+      setNames(100 * share, as.character(class))[class_names]
+    )
+  }
   rendered <- read_rendered() %>% filter(map == "marginal")
-  tornado <- read_csv(file.path(epi_dir("outputs"), "tornado.csv"), show_col_types = FALSE)
-  stopifnot(max(abs(shares_of("baseline") - 100 * rendered$share[match(class_names, rendered$class)])) < 1e-6)
+  tornado <- read_csv(
+    file.path(epi_dir("outputs"), "tornado.csv"),
+    show_col_types = FALSE
+  )
+  stopifnot(
+    max(abs(
+      shares_of("baseline") -
+        100 * rendered$share[match(class_names, rendered$class)]
+    )) <
+      1e-6
+  )
   for (set in names(map_items)) {
     row <- filter(tornado, item == map_items[[set]])
-    stopifnot(nrow(row) == 1, max(abs(shares_of(set) - unlist(row[class_names]))) <= 0.05 + 1e-9)
+    stopifnot(
+      nrow(row) == 1,
+      max(abs(shares_of(set) - unlist(row[class_names]))) <= 0.05 + 1e-9
+    )
   }
-  write_csv(class_shares, file.path(epi_dir("outputs"), "sensitivity_class_shares.csv"))
-  cat("Classes of the maps (% of the population at risk in 2025 within the limits of transmission):\n")
-  print(as.data.frame(do.call(rbind, lapply(setNames(nm = names(curve_sets)), shares_of))), digits = 3)
+  write_csv(
+    class_shares,
+    file.path(epi_dir("outputs"), "sensitivity_class_shares.csv")
+  )
+  cat(
+    "Classes of the maps (% of the population at risk in 2025 within the limits of transmission):\n"
+  )
+  print(
+    as.data.frame(do.call(
+      rbind,
+      lapply(setNames(nm = names(curve_sets)), shares_of)
+    )),
+    digits = 3
+  )
 
   # the maps, their size and legend as map A of the two-map figure (epi_impact_pinned_figure())
   for (set in names(map_items)) {
     fig <- cost_effective_panel(cells, classes[[set]]) +
       pinned_legend_inset() +
       plot_layout(design = "#A", widths = unit(c(0.3, pinned_map_width), "in"))
-    file <- file.path(epi_dir("figures"), paste0("sensitivity_", set, "_map.png"))
-    ggsave(file, fig, bg = "white", width = 6.613, height = 6.983, scale = 0.75, dpi = 400)
+    file <- file.path(
+      epi_dir("figures"),
+      paste0("sensitivity_", set, "_map.png")
+    )
+    ggsave(
+      file,
+      fig,
+      bg = "white",
+      width = 6.613,
+      height = 6.983,
+      scale = 0.75,
+      dpi = 400
+    )
     cat("wrote", file, "\n")
   }
 }

@@ -29,10 +29,14 @@ axis_theme <- theme_minimal() +
 # the band alone
 ratio_panel <- function(fig5_dir, churcher = NULL) {
   drop_columns <- c("mean", "lo95", "hi95")
-  quantiles <- read_csv(file.path(fig5_dir, "ratio_quantiles.csv"),
-                        show_col_types = FALSE)
-  crossings <- read_csv(file.path(fig5_dir, "ratio_crossings.csv"),
-                        show_col_types = FALSE)
+  quantiles <- read_csv(
+    file.path(fig5_dir, "ratio_quantiles.csv"),
+    show_col_types = FALSE
+  )
+  crossings <- read_csv(
+    file.path(fig5_dir, "ratio_crossings.csv"),
+    show_col_types = FALSE
+  )
   threshold <- crossings$value[crossings$quantity == "threshold"]
   stopifnot(isTRUE(all.equal(threshold, 1 / break_even, tolerance = 1e-6)))
   stopifnot(all(paste0("cross_", drop_columns) %in% crossings$quantity))
@@ -41,10 +45,15 @@ ratio_panel <- function(fig5_dir, churcher = NULL) {
     transmute(k = value, mean = quantity == "cross_mean")
   cross_at <- function(x) crossings$value[crossings$quantity == x]
   stopifnot(sum(drops$mean) == 1)
-  labels <- tibble(k = cross_at("cross_mean"),
-                   label = sprintf("%.0f%% (%.0f–%.0f%%)",
-                                   100 * k, 100 * cross_at("cross_lo95"),
-                                   100 * cross_at("cross_hi95")))
+  labels <- tibble(
+    k = cross_at("cross_mean"),
+    label = sprintf(
+      "%.0f%% (%.0f–%.0f%%)",
+      100 * k,
+      100 * cross_at("cross_lo95"),
+      100 * cross_at("cross_hi95")
+    )
+  )
   p <- ggplot(quantiles, aes(x = k)) +
     geom_ribbon(
       aes(ymin = lo95, ymax = hi95),
@@ -103,13 +112,15 @@ ratio_panel <- function(fig5_dir, churcher = NULL) {
   above <- churcher$ratio > top
   if (any(above)) {
     j <- max(which(above))
-    edge <- churcher$k[j] + (top - churcher$ratio[j]) *
-      (churcher$k[j + 1] - churcher$k[j]) /
-      (churcher$ratio[j + 1] - churcher$ratio[j])
-    churcher <- bind_rows(tibble(k = edge, ratio = top),
-                          churcher[-seq_len(j), c("k", "ratio")])
+    edge <- churcher$k[j] +
+      (top - churcher$ratio[j]) *
+        (churcher$k[j + 1] - churcher$k[j]) /
+        (churcher$ratio[j + 1] - churcher$ratio[j])
+    churcher <- bind_rows(
+      tibble(k = edge, ratio = top),
+      churcher[-seq_len(j), c("k", "ratio")]
+    )
   }
   p +
-    geom_line(data = churcher, aes(y = ratio), colour = grey(0.2),
-              linetype = 2)
+    geom_line(data = churcher, aes(y = ratio), colour = grey(0.2), linetype = 2)
 }

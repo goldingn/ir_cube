@@ -39,8 +39,12 @@ if (stage == "burn_in") {
 
   stratum <- group$stratum[1]
   log_eir <- group$log_eir[1]
-  history <- list(dn0 = group$hist_dn0[1], rn0 = group$hist_rn0[1], gamman = group$hist_gamman[1],
-                  rnm = group$hist_rnm[1])
+  history <- list(
+    dn0 = group$hist_dn0[1],
+    rn0 = group$hist_rn0[1],
+    gamman = group$hist_gamman[1],
+    rnm = group$hist_rnm[1]
+  )
   no_switch <- malsim_parameters(stratum, log_eir, history)
 
   # the burn-in, or its saved state
@@ -54,9 +58,15 @@ if (stage == "burn_in") {
     seconds <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
     state <- burn$state
     saveRDS(state, state_file, compress = FALSE)
-    saveRDS(cbind(group[1, c("stratum", "burn_in", "log_eir", "k", "seed")], malsim_prevalence(burn$data),
-                  malsim_use_history(burn$data), burn_seconds = seconds),
-            burn_file)
+    saveRDS(
+      cbind(
+        group[1, c("stratum", "burn_in", "log_eir", "k", "seed")],
+        malsim_prevalence(burn$data),
+        malsim_use_history(burn$data),
+        burn_seconds = seconds
+      ),
+      burn_file
+    )
     stamp("burn-in done in", round(seconds), "s")
     rm(burn)
   }
@@ -67,15 +77,36 @@ if (stage == "burn_in") {
     params <- if (d$branch == 0) {
       no_switch
     } else {
-      malsim_parameters(stratum, log_eir, history,
-                        switch = list(dn0 = d$dn0, rn0 = d$rn0, gamman = d$gamman_days, rnm = d$rnm))
+      malsim_parameters(
+        stratum,
+        log_eir,
+        history,
+        switch = list(
+          dn0 = d$dn0,
+          rn0 = d$rn0,
+          gamman = d$gamman_days,
+          rnm = d$rnm
+        )
+      )
     }
     set.seed(d$seed + d$branch)
     t0 <- Sys.time()
-    sim <- malariasimulation::run_resumable_simulation(t_end, params, initial_state = state,
-                                                        restore_random_state = TRUE)
+    sim <- malariasimulation::run_resumable_simulation(
+      t_end,
+      params,
+      initial_state = state,
+      restore_random_state = TRUE
+    )
     seconds <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-    saveRDS(cbind(d, malsim_cases(sim$data), malsim_use_branch(sim$data), branch_seconds = seconds), run_file(d$run))
+    saveRDS(
+      cbind(
+        d,
+        malsim_cases(sim$data),
+        malsim_use_branch(sim$data),
+        branch_seconds = seconds
+      ),
+      run_file(d$run)
+    )
     stamp("branch", d$branch, "done in", round(seconds), "s")
     rm(sim)
     invisible(gc())
@@ -109,16 +140,25 @@ if (stage == "no_nets") {
   # malsim_parameters() with its nets switched off: malariasimulation then distributes no nets, and its equilibrium does
   # not depend on nets. The history net passed is a placeholder that set_bednets() accepts; it is never used
   no_net_parameters <- function(stratum, log_eir) {
-    p <- malsim_parameters(stratum, log_eir, history = list(dn0 = 0.3, rn0 = 0.5, gamman = 1000, rnm = 0.4))
+    p <- malsim_parameters(
+      stratum,
+      log_eir,
+      history = list(dn0 = 0.3, rn0 = 0.5, gamman = 1000, rnm = 0.4)
+    )
     p$bednets <- FALSE
     p
   }
 
-  log_eirs <- seq(log(no_net_eir_range[1]), log(no_net_eir_range[2]), length.out = n_no_net)
+  log_eirs <- seq(
+    log(no_net_eir_range[1]),
+    log(no_net_eir_range[2]),
+    length.out = n_no_net
+  )
   design <- expand.grid(i = seq_len(n_no_net), stratum = strata$stratum)
   design$log_eir <- log_eirs[design$i]
   design$seasonality <- strata$seasonality[design$stratum]
-  design$seed <- ifelse(design$seasonality == "seasonal", 900000, 950000) + design$i
+  design$seed <- ifelse(design$seasonality == "seasonal", 900000, 950000) +
+    design$i
   design$run <- sprintf("s%d_e%02d", design$stratum, design$i)
   run_file <- function(run) file.path(no_net_dir, paste0(run, ".rds"))
 
@@ -131,21 +171,48 @@ if (stage == "no_nets") {
     d <- design[i, ]
     set.seed(d$seed)
     t0 <- Sys.time()
-    sim <- malariasimulation::run_simulation(no_net_years * year, no_net_parameters(d$stratum, d$log_eir))
-    saveRDS(cbind(d[setdiff(names(d), "i")], pfpr_2_10_last = annual_pfpr(sim, no_net_years - 1),
-                  pfpr_2_10_before = annual_pfpr(sim, no_net_years - 2),
-                  seconds = as.numeric(difftime(Sys.time(), t0, units = "secs"))),
-            run_file(d$run))
+    sim <- malariasimulation::run_simulation(
+      no_net_years * year,
+      no_net_parameters(d$stratum, d$log_eir)
+    )
+    saveRDS(
+      cbind(
+        d[setdiff(names(d), "i")],
+        pfpr_2_10_last = annual_pfpr(sim, no_net_years - 1),
+        pfpr_2_10_before = annual_pfpr(sim, no_net_years - 2),
+        seconds = as.numeric(difftime(Sys.time(), t0, units = "secs"))
+      ),
+      run_file(d$run)
+    )
     cat(format(Sys.time(), "%H:%M:%S"), d$run, "done\n")
   }
   todo <- which(!file.exists(run_file(design$run)))
-  invisible(parallel::mclapply(todo, run_one, mc.cores = cores, mc.preschedule = FALSE))
+  invisible(parallel::mclapply(
+    todo,
+    run_one,
+    mc.cores = cores,
+    mc.preschedule = FALSE
+  ))
 
   runs <- do.call(rbind, lapply(run_file(design$run), readRDS))
-  cat(nrow(runs), "runs; seconds per run: median", round(median(runs$seconds)), ", max", round(max(runs$seconds)), "\n")
+  cat(
+    nrow(runs),
+    "runs; seconds per run: median",
+    round(median(runs$seconds)),
+    ", max",
+    round(max(runs$seconds)),
+    "\n"
+  )
   drift <- qlogis(runs$pfpr_2_10_last) - qlogis(runs$pfpr_2_10_before)
-  cat("Drift in logit PfPR2-10, last year minus the year before: mean", signif(mean(drift), 3), ", SD",
-      signif(sd(drift), 3), ", largest absolute", signif(max(abs(drift)), 3), "\n")
+  cat(
+    "Drift in logit PfPR2-10, last year minus the year before: mean",
+    signif(mean(drift), 3),
+    ", SD",
+    signif(sd(drift), 3),
+    ", largest absolute",
+    signif(max(abs(drift)), 3),
+    "\n"
+  )
   cat("Range of PfPR2-10 by stratum:\n")
   print(aggregate(pfpr_2_10_last ~ stratum, runs, range))
 }
