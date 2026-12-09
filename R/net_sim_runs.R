@@ -26,30 +26,34 @@ stopifnot(stage %in% c("burn_in", "no_nets"))
 if (stage == "burn_in") {
   burn_in <- args[2]
   design <- read.csv(file.path(sim_dir, "design.csv"))
-  group <- design[design$burn_in == burn_in, ]
-  stopifnot(nrow(group) > 0, length(unique(group$log_eir)) == 1)
+  burn_in_rows <- design[design$burn_in == burn_in, ]
+  stopifnot(nrow(burn_in_rows) > 0, length(unique(burn_in_rows$log_eir)) == 1)
 
   state_dir <- Sys.getenv("SIM_STATE_DIR", file.path(sim_dir, "state"))
   for (d in c(file.path(sim_dir, c("runs", "burn_ins")), state_dir)) {
     dir.create(d, recursive = TRUE, showWarnings = FALSE)
   }
+  # the output files, and the branches not yet run (stop if none)
   run_file <- function(run) file.path(sim_dir, "runs", paste0(run, ".rds"))
   state_file <- file.path(state_dir, paste0(burn_in, ".rds"))
   burn_file <- file.path(sim_dir, "burn_ins", paste0(burn_in, ".rds"))
-  todo <- group[!file.exists(run_file(group$run)), ]
+  todo <- burn_in_rows[!file.exists(run_file(burn_in_rows$run)), ]
   stamp <- function(...) cat(format(Sys.time(), "%H:%M:%S"), burn_in, ..., "\n")
   if (nrow(todo) == 0) {
     stamp("all branches done")
     quit(save = "no")
   }
 
-  stratum <- group$stratum[1]
-  log_eir <- group$log_eir[1]
+  # the burn-in's setting and history net, shared by its branches; the burn-in
+  # and branch 0 both run no_switch, the parameters without a campaign at the
+  # switch
+  stratum <- burn_in_rows$stratum[1]
+  log_eir <- burn_in_rows$log_eir[1]
   history <- list(
-    dn0 = group$hist_dn0[1],
-    rn0 = group$hist_rn0[1],
-    gamman = group$hist_gamman[1],
-    rnm = group$hist_rnm[1]
+    dn0 = burn_in_rows$hist_dn0[1],
+    rn0 = burn_in_rows$hist_rn0[1],
+    gamman = burn_in_rows$hist_gamman[1],
+    rnm = burn_in_rows$hist_rnm[1]
   )
   no_switch <- malsim_parameters(stratum, log_eir, history)
 
@@ -58,26 +62,31 @@ if (stage == "burn_in") {
     state <- readRDS(state_file)
     stamp("burn-in state read")
   } else {
-    set.seed(group$seed[1])
+    set.seed(burn_in_rows$seed[1])
     t0 <- Sys.time()
-    burn <- malariasimulation::run_resumable_simulation(t_dist - 1, no_switch)
+    burn_in_run <- malariasimulation::run_resumable_simulation(
+      switch_day - 1,
+      no_switch
+    )
     seconds <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-    state <- burn$state
+    state <- burn_in_run$state
     saveRDS(state, state_file, compress = FALSE)
     saveRDS(
       cbind(
-        group[1, c("stratum", "burn_in", "log_eir", "k", "seed")],
-        malsim_prevalence(burn$data),
-        malsim_use_history(burn$data),
+        burn_in_rows[1, c("stratum", "burn_in", "log_eir", "k", "seed")],
+        malsim_prevalence(burn_in_run$data),
+        malsim_use_history(burn_in_run$data),
         burn_seconds = seconds
       ),
       burn_file
     )
     stamp("burn-in done in", round(seconds), "s")
-    rm(burn)
+    rm(burn_in_run)
   }
 
-  # the branches
+  # the branches still to run, each resumed from the burn-in's state with its
+  # own seed (the burn-in's plus its branch number); d is the branch's design
+  # row, and its net, if any, is the switch's campaign
   for (i in seq_len(nrow(todo))) {
     d <- todo[i, ]
     params <- if (d$branch == 0) {
@@ -97,8 +106,8 @@ if (stage == "burn_in") {
     }
     set.seed(d$seed + d$branch)
     t0 <- Sys.time()
-    sim <- malariasimulation::run_resumable_simulation(
-      t_end,
+    branch_run <- malariasimulation::run_resumable_simulation(
+      end_day,
       params,
       initial_state = state,
       restore_random_state = TRUE
@@ -107,17 +116,17 @@ if (stage == "burn_in") {
     saveRDS(
       cbind(
         d,
-        malsim_cases(sim$data),
-        malsim_use_branch(sim$data),
+        malsim_cases(branch_run$data),
+        malsim_use_branch(branch_run$data),
         branch_seconds = seconds
       ),
       run_file(d$run)
     )
     stamp("branch", d$branch, "done in", round(seconds), "s")
-    rm(sim)
+    rm(branch_run)
     invisible(gc())
   }
-  if (all(file.exists(run_file(group$run)))) {
+  if (all(file.exists(run_file(burn_in_rows$run)))) {
     unlink(state_file)
   }
 }
@@ -154,13 +163,13 @@ if (stage == "no_nets") {
   # history net passed is a placeholder that set_bednets() accepts; it is never
   # used
   no_net_parameters <- function(stratum, log_eir) {
-    p <- malsim_parameters(
+    parameters <- malsim_parameters(
       stratum,
       log_eir,
       history = list(dn0 = 0.3, rn0 = 0.5, gamman = 1000, rnm = 0.4)
     )
-    p$bednets <- FALSE
-    p
+    parameters$bednets <- FALSE
+    parameters
   }
 
   log_eirs <- seq(
@@ -168,6 +177,7 @@ if (stage == "no_nets") {
     log(no_net_eir_range[2]),
     length.out = n_no_net
   )
+  # the runs: every log EIR in every stratum, seeds by seasonality and EIR
   design <- expand.grid(i = seq_len(n_no_net), stratum = strata$stratum)
   design$log_eir <- log_eirs[design$i]
   design$seasonality <- strata$seasonality[design$stratum]
@@ -177,28 +187,30 @@ if (stage == "no_nets") {
   run_file <- function(run) file.path(no_net_dir, paste0(run, ".rds"))
 
   # the annual mean PfPR2-10 in a year (0 = the first) of a run's output
-  annual_pfpr <- function(data, y) {
-    rows <- data$timestep > y * year & data$timestep <= (y + 1) * year
+  annual_pfpr <- function(data, year_index) {
+    rows <- data$timestep > year_index * year &
+      data$timestep <= (year_index + 1) * year
     mean(data$n_detect_lm_730_3650[rows] / data$n_age_730_3650[rows])
   }
-  run_one <- function(i) {
-    d <- design[i, ]
-    set.seed(d$seed)
+  # one run: simulate, then save its row with the last two years' prevalence
+  run_one <- function(row_index) {
+    run_row <- design[row_index, ]
+    set.seed(run_row$seed)
     t0 <- Sys.time()
-    sim <- malariasimulation::run_simulation(
+    run_output <- malariasimulation::run_simulation(
       no_net_years * year,
-      no_net_parameters(d$stratum, d$log_eir)
+      no_net_parameters(run_row$stratum, run_row$log_eir)
     )
     saveRDS(
       cbind(
-        d[setdiff(names(d), "i")],
-        pfpr_2_10_last = annual_pfpr(sim, no_net_years - 1),
-        pfpr_2_10_before = annual_pfpr(sim, no_net_years - 2),
+        run_row[setdiff(names(run_row), "i")],
+        pfpr_2_10_last = annual_pfpr(run_output, no_net_years - 1),
+        pfpr_2_10_before = annual_pfpr(run_output, no_net_years - 2),
         seconds = as.numeric(difftime(Sys.time(), t0, units = "secs"))
       ),
-      run_file(d$run)
+      run_file(run_row$run)
     )
-    cat(format(Sys.time(), "%H:%M:%S"), d$run, "done\n")
+    cat(format(Sys.time(), "%H:%M:%S"), run_row$run, "done\n")
   }
   todo <- which(!file.exists(run_file(design$run)))
   invisible(parallel::mclapply(
@@ -208,6 +220,8 @@ if (stage == "no_nets") {
     mc.preschedule = FALSE
   ))
 
+  # report: run times, the drift of prevalence over the last year, and the range
+  # of prevalence in each stratum
   runs <- do.call(rbind, lapply(run_file(design$run), readRDS))
   cat(
     nrow(runs),

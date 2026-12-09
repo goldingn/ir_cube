@@ -15,20 +15,20 @@ stage <- args[1]
 stopifnot(stage %in% c("retention", "nets", "design"))
 
 # ---- retention ---------------------------------------------------------------
-# The simulations' net retention (R/net_sim_functions.R): the share of campaign
-# nets still held at net age t, from the PMI durability-monitoring cohorts
-# (data/raw/durability: one row per cohort net, its status at rounds 0-3, 13
-# countries; not in git). A net fails when it is no longer in the household for
-# any reason (given away, discarded or used otherwise, used by family elsewhere,
-# lost; households that moved or refused are censored), and its failure time is
-# interval-censored between the last round it was present and the round it was
-# found gone (months since distribution, the round's median where missing).
-# Fitted by maximum likelihood, all countries pooled: the compact sigmoid of
-# Bhatt et al. 2015 (malariasimulation's logistic retention),
+# The simulations' net retention (R/net_sim_functions.R): the fraction of
+# campaign nets still held at net age t, from the PMI durability-monitoring
+# cohorts (data/raw/durability: one row per cohort net, its status at rounds
+# 0-3, 13 countries; not in git). A net fails when it is no longer in the
+# household for any reason (given away, discarded or used otherwise, used by
+# family elsewhere, lost; households that moved or refused are censored), and
+# its failure time is interval-censored between the last round it was present
+# and the round it was found gone (months since distribution, the round's median
+# where missing). Fitted by maximum likelihood, all countries pooled: the
+# compact sigmoid of Bhatt et al. 2015 (malariasimulation's logistic retention),
 #   S(t) = exp(k - k / (1 - (t / tau)^2)) for t < tau, 0 after, median tau
 #   sqrt(log 2 / (k + log 2)).
 # The simulations take its median, rounded to 2.5 years, with k 20; printed: the
-# fit, and the shares held at 1, 2 and 3 years under it and under the
+# fit, and the fractions held at 1, 2 and 3 years under it and under the
 # simulations' curve.
 if (stage == "retention") {
   library(data.table)
@@ -52,23 +52,23 @@ if (stage == "retention") {
   # some rows carry an unquoted date "Month D, YYYY" whose comma splits the
   # field; rejoin it before parsing
   read_dm <- function(path) {
-    x <- readLines(path, warn = FALSE, encoding = "latin1")
-    x <- gsub(
+    csv_lines <- readLines(path, warn = FALSE, encoding = "latin1")
+    csv_lines <- gsub(
       ",([A-Z][a-z]+ [0-9]{1,2}), ([0-9]{4})(?=,|$)",
       ",\\1 \\2",
-      x,
+      csv_lines,
       perl = TRUE,
       useBytes = TRUE
     )
-    d <- fread(
-      text = x,
+    cohort_table <- fread(
+      text = csv_lines,
       sep = ",",
       header = TRUE,
       fill = FALSE,
       na.strings = c("", "NA", ".")
     )
-    stopifnot(ncol(d) == length(strsplit(x[1], ",")[[1]]))
-    as.data.frame(d)
+    stopifnot(ncol(cohort_table) == length(strsplit(csv_lines[1], ",")[[1]]))
+    as.data.frame(cohort_table)
   }
   # the status codes of a net at a round, from codes or their labels; a net
   # fails (is lost) with codes fail_codes
@@ -89,12 +89,16 @@ if (stage == "retention") {
   # per net: the interval (l, r] of its loss, in years since distribution (r =
   # Inf if it was not seen lost), and the code of the loss (0 if present when
   # last seen and not seen lost; NA if never seen present or lost)
-  net_intervals <- function(d) {
-    rounds <- (0:3)[paste0("attr", 0:3) %in% names(d)]
+  net_intervals <- function(cohort) {
+    rounds <- (0:3)[paste0("attr", 0:3) %in% names(cohort)]
     # nets x rounds
-    status <- sapply(rounds, function(r) to_code(d[[paste0("attr", r)]]))
+    status <- sapply(rounds, function(round_number) {
+      to_code(cohort[[paste0("attr", round_number)]])
+    })
     # nets x rounds, since distribution
-    months <- sapply(rounds, function(r) d[[paste0("tdistr", r)]])
+    months <- sapply(rounds, function(round_number) {
+      cohort[[paste0("tdistr", round_number)]]
+    })
     round_median <- apply(months, 2, median, na.rm = TRUE)
     for (j in seq_along(rounds)) {
       months[is.na(months[, j]), j] <- round_median[j]
@@ -102,88 +106,101 @@ if (stage == "retention") {
     one_net <- function(status, months) {
       present <- which(status == 0)
       last_present <- if (length(present)) max(present) else 0
-      l <- if (last_present > 0) months[last_present] else 0
+      lower <- if (last_present > 0) months[last_present] else 0
       lost <- which(
         seq_along(status) > last_present &
           !is.na(status) &
           status %in% fail_codes
       )
       if (length(lost)) {
-        return(c(l, months[lost[1]], status[lost[1]]))
+        return(c(lower, months[lost[1]], status[lost[1]]))
       }
-      c(l, Inf, if (last_present > 0) 0 else NA)
+      c(lower, Inf, if (last_present > 0) 0 else NA)
     }
-    out <- t(sapply(seq_len(nrow(d)), function(i) {
+    intervals <- t(sapply(seq_len(nrow(cohort)), function(i) {
       one_net(status[i, ], months[i, ])
     }))
-    data.frame(l = out[, 1] / 12, r = out[, 2] / 12, code = out[, 3])
+    data.frame(
+      l = intervals[, 1] / 12,
+      r = intervals[, 2] / 12,
+      code = intervals[, 3]
+    )
   }
 
-  # the retention with log shape and log end p = (log k, log l), l in years
-  # (compact_sigmoid(), R/net_sim_functions.R); the negative log-likelihood of
-  # the nets' intervals; the maximum likelihood fit, the best of three starts;
+  # the retention with log shape and log end log_params = (log k, log l), l (the
+  # time by which all nets are lost) in years (compact_sigmoid(),
+  # R/net_sim_functions.R); the negative log-likelihood of the nets' intervals;
+  # the maximum likelihood fit, the best of three starts;
   # its median
-  retention_of <- function(t, p) compact_sigmoid(t, exp(p[1]), exp(p[2]))
-  negative_log_likelihood <- function(p, x) {
-    held_l <- retention_of(x$l, p)
-    held_r <- ifelse(is.finite(x$r), retention_of(x$r, p), 0)
+  retention_of <- function(t, log_params) {
+    compact_sigmoid(t, exp(log_params[1]), exp(log_params[2]))
+  }
+  negative_log_likelihood <- function(log_params, x) {
+    held_l <- retention_of(x$l, log_params)
+    held_r <- ifelse(is.finite(x$r), retention_of(x$r, log_params), 0)
     probability <- ifelse(is.finite(x$r), held_l - held_r, held_l)
     -sum(log(pmax(probability, 1e-300)))
   }
-  fit_retention <- function(x) {
+  fit_retention <- function(intervals) {
     best <- NULL
     for (start in list(
       c(log(2), log(5)),
       c(log(10), log(8)),
       c(log(0.5), log(3))
     )) {
-      o <- try(
+      fit <- try(
         optim(
           start,
           negative_log_likelihood,
-          x = x,
+          x = intervals,
           method = "Nelder-Mead",
           control = list(maxit = 2000)
         ),
         silent = TRUE
       )
       if (
-        !inherits(o, "try-error") && (is.null(best) || o$value < best$value)
+        !inherits(fit, "try-error") && (is.null(best) || fit$value < best$value)
       ) {
-        best <- o
+        best <- fit
       }
     }
     best$par
   }
-  median_of <- function(p) exp(p[2]) * sqrt(log(2) / (exp(p[1]) + log(2)))
+  median_of <- function(log_params) {
+    exp(log_params[2]) * sqrt(log(2) / (exp(log_params[1]) + log(2)))
+  }
 
   # the nets with an interval: seen present at some round, or seen lost
   nets <- do.call(
     rbind,
     lapply(names(files), function(country) {
-      x <- net_intervals(read_dm(file.path(root, files[[country]])))
-      x[!is.na(x$code) | x$l > 0, ]
+      intervals <- net_intervals(read_dm(file.path(root, files[[country]])))
+      intervals[!is.na(intervals$code) | intervals$l > 0, ]
     })
   )
-  p <- fit_retention(nets)
-  h <- net_retention_half_life_days / year
-  simulations <- c(
+  pooled_fit <- fit_retention(nets)
+  half_life_years <- net_retention_half_life_days / year
+  simulation_fit <- c(
     log(net_retention_k),
-    log(compact_sigmoid_end(h, net_retention_k))
+    log(compact_sigmoid_end(half_life_years, net_retention_k))
   )
   cat(sprintf(
     "%d nets, %d failed; pooled fit: k %.3g, tau %.3g years, median %.3f years\n",
     nrow(nets),
     sum(is.finite(nets$r)),
-    exp(p[1]),
-    exp(p[2]),
-    median_of(p)
+    exp(pooled_fit[1]),
+    exp(pooled_fit[2]),
+    median_of(pooled_fit)
   ))
   cat(
     "Shares held at 1, 2, 3 years: fit",
-    sprintf("%.3f", retention_of(1:3, p)),
-    sprintf("; simulations (half-life %.2f years, k %g)", h, net_retention_k),
-    sprintf("%.3f", retention_of(1:3, simulations)),
+    sprintf("%.3f", retention_of(1:3, pooled_fit)),
+    sprintf(
+      "; simulations (half-life %.2f years, k %g)",
+      half_life_years,
+      net_retention_k
+    ),
+    sprintf("%.3f", retention_of(1:3, simulation_fit)),
     "\n"
   )
 }
@@ -201,13 +218,13 @@ if (stage == "retention") {
 # 0.699, as in Churcher et al. (2024) (Lines et al. 1987; Curtis et al. 1996;
 # Mathenge et al. 2001); for a net with pyrethroid-part hazard Hp and
 # chlorfenapyr hazard Hc
-#   p_enter = exp(-(lam_det Hp^a_d + lam_det_c Hc^b_d)), p_survive = exp(-(Hp +
-#   Hc)),
+#   p_enter = exp(-(lam_det Hp^a_d + lam_det_c Hc^b_d)),
+#   p_survive = exp(-(Hp + Hc)),
 #   p_feed = exp(-(lam_fed Hp^a_f + lam_fed_c Hc^b_f)),
-#       (a_f, b_f) = zeta_fc, (a_d, b_d) = zeta_dc p_succeed_untreated_net =
-#       exp(-exp(alpha_f[East])) exp(-exp(alpha)), s_n0 = p_enter p_survive
-#       p_feed p_succeed_untreated_net / K0, dn0 = p_enter (1 - p_survive), rn0
-#       = 1 - s_n0 - dn0.
+#   with (a_f, b_f) = zeta_fc and (a_d, b_d) = zeta_dc;
+#   p_succeed_untreated_net = exp(-exp(alpha_f[East])) exp(-exp(alpha)),
+#   s_n0 = p_enter p_survive p_feed p_succeed_untreated_net / K0,
+#   dn0 = p_enter (1 - p_survive), rn0 = 1 - s_n0 - dn0.
 # Each type's probabilities are the survey-weighted averages over its products
 # (data/raw/hut_trials/survey_product_weights.csv), each product's whole net
 # hazard times exp(nu_p), nu_p fitted for products in the hut data, else one new
@@ -236,9 +253,9 @@ if (stage == "retention") {
 # the net's own end point, are fitted together, by least squares on both killing
 # and repelling,
 #   sum_t w(t) [(dn(t) - d_n0(t))^2 + (rn(t) - r_n0(t))^2],
-#       t = 0, 0.01, ..., 3 years,
-# dn0 and rn0 fixed at the new net's, w(t) trapezoid weights times the share of
-# nets still held, S(t) of the simulations' logistic retention
+#   over t = 0, 0.01, ..., 3 years,
+# dn0 and rn0 fixed at the new net's, w(t) trapezoid weights times the fraction
+# of nets still held, S(t) of the simulations' logistic retention
 # (R/net_sim_functions.R). For a given gamman the best rnm is the weighted
 # least-squares value, clamped to rnm_range, the design's range of rnm; gamman
 # (searched over 1-1e6 days) is the minimum of that profile, from the best of a
@@ -269,8 +286,8 @@ if (stage == "nets") {
   cores <- 4
   dual_product <- "PermaNet Dual"
 
-  # the decay fit's weights over age: trapezoid weights times the share of nets
-  # still held (the simulations' retention, compact_sigmoid(),
+  # the decay fit's weights over age: trapezoid weights times the fraction of
+  # nets still held (the simulations' retention, compact_sigmoid(),
   # R/net_sim_functions.R, in years)
   retention_end_years <- compact_sigmoid_end(
     net_retention_half_life_days / year,
@@ -281,6 +298,7 @@ if (stage == "nets") {
     compact_sigmoid(age_years, net_retention_k, retention_end_years)
   age_weights <- age_weights / sum(age_weights)
 
+  # --- posterior draws and products -------------------------------------------
   # posterior draws, n_draws evenly spaced
   all_draws <- read_draws()
   draw_index <- round(seq(1, length(all_draws$alpha), length.out = n_draws))
@@ -325,6 +343,7 @@ if (stage == "nets") {
     weight = 1
   ))
 
+  # --- the hazards of each net type -------------------------------------------
   # resistance scaling psi_o,r per draw: exp(lrc) at the fit's An. gambiae
   # complex cell (lrc_column(), R/hut_model_functions.R), except killing in West
   # and Central Africa, the reference, 1
@@ -363,11 +382,16 @@ if (stage == "nets") {
   }
   pyrethroid_parts <- function(net, region, phi = NULL) {
     setNames(
-      lapply(outcomes, function(o) pyrethroid_part(net, psi(o, region), phi)),
+      lapply(outcomes, function(outcome) {
+        pyrethroid_part(net, psi(outcome, region), phi)
+      }),
       outcomes
     )
   }
+  # the chlorfenapyr hazard eta_chl 2^(-t / T_chl), rows x ages
   chlorfenapyr_part <- per_row(draws$eta_chl) * decay(draws$T_half[, 3])
+  # each net type: the products whose effects it averages over, its pyrethroid
+  # part for each outcome, and its chlorfenapyr hazard (0 for nets without it)
   types <- list(
     pyr = list(
       products = "pyr",
@@ -396,6 +420,7 @@ if (stage == "nets") {
     )
   )
   rm(decay_pyrethroid, decay_pbo)
+  # the hut model's entering and feeding parameters, on the rows
   lam_det <- per_row(draws$lam_det)
   lam_det_c <- per_row(draws$lam_det_c)
   lam_fed <- per_row(draws$lam_fed)
@@ -406,8 +431,9 @@ if (stage == "nets") {
   zeta_det_chlorfenapyr <- per_row(draws$zeta_dc[, 2])
   p_succeed_untreated_rows <- per_row(p_succeed_untreated)
 
-  # The joint fit of gamman and rnm to the hut model's killing x and repelling y
-  # (at the ages): for each log gamman, rnm is the weighted least-squares value,
+  # --- the decay fit: gamman and rnm ------------------------------------------
+  # The joint fit of gamman and rnm to the hut model's killing and repelling (at
+  # the ages): for each log gamman, rnm is the weighted least-squares value,
   # clamped to rnm_range; log gamman minimises that profile, from the best of a
   # grid refined by optimize()
   age_days <- age_years * year
@@ -418,49 +444,61 @@ if (stage == "nets") {
     length.out = 61
   )
   decay_grid <- exp(-outer(1 / exp(log_gamman_grid), age_days)) # grid x ages
-  # the best rnm for each row of e, exp(-t / gamman) (gamman values x ages)
-  best_rnm <- function(e, rn0, y) {
-    num <- as.vector(
-      ((1 - e) * (rep(y, each = nrow(e)) - rn0 * e)) %*% age_weights
+  # the best rnm for each row of decay_factor, exp(-t / gamman) (gamman values x
+  # ages)
+  best_rnm <- function(decay_factor, rn0, repelled) {
+    numerator <- as.vector(
+      ((1 - decay_factor) *
+        (rep(repelled, each = nrow(decay_factor)) - rn0 * decay_factor)) %*%
+        age_weights
     )
-    den <- as.vector((1 - e)^2 %*% age_weights)
-    pmin(pmax(num / den, rnm_range[1]), rnm_range[2])
+    denominator <- as.vector((1 - decay_factor)^2 %*% age_weights)
+    pmin(pmax(numerator / denominator, rnm_range[1]), rnm_range[2])
   }
   # gamman and rnm of one net (row)
-  fit_decay <- function(dn0, rn0, x, y) {
-    sse <- function(e, rnm) {
+  fit_decay <- function(dn0, rn0, killed, repelled) {
+    sse <- function(decay_factor, rnm) {
       as.vector(
-        ((dn0 * e - rep(x, each = nrow(e)))^2 +
-          ((rn0 - rnm) * e + rnm - rep(y, each = nrow(e)))^2) %*%
+        ((dn0 * decay_factor - rep(killed, each = nrow(decay_factor)))^2 +
+          ((rn0 - rnm) *
+            decay_factor +
+            rnm -
+            rep(repelled, each = nrow(decay_factor)))^2) %*%
           age_weights
       )
     }
-    j <- which.min(sse(decay_grid, best_rnm(decay_grid, rn0, y)))
+    best_on_grid <- which.min(sse(
+      decay_grid,
+      best_rnm(decay_grid, rn0, repelled)
+    ))
     profile <- function(log_gamman) {
-      e <- matrix(exp(-age_days / exp(log_gamman)), 1)
-      sse(e, best_rnm(e, rn0, y))
+      decay_factor <- matrix(exp(-age_days / exp(log_gamman)), 1)
+      sse(decay_factor, best_rnm(decay_factor, rn0, repelled))
     }
     log_gamman <- optimize(
       profile,
-      log_gamman_grid[c(max(j - 1, 1), min(j + 1, length(log_gamman_grid)))],
+      log_gamman_grid[c(
+        max(best_on_grid - 1, 1),
+        min(best_on_grid + 1, length(log_gamman_grid))
+      )],
       tol = 1e-8
     )$minimum
-    if (profile(log_gamman) > profile(log_gamman_grid[j])) {
-      log_gamman <- log_gamman_grid[j]
+    if (profile(log_gamman) > profile(log_gamman_grid[best_on_grid])) {
+      log_gamman <- log_gamman_grid[best_on_grid]
     }
     c(
       exp(log_gamman),
-      best_rnm(matrix(exp(-age_days / exp(log_gamman)), 1), rn0, y)
+      best_rnm(matrix(exp(-age_days / exp(log_gamman)), 1), rn0, repelled)
     )
   }
-  weighted_rms <- function(e) sqrt(sum(age_weights * e^2))
+  weighted_rms <- function(error) sqrt(sum(age_weights * error^2))
   # a row's fit and its misfit: the weighted RMS over age in dn, rn and s, and
   # the largest absolute misfit in dn
   fit_row <- function(killed, repelled) {
     fit <- fit_decay(killed[1], repelled[1], killed, repelled)
-    e <- exp(-age_days / fit[1])
-    error_dn <- killed[1] * e - killed
-    error_rn <- (repelled[1] - fit[2]) * e + fit[2] - repelled
+    decay_factor <- exp(-age_days / fit[1])
+    error_dn <- killed[1] * decay_factor - killed
+    error_rn <- (repelled[1] - fit[2]) * decay_factor + fit[2] - repelled
     c(
       gamman = fit[1],
       rnm = fit[2],
@@ -471,7 +509,8 @@ if (stage == "nets") {
     )
   }
 
-  out <- list()
+  # --- each net type: probabilities, decay fits and checks --------------------
+  net_fits <- list()
   check <- list()
   curves <- list()
   # the hut model's decay curves at three bioassay mortalities, every 0.05
@@ -482,13 +521,13 @@ if (stage == "nets") {
   for (type in names(types)) {
     t0 <- Sys.time()
     net <- types[[type]]
-    nu <- products[[net$products]]
+    net_products <- products[[net$products]]
     # the probabilities that a mosquito attempting to feed is killed or feeds,
     # the survey-weighted average over the type's products (rows x ages)
     killed <- 0
     fed <- 0
-    for (q in seq_along(nu$w)) {
-      effect <- per_row(exp(nu$nu[, q]))
+    for (q in seq_along(net_products$w)) {
+      effect <- per_row(exp(net_products$nu[, q]))
       hazard_c <- effect * net$chlorfenapyr
       p_enter <- exp(
         -(lam_det *
@@ -501,23 +540,33 @@ if (stage == "nets") {
           (effect * net$pyrethroid$feed)^zeta_fed_pyrethroid +
           lam_fed_c * hazard_c^zeta_fed_chlorfenapyr)
       )
-      killed <- killed + nu$w[q] * p_enter * (1 - p_survive)
+      killed <- killed + net_products$w[q] * p_enter * (1 - p_survive)
       fed <- fed +
-        nu$w[q] * p_enter * p_survive * p_feed * p_succeed_untreated_rows / K0
+        net_products$w[q] *
+          p_enter *
+          p_survive *
+          p_feed *
+          p_succeed_untreated_rows /
+          K0
     }
+    # repelled: neither killed nor fed
     repelled <- 1 - fed - killed
+    # fit gamman and rnm to every row, in parallel over `cores` chunks of rows
     row_ids <- seq_len(nrow(rows))
-    res <- do.call(
+    decay_fits <- do.call(
       rbind,
       mclapply(
         split(row_ids, cut(row_ids, cores, labels = FALSE)),
-        function(rr) {
-          t(sapply(rr, function(r) fit_row(killed[r, ], repelled[r, ])))
+        function(row_chunk) {
+          t(sapply(row_chunk, function(row) {
+            fit_row(killed[row, ], repelled[row, ])
+          }))
         },
         mc.cores = cores
       )
     )
-    out[[type]] <- tibble(
+    # the new net (age 0) and its fitted decay
+    net_fits[[type]] <- tibble(
       draw = rows$draw,
       k = rows$k,
       type = type,
@@ -525,38 +574,40 @@ if (stage == "nets") {
       dn0 = killed[, 1],
       rn0 = repelled[, 1],
       q = killed[, 1] / (killed[, 1] + repelled[, 1]),
-      gamman = res[, "gamman"],
-      rnm = res[, "rnm"]
+      gamman = decay_fits[, "gamman"],
+      rnm = decay_fits[, "rnm"]
     )
     if (region == "east" && type != "dual_product") {
-      at <- expand_grid(row = curve_rows, age = curve_ages)
+      curve_grid <- expand_grid(row = curve_rows, age = curve_ages)
       curves[[type]] <- tibble(
-        draw = rows$draw[at$row],
-        k = round(rows$k[at$row], 2),
+        draw = rows$draw[curve_grid$row],
+        k = round(rows$k[curve_grid$row], 2),
         type = type,
-        t = age_years[at$age],
-        dn = killed[cbind(at$row, at$age)],
-        rn = repelled[cbind(at$row, at$age)],
-        s = fed[cbind(at$row, at$age)],
-        dn0 = killed[at$row, 1],
-        rn0 = repelled[at$row, 1],
-        gamman = res[at$row, "gamman"],
-        rnm = res[at$row, "rnm"]
+        t = age_years[curve_grid$age],
+        dn = killed[cbind(curve_grid$row, curve_grid$age)],
+        rn = repelled[cbind(curve_grid$row, curve_grid$age)],
+        s = fed[cbind(curve_grid$row, curve_grid$age)],
+        dn0 = killed[curve_grid$row, 1],
+        rn0 = repelled[curve_grid$row, 1],
+        gamman = decay_fits[curve_grid$row, "gamman"],
+        rnm = decay_fits[curve_grid$row, "rnm"]
       )
     }
+    # the misfit of the fit, and whether it is at a bound
     check[[type]] <- tibble(
       draw = rows$draw,
       k = rows$k,
       type = type,
-      rms_dn = res[, "rms_dn"],
-      max_dn = res[, "max_dn"],
-      rms_rn = res[, "rms_rn"],
-      rms_s = res[, "rms_s"],
+      rms_dn = decay_fits[, "rms_dn"],
+      max_dn = decay_fits[, "max_dn"],
+      rms_rn = decay_fits[, "rms_rn"],
+      rms_s = decay_fits[, "rms_s"],
       dn_3y = killed[, n_ages],
       dn_max = apply(killed, 1, max),
-      g_at_bound = res[, "gamman"] <= 1.001 | res[, "gamman"] >= 0.999e6,
-      rnm_at_bound = res[, "rnm"] <= rnm_range[1] + 1e-9 |
-        res[, "rnm"] >= rnm_range[2] - 1e-9
+      g_at_bound = decay_fits[, "gamman"] <= 1.001 |
+        decay_fits[, "gamman"] >= 0.999e6,
+      rnm_at_bound = decay_fits[, "rnm"] <= rnm_range[1] + 1e-9 |
+        decay_fits[, "rnm"] >= rnm_range[2] - 1e-9
     )
     cat(
       type,
@@ -565,9 +616,15 @@ if (stage == "nets") {
       "s\n"
     )
   }
+  # --- write the net draws, decay curves and checks ---------------------------
   # the draw sets: the dual-AI net survey-weighted, or PermaNet Dual alone
   write_draws <- function(dual_type, suffix) {
-    draws <- bind_rows(out[c("pyr", "pbo_east", "pbo_west", dual_type)]) %>%
+    wide_draws <- bind_rows(net_fits[c(
+      "pyr",
+      "pbo_east",
+      "pbo_west",
+      dual_type
+    )]) %>%
       mutate(
         k = round(k, 2),
         type = if_else(type == dual_type, "dual", type)
@@ -578,13 +635,13 @@ if (stage == "nets") {
       ) %>%
       arrange(draw, k)
     stopifnot(
-      !anyNA(draws),
-      n_distinct(draws$draw) == n_draws,
-      n_distinct(draws$k) == n_k
+      !anyNA(wide_draws),
+      n_distinct(wide_draws$draw) == n_draws,
+      n_distinct(wide_draws$k) == n_k
     )
     file <- file.path(fig5_dir, paste0("net_draws_", region, suffix, ".csv"))
-    write_csv(draws, file)
-    cat("wrote", file, ":", nrow(draws), "rows\n")
+    write_csv(wide_draws, file)
+    cat("wrote", file, ":", nrow(wide_draws), "rows\n")
   }
   write_draws("dual", "")
   write_draws("dual_product", "_permanet_dual")
@@ -600,8 +657,8 @@ if (stage == "nets") {
     file.path(fig5_dir, paste0("net_draws_", region, "_check.csv"))
   )
 
-  # report
-  all_out <- bind_rows(out)
+  # --- report -----------------------------------------------------------------
+  all_net_fits <- bind_rows(net_fits)
   cat(
     "fits with gamman at a search bound:",
     sum(check$g_at_bound),
@@ -610,13 +667,13 @@ if (stage == "nets") {
     "(of",
     nrow(check),
     "); rows with dn(3 y) >= dn0:",
-    sum(check$dn_3y >= all_out$dn0),
+    sum(check$dn_3y >= all_net_fits$dn0),
     "; rows with max dn(t) > dn0 + 0.001:",
-    sum(check$dn_max > all_out$dn0 + 0.001),
+    sum(check$dn_max > all_net_fits$dn0 + 0.001),
     "\n"
   )
   print(
-    bind_cols(check, rnm = all_out$rnm) %>%
+    bind_cols(check, rnm = all_net_fits$rnm) %>%
       group_by(type) %>%
       summarise(
         rows = n(),
@@ -648,9 +705,9 @@ if (stage == "nets") {
     n = 20,
     width = 200
   )
-  median_interval <- function(x, d = 3) {
+  median_interval <- function(x, digits = 3) {
     sprintf(
-      paste0("%.", d, "f (%.", d, "f-%.", d, "f)"),
+      paste0("%.", digits, "f (%.", digits, "f-%.", digits, "f)"),
       median(x),
       quantile(x, 0.025),
       quantile(x, 0.975)
@@ -660,7 +717,7 @@ if (stage == "nets") {
     "Fitted rnm and gamman (days; H = gamman log 2 / 365 years), median (95% interval) over draws:\n"
   )
   print(
-    all_out %>%
+    all_net_fits %>%
       mutate(k = round(k, 2)) %>%
       filter(k %in% c(0.2, 0.5, 0.8)) %>%
       group_by(type, k) %>%
@@ -684,7 +741,7 @@ if (stage == "nets") {
     ),
     "\n"
   )
-  ranges <- all_out %>%
+  ranges <- all_net_fits %>%
     group_by(type) %>%
     summarise(
       s_min = min(s),
@@ -733,9 +790,12 @@ if (stage == "design") {
   # the posterior-mean pyrethroid-only net by region and k
   history_nets <- do.call(
     rbind,
-    lapply(c("east", "west"), function(r) {
-      d <- read.csv(file.path(fig5_dir, paste0("net_draws_", r, ".csv")))
-      m <- aggregate(
+    lapply(c("east", "west"), function(region) {
+      net_draws <- read.csv(file.path(
+        fig5_dir,
+        paste0("net_draws_", region, ".csv")
+      ))
+      region_means <- aggregate(
         cbind(
           dn0 = dn0_pyr,
           rn0 = rn0_pyr,
@@ -743,10 +803,10 @@ if (stage == "design") {
           rate = 1 / gamman_pyr,
           rnm = rnm_pyr
         ) ~ k,
-        d,
+        net_draws,
         mean
       )
-      cbind(region = r, m)
+      cbind(region = region, region_means)
     })
   )
   write.csv(
@@ -771,45 +831,60 @@ if (stage == "design") {
     approx(east$k, (east[[name]] + west[[name]]) / 2, xout = k)$y
   }
 
+  # each stratum's burn-ins: log EIR and k from the first two dimensions of the
+  # stratum's scrambled Sobol sequence (seed 1000 + stratum)
   burn_ins <- do.call(
     rbind,
-    lapply(strata$stratum, function(s) {
-      range <- log_eir_ranges[[strata$seasonality[s]]]
-      u <- sobol_4d_owen(n_burn_ins, seed = 1000 + s)[, 1:2, drop = FALSE]
+    lapply(strata$stratum, function(stratum) {
+      log_eir_range <- log_eir_ranges[[strata$seasonality[stratum]]]
+      sobol_points <- sobol_4d_owen(n_burn_ins, seed = 1000 + stratum)[,
+        1:2,
+        drop = FALSE
+      ]
       data.frame(
-        stratum = s,
+        stratum = stratum,
         burn_in_index = seq_len(n_burn_ins),
-        burn_in = sprintf("s%d_b%02d", s, seq_len(n_burn_ins)),
-        log_eir = range[1] + u[, 1] * diff(range),
-        k = u[, 2],
-        seed = 100000 * s + 100 * seq_len(n_burn_ins)
+        burn_in = sprintf("s%d_b%02d", stratum, seq_len(n_burn_ins)),
+        log_eir = log_eir_range[1] + sobol_points[, 1] * diff(log_eir_range),
+        k = sobol_points[, 2],
+        seed = 100000 * stratum + 100 * seq_len(n_burn_ins)
       )
     })
   )
+  # each burn-in's history net: the posterior-mean pyrethroid-only net at its k,
+  # gamman from the mean decay rate
   for (name in c("dn0", "rn0", "rnm")) {
     burn_ins[[paste0("hist_", name)]] <- history_net(burn_ins$k, name)
   }
   burn_ins$hist_gamman <- 1 / history_net(burn_ins$k, "rate")
-  log_h <- log(half_life_range)
+  # each burn-in's branches: branch 0 without a campaign at the switch (NA net),
+  # then n_nets nets from the burn-in's scrambled 4-D Sobol sequence, scaled to
+  # the ranges of s_n0, q_kill, the half-life (on the log scale) and rnm
+  log_half_life_range <- log(half_life_range)
   design <- do.call(
     rbind,
     lapply(seq_len(nrow(burn_ins)), function(i) {
-      b <- burn_ins[i, ]
-      u <- sobol_4d_owen(
+      burn_in_row <- burn_ins[i, ]
+      sobol_points <- sobol_4d_owen(
         n_sobol,
-        seed = 5000 + 100 * b$stratum + b$burn_in_index
+        seed = 5000 + 100 * burn_in_row$stratum + burn_in_row$burn_in_index
       )[seq_len(n_nets), ]
-      s <- c(NA, s_max * u[, 1])
-      q <- c(NA, q_max * u[, 2])
-      half_life <- c(NA, exp(log_h[1] + u[, 3] * diff(log_h)))
-      rnm <- c(NA, rnm_range[1] + u[, 4] * diff(rnm_range))
+      s_n0 <- c(NA, s_max * sobol_points[, 1])
+      q_kill <- c(NA, q_max * sobol_points[, 2])
+      half_life <- c(
+        NA,
+        exp(
+          log_half_life_range[1] + sobol_points[, 3] * diff(log_half_life_range)
+        )
+      )
+      rnm <- c(NA, rnm_range[1] + sobol_points[, 4] * diff(rnm_range))
       data.frame(
-        b[rep(1, n_nets + 1), ],
+        burn_in_row[rep(1, n_nets + 1), ],
         branch = 0:n_nets,
-        s_n0 = s,
-        q_kill = q,
-        dn0 = q * (1 - s),
-        rn0 = (1 - q) * (1 - s),
+        s_n0 = s_n0,
+        q_kill = q_kill,
+        dn0 = q_kill * (1 - s_n0),
+        rn0 = (1 - q_kill) * (1 - s_n0),
         half_life_years = half_life,
         gamman_days = year * half_life / log(2),
         rnm = rnm,

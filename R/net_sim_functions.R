@@ -25,24 +25,23 @@ malsim_population <- 100000
 # From malariasimulation's equilibrium without nets at the burn-in's EIR (day 1
 # = 1 January of year 0): pyrethroid-only net campaigns on 1 January of years 0,
 # 3 and 6 (history_campaign_days), then the switch, a campaign on 1 January of
-# year 9 (t_dist), and cases over the 3 years after it, to day t_end (MINT:
-# campaigns on day 1 of years 0, 3, 6 and 9 of a 12-year run; cases over the 3
-# years after the switch). The burn-in runs to day t_dist - 1
+# year 9 (switch_day), and cases over the 3 years after it, to day end_day
+# (MINT: campaigns on day 1 of years 0, 3, 6 and 9 of a 12-year run; cases over
+# the 3 years after the switch). The burn-in runs to day switch_day - 1
 history_campaign_days <- 1 + year * c(0, 3, 6)
 burn_in_years <- 9
 post_years <- 3
-t_dist <- burn_in_years * year + 1
-t_end <- (burn_in_years + post_years) * year
+switch_day <- burn_in_years * year + 1
+end_day <- (burn_in_years + post_years) * year
 
 # --- strata -------------------------------------------------------------------
 # MINT's 8 settings other than prevalence: human biting (bitingPeople) high or
 # low, indoor biting (bitingIndoors) high or low, seasonal or perennial (MINT v2
 # user guide = Churcher 2024 appendix 6, sections 2.1.2-2.1.5):
-#   human biting: 94% (high) or 61% (low) of bites on humans before
-#   interventions: the abundance-weighted mean of Q0 indoor biting: 97% (high)
-#   or 78% (low) of bites taken when people are indoors: the abundance-weighted
-#   mean of
-#     phi_indoors
+#   human biting   94% (high) or 61% (low) of bites on humans before
+#                  interventions: the abundance-weighted mean of Q0
+#   indoor biting  97% (high) or 78% (low) of bites taken when people are
+#                  indoors: the abundance-weighted mean of phi_indoors
 # Both are weighted means over An. gambiae s.s. 50%, An. arabiensis 25%, An.
 # funestus 25% (same guide)
 strata <- expand.grid(
@@ -97,22 +96,32 @@ species_defaults <- data.frame(
 
 # the common logit shift that takes the weighted mean of p to target
 logit_shift_to_mean <- function(p, weights, target) {
-  f <- function(delta) sum(weights * plogis(qlogis(p) + delta)) - target
-  delta <- uniroot(f, c(-10, 10), tol = 1e-10)$root
+  mean_minus_target <- function(delta) {
+    sum(weights * plogis(qlogis(p) + delta)) - target
+  }
+  delta <- uniroot(mean_minus_target, c(-10, 10), tol = 1e-10)$root
   plogis(qlogis(p) + delta)
 }
 
 # one stratum's species bionomics (data frame, one row per species)
 stratum_species <- function(stratum) {
-  s <- strata[strata$stratum == stratum, ]
-  sp <- species_defaults
-  w <- species_proportions[sp$species]
-  ratio <- sp$phi_bednets / sp$phi_indoors
-  sp$Q0 <- logit_shift_to_mean(sp$Q0, w, s$Q0_target)
-  sp$phi_indoors <- logit_shift_to_mean(sp$phi_indoors, w, s$phi_indoors_target)
-  sp$phi_bednets <- sp$phi_indoors * ratio
-  sp$proportion <- w
-  sp
+  stratum_row <- strata[strata$stratum == stratum, ]
+  bionomics <- species_defaults
+  weights <- species_proportions[bionomics$species]
+  ratio <- bionomics$phi_bednets / bionomics$phi_indoors
+  bionomics$Q0 <- logit_shift_to_mean(
+    bionomics$Q0,
+    weights,
+    stratum_row$Q0_target
+  )
+  bionomics$phi_indoors <- logit_shift_to_mean(
+    bionomics$phi_indoors,
+    weights,
+    stratum_row$phi_indoors_target
+  )
+  bionomics$phi_bednets <- bionomics$phi_indoors * ratio
+  bionomics$proportion <- weights
+  bionomics
 }
 
 # --- treatment ----------------------------------------------------------------
@@ -124,17 +133,17 @@ treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 # --- nets ---------------------------------------------------------------------
 # Mass campaigns only, no routine distribution (Churcher et al. 2024, appendix
 # 6: "All ITNs are assumed to be distributed through mass campaigns"). Each
-# campaign gives nets to a random share of people (malariasimulation's default
-# correlation 0, as MINT); a person who already holds a net swaps it for the new
-# one. The share is MINT's top-up rule, (target - current) / (1 - current), with
-# current the expected use just before the campaign under the retention below
-# (campaign_coverages()), so that use the night after the campaign is the
-# target:
+# campaign gives nets to a random fraction of people (malariasimulation's
+# default correlation 0, as MINT); a person who already holds a net swaps it for
+# the new one. The fraction is MINT's top-up rule, (target - current) / (1 -
+# current), with current the expected use just before the campaign under the
+# retention below (campaign_coverages()), so that use the night after the
+# campaign is the target:
 #   history_use  40%, after each history campaign
 #   net_use      70%, after the switch: the mean, over the 13 PMI
 #                durability-monitoring cohorts, of access at the campaign
 #                (back-cast from the first survey with the retention below)
-#                times the share of people with access who used a net
+#                times the fraction of people with access who used a net
 # Each net is described by the probabilities that a new net kills (dn0) or
 # repels (rn0) a mosquito attempting to feed, the mean lifetime gamman (days) of
 # its insecticidal effect and the repelling rnm of a net with no insecticide
@@ -143,26 +152,29 @@ treatment <- c(AL = 0.242248865, SP_AQ = 0.17369117)
 # posterior-mean pyrethroid-only net at the burn-in's bioassay mortality k
 # (R/net_sim_setup.R design); the switch's net is the branch's design net
 # (below).
-#   retention  the share of nets still held, malariasimulation's logistic
+#   retention  the fraction of nets still held, malariasimulation's logistic
 #              retention (Bhatt et al. 2015's compact sigmoid) with half-life
 #              2.5 years and k 20, for every net: the all-cause median of the
 #              PMI durability-monitoring campaign cohorts (R/net_sim_setup.R
 #              retention), whose pooled fit is steeper still; k 20 fits the
-#              cohorts' shares held at 1-3 years within 0.01
+#              cohorts' fractions held at 1-3 years within 0.01
 history_use <- 0.4
 net_use <- 0.7
 net_retention_half_life_days <- 2.5 * year
 net_retention_k <- 20
 
 # Bhatt et al. (2015)'s compact sigmoid, malariasimulation's logistic retention:
-# the share of nets still held at time t after distribution, with shape k, all
-# nets lost by time l (in t's units), and l for a half-life h
-compact_sigmoid <- function(t, k, l) {
-  u <- pmin(t / l, 1)
-  ifelse(u >= 1, 0, exp(k * (1 - 1 / (1 - u^2))))
+# the fraction of nets still held at time t after distribution, with shape k and
+# all nets lost by time `lifetime` (in t's units); compact_sigmoid_end() gives
+# that lifetime for a half-life
+compact_sigmoid <- function(t, k, lifetime) {
+  time_fraction <- pmin(t / lifetime, 1)
+  ifelse(time_fraction >= 1, 0, exp(k * (1 - 1 / (1 - time_fraction^2))))
 }
-compact_sigmoid_end <- function(h, k) h / sqrt(log(2) / (k + log(2)))
-# the share of nets still held t days after distribution: malariasimulation's
+compact_sigmoid_end <- function(half_life, k) {
+  half_life / sqrt(log(2) / (k + log(2)))
+}
+# the fraction of nets still held t days after distribution: malariasimulation's
 # logistic_net_retention_time()
 net_retained <- function(t) {
   compact_sigmoid(
@@ -172,24 +184,32 @@ net_retained <- function(t) {
   )
 }
 
-# the share of people given nets at campaigns on days times, each to bring use
-# to its target (MINT's top-up rule). A person uses the net of the last campaign
-# that gave them one, if still held; so use just before campaign i is sum_j<i
-# c_j prod_j<l<i (1 - c_l) S(t_i - t_j)
+# the fraction of people given nets at campaigns on days times, each to bring
+# use to its target (MINT's top-up rule). A person uses the net of the last
+# campaign that gave them one, if still held; so use just before campaign i is
+# sum_j<i c_j prod_j<l<i (1 - c_l) S(t_i - t_j)
 campaign_coverages <- function(times, targets) {
-  cov <- numeric(length(times))
+  coverages <- numeric(length(times))
   for (i in seq_along(times)) {
-    before <- 0
+    # expected use just before campaign i: the nets of each earlier campaign j
+    # that were not replaced by a later campaign and are still held
+    use_before <- 0
     for (j in seq_len(i - 1)) {
-      later <- if (j + 1 <= i - 1) prod(1 - cov[(j + 1):(i - 1)]) else 1
-      before <- before + cov[j] * later * net_retained(times[i] - times[j])
+      not_replaced <- if (j + 1 <= i - 1) {
+        prod(1 - coverages[(j + 1):(i - 1)])
+      } else {
+        1
+      }
+      use_before <- use_before +
+        coverages[j] * not_replaced * net_retained(times[i] - times[j])
     }
-    cov[i] <- (targets[i] - before) / (1 - before)
+    # MINT's top-up rule: the fraction given nets that brings use to the target
+    coverages[i] <- (targets[i] - use_before) / (1 - use_before)
   }
-  cov
+  coverages
 }
-campaign_days <- c(history_campaign_days, t_dist)
-campaign_cov <- campaign_coverages(
+campaign_days <- c(history_campaign_days, switch_day)
+campaign_coverage <- campaign_coverages(
   campaign_days,
   c(rep(history_use, length(history_campaign_days)), net_use)
 )
@@ -210,8 +230,8 @@ campaign_cov <- campaign_coverages(
 # sequences) over
 #   s    the probability that a mosquito attempting to feed under a new net
 #        feeds successfully, s_n0, uniform on [0, s_max]
-#   q    the share of the blocked attempts that are killed, dn0 / (dn0 + rn0),
-#        uniform on [0, q_max]
+#   q    the fraction of the blocked attempts that are killed, dn0 / (dn0 +
+#        rn0), uniform on [0, q_max]
 #   H    the half-life of the insecticidal decay, log-uniform on half_life_range
 #        (years), gamman = 365 H / log 2 days
 #   rnm  the repelling of a net with no insecticide left, uniform on rnm_range
@@ -245,14 +265,19 @@ rnm_range <- c(0.20, 0.95)
 # bit c - j of m_c
 sobol_4d_owen <- function(n, seed, bits = 30) {
   set.seed(seed)
+  # the binary digits of each point's index i = 0..n-1, least significant first
+  # (n x bits)
   index_bits <- t(sapply(seq_len(n) - 1, function(i) {
     as.integer(intToBits(i))[seq_len(bits)]
   }))
+  # a dimension's generator matrix from its direction numbers m: entry (j, c) is
+  # bit c - j of m_c (0 where c < j)
   generator <- function(m) {
     outer(seq_len(bits), seq_len(bits), function(j, c) {
       ifelse(c >= j, bitwAnd(bitwShiftR(m[c], pmax(c - j, 0)), 1), 0)
     })
   }
+  # the direction numbers m_c of dimensions 2-4, by the recurrences above
   m2 <- numeric(bits)
   m2[1] <- 1
   for (c in seq_len(bits)[-1]) {
@@ -268,41 +293,47 @@ sobol_4d_owen <- function(n, seed, bits = 30) {
   for (c in 4:bits) {
     m4[c] <- bitwXor(bitwXor(4 * m4[c - 2], 8 * m4[c - 3]), m4[c - 3])
   }
+  # each dimension's binary digits of every point (n x bits): the van der Corput
+  # digits are the index's own bits
   digits <- list(
     index_bits,
     (index_bits %*% t(generator(m2))) %% 2,
     (index_bits %*% t(generator(m3))) %% 2,
     (index_bits %*% t(generator(m4))) %% 2
   )
-  sapply(digits, function(d) {
+  # Owen scrambling of one dimension: digit j of a point is flipped by a random
+  # bit drawn once for each distinct prefix (its digits 1..j-1), kept in
+  # `flips`; the scrambled digits are summed into a number in [0, 1)
+  sapply(digits, function(dim_digits) {
     flips <- new.env()
     out <- numeric(n)
     for (i in seq_len(n)) {
-      x <- 0
+      value <- 0
       for (j in seq_len(bits)) {
-        key <- paste0("p", paste(d[i, seq_len(j - 1)], collapse = ""))
+        key <- paste0("p", paste(dim_digits[i, seq_len(j - 1)], collapse = ""))
         if (is.null(flips[[key]])) {
           flips[[key]] <- sample(0:1, 1)
         }
-        x <- x + bitwXor(d[i, j], flips[[key]]) / 2^j
+        value <- value + bitwXor(dim_digits[i, j], flips[[key]]) / 2^j
       }
-      out[i] <- x
+      out[i] <- value
     }
     out
   })
 }
 
 # --- outputs ------------------------------------------------------------------
-# cases: mean clinical cases per person per year, all ages, over days t_dist to
-# t_end. Prevalence (detected by microscopy) in ages 2-10 (the PfPR2-10 maps)
-# and 0-5 (MINT's measure), before the switch: on day t_dist - 1, and averaged
-# over the 30 and 365 days before it (R/net_sim_emulator.R prints the range of
-# the annual mean PfPR2-10). Net use (the share of people using a net) the day
-# after each campaign, just before the switch, and averaged over t_dist to t_end
+# cases: mean clinical cases per person per year, all ages, over days switch_day
+# to end_day. Prevalence (detected by microscopy) in ages 2-10 (the PfPR2-10
+# maps) and 0-5 (MINT's measure), before the switch: on day switch_day - 1, and
+# averaged over the 30 and 365 days before it (R/net_sim_emulator.R prints the
+# range of the annual mean PfPR2-10). Net use (the fraction of people using a
+# net) the day after each campaign, just before the switch, and averaged over
+# switch_day to end_day
 prevalence_windows <- list(
-  point = t_dist - 1,
-  mean30 = (t_dist - 30):(t_dist - 1),
-  mean365 = (t_dist - 365):(t_dist - 1)
+  point = switch_day - 1,
+  mean30 = (switch_day - 30):(switch_day - 1),
+  mean365 = (switch_day - 365):(switch_day - 1)
 )
 
 # --- curves -------------------------------------------------------------------
@@ -317,20 +348,21 @@ k_grid <- seq(0, 1, by = 0.01)
 # phi_indoors and phi_bednets from stratum_species()), compartmental mosquitoes
 # (individual_mosquitoes = FALSE, as africa_LSM_impact), 100,000 people, AL and
 # SP-AQ treatment. A burn-in runs from equilibrium without nets, through the
-# history's campaigns, to day t_dist - 1 with run_resumable_simulation(); each
-# branch, with or without the switch's campaign, resumes from its saved state
-# with restore_random_state = TRUE, so all branches of a burn-in share its state
-# and its random numbers (common random numbers).
+# history's campaigns, to day switch_day - 1 with run_resumable_simulation();
+# each branch, with or without the switch's campaign, resumes from its saved
+# state with restore_random_state = TRUE, so all branches of a burn-in share its
+# state and its random numbers (common random numbers).
 
 # parameters for one stratum: the history's campaigns (history_campaign_days) of
-# the net history, and, if switch is given, the switch's campaign at t_dist of
-# that net; each net a list of dn0, rn0, gamman (days, the mean lifetime of its
-# insecticidal effect) and rnm (the repelling of a net with no insecticide
+# the net history, and, if switch is given, the switch's campaign at switch_day
+# of that net; each net a list of dn0, rn0, gamman (days, the mean lifetime of
+# its insecticidal effect) and rnm (the repelling of a net with no insecticide
 # left); campaign coverages and the logistic retention above
 malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
-  sp <- stratum_species(stratum)
-  s <- mint_seasonality[[strata$seasonality[strata$stratum == stratum]]]
-  p <- malariasimulation::get_parameters(
+  # the stratum's population, outputs and seasonality
+  bionomics <- stratum_species(stratum)
+  fourier <- mint_seasonality[[strata$seasonality[strata$stratum == stratum]]]
+  parameters <- malariasimulation::get_parameters(
     overrides = list(
       human_population = malsim_population,
       prevalence_rendering_min_ages = c(2, 0) * year,
@@ -338,46 +370,50 @@ malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
       clinical_incidence_rendering_min_ages = 0,
       clinical_incidence_rendering_max_ages = 100 * year,
       model_seasonality = TRUE,
-      g0 = s[1],
-      g = s[2:4],
-      h = s[5:7],
+      g0 = fourier[1],
+      g = fourier[2:4],
+      h = fourier[5:7],
       individual_mosquitoes = FALSE
     )
   )
-  base <- list(
+  # the three species with the stratum's bionomics, in MINT's proportions
+  default_species <- list(
     malariasimulation::gamb_params,
     malariasimulation::arab_params,
     malariasimulation::fun_params
   )
-  species <- lapply(seq_along(base), function(i) {
-    x <- base[[i]]
-    stopifnot(x$species == sp$species[i])
-    x$Q0 <- sp$Q0[i]
-    x$phi_indoors <- sp$phi_indoors[i]
-    x$phi_bednets <- sp$phi_bednets[i]
-    x
+  species <- lapply(seq_along(default_species), function(i) {
+    species_params <- default_species[[i]]
+    stopifnot(species_params$species == bionomics$species[i])
+    species_params$Q0 <- bionomics$Q0[i]
+    species_params$phi_indoors <- bionomics$phi_indoors[i]
+    species_params$phi_bednets <- bionomics$phi_bednets[i]
+    species_params
   })
-  p <- malariasimulation::set_species(
-    p,
+  parameters <- malariasimulation::set_species(
+    parameters,
     species = species,
-    proportions = sp$proportion
+    proportions = bionomics$proportion
   )
-  p <- malariasimulation::set_drugs(
-    p,
+  # treatment of clinical cases
+  parameters <- malariasimulation::set_drugs(
+    parameters,
     list(malariasimulation::AL_params, malariasimulation::SP_AQ_params)
   )
-  p <- malariasimulation::set_clinical_treatment(
-    p,
+  parameters <- malariasimulation::set_clinical_treatment(
+    parameters,
     drug = 1,
     timesteps = 1,
     coverages = treatment[["AL"]]
   )
-  p <- malariasimulation::set_clinical_treatment(
-    p,
+  parameters <- malariasimulation::set_clinical_treatment(
+    parameters,
     drug = 2,
     timesteps = 1,
     coverages = treatment[["SP_AQ"]]
   )
+  # the net campaigns: the history's, then the switch's if given; each net
+  # parameter as a matrix of campaigns x species (the same for every species)
   campaigns <- c(
     rep(list(history), length(history_campaign_days)),
     if (!is.null(switch)) list(switch)
@@ -391,9 +427,9 @@ malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
     )
   }
   nets <- list(
-    parameters = p,
+    parameters = parameters,
     timesteps = campaign_days[seq_along(campaigns)],
-    coverages = campaign_cov[seq_along(campaigns)],
+    coverages = campaign_coverage[seq_along(campaigns)],
     dn0 = net_matrix("dn0"),
     rn = net_matrix("rn0"),
     rnm = net_matrix("rnm"),
@@ -401,8 +437,9 @@ malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
     logistic_half_life = net_retention_half_life_days,
     logistic_k = net_retention_k
   )
-  p <- set_bednets_any_rnm(nets)
-  malariasimulation::set_equilibrium(p, init_EIR = exp(log_eir))
+  parameters <- set_bednets_any_rnm(nets)
+  # start from the equilibrium without nets at the burn-in's EIR
+  malariasimulation::set_equilibrium(parameters, init_EIR = exp(log_eir))
 }
 
 # set_bednets() for nets whose repelling may rise with age. malariasimulation
@@ -413,32 +450,33 @@ malsim_parameters <- function(stratum, log_eir, history, switch = NULL) {
 # a smaller rnm to the check and set the intended one after it (dn0 + rn <= 1
 # keeps dn + rn <= 1 at every age). nets: set_bednets()'s arguments
 set_bednets_any_rnm <- function(nets) {
-  rnm <- nets$rnm
+  intended_rnm <- nets$rnm
   if (any(nets$rnm >= nets$rn)) {
     nets$rnm <- nets$rn / 2
   }
-  p <- do.call(malariasimulation::set_bednets, nets)
-  p$bednet_rnm <- rnm
-  p
+  parameters <- do.call(malariasimulation::set_bednets, nets)
+  parameters$bednet_rnm <- intended_rnm
+  parameters
 }
 
 # prevalence 2-10 and 0-5 (microscopy) before the switch, from the burn-in's
 # output
 malsim_prevalence <- function(data) {
-  res <- list()
-  for (w in names(prevalence_windows)) {
-    rows <- data$timestep %in% prevalence_windows[[w]]
-    res[[paste0("pfpr_2_10_", w)]] <- mean(
+  prevalence <- list()
+  for (window in names(prevalence_windows)) {
+    rows <- data$timestep %in% prevalence_windows[[window]]
+    prevalence[[paste0("pfpr_2_10_", window)]] <- mean(
       data$n_detect_lm_730_3650[rows] / data$n_age_730_3650[rows]
     )
-    res[[paste0("pfpr_0_5_", w)]] <- mean(
+    prevalence[[paste0("pfpr_0_5_", window)]] <- mean(
       data$n_detect_lm_0_1825[rows] / data$n_age_0_1825[rows]
     )
   }
-  as.data.frame(res)
+  as.data.frame(prevalence)
 }
 
-# cases per person per year, all ages, over t_dist..t_end, and in each year
+# cases per person per year, all ages, over switch_day..end_day, and in each
+# year
 malsim_cases <- function(data) {
   per_year <- function(from, to) {
     rows <- data$timestep >= from & data$timestep <= to
@@ -446,15 +484,18 @@ malsim_cases <- function(data) {
       mean(data$n_age_0_36500[rows]) /
       ((to - from + 1) / year)
   }
-  starts <- t_dist + (seq_len(post_years) - 1) * year
-  res <- data.frame(cases = per_year(t_dist, t_end))
-  for (y in seq_len(post_years)) {
-    res[[paste0("cases_year", y)]] <- per_year(starts[y], starts[y] + year - 1)
+  starts <- switch_day + (seq_len(post_years) - 1) * year
+  cases <- data.frame(cases = per_year(switch_day, end_day))
+  for (post_year in seq_len(post_years)) {
+    cases[[paste0("cases_year", post_year)]] <- per_year(
+      starts[post_year],
+      starts[post_year] + year - 1
+    )
   }
-  res
+  cases
 }
 
-# net use (the share of people using a net) on the given days
+# net use (the fraction of people using a net) on the given days
 malsim_net_use <- function(data, days, names) {
   use <- data$n_use_net[match(days, data$timestep)] / malsim_population
   setNames(as.data.frame(as.list(use)), names)
@@ -465,7 +506,7 @@ malsim_net_use <- function(data, days, names) {
 malsim_use_history <- function(data) {
   malsim_net_use(
     data,
-    c(history_campaign_days + 1, t_dist - 1),
+    c(history_campaign_days + 1, switch_day - 1),
     c(
       paste0("use_after_y", (history_campaign_days - 1) / year),
       "use_before_switch"
@@ -473,14 +514,14 @@ malsim_use_history <- function(data) {
   )
 }
 
-# a branch's net use: the day after the switch, at t_end, and averaged over
-# t_dist..t_end
+# a branch's net use: the day after the switch, at end_day, and averaged over
+# switch_day..end_day
 malsim_use_branch <- function(data) {
-  rows <- data$timestep >= t_dist & data$timestep <= t_end
+  rows <- data$timestep >= switch_day & data$timestep <= end_day
   cbind(
     malsim_net_use(
       data,
-      c(t_dist + 1, t_end),
+      c(switch_day + 1, end_day),
       c("use_after_switch", "use_end")
     ),
     use_mean = mean(data$n_use_net[rows]) / malsim_population
@@ -497,18 +538,18 @@ malsim_use_branch <- function(data) {
 
 # the net draws of a region's file (R/net_sim_setup.R nets) in long form: one
 # row per draw, k and net type, with the new net's feeding success s_n0, killed
-# share of blocked attempts q_kill, log gamman and rnm
+# fraction of blocked attempts q_kill, log gamman and rnm
 net_draws_long <- function(hut, types) {
-  map_dfr(types, function(tp) {
-    # tp, not type: tibble() would read its own column type
+  map_dfr(types, function(net_type) {
+    # net_type, not type: tibble() would read its own column type
     tibble(
       draw = hut$draw,
       k = hut$k,
-      type = tp,
-      s_n0 = hut[[paste0("s_", tp)]],
-      q_kill = hut[[paste0("q_", tp)]],
-      log_g = log(hut[[paste0("gamman_", tp)]]),
-      rnm = hut[[paste0("rnm_", tp)]]
+      type = net_type,
+      s_n0 = hut[[paste0("s_", net_type)]],
+      q_kill = hut[[paste0("q_", net_type)]],
+      log_g = log(hut[[paste0("gamman_", net_type)]]),
+      rnm = hut[[paste0("rnm_", net_type)]]
     )
   })
 }
@@ -526,29 +567,38 @@ read_net_draws <- function(set) {
 
 # the draws clamped to the design's ranges (the emulator is not extrapolated)
 clamp_to_design <- function(long, emulator) {
-  em <- emulator[[1]]
+  design_ranges <- emulator[[1]]
   mutate(
     long,
-    s_n0 = pmin(pmax(s_n0, em$s_range[1]), em$s_range[2]),
-    q_kill = pmin(pmax(q_kill, em$q_range[1]), em$q_range[2]),
-    log_g = pmin(pmax(log_g, em$log_g_range[1]), em$log_g_range[2]),
-    rnm = pmin(pmax(rnm, em$rnm_range[1]), em$rnm_range[2])
+    s_n0 = pmin(pmax(s_n0, design_ranges$s_range[1]), design_ranges$s_range[2]),
+    q_kill = pmin(
+      pmax(q_kill, design_ranges$q_range[1]),
+      design_ranges$q_range[2]
+    ),
+    log_g = pmin(
+      pmax(log_g, design_ranges$log_g_range[1]),
+      design_ranges$log_g_range[2]
+    ),
+    rnm = pmin(
+      pmax(rnm, design_ranges$rnm_range[1]),
+      design_ranges$rnm_range[2]
+    )
   )
 }
 
-# the shares of each net type's draw values outside the design, by input
+# the fractions of each net type's draw values outside the design, by input
 # (clamped by clamp_to_design())
 clamped_shares <- function(long, emulator) {
-  em <- emulator[[1]]
+  design_ranges <- emulator[[1]]
   long %>%
     group_by(type) %>%
     summarise(
-      s_above = mean(s_n0 > em$s_range[2]),
-      q_above = mean(q_kill > em$q_range[2]),
-      half_life_below = mean(log_g < em$log_g_range[1]),
-      half_life_above = mean(log_g > em$log_g_range[2]),
-      rnm_below = mean(rnm < em$rnm_range[1]),
-      rnm_above = mean(rnm > em$rnm_range[2]),
+      s_above = mean(s_n0 > design_ranges$s_range[2]),
+      q_above = mean(q_kill > design_ranges$q_range[2]),
+      half_life_below = mean(log_g < design_ranges$log_g_range[1]),
+      half_life_above = mean(log_g > design_ranges$log_g_range[2]),
+      rnm_below = mean(rnm < design_ranges$rnm_range[1]),
+      rnm_above = mean(rnm > design_ranges$rnm_range[2]),
       .groups = "drop"
     )
 }
@@ -556,11 +606,11 @@ clamped_shares <- function(long, emulator) {
 # a stratum's log EIR at which prevalence without nets is p: the inverse of its
 # prevalence smooth (NA outside its range of log EIR)
 inverse_prevalence <- function(fit, range, p) {
-  f <- function(x) predict(fit, data.frame(log_eir = x)) - qlogis(p)
-  if (f(range[1]) > 0 || f(range[2]) < 0) {
+  logit_gap <- function(x) predict(fit, data.frame(log_eir = x)) - qlogis(p)
+  if (logit_gap(range[1]) > 0 || logit_gap(range[2]) < 0) {
     return(NA_real_)
   }
-  uniroot(f, range, tol = 1e-8)$root
+  uniroot(logit_gap, range, tol = 1e-8)$root
 }
 
 # each stratum's log EIR at each prevalence level: the inverse of its no-net
@@ -568,11 +618,11 @@ inverse_prevalence <- function(fit, range, p) {
 eir_levels <- function(emulator, prevalence) {
   expand_grid(stratum = strata$stratum, prevalence = prevalence) %>%
     mutate(
-      log_eir = map2_dbl(stratum, prevalence, function(s, p) {
+      log_eir = map2_dbl(stratum, prevalence, function(stratum_id, level) {
         inverse_prevalence(
-          emulator[[s]]$prevalence,
-          emulator[[s]]$log_eir_range,
-          p
+          emulator[[stratum_id]]$prevalence,
+          emulator[[stratum_id]]$log_eir_range,
+          level
         )
       })
     )
@@ -591,9 +641,9 @@ emulated_y <- function(emulator, stratum, long, log_eir) {
   ))
 }
 
-# the share of cases averted A = 1 - exp(y) of each row of long, relative to the
-# draw's pyrethroid-only net at k = 1: one row per draw and k, a column per net
-# type
+# the fraction of cases averted A = 1 - exp(y) of each row of long, relative to
+# the draw's pyrethroid-only net at k = 1: one row per draw and k, a column per
+# net type
 relative_averted <- function(long, y) {
   long %>%
     select(draw, k, type) %>%
@@ -607,15 +657,16 @@ relative_averted <- function(long, y) {
 }
 
 # The effectiveness curves of every stratum and prevalence level of levels
-# (eir_levels()): each net type's share of cases averted relative to the draw's
-# pyrethroid-only net at k = 1 (relative_averted()), with residuals on y if eps
-# is given (columns stratum, prevalence, draw, type, eps). One row per stratum,
-# prevalence, draw and k; e (pyr), e_d (dual), e_pbo_east and e_pbo_west (where
-# long has those types)
+# (eir_levels()): each net type's fraction of cases averted relative to the
+# draw's pyrethroid-only net at k = 1 (relative_averted()), with residuals on y
+# if eps is given (columns stratum, prevalence, draw, type, eps). One row per
+# stratum, prevalence, draw and k; e (pyr), e_d (dual), e_pbo_east and
+# e_pbo_west (where long has those types)
 strata_curves <- function(emulator, long, levels, eps = NULL) {
   levels %>%
     pmap_dfr(function(stratum, prevalence, log_eir) {
       y <- emulated_y(emulator, stratum, long, log_eir)
+      # add each draw's residual for this stratum and prevalence level
       if (!is.null(eps)) {
         y <- y +
           left_join(
@@ -628,6 +679,7 @@ strata_curves <- function(emulator, long, levels, eps = NULL) {
             by = c("stratum", "prevalence", "draw", "type")
           )$eps
       }
+      # the curves, with the net types' columns renamed to e, e_d, ...
       relative_averted(long, y) %>%
         mutate(stratum = stratum, prevalence = prevalence) %>%
         select(
