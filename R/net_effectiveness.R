@@ -65,18 +65,20 @@ break_even <- net_break_even(delivery)
 # `susceptibility`) last turns non-negative: 0 where pyrethroid-only nets are
 # more cost-effective at any k, 1 where dual-AI nets are at every k below 1
 break_even_susceptibility <- function(susceptibility, difference) {
+  # the last point below the break-even; the crossing is linear between it and
+  # the next point
   below <- which(difference < 0)
   if (length(below) == 0) {
     return(0)
   }
-  i <- max(below)
-  if (i == length(difference)) {
+  last_below <- max(below)
+  if (last_below == length(difference)) {
     return(1)
   }
-  susceptibility[i] +
-    diff(susceptibility[i + 0:1]) *
-      -difference[i] /
-      diff(difference[i + 0:1])
+  susceptibility[last_below] +
+    diff(susceptibility[last_below + 0:1]) *
+      -difference[last_below] /
+      diff(difference[last_below + 0:1])
 }
 
 # The maps' classes of the more cost-effective net in a cell, from the posterior
@@ -119,10 +121,11 @@ class_colours <- c(
   dual_ai = dual_ai_colour
 )
 
-# the share of each interval between two points of k where a difference between
-# effectiveness and break-even, linear across it from e0 to e1, is above e_star
+# the fraction of each interval between two points of k where a difference
+# between effectiveness and break-even, linear across it from e0 to e1, is above
+# e_star
 above_share <- function(e0, e1, e_star) {
-  share <- (pmax(e0, e1) - e_star) / abs(e1 - e0)
-  share[e0 == e1] <- (e0 > e_star)[e0 == e1]
-  pmin(pmax(share, 0), 1)
+  fraction <- (pmax(e0, e1) - e_star) / abs(e1 - e0)
+  fraction[e0 == e1] <- (e0 > e_star)[e0 == e1]
+  pmin(pmax(fraction, 0), 1)
 }

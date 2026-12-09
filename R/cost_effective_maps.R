@@ -1,15 +1,16 @@
 # The maps of the more cost-effective net in 2025 (#75): each cell's posterior
 # probability p that pyrethroid-only nets are more cost-effective than dual-AI
-# nets, its class (cost_effective_class(), R/net_effectiveness.R), the classes'
-# shares of the population at risk, and the map panel and its legend. Used by
-# R/fig_ento_epi_impact.R (Fig. 5 and the two-map figure) and by
+# nets, its class (cost_effective_class(), R/net_effectiveness.R), the fraction
+# of the population at risk in each class, and the map panel and its legend.
+# Used by R/fig_ento_epi_impact.R (Fig. 5 and the two-map figure) and by
 # R/fig_epi_impact_supplement.R tornado and R/fig_epi_impact_supplement.R
 # sensitivity_maps, from Fig. 5's cached draws (compute_epi_draws()). Needs
 # R/packages.R, R/functions.R and R/net_effectiveness.R.
 
 # admin borders, for the maps
 borders <- readRDS("data/clean/country_borders.RDS")
-# the limits of transmission: the maps, and their class shares, are within them
+# the limits of transmission: the maps, and the fractions of the population in
+# each class, are within them
 limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 
 # The effectiveness curves of one region as the points of piecewise linear
@@ -88,18 +89,27 @@ map_cells <- function(draws, east) {
 # in each cell in 2025, that their effectiveness is above the break-even,
 # averaged over the settings of its band's level (band, an index into the
 # curves' prevalence levels) of its region's curve points: the probability of
-# each interval between knots, times the share of the interval where the curve
-# is above the break-even (their difference linear across it)
+# each interval between knots, times the fraction of the interval where the
+# curve is above the break-even (their difference linear across it)
 band_probability <- function(cells, points, band) {
-  differences <- map2(
+  # each prevalence level's curves minus the break-even, at the knots: a list of
+  # knots x settings
+  curve_differences <- map2(
     band_curves(points, cells$knots),
     band_curves(points, cells$knots, "threshold"),
     `-`
   )
-  shares <- sapply(differences, function(d) {
-    rowMeans(above_share(d[-nrow(d), , drop = FALSE], d[-1, , drop = FALSE], 0))
+  # the fraction of each interval above the break-even, averaged over the
+  # settings: intervals x prevalence levels
+  fractions_above <- sapply(curve_differences, function(difference) {
+    rowMeans(above_share(
+      difference[-nrow(difference), , drop = FALSE],
+      difference[-1, , drop = FALSE],
+      0
+    ))
   })
-  (cells$interval_probability %*% shares)[cbind(seq_along(band), band)]
+  # each cell's probability at its own band's level
+  (cells$interval_probability %*% fractions_above)[cbind(seq_along(band), band)]
 }
 cost_effective_probability <- function(
   cells,
@@ -123,14 +133,14 @@ cell_classes <- function(cells, east_points, west_points, band = cells$band) {
   ))
 }
 
-# the classes' shares of the population at risk in 2025 within the limits of
-# transmission, for each map of a named list of cell classes (cell_classes()):
-# columns map, class, people, share
+# the fraction of the population at risk in 2025 within the limits of
+# transmission in each class, for each map of a named list of cell classes
+# (cell_classes()): columns map, class, people, share (the fraction)
 class_shares_table <- function(cells, classes) {
-  map_dfr(names(classes), function(map) {
+  map_dfr(names(classes), function(map_name) {
     tibble(
-      map = map,
-      class = factor(class_names[classes[[map]]], levels = class_names),
+      map = map_name,
+      class = factor(class_names[classes[[map_name]]], levels = class_names),
       people = cells$people
     )[cells$in_limits, ]
   }) %>%
@@ -143,10 +153,13 @@ class_shares_table <- function(cells, classes) {
 
 # the classes of the cells as a raster, masked to the limits of transmission
 cost_effective_map <- function(cells, classes) {
-  map <- rast(rast("data/clean/raster_mask.tif"))
-  map[cells$cell] <- classes
-  levels(map) <- data.frame(id = seq_along(class_names), band = class_names)
-  terra::mask(map, limits_mask)
+  class_raster <- rast(rast("data/clean/raster_mask.tif"))
+  class_raster[cells$cell] <- classes
+  levels(class_raster) <- data.frame(
+    id = seq_along(class_names),
+    band = class_names
+  )
+  terra::mask(class_raster, limits_mask)
 }
 
 # grey background for Africa
@@ -184,13 +197,13 @@ cost_effective_panel <- function(cells, classes) {
 # the probabilities right-aligned: the text at the size of the map legends'
 # (theme_ir_maps(), 0.7 and 0.8 of 11 pt), in npc of the inset
 cost_effective_legend <- function(text_scale = 1) {
-  rows <- tibble(
+  legend_rows <- tibble(
     class = factor(names(class_colours), levels = names(class_colours)),
     y = rev(seq_along(class_colours)),
     type = c("Pyrethroid-only", "", "Uncertain", "", "Dual-AI"),
     probability = c("≥90%", "≥75%", "<75%", "≥75%", "≥90%")
   )
-  ggplot(rows, aes(y = y)) +
+  ggplot(legend_rows, aes(y = y)) +
     geom_tile(aes(x = 0.93, fill = class), width = 0.14, height = 1) +
     geom_text(
       aes(x = 0.12, label = type),

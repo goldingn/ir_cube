@@ -36,6 +36,8 @@ ratio_panel <- function(fig5_dir, churcher = NULL) {
     file.path(fig5_dir, "ratio_crossings.csv"),
     show_col_types = FALSE
   )
+  # the break-even ratio 1 / e*, and the points of k where the mean and the
+  # band's edges cross it, with the label at the mean's crossing
   threshold <- crossings$value[crossings$quantity == "threshold"]
   stopifnot(isTRUE(all.equal(threshold, 1 / break_even, tolerance = 1e-6)))
   stopifnot(all(paste0("cross_", drop_columns) %in% crossings$quantity))
@@ -53,7 +55,8 @@ ratio_panel <- function(fig5_dir, churcher = NULL) {
       100 * cross_at("cross_hi95")
     )
   )
-  p <- ggplot(quantiles, aes(x = k)) +
+  # the band, the mean, the break-even line and the drops at the crossings
+  panel <- ggplot(quantiles, aes(x = k)) +
     geom_ribbon(
       aes(ymin = lo95, ymax = hi95),
       fill = "#B7CDB0",
@@ -103,23 +106,25 @@ ratio_panel <- function(fig5_dir, churcher = NULL) {
     ) +
     axis_theme
   if (is.null(churcher)) {
-    return(p)
+    return(panel)
   }
-  # the curve from where it enters the panel at its top
-  top <- max(quantiles$hi95)
+  # Churcher et al.'s curve from where it enters the panel at its top: the
+  # points above the top are dropped and replaced by the point where the curve
+  # crosses it (linear between the last point above and the next)
+  panel_top <- max(quantiles$hi95)
   stopifnot(!is.unsorted(rev(churcher$ratio)))
-  above <- churcher$ratio > top
-  if (any(above)) {
-    j <- max(which(above))
-    edge <- churcher$k[j] +
-      (top - churcher$ratio[j]) *
-        (churcher$k[j + 1] - churcher$k[j]) /
-        (churcher$ratio[j + 1] - churcher$ratio[j])
+  above_top <- churcher$ratio > panel_top
+  if (any(above_top)) {
+    last_above <- max(which(above_top))
+    top_k <- churcher$k[last_above] +
+      (panel_top - churcher$ratio[last_above]) *
+        (churcher$k[last_above + 1] - churcher$k[last_above]) /
+        (churcher$ratio[last_above + 1] - churcher$ratio[last_above])
     churcher <- bind_rows(
-      tibble(k = edge, ratio = top),
-      churcher[-seq_len(j), c("k", "ratio")]
+      tibble(k = top_k, ratio = panel_top),
+      churcher[-seq_len(last_above), c("k", "ratio")]
     )
   }
-  p +
+  panel +
     geom_line(data = churcher, aes(y = ratio), colour = grey(0.2), linetype = 2)
 }
