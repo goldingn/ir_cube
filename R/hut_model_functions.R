@@ -179,7 +179,8 @@ lrc_column <- function(outcome, east, funestus = 0) {
 # Log-likelihoods of the hut-trial counts of a fit, as draws x observations
 # matrices, from its draws `draws` (or the quantities of R/hut_model.R's
 # m$likelihood at each draw); sd is the fit's model data.
-#   lbb(x, n, p, phi)    the beta-binomial log pmf of x of n with mean p and
+#   log_beta_binomial(x, n, p, phi)
+#                        the beta-binomial log pmf of x of n with mean p and
 #                        concentration phi (intra-class correlation 1 / (1 +
 #                        phi)), elementwise; p clamped by clamp_prob()
 #   mort_ll(draws, sd)   mortality per arm, from L72 (cumulative 72 h hazard,
@@ -198,7 +199,7 @@ lrc_column <- function(outcome, east, funestus = 0) {
 # (R/hut_model.R's p_floor), so that both beta shapes stay positive
 P_FLOOR <- 1e-12
 clamp_prob <- function(p) pmin(pmax(p, P_FLOOR), 1 - P_FLOOR)
-lbb <- function(x, n, p, phi) {
+log_beta_binomial <- function(x, n, p, phi) {
   p <- clamp_prob(p)
   shape1 <- p * phi
   shape2 <- (1 - p) * phi
@@ -206,7 +207,7 @@ lbb <- function(x, n, p, phi) {
 }
 # data `values` at every draw: n_draws x length(values), for draws x
 # observations matrices of n_draws rows
-by_draw <- function(values, n_draws) {
+repeat_by_draw <- function(values, n_draws) {
   matrix(values, n_draws, length(values), byrow = TRUE)
 }
 mort_ll <- function(draws, sd) {
@@ -223,24 +224,24 @@ mort_ll <- function(draws, sd) {
   arms_both <- which(sd$has24 == 1 & sd$has72 == 1 & sd$n_a - sd$x72 > 0)
   ll <- matrix(0, n_draws, ncol(m))
   # survivors to 72 h
-  ll[, arms_72h] <- lbb(
-    by_draw(sd$x72[arms_72h], n_draws),
-    by_draw(sd$n_a[arms_72h], n_draws),
+  ll[, arms_72h] <- log_beta_binomial(
+    repeat_by_draw(sd$x72[arms_72h], n_draws),
+    repeat_by_draw(sd$n_a[arms_72h], n_draws),
     1 - m[, arms_72h, drop = FALSE],
     kappa
   )
   # plus the deaths by 24 h among the deaths by 72 h
   ll[, arms_both] <- ll[, arms_both] +
-    lbb(
-      by_draw(sd$n_a[arms_both] - sd$x24[arms_both], n_draws),
-      by_draw(sd$n_a[arms_both] - sd$x72[arms_both], n_draws),
+    log_beta_binomial(
+      repeat_by_draw(sd$n_a[arms_both] - sd$x24[arms_both], n_draws),
+      repeat_by_draw(sd$n_a[arms_both] - sd$x72[arms_both], n_draws),
       f[, arms_both, drop = FALSE],
       kappa * m[, arms_both, drop = FALSE]
     )
   # arms with 24 h counts only: survivors to 24 h
-  ll[, arms_24h_only] <- lbb(
-    by_draw(sd$x24[arms_24h_only], n_draws),
-    by_draw(sd$n_a[arms_24h_only], n_draws),
+  ll[, arms_24h_only] <- log_beta_binomial(
+    repeat_by_draw(sd$x24[arms_24h_only], n_draws),
+    repeat_by_draw(sd$n_a[arms_24h_only], n_draws),
     1 - f[, arms_24h_only, drop = FALSE] * m[, arms_24h_only, drop = FALSE],
     kappa
   )
@@ -249,15 +250,15 @@ mort_ll <- function(draws, sd) {
 fed_ll <- function(draws, sd) {
   rho <- draws$rho_fed[, sd$hut_f, drop = FALSE]
   n_draws <- nrow(rho)
-  lbb(
-    by_draw(sd$y_f, n_draws),
-    by_draw(sd$n_f, n_draws),
+  log_beta_binomial(
+    repeat_by_draw(sd$y_f, n_draws),
+    repeat_by_draw(sd$n_f, n_draws),
     draws$p_fed,
     (1 - rho) / rho
   )
 }
 entry_ll <- function(draws, sd) {
-  y <- by_draw(sd$y_d, nrow(draws$log_mean_d))
+  y <- repeat_by_draw(sd$y_d, nrow(draws$log_mean_d))
   matrix(
     dnbinom(
       y,
@@ -289,9 +290,9 @@ hut_ll <- function(draws, sd) {
 #   sim$dist(s, sim$re_fit(s)) / sim$dist(s, sim$re_new(s)); sim$simulate(q) ->
 #   list(d24, d2472, fed, ent); sim$count_stats(d24, d72, fed, ent): the
 #   statistics the checks score
-# Shared by the checks: the statistics of a count (hazard_stat(), share_stat(),
-# entry_stat()), the simulation of mortality and feeding counts (r_mortality(),
-# r_fed()), and summaries of PITs (pit_z(), ks_p()).
+# Shared by the checks: the statistics of a count (hazard_stat(),
+# fraction_24h_stat(), entry_stat()), the simulation of mortality and feeding
+# counts (r_mortality(), r_fed()), and summaries of PITs (pit_z(), ks_p()).
 # The model: spline k form; resistance scaling of the pyrethroid terms by
 # outcome (killing, feeding, entering), East Africa and An. funestus group, R_o
 # = R^psi_o with log psi in lrc (index 1 + 4 (o - 1) + 2 East + funestus); PBO
@@ -301,19 +302,20 @@ hut_ll <- function(draws, sd) {
 # exposure from site, trial, era and product effects; Dirichlet-multinomial
 # mortality counts, beta-binomial feeding, negative binomial entering.
 # x^g for x >= 0, 0 where x is 0
-powz <- function(x, g) ifelse(x > 0, pmax(x, 0)^g, 0)
+power_or_zero <- function(x, g) ifelse(x > 0, pmax(x, 0)^g, 0)
 
 # The statistics of the counts that the checks score, 0.5 added to each count so
 # that they are finite at 0:
 #   hazard_stat(x, n)       -log((x + 0.5) / (n + 1)): a hazard from the
 #                           fraction x / n that escaped it (survivors for
 #                           mortality, fed for feeding: P(fed) = exp(-hazard))
-#   share_stat(d24, d2472)  log((d24 + 0.5) / (d2472 + 0.5)): the log odds of
+#   fraction_24h_stat(d24, d2472)
+#                           log((d24 + 0.5) / (d2472 + 0.5)): the log odds of
 #                           the 24 h fraction of the deaths by 72 h
 #   entry_stat(y, off)      log(y + 0.5) - off: the log entry rate per hut-night
 #                           (off: log hut-nights)
 hazard_stat <- function(x, n) -log((x + 0.5) / (n + 1))
-share_stat <- function(d24, d2472) log((d24 + 0.5) / (d2472 + 0.5))
+fraction_24h_stat <- function(d24, d2472) log((d24 + 0.5) / (d2472 + 0.5))
 entry_stat <- function(y, off) log(y + 0.5) - off
 
 # Mortality counts of arms of n mosquitoes, one per element of f (24 h fraction
@@ -346,7 +348,7 @@ r_mortality <- function(n, f, m72, phih) {
   )
 }
 # Fed counts of n mosquitoes, one per element of p: beta-binomial with mean p
-# (clamped as lbb()) and concentration phi
+# (clamped as log_beta_binomial()) and concentration phi
 r_fed <- function(n, p, phi) {
   p <- clamp_prob(p)
   rbinom(length(p), n, rbeta(length(p), p * phi, (1 - p) * phi))
@@ -512,12 +514,12 @@ model_sim <- function(fit = FIT) {
     # pyrethroid and chlorfenapyr hazards; P(fed) and the mean entering count
     zeta_fc <- draw_value("zeta_fc", s)
     fed_insecticide <- draw_value("lam_fed", s) *
-      powz(P_fed, zeta_fc[1]) +
-      draw_value("lam_fed_c", s) * powz(Hc, zeta_fc[2])
+      power_or_zero(P_fed, zeta_fc[1]) +
+      draw_value("lam_fed_c", s) * power_or_zero(Hc, zeta_fc[2])
     zeta_dc <- draw_value("zeta_dc", s)
     entry_insecticide <- draw_value("lam_det", s) *
-      powz(P_entry, zeta_dc[1]) +
-      draw_value("lam_det_c", s) * powz(Hc, zeta_dc[2])
+      power_or_zero(P_entry, zeta_dc[1]) +
+      draw_value("lam_det_c", s) * power_or_zero(Hc, zeta_dc[2])
     p_fed <- exp(
       -(exp(draw_value("alpha_f", s)[sd$hut_f] + re$re0f) +
         fed_insecticide[feeding_arm])
@@ -555,7 +557,7 @@ model_sim <- function(fit = FIT) {
         hazard_stat(n_mosquitoes - d24, n_mosquitoes),
         hazard_stat(n_mosquitoes - d72, n_mosquitoes)
       ),
-      share_stat(d24[arms_both], d72[arms_both] - d24[arms_both]),
+      fraction_24h_stat(d24[arms_both], d72[arms_both] - d24[arms_both]),
       hazard_stat(fed, sd$n_f),
       entry_stat(ent, sd$off_d)
     )

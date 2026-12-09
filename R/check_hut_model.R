@@ -270,7 +270,10 @@ if (stage == "loo") {
     # trial or block): fitted, except that the group `group` takes the
     # proposals' column `effect`
     effect_draws <- function(proposals, effect, group_ids, group) {
-      values <- by_draw(effect_sd[effect] * effect_z[[effect]][group_ids], M)
+      values <- repeat_by_draw(
+        effect_sd[effect] * effect_z[[effect]][group_ids],
+        M
+      )
       if (effect %in% colnames(proposals)) {
         in_group <- group_ids == group
         values[, in_group] <- effect_sd[effect] * proposals[, effect]
@@ -298,8 +301,8 @@ if (stage == "loo") {
           effect_draws(proposals, "r0", site_of_arm[site_arms], site) +
           effect_draws(proposals, "e0", trial_of_arm[site_arms], trial)
       ) +
-        exposure * by_draw(Hn0[site_arms], M)
-      lf <- by_draw(lf0[site_arms], M) +
+        exposure * repeat_by_draw(Hn0[site_arms], M)
+      lf <- repeat_by_draw(lf0[site_arms], M) +
         effect_draws(proposals, "f", trial_of_arm[site_arms], trial)
       ll_mort <- mort_ll(
         list(L72 = L72, lf = lf, rho_h = rho_h),
@@ -322,7 +325,7 @@ if (stage == "loo") {
           drop = FALSE
         ]
         feeding_baseline <- exp(
-          by_draw(alpha_f[site_feeding_obs], M) +
+          repeat_by_draw(alpha_f[site_feeding_obs], M) +
             effect_draws(
               proposals,
               "r0f",
@@ -339,23 +342,23 @@ if (stage == "loo") {
         p_fed <- exp(
           -(feeding_baseline +
             lam_fed *
-              powz(
+              power_or_zero(
                 exposure_obs *
-                  by_draw(Pf0[arm_of_feeding[site_feeding_obs]], M),
+                  repeat_by_draw(Pf0[arm_of_feeding[site_feeding_obs]], M),
                 zeta_fc[1]
               ) +
             lam_fed_c *
-              powz(
+              power_or_zero(
                 exposure_obs *
-                  by_draw(Hc0[arm_of_feeding[site_feeding_obs]], M),
+                  repeat_by_draw(Hc0[arm_of_feeding[site_feeding_obs]], M),
                 zeta_fc[2]
               ))
         )
-        ll_fed <- lbb(
-          by_draw(sd$y_f[site_feeding_obs], M),
-          by_draw(sd$n_f[site_feeding_obs], M),
+        ll_fed <- log_beta_binomial(
+          repeat_by_draw(sd$y_f[site_feeding_obs], M),
+          repeat_by_draw(sd$n_f[site_feeding_obs], M),
           p_fed,
-          by_draw(
+          repeat_by_draw(
             (1 - rho_fed[site_feeding_obs]) / rho_fed[site_feeding_obs],
             M
           )
@@ -391,23 +394,23 @@ if (stage == "loo") {
         mu_det <- exp(
           mu_c0 +
             entering_re +
-            by_draw(sd$off_d[site_entering_obs], M) -
+            repeat_by_draw(sd$off_d[site_entering_obs], M) -
             (lam_det *
-              powz(
+              power_or_zero(
                 exposure_obs *
-                  by_draw(Pd0[arm_of_entering[site_entering_obs]], M),
+                  repeat_by_draw(Pd0[arm_of_entering[site_entering_obs]], M),
                 zeta_dc[1]
               ) +
               lam_det_c *
-                powz(
+                power_or_zero(
                   exposure_obs *
-                    by_draw(Hc0[arm_of_entering[site_entering_obs]], M),
+                    repeat_by_draw(Hc0[arm_of_entering[site_entering_obs]], M),
                   zeta_dc[2]
                 ))
         )
         ll_det <- matrix(
           dnbinom(
-            by_draw(sd$y_d[site_entering_obs], M),
+            repeat_by_draw(sd$y_d[site_entering_obs], M),
             size = phi_det,
             mu = mu_det,
             log = TRUE
@@ -438,7 +441,8 @@ if (stage == "loo") {
       proposals <- ifelse(
         from_prior,
         matrix(rnorm(M * length(fitted_z)), M),
-        by_draw(fitted_z, M) + 0.5 * matrix(rnorm(M * length(fitted_z)), M)
+        repeat_by_draw(fitted_z, M) +
+          0.5 * matrix(rnorm(M * length(fitted_z)), M)
       )
       colnames(proposals) <- names(fitted_z)
       list(
@@ -447,7 +451,7 @@ if (stage == "loo") {
           rowSums(log(
             0.5 *
               dnorm(proposals) +
-              0.5 * dnorm(proposals, by_draw(fitted_z, M), 0.5)
+              0.5 * dnorm(proposals, repeat_by_draw(fitted_z, M), 0.5)
           ))
       )
     }
@@ -510,7 +514,7 @@ if (stage == "loo") {
           ex = effect_z$ex[trial],
           f = effect_z$f[trial]
         )
-        fitted_only <- by_draw(fitted_z, M)
+        fitted_only <- repeat_by_draw(fitted_z, M)
         colnames(fitted_only) <- names(fitted_z)
         fitted_terms <- site_loglik(fitted_only, site, trial, NA)
         stopifnot(
@@ -568,7 +572,9 @@ if (stage == "loo") {
                   hazard_stat(n[arm] - counts$d24 - counts$d2472, n[arm])
                 }
               ),
-              if (reports_both[arm]) list(share_stat(counts$d24, counts$d2472))
+              if (reports_both[arm]) {
+                list(fraction_24h_stat(counts$d24, counts$d2472))
+              }
             )
           }
         )
@@ -879,7 +885,7 @@ if (stage == "panel") {
     log_entry[sd$a_d] <- entry_stat(ent, sd$off_d)
     log_ratio_24h <- ifelse(
       sd$has24 == 1 & sd$has72 == 1,
-      share_stat(d24, d72 - d24),
+      fraction_24h_stat(d24, d72 - d24),
       NA
     )
     list(
