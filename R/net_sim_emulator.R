@@ -648,23 +648,29 @@ if (stage == "ratio_panel") {
     rast("data/clean/pop_cube_future.tif")
   )
   names(population) <- str_remove(names(population), "^pop_")
+  # the population at risk in 2025 (population x PfPR2-10 in 2000), masked to
+  # the IR map
   par_2025 <- mask(population[["2025"]] * pr2000, ir_2025)
-  # the population at risk in 2025, by raster cell
-  people <- values(par_2025, mat = FALSE)
-  pfpr <- values(pr2000, mat = FALSE)
-  at_risk <- !is.na(people) & !is.na(pfpr) & people > 0
+  # by raster cell: the population at risk in 2025 and the PfPR2-10 in 2000;
+  # included marks the cells Fig. 5 includes: a positive population at risk, a
+  # PfPR value, and (below) inside a country
+  par_cell <- values(par_2025, mat = FALSE)
+  pfpr_cell <- values(pr2000, mat = FALSE)
+  included <- !is.na(par_cell) & !is.na(pfpr_cell) & par_cell > 0
   country <- as.character(
     terra::extract(
       rast("data/clean/country_raster.tif"),
-      which(at_risk)
+      which(included)
     )$country_name
   )
   # only cells in a country, as Fig. 5's (compute_epi_draws(),
   # R/fig_ento_epi_impact.R)
-  at_risk[which(at_risk)[is.na(country)]] <- FALSE
+  included[which(included)[is.na(country)]] <- FALSE
   country <- country[!is.na(country)]
-  # the mean PfPR2-10 in 2000, weighted by the population at risk in 2025
-  mean_prevalence <- sum(people[at_risk] * pfpr[at_risk]) / sum(people[at_risk])
+  # the mean PfPR2-10 in 2000 over the included cells, weighted by their
+  # population at risk in 2025
+  mean_prevalence <- sum(par_cell[included] * pfpr_cell[included]) /
+    sum(par_cell[included])
   cat(sprintf(
     "mean PfPR2-10 in 2000 over the population at risk in 2025: %.4f\n",
     mean_prevalence
@@ -677,12 +683,13 @@ if (stage == "ratio_panel") {
   east <- regions$region[match(country, regions$country_name)] %in%
     c("Eastern Africa", "Southern Africa") |
     country %in% "Sudan"
-  east_share <- sum(people[at_risk][east]) / sum(people[at_risk])
+  # the East's fraction of the included cells' population at risk
+  east_fraction <- sum(par_cell[included][east]) / sum(par_cell[included])
   cat(sprintf(
     "East share of the population at risk in 2025: %.4f\n",
-    east_share
+    east_fraction
   ))
-  rm(ir_2025, pr2000, population, par_2025, people, pfpr, at_risk)
+  rm(ir_2025, pr2000, population, par_2025, par_cell, pfpr_cell, included)
 
   # --- curves at that prevalence (as the curves stage) ------------------------
   e_star <- break_even
@@ -704,8 +711,8 @@ if (stage == "ratio_panel") {
     suffix = c("", "_w")
   ) %>%
     mutate(
-      e = east_share * e + (1 - east_share) * e_w,
-      e_d = east_share * e_d + (1 - east_share) * e_d_w
+      e = east_fraction * e + (1 - east_fraction) * e_w,
+      e_d = east_fraction * e_d + (1 - east_fraction) * e_d_w
     ) %>%
     select(draw, k, e, e_d)
   stopifnot(nrow(curves) == nrow(west_curves))
