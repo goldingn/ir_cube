@@ -17,7 +17,7 @@
 #
 # The saved fit (fit_hut_model()): draws (hut_model()'s m$draws: the parameters,
 # the bioassay mortality k and site trajectories, the random effects, the 72 h
-# hazard L72 and logit 24 h share lf of every arm and the net hazards Hn, Hc,
+# hazard L72 and logit 24 h fraction lf of every arm and the net hazards Hn, Hc,
 # Hf, Hd; and the log-likelihoods of R/hut_model_functions.R: mortality summed
 # by net type, ll_untr, ll_pyr, ll_pbo, ll_dual, and, with feeding and entry,
 # ll_fed_i, ll_det_i pointwise), diag (one row: name, minutes, rejections
@@ -46,7 +46,8 @@ if (stage != "ml") {
 
 # ---- fits --------------------------------------------------------------------
 fit_hut_model <- function(d, name) {
-  t0 <- Sys.time()
+  start_time <- Sys.time()
+  # sample the model's saved arrays and the quantities of its likelihood
   m <- hut_model(d)
   arrays <- c(
     m$draws,
@@ -59,7 +60,7 @@ fit_hut_model <- function(d, name) {
     n_samples = 2000,
     seed = 2026
   )
-  minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
+  minutes <- as.numeric(difftime(Sys.time(), start_time, units = "mins"))
   # the parameters: what is saved but the arrays by population, arm, product and
   # random effect, and constants (m of the reference pyrethroid); greta's column
   # vectors "x[i,1]" named "x[i]"
@@ -84,7 +85,7 @@ fit_hut_model <- function(d, name) {
   )
   parameters <- posterior::subset_draws(parameters, variable = main)
   parameters <- parameters[,, apply(parameters, 3, sd) > 0]
-  summ <- posterior::summarise_draws(
+  summary_table <- posterior::summarise_draws(
     parameters,
     mean,
     sd,
@@ -93,8 +94,11 @@ fit_hut_model <- function(d, name) {
     posterior::rhat
   )
   summary <- `dimnames<-`(
-    as.matrix(summ[, -1]),
-    list(summ$variable, c("mean", "sd", "2.5%", "97.5%", "ess_bulk", "rhat"))
+    as.matrix(summary_table[, -1]),
+    list(
+      summary_table$variable,
+      c("mean", "sd", "2.5%", "97.5%", "ess_bulk", "rhat")
+    )
   )
   diag <- data.frame(
     name = name,
@@ -104,11 +108,13 @@ fit_hut_model <- function(d, name) {
     min_ess = min(summary[, "ess_bulk"]),
     worst = rownames(summary)[which.min(summary[, "ess_bulk"])]
   )
-  q <- draws_of(draws, names(arrays))
-  ll <- mort_ll(q, d)
-  by_type <- function(t) rowSums(ll[, d$type_a == t, drop = FALSE])
-  q <- c(
-    q[names(m$draws)],
+  # the saved draws: the model's arrays, the mortality log-likelihood summed by
+  # net type, and, with feeding and entry, their pointwise log-likelihoods
+  fit_draws <- draws_of(draws, names(arrays))
+  ll_mort <- mort_ll(fit_draws, d)
+  by_type <- function(t) rowSums(ll_mort[, d$type_a == t, drop = FALSE])
+  fit_draws <- c(
+    fit_draws[names(m$draws)],
     list(
       ll_untr = by_type(0),
       ll_pyr = by_type(1),
@@ -116,12 +122,12 @@ fit_hut_model <- function(d, name) {
       ll_dual = by_type(3)
     ),
     if (!is.null(d$y_f)) {
-      list(ll_fed_i = fed_ll(q, d), ll_det_i = entry_ll(q, d))
+      list(ll_fed_i = fed_ll(fit_draws, d), ll_det_i = entry_ll(fit_draws, d))
     }
   )
   print(diag)
   print(round(summary[, c("mean", "2.5%", "97.5%", "ess_bulk", "rhat")], 3))
-  list(draws = q, diag = diag, summary = summary)
+  list(draws = fit_draws, diag = diag, summary = summary)
 }
 
 if (stage == "fit") {
@@ -146,7 +152,7 @@ rung_file <- function(k) {
   file.path(HUT_TMP, "ml", "rungs", sprintf("%s_%02d.csv", name, k))
 }
 if (stage == "rung") {
-  t0 <- Sys.time()
+  start_time <- Sys.time()
   d <- readRDS(file.path(HUT_TMP, "model_data", paste0(name, ".rds")))
   m <- hut_model(d, weight = powers[rung])
   draws <- sample_hut_model(
@@ -156,24 +162,26 @@ if (stage == "rung") {
     n_samples = DRAWS,
     seed = 3000 + rung
   )
-  q <- draws_of(draws, names(m$likelihood))
-  ll_chains <- matrix(hut_ll(q, d), ncol = length(draws)) # iterations x chains
+  # the hut-trial log-likelihood ll of each draw, and the log weights (t_{k+1} -
+  # t_k) ll of the step to the next rung (ll_chains: iterations x chains)
+  likelihood_draws <- draws_of(draws, names(m$likelihood))
+  ll_chains <- matrix(hut_ll(likelihood_draws, d), ncol = length(draws))
   ess <- posterior::ess_bulk(ll_chains)
-  lw <- (powers[rung + 1] - powers[rung]) * as.vector(ll_chains)
-  w <- exp(lw - max(lw))
-  r <- data.frame(
+  log_weights <- (powers[rung + 1] - powers[rung]) * as.vector(ll_chains)
+  weights <- exp(log_weights - max(log_weights))
+  rung_result <- data.frame(
     step = rung,
     power = powers[rung],
     next_power = powers[rung + 1],
-    log_r = max(lw) + log(mean(w)),
-    se = sqrt(var(w) / mean(w)^2 / ess),
+    log_r = max(log_weights) + log(mean(weights)),
+    se = sqrt(var(weights) / mean(weights)^2 / ess),
     ess = ess,
     rejections = numerical_rejections(draws),
     rhat_ll = posterior::rhat(ll_chains),
-    minutes = as.numeric(difftime(Sys.time(), t0, units = "mins"))
+    minutes = as.numeric(difftime(Sys.time(), start_time, units = "mins"))
   )
-  print(r)
-  write.csv(r, rung_file(rung), row.names = FALSE)
+  print(rung_result)
+  write.csv(rung_result, rung_file(rung), row.names = FALSE)
 }
 if (stage == "ml") {
   steps <- do.call(
@@ -185,7 +193,7 @@ if (stage == "ml") {
     file.path(HUT_TMP, "ml", paste0("steps_", name, ".csv")),
     row.names = FALSE
   )
-  res <- data.frame(
+  ml_result <- data.frame(
     model = name,
     K = K,
     draws = 4 * DRAWS,
@@ -197,9 +205,9 @@ if (stage == "ml") {
     minutes = sum(steps$minutes)
   )
   write.csv(
-    res,
+    ml_result,
     file.path(HUT_TMP, "ml", paste0(name, ".csv")),
     row.names = FALSE
   )
-  print(res)
+  print(ml_result)
 }

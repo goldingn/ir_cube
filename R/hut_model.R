@@ -17,7 +17,7 @@
 # Free state. Positive parameters are sampled on the log scale and (0, 1)
 # parameters on the logit scale; rho_h and rho_fed as their logits, with
 # logit-normal priors. The site and trial SDs of the background, exposure,
-# feeding and entry are sampled as total variance V and share s, with the
+# feeding and entry are sampled as total variance V and fraction s, with the
 # effects of a site with one trial rotated so that one coordinate carries their
 # identified sum (site_trial_effects()); the spline through its 4th coefficient.
 # None of these changes the model.
@@ -156,28 +156,32 @@ bspline_basis <- function(x, knots, nb) {
 tf_bspline_basis <- function(x, knots, nb) {
   tf <- tensorflow::tf
   constant <- function(v) tf$constant(v, dtype = x$dtype)
-  nk <- length(knots)
+  n_knots <- length(knots)
   x <- tf$minimum(
     tf$maximum(x, constant(knots[1])),
-    constant(knots[nk] - 1e-10)
+    constant(knots[n_knots] - 1e-10)
   )
   zero <- tf$zeros_like(x)
-  B <- lapply(seq_len(nk - 1), function(i) {
+  # degree 0: the indicator of the knot interval that holds x
+  B <- lapply(seq_len(n_knots - 1), function(i) {
     tf$cast(
       tf$logical_and(x >= constant(knots[i]), x < constant(knots[i + 1])),
       x$dtype
     )
   })
-  for (p in 1:3) {
-    for (i in seq_len(nk - 1 - p)) {
-      left <- if (knots[i + p] > knots[i]) {
-        (x - constant(knots[i])) / constant(knots[i + p] - knots[i]) * B[[i]]
+  # the Cox-de Boor recursion, raising the degree to 3 (cubic)
+  for (degree in 1:3) {
+    for (i in seq_len(n_knots - 1 - degree)) {
+      left <- if (knots[i + degree] > knots[i]) {
+        (x - constant(knots[i])) /
+          constant(knots[i + degree] - knots[i]) *
+          B[[i]]
       } else {
         zero
       }
-      right <- if (knots[i + p + 1] > knots[i + 1]) {
-        (constant(knots[i + p + 1]) - x) /
-          constant(knots[i + p + 1] - knots[i + 1]) *
+      right <- if (knots[i + degree + 1] > knots[i + 1]) {
+        (constant(knots[i + degree + 1]) - x) /
+          constant(knots[i + degree + 1] - knots[i + 1]) *
           B[[i + 1]]
       } else {
         zero
@@ -217,7 +221,7 @@ power_of_log <- function(log_x, g, positive) {
 
 # Site and trial effects with SDs sigma_site, sigma_trial ~ N+(0, sd^2), sampled
 # as total variance V = sigma_site^2 + sigma_trial^2 ~ Exp(1 / (2 sd^2)) and
-# share s = sigma_site^2 / V ~ Beta(1/2, 1/2) (the same prior), and standard
+# fraction s = sigma_site^2 / V ~ Beta(1/2, 1/2) (the same prior), and standard
 # normal raw effects. At a site with one trial only the sum of its site and
 # trial effects is identified: there (z_site, z_trial) is the rotation of the
 # raw pair by the angle of (sigma_site, sigma_trial), so the first raw
@@ -232,6 +236,7 @@ site_trial_effects <- function(d, sd) {
   single <- as.numeric(tabulate(d$site_t, d$S) == 1) # by site
   single_t <- single[d$site_t] # by trial
   first_trial <- match(seq_len(d$S), d$site_t)
+  # the rotation at sites with one trial; the raw effects elsewhere
   z_site <- (1 - single) *
     raw_site +
     single * (sqrt(s) * raw_site + sqrt(1 - s) * raw_trial[first_trial])
@@ -272,10 +277,10 @@ bioassays <- function(d) {
   z_c <- normal(0, 1, dim = d$P)
   lev_s <- d$region_s %*% mu + sigma_a * z_a * d$free_a
   slope_s <- d$region_s %*% beta + sigma_g * z_b * d$free_b
-  site_l <- d$site_p[d$pop_l]
-  u_lat <- lev_s[site_l] +
+  latent_site <- d$site_p[d$pop_l]
+  u_lat <- lev_s[latent_site] +
     m[d$pyr_l] +
-    slope_s[site_l] * d$year_p[d$pop_l] +
+    slope_s[latent_site] * d$year_p[d$pop_l] +
     sigma_c * z_c[d$pop_l]
   bioassay_survivors <- d$X_b
   distribution(bioassay_survivors) <- beta_binomial_icc(
@@ -285,14 +290,14 @@ bioassays <- function(d) {
   )
   # nearby bioassays: the mean trajectory of the site group, and a grid-cell
   # effect
-  eta_n <- (d$W_g %*% lev_s)[d$grp_n] +
+  logit_nearby <- (d$W_g %*% lev_s)[d$grp_n] +
     m[d$pyr_n] +
     (d$W_g %*% slope_s)[d$grp_n] * d$t_n +
     sigma_d * z_d[d$loc_n]
   nearby_survivors <- d$X_n
   distribution(nearby_survivors) <- beta_binomial_icc(
     d$N_n,
-    ilogit(eta_n),
+    ilogit(logit_nearby),
     d$rho_n
   )
   list(
@@ -335,12 +340,12 @@ background_exposure <- function(d, arm) {
 }
 
 # ---- net hazards, by k form --------------------------------------------------
-# the net parameters of every k form: half-lives, PBO shares and the PBO net's
-# pyrethroid level
+# the net parameters of every k form: half-lives, PBO fractions and the PBO
+# net's pyrethroid level
 net_parameters <- function() {
   # half-lives (years): pyrethroid, PBO, chlorfenapyr
   T_half <- lognormal(log(3), 1.5, dim = 3)
-  phi <- uniform(0, 1) # PBO share, West and Central Africa
+  phi <- uniform(0, 1) # PBO fraction, West and Central Africa
   delta_E <- normal(0, 0.5) # East African deviation of logit phi
   logit_phi <- log(phi / (1 - phi))
   # pyrethroid level of PBO nets relative to pyrethroid-only nets
@@ -385,7 +390,7 @@ linear_form <- function(d, k, arm) {
 
 # Spline and linear forms: each arm's net hazard by outcome (killing, feeding,
 # entry: Hn, Hf, Hd), with the outcome's resistance scaling: pyrethroid g(1)
-# R_o(k), decaying at T_pyr; PBO restoring a share phi of the hazard lost to
+# R_o(k), decaying at T_pyr; PBO restoring a fraction phi of the hazard lost to
 # resistance, decaying at T_PBO; chlorfenapyr Hc. log_P (by outcome) and log_Hc
 # are the logs of the hazard less Hc and of Hc, from their factors: the hazards
 # can underflow to 0 where feeding and entry take their powers
@@ -436,12 +441,12 @@ scaled_hazards <- function(d, k, arm, exposure, net) {
   log_P <- lapply(1:3, log_pyr_part)
   log_Hc <- log_net + log(eta_chl) - log(2) * arm$age / net$T_half[3]
   Hc <- is_type(3) * exp(log_Hc)
-  H <- lapply(log_P, function(log_p) arm$treated * exp(log_p) + Hc)
+  net_hazards <- lapply(log_P, function(log_p) arm$treated * exp(log_p) + Hc)
   list(
-    L72 = exposure$background + H[[1]],
-    Hn = H[[1]],
-    Hf = H[[2]],
-    Hd = H[[3]],
+    L72 = exposure$background + net_hazards[[1]],
+    Hn = net_hazards[[1]],
+    Hf = net_hazards[[2]],
+    Hd = net_hazards[[3]],
     Hc = Hc,
     log_P = log_P,
     log_Hc = log_Hc,
@@ -466,10 +471,10 @@ scaled_hazards <- function(d, k, arm, exposure, net) {
 # + e^x), log1pe(): finite where the probability rounds to 1 (at the extremes of
 # the priors, which the stepping stones reach)
 churcher_hazards <- function(d, k, arm, exposure, net) {
-  ka <- k[arm$lat]
+  k_arm <- k[arm$lat]
   draws <- list()
   if (d$k_form == "churcher_fixed") {
-    logit_P <- d$chf_v[1] * (log(ka) - log(d$chf_v[2]))
+    logit_P <- d$chf_v[1] * (log(k_arm) - log(d$chf_v[2]))
     alpha_1 <- d$chf_v[3]
     alpha_2 <- d$chf_v[4]
   } else {
@@ -482,12 +487,12 @@ churcher_hazards <- function(d, k, arm, exposure, net) {
       # Nash et al.'s priors, as Churcher et al. (2024) used them
       chf_a <- half_normal(2)
       chf_b <- cauchy(0, 1, truncation = c(0, Inf))
-      logit_P <- chf_a * (log(ka) - log(chf_b))
+      logit_P <- chf_a * (log(k_arm) - log(chf_b))
       draws <- list(chf_a = chf_a, chf_b = chf_b)
     } else {
       nash_beta <- cauchy(0, 1, truncation = c(0, Inf)) # Nash et al.'s priors
       nash_alpha <- normal(0, 2)
-      logit_P <- nash_beta * (ka - nash_alpha)
+      logit_P <- nash_beta * (k_arm - nash_alpha)
       draws <- list(nash_beta = nash_beta, nash_alpha = nash_alpha)
     }
     draws <- c(draws, list(chf_al1 = chf_al1, chf_al2 = chf_al2))
@@ -517,9 +522,9 @@ churcher_hazards <- function(d, k, arm, exposure, net) {
   )
 }
 
-# ---- mortality: 24 h share and counts ----------------------------------------
-# 24 h deaths a share f of the 72 h deaths, logit f by net type, trial, era and
-# net age. Counts (dead by 24 h, dead 24-72 h, alive at 72 h)
+# ---- mortality: 24 h fraction and counts -------------------------------------
+# 24 h deaths a fraction f of the 72 h deaths, logit f by net type, trial, era
+# and net age. Counts (dead by 24 h, dead 24-72 h, alive at 72 h)
 # Dirichlet-multinomial with concentration (1 - rho_h) / rho_h: survivors to 72
 # h, then the 24 h deaths among the 72 h deaths, whose intra-class correlation
 # is 1 / (1 + m72 (1 - rho_h) / rho_h); arms with 24 h counts only, survivors to
@@ -585,6 +590,7 @@ mortality <- function(d, arm, L72, weight) {
 # log c with block, site and trial effects and log hut-nights; size 1 /
 # isp_det^2
 feeding_entry <- function(d, arm, hazards, weight) {
+  # feeding: P(fed), beta-binomial
   alpha_f <- normal(log(0.7), 1, dim = d$NH)
   feed_re <- site_trial_effects(d, sd = 1)
   lam_fed <- lognormal(0, 1)
@@ -592,17 +598,30 @@ feeding_entry <- function(d, arm, hazards, weight) {
   zeta_fc <- lognormal(0, 0.5, dim = 2)
   logit_rho_fed <- normal(qlogis(0.15), 1, dim = d$NH)
   rho_fed <- ilogit(logit_rho_fed)
-  af <- d$a_f
+  feeding_arm <- d$a_f
   insecticide_f <- lam_fed *
-    power_of_log(hazards$log_P[[2]][af], zeta_fc[1], arm$treated[af]) +
-    lam_fed_c * power_of_log(hazards$log_Hc[af], zeta_fc[2], arm$is_type(3)[af])
+    power_of_log(
+      hazards$log_P[[2]][feeding_arm],
+      zeta_fc[1],
+      arm$treated[feeding_arm]
+    ) +
+    lam_fed_c *
+      power_of_log(
+        hazards$log_Hc[feeding_arm],
+        zeta_fc[2],
+        arm$is_type(3)[feeding_arm]
+      )
   p_fed <- exp(
-    -(exp(alpha_f[d$hut_f] + feed_re$effect(arm$site[af], arm$trial[af])) +
+    -(exp(
+      alpha_f[d$hut_f] +
+        feed_re$effect(arm$site[feeding_arm], arm$trial[feeding_arm])
+    ) +
       insecticide_f)
   )
   fed <- d$y_f
   distribution(fed) <- beta_binomial_icc(d$n_f, p_fed, rho_fed[d$hut_f], weight)
 
+  # entering: negative binomial
   mu_c0 <- normal(1.5, 2)
   sigma_c0 <- half_normal(2)
   z_c0 <- normal(0, 1, dim = d$NBK)
@@ -611,14 +630,23 @@ feeding_entry <- function(d, arm, hazards, weight) {
   lam_det_c <- lognormal(0, 1)
   zeta_dc <- lognormal(0, 0.5, dim = 2)
   isp_det <- half_normal(1)
-  ad <- d$a_d
+  entry_arm <- d$a_d
   insecticide_d <- lam_det *
-    power_of_log(hazards$log_P[[3]][ad], zeta_dc[1], arm$treated[ad]) +
-    lam_det_c * power_of_log(hazards$log_Hc[ad], zeta_dc[2], arm$is_type(3)[ad])
+    power_of_log(
+      hazards$log_P[[3]][entry_arm],
+      zeta_dc[1],
+      arm$treated[entry_arm]
+    ) +
+    lam_det_c *
+      power_of_log(
+        hazards$log_Hc[entry_arm],
+        zeta_dc[2],
+        arm$is_type(3)[entry_arm]
+      )
   log_mean_d <- mu_c0 +
     sigma_c0 * z_c0[d$blk_d] +
     d$off_d +
-    enter_re$effect(arm$site[ad], arm$trial[ad]) -
+    enter_re$effect(arm$site[entry_arm], arm$trial[entry_arm]) -
     insecticide_d
   entered <- d$y_d
   distribution(entered) <- negative_binomial_log(
@@ -670,6 +698,8 @@ hut_model <- function(d, weight = 1) {
   joint <- !is.null(d$y_f) # feeding and entry
   stopifnot(!joint || scaled)
   type <- d$type_a
+  # each arm's trial, site, era, region (east 1), species group (funestus 1) and
+  # net age, the index of its k, and indicators of its net type
   arm <- list(
     trial = d$trial_a,
     site = d$site_t[d$trial_a],
@@ -682,24 +712,29 @@ hut_model <- function(d, weight = 1) {
     treated = as.numeric(type > 0),
     is_type = function(t) as.numeric(type == t)
   )
-  bio <- bioassays(d)
+  # the model's parts in turn: bioassay mortality k, background and exposure,
+  # the net parameters, the net hazards of the k form, mortality counts, and
+  # feeding and entry (final fit)
+  bioassay <- bioassays(d)
   exposure <- background_exposure(d, arm)
   net <- net_parameters()
   hazards <- if (scaled) {
-    scaled_hazards(d, bio$k, arm, exposure, net)
+    scaled_hazards(d, bioassay$k, arm, exposure, net)
   } else {
-    churcher_hazards(d, bio$k, arm, exposure, net)
+    churcher_hazards(d, bioassay$k, arm, exposure, net)
   }
   mort <- mortality(d, arm, hazards$L72, weight)
-  fe <- if (joint) feeding_entry(d, arm, hazards, weight)
+  feed_entry <- if (joint) feeding_entry(d, arm, hazards, weight)
+  # the greta arrays a fit saves (m$draws), the quantities of the hut-trial
+  # likelihood (m$likelihood) and the variables given starting values (m$start)
   draws <- c(
-    bio,
+    bioassay,
     exposure$draws,
     net[c("T_half", "phi", "delta_E", "phi_E", "ell_B")],
     hazards$draws,
     list(rho_h = mort$rho_h),
     mort$draws,
-    fe$draws,
+    feed_entry$draws,
     hazards[c("L72", "Hn", "Hc", "Hf", "Hd")],
     list(lf = mort$lf)
   )
@@ -707,13 +742,13 @@ hut_model <- function(d, weight = 1) {
     draws = draws,
     likelihood = c(
       list(L72 = hazards$L72, lf = mort$lf, rho_h = mort$rho_h),
-      fe$likelihood
+      feed_entry$likelihood
     ),
     start = c(
       list(alpha = exposure$draws$alpha),
       mort$start,
       hazards$start,
-      fe$start
+      feed_entry$start
     )
   )
 }
@@ -774,9 +809,13 @@ chain_initials <- function(values, vars, chains) {
     do.call(
       initials,
       Map(
-        function(v, lo) {
-          e <- rnorm(length(v), 0, 0.1)
-          if (all(lo == -Inf)) v + e else lo + (v - lo) * exp(e)
+        function(value, lower_bound) {
+          jitter <- rnorm(length(value), 0, 0.1)
+          if (all(lower_bound == -Inf)) {
+            value + jitter
+          } else {
+            lower_bound + (value - lower_bound) * exp(jitter)
+          }
         },
         values,
         lower
@@ -814,13 +853,13 @@ numerical_rejections <- function(draws) {
 # each named array of greta draws `draws`, chains stacked: draws first, then the
 # array's elements in column-major order (scalars as vectors)
 draws_of <- function(draws, names) {
-  rv <- posterior::as_draws_rvars(draws)
+  draws_rvars <- posterior::as_draws_rvars(draws)
   sapply(
     names,
     function(name) {
-      v <- posterior::draws_of(rv[[name]])
-      v <- matrix(v, nrow = dim(v)[1])
-      if (ncol(v) == 1) as.vector(v) else v
+      values <- posterior::draws_of(draws_rvars[[name]])
+      values <- matrix(values, nrow = dim(values)[1])
+      if (ncol(values) == 1) as.vector(values) else values
     },
     simplify = FALSE
   )
