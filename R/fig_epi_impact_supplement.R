@@ -61,7 +61,7 @@ churcher_switch_nets <- function(emulator) {
 # model against its approximation for malariasimulation (R/net_sim_setup.R nets:
 # one exponential per net, gamman and rnm fitted together to killing and
 # repelling), East African settings. Columns: pyrethroid-only, PBO with the
-# East's PBO share and resistance scalings, PBO with West and Central's,
+# East's PBO fraction and resistance scalings, PBO with West and Central's,
 # dual-AI; rows: bioassay mortality k = 20, 50 and 80%. Lines: posterior means
 # over the 200 draws of the hut model (solid) and of each draw's approximation
 # (dashed); bands: the hut model's pointwise 95% intervals. Colours: the

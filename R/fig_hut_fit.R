@@ -1,15 +1,15 @@
 # Supplement figures of the final hut model: the fit to the data, the deviations
 # of the arms from the typical trial, and the modelled killing against
 # resistance and net age. Predictions at a typical trial (site, trial, arm and
-# 24 h share trial effects zero), killing of the An. gambiae complex in West and
-# Central Africa (resistance scaling 1): hut mortality by 72 h 1 - exp(-(e^alpha
-# + H)), by 24 h plogis(beta_t + gamma_t t) (1 - exp(-(e^alpha + H))), t net age
-# (years), beta_t, gamma_t by net type. Spline k form: pyrethroid hazard
-# lambda(k) 2^(-t / T_pyr), PBO phi (lambda(1) - lambda(k)) 2^(-t / T_PBO),
-# chlorfenapyr eta_chl 2^(-t / T_chl); nets: pyrethroid-only lambda, PBO ell_B
-# lambda + PBO, dual-AI lambda + chlorfenapyr.
-# Survey product weights (survey_product_weights.csv: product shares within each
-# net type, DHS/MIS 2017-22 pooled): a net type's curves are the weighted
+# 24 h fraction trial effects zero), killing of the An. gambiae complex in West
+# and Central Africa (resistance scaling 1): hut mortality by 72 h
+# 1 - exp(-(e^alpha + H)), by 24 h plogis(beta_t + gamma_t t) (1 - exp(-(e^alpha
+# + H))), t net age (years), beta_t, gamma_t by net type. Spline k form:
+# pyrethroid hazard lambda(k) 2^(-t / T_pyr), PBO phi (lambda(1) - lambda(k))
+# 2^(-t / T_PBO), chlorfenapyr eta_chl 2^(-t / T_chl); nets: pyrethroid-only
+# lambda, PBO ell_B lambda + PBO, dual-AI lambda + chlorfenapyr.
+# Survey product weights (survey_product_weights.csv: product fractions within
+# each net type, DHS/MIS 2017-22 pooled): a net type's curves are the weighted
 # average over its products of the proportion killed, each product's net hazard
 # times exp(nu_p); products not in the hut data get a new draw nu ~ N(0,
 # sigma_nu^2). The stacked hazards are scaled by the effective multiplier -log(1
@@ -510,7 +510,7 @@ draw_pars <- tibble(
   T_chl = draws$T_half[draw_idx, 3]
 )
 L72 <- draws$L72[draw_idx, ]
-# arms' fitted 72 h hazard and logit share, all effects (popdev figure)
+# arms' fitted 72 h hazard and logit 24 h fraction, all effects (popdev figure)
 lf <- draws$lf[draw_idx, ]
 # product effects per draw for each net type's survey products (columns in the
 # order of product_weights)

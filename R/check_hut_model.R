@@ -29,7 +29,7 @@ A <- sd$A
 #
 # Leave-one-out PITs of the counts for the error-model checks, by
 # Pareto-smoothed importance sampling: each arm's mortality (and its 24 h
-# share), feeding and entering count against its leave-one-out predictive
+# fraction), feeding and entering count against its leave-one-out predictive
 # distribution (loo::psis on minus the count's pointwise log likelihood:
 # mortality per arm from mort_ll(), feeding ll_fed_i, entering ll_det_i).
 # Replicates: one dataset per posterior draw with the draw's fitted effects
@@ -45,7 +45,7 @@ A <- sd$A
 # effects fitted partly from itself (integrated importance sampling, Li et al.
 # 2016). For each of S posterior draws, each trial t (site g) and each outcome,
 # M proposals of the site, trial (and block) effects that outcome depends on:
-#   mortality and 24 h share: z_r0[g], z_rx[g] (background, exposure; site),
+#   mortality and 24 h fraction: z_r0[g], z_rx[g] (background, exposure; site),
 #   z_eps0[t], z_epsx[t], z_f[t] (trial) feeding: z_r0f[g], z_eps0f[t] (feeding
 #   baseline), z_rx[g], z_epsx[t] (exposure)
 #   entering: z_cs[g], z_ct[t], z_c0[b] (entering baseline; site, trial, the
@@ -71,8 +71,8 @@ if (stage == "loo") {
   arms_both <- which(sd$has24 == 1 & sd$has72 == 1)
   count_stats <- sim$count_stats
   # the units scored, one row per count statistic, in the order of
-  # count_stats(): every arm's mortality, the 24 h share of arms reporting both
-  # times, then the feeding and entering observations (a: the arm)
+  # count_stats(): every arm's mortality, the 24 h fraction of arms reporting
+  # both times, then the feeding and entering observations (a: the arm)
   loo_units <- bind_rows(
     tibble(outcome = "Mortality", a = seq_len(A)),
     tibble(outcome = "24 h share", a = arms_both),
@@ -166,7 +166,7 @@ if (stage == "loo") {
   arm_of_entering <- sd$a_d
   only_24h <- sd$has24 == 1 & sd$has72 == 0
   reports_both <- sd$has24 == 1 & sd$has72 == 1
-  # units scored: mortality (arms), 24 h share (arms reporting both), feeding
+  # units scored: mortality (arms), 24 h fraction (arms reporting both), feeding
   # and entering observations
   loo_units <- bind_rows(
     tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)),
@@ -179,7 +179,7 @@ if (stage == "loo") {
     filter(k > 0.7) %>%
     mutate(key = paste(outcome, a))
   # the counts to score: those with Pareto k > 0.7, and an arm's mortality
-  # wherever its 24 h share has k > 0.7 (they are simulated together)
+  # wherever its 24 h fraction has k > 0.7 (they are simulated together)
   loo_units <- loo_units %>%
     mutate(
       need = paste(outcome, a) %in%
@@ -204,8 +204,8 @@ if (stage == "loo") {
   one_draw <- function(draw) {
     # ---- the draw's parameters -----------------------------------------------
     # the draw's random effects as fitted, and its distributions with the
-    # exposure, mortality background and 24 h share effects (lx, re0, ref) set
-    # to zero: the effects proposed below are added back to the latter
+    # exposure, mortality background and 24 h fraction effects (lx, re0, ref)
+    # set to zero: the effects proposed below are added back to the latter
     effects_fitted <- sim$re_fit(draw)
     effects_zeroed <- effects_fitted
     effects_zeroed$lx[] <- 0
@@ -215,7 +215,7 @@ if (stage == "loo") {
     dist_fitted <- sim$dist(draw, effects_fitted)
     # the hazards without those effects: Hn0 the net's killing hazard, Hc0 the
     # chlorfenapyr hazard, Pf0 and Pd0 the pyrethroid (and PBO) parts of the
-    # feeding and deterrence hazards; lf0 the logit 24 h share of deaths
+    # feeding and deterrence hazards; lf0 the logit 24 h fraction of deaths
     Hn0 <- dist_zeroed$Hn
     Hc0 <- dist_zeroed$Hc
     Pf0 <- dist_zeroed$Hf - dist_zeroed$Hc
@@ -239,8 +239,8 @@ if (stage == "loo") {
     phi_det <- 1 / param_at_draw("isp_det", draw)^2
     # the standard deviations and standardised (z) values of the random effects:
     # r0, e0 mortality background (site, trial); rx, ex exposure (site, trial);
-    # f the 24 h share (trial); r0f, e0f feeding baseline (site, trial); c0, cs,
-    # ct entering baseline (block, site, trial)
+    # f the 24 h fraction (trial); r0f, e0f feeding baseline (site, trial); c0,
+    # cs, ct entering baseline (block, site, trial)
     effect_sd <- c(
       r0 = param_at_draw("sigma_0", draw),
       e0 = param_at_draw("sigma_eps0", draw),
@@ -290,8 +290,8 @@ if (stage == "loo") {
       site_feeding_obs <- which(site_of_arm[arm_of_feeding] == site)
       site_entering_obs <- which(site_of_arm[arm_of_entering] == site)
       # mortality: the exposure (site and trial effects), the 72 h hazard L72
-      # (background plus the net's killing hazard times exposure), the logit 24
-      # h share lf, and the log likelihood of each arm's deaths
+      # (background plus the net's killing hazard times exposure), the logit
+      # 24 h fraction lf, and the log likelihood of each arm's deaths
       exposure <- exp(
         effect_draws(proposals, "rx", site_of_arm[site_arms], site) +
           effect_draws(proposals, "ex", trial_of_arm[site_arms], trial)
@@ -531,8 +531,8 @@ if (stage == "loo") {
               1e-9
         )
       }
-      # mortality (and the 24 h share): proposals of the site's and trial's
-      # mortality background and exposure effects and the trial's 24 h share
+      # mortality (and the 24 h fraction): proposals of the site's and trial's
+      # mortality background and exposure effects and the trial's 24 h fraction
       # effect, then each arm to score, its deaths simulated
       # (Dirichlet-multinomial)
       proposal <- propose(c(
@@ -785,9 +785,9 @@ if (stage == "loo") {
 #     given the draw's fitted effects. Leave-one-out PITs are close to
 #     independent uniform under the model, so the null of these tests uses
 #     independent uniforms (one per unit, shared across the tests that contain
-#     it). Outcomes: mortality, feeding, entering, and the 24 h share log((24 h
-#     deaths + 0.5) / (24-72 h deaths + 0.5)) of arms reporting both; one value
-#     per count (no averaging).
+#     it). Outcomes: mortality, feeding, entering, and the 24 h fraction
+#     log((24 h deaths + 0.5) / (24-72 h deaths + 0.5)) of arms reporting both;
+#     one value per count (no averaging).
 # Tests: Kolmogorov-Smirnov of the PITs of a family x outcome, overall and by
 # every grouping variable (net type or pair, region, hut design, era, dominant
 # species, data source, pyrethroid, net age, mortality timepoints reported,
@@ -935,7 +935,7 @@ if (stage == "panel") {
   for (a in seq_len(A)) {
     units[[length(units) + 1]] <- add_units("Arm", a)
   }
-  # ... each count left out (no feeding success; the 24 h share of arms
+  # ... each count left out (no feeding success; the 24 h fraction of arms
   # reporting both times) ...
   left_out_family <- "Counts left out"
   for (a in seq_len(A)) {
@@ -1244,7 +1244,7 @@ if (stage == "panel") {
   # primary tests, one set per model component, which carry the familywise
   # threshold; the rest are exploratory (calibrated 0.05 only):
   #   error model: counts given fitted effects, each outcome (mortality, 24 h
-  #     share, feeding, entering) by net type
+  #     fraction, feeding, entering) by net type
   #   baseline: untreated arms, each outcome (mortality, feeding, entering), all
   #     sites and by hut design
   #   exposure: against control, each outcome by net type and by era
