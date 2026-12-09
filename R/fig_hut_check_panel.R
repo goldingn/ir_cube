@@ -1,10 +1,12 @@
-# Figures of the check panel (R/check_hut_model.R panel) of the final model, from its results
-# (temporary/hut_model/results/check_panel.csv): grids of the tests' Kolmogorov-Smirnov p-values, printed in square
-# cells; cells of a grid with no test are outlined in light grey.
-#   check_panel_primary.png: the primary tests, one grid per model component (rows the test's grouping, columns the
-#     outcomes).
-#   check_panel_grid.png: the exploratory tests, one grid per family (rows the grouping variable and level, columns the
-#     outcomes the family has; feeding success labelled "Success").
+# Figures of the check panel (R/check_hut_model.R panel) of the final model,
+# from its results (temporary/hut_model/results/check_panel.csv): grids of the
+# tests' Kolmogorov-Smirnov p-values, printed in square cells; cells of a grid
+# with no test are outlined in light grey.
+#   check_panel_primary.png: the primary tests, one grid per model component
+#     (rows the test's grouping, columns the outcomes).
+#   check_panel_grid.png: the exploratory tests, one grid per family (rows the
+#     grouping variable and level, columns the outcomes the family has; feeding
+#     success labelled "Success").
 #   Rscript R/fig_hut_check_panel.R
 suppressMessages(library(tidyverse))
 source("R/hut_model_functions.R")
@@ -31,7 +33,8 @@ vlab <- c(
   reported = "Mortality reported",
   kband = "Bioassay k"
 )
-# p printed in four characters (3e-3 for p < 0.01), the text sized to fill a square cell of side `cell` cm
+# p printed in four characters (3e-3 for p < 0.01), the text sized to fill a
+# square cell of side `cell` cm
 lab_p <- function(p) {
   if_else(
     p < 0.01,
@@ -39,9 +42,11 @@ lab_p <- function(p) {
     sprintf("%.2f", p)
   )
 }
-text_size <- function(cell) 0.8 * cell * 10 / (4 * 0.56) # mm: four characters of about 0.56 em across 80% of the cell
+# mm: four characters of about 0.56 em across 80% of the cell
+text_size <- function(cell) 0.8 * cell * 10 / (4 * 0.56)
 blank <- grey(0.82) # outline of a cell with no test
-blues <- colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101) # passing cells, by shade (0 to 1 in steps of 0.01)
+# passing cells, by shade (0 to 1 in steps of 0.01)
+blues <- colorRampPalette(c("#F2F5F9", "#3E6E9E"))(101)
 # the figure's size (inches) from its fixed panel sizes
 fig_size <- function(g) {
   pdf(NULL)
@@ -81,11 +86,13 @@ theme_grid <- theme_minimal(base_size = 10) +
     axis.text = element_text(size = 9),
     axis.text.x.top = element_text(angle = 90, hjust = 0, vjust = 0.5)
   )
-# each grid's columns and rows in a fixed order (free scales otherwise take them in the order the layers meet them)
+# each grid's columns and rows in a fixed order (free scales otherwise take them
+# in the order the layers meet them)
 in_order <- function(lev) function(x) intersect(lev, x)
 
-# cell colour red if p < the familywise threshold, orange if p < the test's calibrated 0.05 threshold, otherwise blue
-# deepening as p falls from 1 towards 0.05
+# cell colour red if p < the familywise threshold, orange if p < the test's
+# calibrated 0.05 threshold, otherwise blue deepening as p falls from 1 towards
+# 0.05
 gt <- tests %>%
   mutate(
     family = factor(family, fams),
@@ -99,8 +106,9 @@ gt <- tests %>%
     shade = pmin(-log10(pmax(p, 0.05)) / -log10(0.05), 1)
   )
 
-# primary tests: one grid per model component, rows the test's grouping, columns the outcomes. Grids with fewer rows
-# are padded below with unlabelled rows (not outlined), so that every cell is the same size
+# primary tests: one grid per model component, rows the test's grouping, columns
+# the outcomes. Grids with fewer rows are padded below with unlabelled rows (not
+# outlined), so that every cell is the same size
 cell <- 1
 pt <- gt %>%
   filter(primary) %>%
@@ -131,9 +139,10 @@ pad <- dims %>%
   mutate(off = cumsum(npad) - npad) %>%
   filter(npad > 0) %>%
   reframe(prow = strrep(" ", off + seq_len(npad)), .by = component) %>%
-  mutate(outcome = factor("Mortality", levels(pt$outcome))) # a label of blanks unique to each padding row
-# rows top down: the net types in their order, then the other rows in reverse alphabetical order; bottom up, the padding
-# first
+  # a label of blanks unique to each padding row
+  mutate(outcome = factor("Mortality", levels(pt$outcome)))
+# rows top down: the net types in their order, then the other rows in reverse
+# alphabetical order; bottom up, the padding first
 types <- c("Untreated", "Pyrethroid-only", "PBO", "Dual-AI")
 rlev <- c(
   sort(unique(pad$prow)),
@@ -177,8 +186,9 @@ gp <- ggplot(fy(pt), aes(outcome, prow)) +
   )
 save_grid(gp, "check_panel_primary.png")
 
-# exploratory tests: one grid per family, rows the grouping variable and level, columns the outcomes the family has
-# (feeding success as "Success"). Cells failing the calibrated 0.05: orange at that threshold deepening to red at the
+# exploratory tests: one grid per family, rows the grouping variable and level,
+# columns the outcomes the family has (feeding success as "Success"). Cells
+# failing the calibrated 0.05: orange at that threshold deepening to red at the
 # familywise threshold of the primary tests (log scale), shown for scale only
 cell <- 0.75
 et <- gt %>%

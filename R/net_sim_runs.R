@@ -1,22 +1,28 @@
-# The malariasimulation runs behind Fig. 5 (#75), with the settings and malsim_parameters() of R/net_sim_functions.R,
-# from the repository root:
-#   Rscript R/net_sim_runs.R burn_in <burn_in>   one burn-in of the design (R/net_sim_setup.R design) and its branches;
-#                                                run on RunPod pods (docker/README.md)
-#   Rscript R/net_sim_runs.R no_nets             the runs without nets, in parallel on this machine
+# The malariasimulation runs behind Fig. 5 (#75), with the settings and
+# malsim_parameters() of R/net_sim_functions.R, from the repository root:
+#   Rscript R/net_sim_runs.R burn_in <burn_in>   one burn-in of the design
+#                                                (R/net_sim_setup.R design) and
+#                                                its branches; run on RunPod
+#                                                pods (docker/README.md)
+#   Rscript R/net_sim_runs.R no_nets             the runs without nets, in
+#                                                parallel on this machine
 source("R/net_sim_functions.R")
 args <- commandArgs(trailingOnly = TRUE)
 stage <- args[1]
 stopifnot(stage %in% c("burn_in", "no_nets"))
 
-# ---- a burn-in and its branches --------------------------------------------------------------------------------------
-# One burn-in of the design and its branches, resumable: the rows of temporary/hut_model/sim/design.csv with this
-# burn_in (branch 0 has no campaign at the switch; dn0 NA). Writes to temporary/hut_model/sim/:
-#   runs/<run>.rds           one row per branch: the design row, cases, net use, timing
+# ---- a burn-in and its branches ----------------------------------------------
+# One burn-in of the design and its branches, resumable: the rows of
+# temporary/hut_model/sim/design.csv with this burn_in (branch 0 has no campaign
+# at the switch; dn0 NA). Writes to temporary/hut_model/sim/:
+#   runs/<run>.rds           one row per branch: the design row, cases, net use,
+#                            timing
 #   burn_ins/<burn_in>.rds   the burn-in's prevalence, net use and timing
-#   state/<burn_in>.rds      the burn-in's saved state, deleted once every branch is done (SIM_STATE_DIR if set,
-#                            e.g. a pod's local disk)
-# Finished branches are skipped, and the burn-in is not rerun while its state file exists, so a killed job resumes
-# where it stopped.
+#   state/<burn_in>.rds      the burn-in's saved state, deleted once every
+#                            branch is done (SIM_STATE_DIR if set, e.g. a pod's
+#                            local disk)
+# Finished branches are skipped, and the burn-in is not rerun while its state
+# file exists, so a killed job resumes where it stopped.
 if (stage == "burn_in") {
   burn_in <- args[2]
   design <- read.csv(file.path(sim_dir, "design.csv"))
@@ -116,20 +122,26 @@ if (stage == "burn_in") {
   }
 }
 
-# ---- runs without nets -----------------------------------------------------------------------------------------------
-# Simulations without nets, for the relation between the no-intervention EIR (malariasimulation's init_EIR, which
-# fixes the mosquito population) and prevalence at the no-intervention equilibrium, which takes a map cell's PfPR2-10
-# in 2000 to the log EIR of the simulations (R/net_sim_emulator.R). Each run is R/net_sim_functions.R's setting
-# (species, treatment, seasonality, 100,000 people) without any nets, from equilibrium at its EIR, for no_net_years
-# years; its prevalence is the annual mean PfPR2-10 (microscopy) in the last year, and its drift that minus the year
-# before. Runs are per stratum: biting on people changes prevalence without nets at the same EIR (low against high
-# biting on people and indoors, at the same EIRs and seeds: logit PfPR2-10 0.04-0.31 higher, more at low EIR), so one
-# relation per seasonality is not enough. (Indoor biting alone changes nothing without nets: strata differing only in it
-# give the same prevalence.) Each stratum has n_no_net log EIRs evenly spaced over no_net_eir_range,
-# wider than the burn-ins' (prevalence without nets is higher than under the history at the same EIR), with the same
+# ---- runs without nets -------------------------------------------------------
+# Simulations without nets, for the relation between the no-intervention EIR
+# (malariasimulation's init_EIR, which fixes the mosquito population) and
+# prevalence at the no-intervention equilibrium, which takes a map cell's
+# PfPR2-10 in 2000 to the log EIR of the simulations (R/net_sim_emulator.R).
+# Each run is R/net_sim_functions.R's setting (species, treatment, seasonality,
+# 100,000 people) without any nets, from equilibrium at its EIR, for
+# no_net_years years; its prevalence is the annual mean PfPR2-10 (microscopy) in
+# the last year, and its drift that minus the year before. Runs are per stratum:
+# biting on people changes prevalence without nets at the same EIR (low against
+# high biting on people and indoors, at the same EIRs and seeds: logit PfPR2-10
+# 0.04-0.31 higher, more at low EIR), so one relation per seasonality is not
+# enough. (Indoor biting alone changes nothing without nets: strata differing
+# only in it give the same prevalence.) Each stratum has n_no_net log EIRs
+# evenly spaced over no_net_eir_range, wider than the burn-ins' (prevalence
+# without nets is higher than under the history at the same EIR), with the same
 # seeds in the strata of a seasonality.
-# Writes temporary/hut_model/sim/no_nets/<run>.rds (one row: stratum, log_eir, seasonality, seed, run, pfpr_2_10_last,
-# pfpr_2_10_before, seconds). Finished runs are skipped. Runs in parallel on `cores` cores.
+# Writes temporary/hut_model/sim/no_nets/<run>.rds (one row: stratum, log_eir,
+# seasonality, seed, run, pfpr_2_10_last, pfpr_2_10_before, seconds). Finished
+# runs are skipped. Runs in parallel on `cores` cores.
 if (stage == "no_nets") {
   no_net_dir <- file.path(HUT_TMP, "sim", "no_nets")
   n_no_net <- 50
@@ -137,8 +149,10 @@ if (stage == "no_nets") {
   no_net_years <- 6
   cores <- 4
 
-  # malsim_parameters() with its nets switched off: malariasimulation then distributes no nets, and its equilibrium does
-  # not depend on nets. The history net passed is a placeholder that set_bednets() accepts; it is never used
+  # malsim_parameters() with its nets switched off: malariasimulation then
+  # distributes no nets, and its equilibrium does not depend on nets. The
+  # history net passed is a placeholder that set_bednets() accepts; it is never
+  # used
   no_net_parameters <- function(stratum, log_eir) {
     p <- malsim_parameters(
       stratum,

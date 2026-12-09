@@ -1,8 +1,11 @@
-# Posterior predictive checks of the final hut model (#75), one stage per call, from the repository root:
+# Posterior predictive checks of the final hut model (#75), one stage per call,
+# from the repository root:
 #   Rscript R/check_hut_model.R loo     leave-one-out PITs of every count
-#   Rscript R/check_hut_model.R panel   the check panel (after loo; about 30 minutes)
-# Both simulate from the final model in R (model_sim(), R/hut_model_functions.R) on CORES cores (default 4); the random
-# numbers depend on CORES (one stream per worker). Figures of the panel: R/fig_hut_check_panel.R.
+#   Rscript R/check_hut_model.R panel   the check panel (after loo; about 30
+#                                       minutes)
+# Both simulate from the final model in R (model_sim(), R/hut_model_functions.R)
+# on CORES cores (default 4); the random numbers depend on CORES (one stream per
+# worker). Figures of the panel: R/fig_hut_check_panel.R.
 suppressMessages({
   library(tidyverse)
   library(parallel)
@@ -10,41 +13,55 @@ suppressMessages({
 source("R/hut_model_functions.R")
 stage <- commandArgs(TRUE)[1]
 stopifnot(stage %in% c("loo", "panel"))
-CORES <- as.integer(Sys.getenv("CORES", "4")) # the random numbers depend on CORES (one stream per worker)
+# the random numbers depend on CORES (one stream per worker)
+CORES <- as.integer(Sys.getenv("CORES", "4"))
 RNGkind("L'Ecuyer-CMRG") # reproducible streams in the parallel workers
 sim <- model_sim()
 sd <- sim$sd
 A <- sd$A
 
-# ---- leave-one-out PITs ----------------------------------------------------------------------------------------------
-# Leave-one-out PITs of the counts for the error-model checks: by Pareto-smoothed importance sampling, then, for the
-# counts whose PSIS weights are unreliable (Pareto k > 0.7), by integrated leave-one-out. Writes
-# temporary/hut_model/results/psis_pit.csv and loo_integrated.csv (and copies in STATS).
+# ---- leave-one-out PITs ------------------------------------------------------
+# Leave-one-out PITs of the counts for the error-model checks: by
+# Pareto-smoothed importance sampling, then, for the counts whose PSIS weights
+# are unreliable (Pareto k > 0.7), by integrated leave-one-out. Writes
+# temporary/hut_model/results/psis_pit.csv and loo_integrated.csv (and copies in
+# STATS).
 #
-# Leave-one-out PITs of the counts for the error-model checks, by Pareto-smoothed importance sampling: each arm's
-# mortality (and its 24 h share), feeding and entering count against its leave-one-out predictive distribution
-# (loo::psis on minus the count's pointwise log likelihood: mortality per arm from mort_ll(), feeding ll_fed_i,
-# entering ll_det_i). Replicates: one dataset per posterior draw with the draw's fitted effects
-# (R/hut_model_functions.R); statistics as the panel stage; randomised PIT = sum of weights over replicates below
-# the observed value (plus U x the weight of ties). Pareto k > 0.7 marks counts whose leave-one-out weights are
-# unreliable; the integrated leave-one-out scores those.
+# Leave-one-out PITs of the counts for the error-model checks, by
+# Pareto-smoothed importance sampling: each arm's mortality (and its 24 h
+# share), feeding and entering count against its leave-one-out predictive
+# distribution (loo::psis on minus the count's pointwise log likelihood:
+# mortality per arm from mort_ll(), feeding ll_fed_i, entering ll_det_i).
+# Replicates: one dataset per posterior draw with the draw's fitted effects
+# (R/hut_model_functions.R); statistics as the panel stage; randomised PIT = sum
+# of weights over replicates below the observed value (plus U x the weight of
+# ties). Pareto k > 0.7 marks counts whose leave-one-out weights are unreliable;
+# the integrated leave-one-out scores those.
 #
-# Integrated leave-one-out PITs for the error-model checks: each count whose PSIS leave-one-out is unreliable (Pareto
-# k > 0.7 in temporary/hut_model/results/psis_pit.csv, which must exist) scored against its predictive distribution with
-# that count left out, so it is not scored against effects fitted partly from itself (integrated importance sampling, Li
-# et al. 2016). For each of S posterior draws, each trial t (site g) and each outcome, M proposals of the site, trial
-# (and block) effects that outcome depends on:
-#   mortality and 24 h share: z_r0[g], z_rx[g] (background, exposure; site), z_eps0[t], z_epsx[t], z_f[t] (trial)
-#   feeding: z_r0f[g], z_eps0f[t] (feeding baseline), z_rx[g], z_epsx[t] (exposure)
-#   entering: z_cs[g], z_ct[t], z_c0[b] (entering baseline; site, trial, the block b of the left-out count), z_rx[g], z_epsx[t]
-# from a defensive mixture 0.5 N(0, 1) + 0.5 N(fitted z, 0.5^2) per coordinate, with importance weights prior x
-# likelihood of all the site's data except the left-out count / proposal (every mortality, feeding and entering count at
-# the site); the other effects and all other parameters stay at the draw's values (one count moves those little). RR
-# proposals are resampled by the weights and the left-out count simulated (Dirichlet-multinomial mortality,
-# beta-binomial feeding, negative binomial entering, as R/hut_model_functions.R). Statistics as the panel stage;
-# randomised PITs against the S x RR replicates. Proposals whose weight is not finite get weight 0.
-# Check (mode "full"): the same weights with the left-out count included target the fitted-effects posterior, so they
-# should reproduce the fitted-effects PITs, and their weighted mean z_eps0[t], z_epsx[t] the MCMC posterior means.
+# Integrated leave-one-out PITs for the error-model checks: each count whose
+# PSIS leave-one-out is unreliable (Pareto k > 0.7 in
+# temporary/hut_model/results/psis_pit.csv, which must exist) scored against its
+# predictive distribution with that count left out, so it is not scored against
+# effects fitted partly from itself (integrated importance sampling, Li et al.
+# 2016). For each of S posterior draws, each trial t (site g) and each outcome,
+# M proposals of the site, trial (and block) effects that outcome depends on:
+#   mortality and 24 h share: z_r0[g], z_rx[g] (background, exposure; site),
+#   z_eps0[t], z_epsx[t], z_f[t] (trial) feeding: z_r0f[g], z_eps0f[t] (feeding
+#   baseline), z_rx[g], z_epsx[t] (exposure)
+#   entering: z_cs[g], z_ct[t], z_c0[b] (entering baseline; site, trial, the
+#   block b of the left-out count), z_rx[g], z_epsx[t]
+# from a defensive mixture 0.5 N(0, 1) + 0.5 N(fitted z, 0.5^2) per coordinate,
+# with importance weights prior x likelihood of all the site's data except the
+# left-out count / proposal (every mortality, feeding and entering count at the
+# site); the other effects and all other parameters stay at the draw's values
+# (one count moves those little). RR proposals are resampled by the weights and
+# the left-out count simulated (Dirichlet-multinomial mortality, beta-binomial
+# feeding, negative binomial entering, as R/hut_model_functions.R). Statistics
+# as the panel stage; randomised PITs against the S x RR replicates. Proposals
+# whose weight is not finite get weight 0.
+# Check (mode "full"): the same weights with the left-out count included target
+# the fitted-effects posterior, so they should reproduce the fitted-effects
+# PITs, and their weighted mean z_eps0[t], z_epsx[t] the MCMC posterior means.
 if (stage == "loo") {
   suppressMessages(library(loo))
   # PSIS
@@ -123,7 +140,8 @@ if (stage == "loo") {
   ad <- sd$a_d
   o24 <- sd$has24 == 1 & sd$has72 == 0
   both <- sd$has24 == 1 & sd$has72 == 1
-  # units scored: mortality (arms), 24 h share (arms reporting both), feeding and entering observations
+  # units scored: mortality (arms), 24 h share (arms reporting both), feeding
+  # and entering observations
   K <- bind_rows(
     tibble(outcome = "Mortality", a = seq_len(A), j = seq_len(A)),
     tibble(outcome = "24 h share", a = sha, j = sha),
@@ -194,8 +212,8 @@ if (stage == "loo") {
       cs = dr("z_cs", s),
       ct = dr("z_ct", s)
     )
-    # one effect for units with group ids `ids` (site, trial or block): fitted, except the group `gid` takes proposal
-    # column nm
+    # one effect for units with group ids `ids` (site, trial or block): fitted,
+    # except the group `gid` takes proposal column nm
     eff <- function(Z, nm, ids, gid) {
       x <- by_draw(sg[nm] * zv[[nm]][ids], M)
       if (nm %in% colnames(Z)) {
@@ -204,7 +222,8 @@ if (stage == "loo") {
       }
       x
     }
-    # log-likelihood of every count at site g under proposals Z (columns named by effect) for trial t, block b
+    # log-likelihood of every count at site g under proposals Z (columns named
+    # by effect) for trial t, block b
     site_ll <- function(Z, g, t, b) {
       ag <- which(si == g)
       jf <- which(si[af] == g)
@@ -286,7 +305,8 @@ if (stage == "loo") {
           rowSums(log(0.5 * dnorm(Z) + 0.5 * dnorm(Z, by_draw(fz, M), 0.5)))
       )
     }
-    # validation: the fitted effects as the only proposal reproduce the fitted quantities
+    # validation: the fitted effects as the only proposal reproduce the fitted
+    # quantities
     Yr <- array(NA_real_, c(nrow(K), RR, 2))
     ess <- matrix(NA_real_, nrow(K), 2)
     zm <- matrix(NA_real_, sd$T, 2)
@@ -311,7 +331,8 @@ if (stage == "loo") {
       g <- si[which(tr == t)[1]]
       at <- which(tr == t)
       if (t == tr[1]) {
-        # decomposition check on the first trial: fitted effects reproduce dist()
+        # decomposition check on the first trial: fitted effects reproduce
+        # dist()
         fz <- c(
           r0 = zv$r0[g],
           rx = zv$rx[g],
@@ -466,44 +487,64 @@ if (stage == "loo") {
   )
 }
 
-# ---- check panel -----------------------------------------------------------------------------------------------------
-# Posterior predictive checks of the final hut model at the level of a new trial, with every replicate simulated from
-# the full model at once. For each of R posterior draws: new site effects (shared by the trials of a site), trial and
-# experiment-block effects drawn from their fitted distributions (product, k, net age and era as fitted), then every
-# count of every arm (R/hut_model_functions.R). Statistics are raw-data estimates, computed in the same way from the
-# observed and from each replicate dataset:
-#   arm hazards: mortality -log((survivors + 0.5) / (n + 1)) at 72 h (24 h if 72 h not reported); feeding
-#     -log((fed + 0.5) / (n + 1)); entering log((entered + 0.5) / hut-nights); feeding success (fed and alive per
-#     hut-night, as the model treats them: entering rate x P(fed) x P(survive)) log rate = entering - feeding - mortality.
-#   Families of statistics:
-#     Arm: each arm's statistic (level: site, trial and exposure effects and the net together)
-#     Against control: each treated arm minus its experiment's untreated arm (block; one block per trial for arms
-#       with no behavioural counts): killing hazard, feeding hazard, deterrence (minus the log entering ratio) and
-#       log feeding-success ratio; mortality at the timepoint both arms report (72 h preferred)
-#     Between nets: two treated arms of different types in the same trial and of the same net age: the log ratio of
-#       their insecticide hazards, first over second (PBO / pyrethroid-only, dual-AI / pyrethroid-only, dual-AI / PBO),
-#       each insecticide hazard the arm's hazard minus that of its experiment's untreated arm (killing, feeding) or
-#       the log entering ratio to it (deterrence), floored at FL = 0.02 before the log (arms doing no better than their
-#       control); a ratio, so the trial's exposure, which multiplies both, cancels
-#     Aged vs new: the same log ratio, an aged arm over a new arm of the same type and product in the same trial
-#     Counts left out (the error model): each count's statistic against its leave-one-out predictive distribution:
-#       PSIS (the loo stage) where the count's Pareto k <= 0.7, else integrated leave-one-out (the loo stage,
-#       its trial's effects redrawn and weighted by the site's other counts); both must have been run. The replicates
-#       kept for these units (pred) are counts given the draw's fitted effects. Leave-one-out PITs are close to
-#       independent uniform under the model, so the null of these tests uses independent uniforms (one per unit, shared
-#       across the tests that contain it). Outcomes: mortality, feeding, entering, and the 24 h share
-#       log((24 h deaths + 0.5) / (24-72 h deaths + 0.5)) of arms reporting both; one value per count (no averaging).
-# Tests: Kolmogorov-Smirnov of the PITs of a family x outcome, overall and by every grouping variable (net type or pair,
-# region, hut design, era, dominant species, data source, pyrethroid, net age, mortality timepoints reported, bioassay
-# mortality k in thirds). Statistics of one site share its effects, so each test averages its statistics within site,
-# in the observed data and in every replicate alike, and takes one PIT per site (randomised for ties) against the
-# replicates: one conditionally independent value per site; tests need >= 3 sites.
-# Null distribution: RN null datasets, each simulated from one posterior draw with new effects, its site PITs taken
-# against M further datasets from the same draw (new effects each), then the same tests: it carries the overlap of
-# groups and any dependence left, but not the parameter uncertainty, which every statistic of a dataset shares (against
-# the posterior predictive, PITs of a dataset simulated from one draw all lean the same way).
-# Per test, the calibrated 0.05 threshold is the 5% quantile of its null p-values; the familywise (min-p) threshold is
-# the 5% quantile of the smallest null p-value over the primary tests (below), the others being exploratory.
+# ---- check panel -------------------------------------------------------------
+# Posterior predictive checks of the final hut model at the level of a new
+# trial, with every replicate simulated from the full model at once. For each of
+# R posterior draws: new site effects (shared by the trials of a site), trial
+# and experiment-block effects drawn from their fitted distributions (product,
+# k, net age and era as fitted), then every count of every arm
+# (R/hut_model_functions.R). Statistics are raw-data estimates, computed in the
+# same way from the observed and from each replicate dataset:
+#   arm hazards: mortality -log((survivors + 0.5) / (n + 1)) at 72 h (24 h if 72
+#     h not reported); feeding -log((fed + 0.5) / (n + 1)); entering
+#     log((entered + 0.5) / hut-nights); feeding success (fed and alive per
+#     hut-night, as the model treats them: entering rate x P(fed) x P(survive))
+#     log rate = entering - feeding - mortality.
+#   Families of statistics: Arm: each arm's statistic (level: site, trial and
+#     exposure effects and the net together) Against control: each treated arm
+#     minus its experiment's untreated arm (block; one block per trial for arms
+#       with no behavioural counts): killing hazard, feeding hazard, deterrence
+#       (minus the log entering ratio) and
+#       log feeding-success ratio; mortality at the timepoint both arms report
+#       (72 h preferred)
+#     Between nets: two treated arms of different types in the same trial and of
+#       the same net age: the log ratio of their insecticide hazards, first over
+#       second (PBO / pyrethroid-only, dual-AI / pyrethroid-only, dual-AI /
+#       PBO), each insecticide hazard the arm's hazard minus that of its
+#       experiment's untreated arm (killing, feeding) or the log entering ratio
+#       to it (deterrence), floored at FL = 0.02 before the log (arms doing no
+#       better than their control); a ratio, so the trial's exposure, which
+#       multiplies both, cancels
+#     Aged vs new: the same log ratio, an aged arm over a new arm of the same
+#     type and product in the same trial
+#     Counts left out (the error model): each count's statistic against its
+#       leave-one-out predictive distribution: PSIS (the loo stage) where the
+#       count's Pareto k <= 0.7, else integrated leave-one-out (the loo stage,
+#       its trial's effects redrawn and weighted by the site's other counts);
+#       both must have been run. The replicates kept for these units (pred) are
+#       counts given the draw's fitted effects. Leave-one-out PITs are close to
+#       independent uniform under the model, so the null of these tests uses
+#       independent uniforms (one per unit, shared across the tests that contain
+#       it). Outcomes: mortality, feeding, entering, and the 24 h share log((24
+#       h deaths + 0.5) / (24-72 h deaths + 0.5)) of arms reporting both; one
+#       value per count (no averaging).
+# Tests: Kolmogorov-Smirnov of the PITs of a family x outcome, overall and by
+# every grouping variable (net type or pair, region, hut design, era, dominant
+# species, data source, pyrethroid, net age, mortality timepoints reported,
+# bioassay mortality k in thirds). Statistics of one site share its effects, so
+# each test averages its statistics within site, in the observed data and in
+# every replicate alike, and takes one PIT per site (randomised for ties)
+# against the replicates: one conditionally independent value per site; tests
+# need >= 3 sites.
+# Null distribution: RN null datasets, each simulated from one posterior draw
+# with new effects, its site PITs taken against M further datasets from the same
+# draw (new effects each), then the same tests: it carries the overlap of groups
+# and any dependence left, but not the parameter uncertainty, which every
+# statistic of a dataset shares (against the posterior predictive, PITs of a
+# dataset simulated from one draw all lean the same way).
+# Per test, the calibrated 0.05 threshold is the 5% quantile of its null
+# p-values; the familywise (min-p) threshold is the 5% quantile of the smallest
+# null p-value over the primary tests (below), the others being exploratory.
 # Reads temporary/hut_model/results/psis_pit.csv and loo_integrated.csv; writes
 # temporary/hut_model/results/check_panel.csv (and a copy in STATS).
 if (stage == "panel") {
@@ -558,13 +599,15 @@ if (stage == "panel") {
   blk <- rep(NA_integer_, A)
   blk[sd$a_f] <- sd$blk_f
   blk[sd$a_d] <- sd$blk_d
-  blk <- ifelse(is.na(blk), 10000L + sd$trial_a, blk) # arms with no behavioural counts: one block per trial
+  # arms with no behavioural counts: one block per trial
+  blk <- ifelse(is.na(blk), 10000L + sd$trial_a, blk)
   fi <- rep(NA_integer_, A)
   fi[sd$a_f] <- seq_len(sd$NF) # arm -> feeding observation
   di <- rep(NA_integer_, A)
   di[sd$a_d] <- seq_len(sd$ND) # arm -> entering observation
 
-  # arm-level raw statistics from counts (d24, d72 deaths; fed; entered), NA where not reported
+  # arm-level raw statistics from counts (d24, d72 deaths; fed; entered), NA
+  # where not reported
   arm_stats <- function(d24, d72, fed, ent) {
     n <- sd$n_a
     H72 <- ifelse(sd$has72 == 1, hazard_stat(n - d72, n), NA)
@@ -578,7 +621,8 @@ if (stage == "panel") {
   }
   obs <- arm_stats(sd$n_a - sd$x24, sd$n_a - sd$x72, sd$y_f, sd$y_d)
 
-  # statistic units: family, outcome, the arms (a1 minus a2 for contrasts), the mortality timepoint
+  # statistic units: family, outcome, the arms (a1 minus a2 for contrasts), the
+  # mortality timepoint
   units <- list()
   add <- function(fam, a1, a2 = NA_integer_) {
     tp <- if (is.na(a2)) {
@@ -617,7 +661,8 @@ if (stage == "panel") {
       )
     }
   }
-  # each arm's own experiment control: the untreated arm of its block, if it has exactly one
+  # each arm's own experiment control: the untreated arm of its block, if it has
+  # exactly one
   ctl <- function(a) {
     c0 <- which(blk == blk[a] & sd$type_a == 0)
     if (length(c0) == 1) c0 else NA_integer_
@@ -652,7 +697,8 @@ if (stage == "panel") {
       units[[length(units) + 1]] <- add("Aged vs new", a1, a2)
     }
   }
-  # ratio families: each arm's own experiment control, which must report the same mortality timepoint and the outcome
+  # ratio families: each arm's own experiment control, which must report the
+  # same mortality timepoint and the outcome
   U <- bind_rows(units) %>%
     mutate(
       c1 = map_int(a1, ctl),
@@ -682,8 +728,9 @@ if (stage == "panel") {
       pivot_wider(names_from = outcome, values_from = n)
   )
 
-  # statistic of every unit from arm statistics (sign: contrasts as effects, larger = stronger net effect for killing,
-  # feeding and deterrence; feeding success as the log ratio, more negative = more protection)
+  # statistic of every unit from arm statistics (sign: contrasts as effects,
+  # larger = stronger net effect for killing, feeding and deterrence; feeding
+  # success as the log ratio, more negative = more protection)
   ustat <- function(st) {
     H <- ifelse(U$tp == "72", st$H72[U$a1], st$H24[U$a1])
     H2 <- ifelse(U$tp == "72", st$H72[U$a2], st$H24[U$a2])
@@ -728,10 +775,12 @@ if (stage == "panel") {
   y_obs <- ustat(obs)
   stopifnot(all(is.finite(y_obs)))
 
-  # replicates: new sites, trials, arms and blocks for each of R posterior draws, all counts simulated together
+  # replicates: new sites, trials, arms and blocks for each of R posterior
+  # draws, all counts simulated together
   set.seed(2026)
   draws <- sample(sim$ndraw, R)
-  # (counts given fitted effects: a second dataset from the same draw with its fitted effects)
+  # (counts given fitted effects: a second dataset from the same draw with its
+  # fitted effects)
   gf <- U$family == GF
   rep_one <- function(s) {
     st <- function(re) {
@@ -753,8 +802,9 @@ if (stage == "panel") {
     "min\n"
   )
 
-  # tests: a family x outcome, overall and by each grouping variable. Statistics of one site share its effects, so each
-  # test averages its statistics within site (the same in every replicate) and takes one PIT per site: conditionally
+  # tests: a family x outcome, overall and by each grouping variable. Statistics
+  # of one site share its effects, so each test averages its statistics within
+  # site (the same in every replicate) and takes one PIT per site: conditionally
   # independent values, one per site
   vars <- c(
     "type",
@@ -807,7 +857,8 @@ if (stage == "panel") {
     ungroup() %>%
     mutate(key = map_chr(idx, ~ paste(sort(.x), collapse = ","))) %>%
     distinct(family, outcome, key, .keep_all = TRUE) %>%
-    select(-key) %>% # a grouping that repeats a group already tested adds nothing
+    # a grouping that repeats a group already tested adds nothing
+    select(-key) %>%
     mutate(
       site = map(
         idx,
@@ -821,12 +872,14 @@ if (stage == "panel") {
       n = map_int(site, nlevels)
     ) %>%
     filter(n >= 3)
-  # primary tests, one set per model component, which carry the familywise threshold; the rest are
-  # exploratory (calibrated 0.05 only):
-  #   error model: counts given fitted effects, each outcome (mortality, 24 h share, feeding, entering) by net type
-  #   baseline: untreated arms, each outcome (mortality, feeding, entering), all sites and by hut design
+  # primary tests, one set per model component, which carry the familywise
+  # threshold; the rest are exploratory (calibrated 0.05 only):
+  #   error model: counts given fitted effects, each outcome (mortality, 24 h
+  #   share, feeding, entering) by net type baseline: untreated arms, each
+  #   outcome (mortality, feeding, entering), all sites and by hut design
   #   exposure: against control, each outcome by net type and by era
-  #   net structure: between nets, each outcome by pair; aged vs new, each outcome
+  #   net structure: between nets, each outcome by pair; aged vs new, each
+  #   outcome
   o3 <- c("Mortality", "Feeding", "Entering")
   tests <- tests %>%
     mutate(
@@ -859,7 +912,8 @@ if (stage == "panel") {
     (rowSums(Yref < y) + runif(length(y)) * rowSums(Yref == y)) / ncol(Yref)
   }
   set.seed(7)
-  # leave-one-out PITs of the error-model units: PSIS where Pareto k <= 0.7, else integrated
+  # leave-one-out PITs of the error-model units: PSIS where Pareto k <= 0.7,
+  # else integrated
   lp <- read_csv(step_file("psis_pit.csv"), show_col_types = FALSE)
   li <- read_csv(step_file("loo_integrated.csv"), show_col_types = FALSE) %>%
     filter(mode == "loo")
@@ -895,8 +949,8 @@ if (stage == "panel") {
     }
   })
   tests$p <- vapply(tests$pit, ks_p, numeric(1))
-  # null: RN datasets, each from one posterior draw with new effects, its site PITs against M datasets from the same
-  # draw
+  # null: RN datasets, each from one posterior draw with new effects, its site
+  # PITs against M datasets from the same draw
   null_one <- function(s) {
     Yr <- vapply(seq_len(M + 1), function(i) rep_one(s), numeric(nrow(U)))
     un <- runif(nrow(U))

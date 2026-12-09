@@ -1,10 +1,10 @@
-# The maps of the more cost-effective net in 2025 (#75): each cell's
-# posterior probability p that pyrethroid-only nets are more cost-effective
-# than dual-AI nets, its class (cost_effective_class(),
-# R/net_effectiveness.R), the classes' shares of the population at risk, and
-# the map panel and its legend. Used by R/fig_ento_epi_impact.R (Fig. 5 and
-# the two-map figure) and by R/fig_epi_impact_supplement.R tornado and
-# R/fig_epi_impact_supplement.R sensitivity_maps, from Fig. 5's cached draws (compute_epi_draws()). Needs
+# The maps of the more cost-effective net in 2025 (#75): each cell's posterior
+# probability p that pyrethroid-only nets are more cost-effective than dual-AI
+# nets, its class (cost_effective_class(), R/net_effectiveness.R), the classes'
+# shares of the population at risk, and the map panel and its legend. Used by
+# R/fig_ento_epi_impact.R (Fig. 5 and the two-map figure) and by
+# R/fig_epi_impact_supplement.R tornado and R/fig_epi_impact_supplement.R
+# sensitivity_maps, from Fig. 5's cached draws (compute_epi_draws()). Needs
 # R/packages.R, R/functions.R and R/net_effectiveness.R.
 
 # admin borders, for the maps
@@ -14,17 +14,18 @@ limits_mask <- rast("data/clean/pfpr_water_mask.tif")
 
 # The effectiveness curves of one region as the points of piecewise linear
 # curves, each a setting at each prevalence level, from its stratum curves
-# (R/net_sim_emulator.R curves: stratum, prevalence, draw, k, e, e_d), with the break-even e*
-# (columns prevalence, setting, susceptibility, effectiveness, threshold):
+# (R/net_sim_emulator.R curves: stratum, prevalence, draw, k, e, e_d), with the
+# break-even e* (columns prevalence, setting, susceptibility, effectiveness,
+# threshold):
 #   draw_points    every hut-model draw of every stratum a setting, equally
-#                  likely, so that the map's probability also averages over
-#                  the curves' posterior (the marginal map); threshold the
+#                  likely, so that the map's probability also averages over the
+#                  curves' posterior (the marginal map); threshold the
 #                  break-even e* e_d; with each setting's draw
 #   pinned_points  each stratum's break-even difference d(k) = e(k) - e* e_d(k)
 #                  at quantile q over the hut-model draws, pointwise in k, so
 #                  that the map's probability comes from the posterior of
-#                  susceptibility only; stored as effectiveness d and
-#                  threshold 0
+#                  susceptibility only; stored as effectiveness d and threshold
+#                  0
 draw_points <- function(stratum_curves, e_star) {
   stratum_curves %>%
     transmute(
@@ -46,8 +47,8 @@ pinned_points <- function(stratum_curves, e_star, q) {
     mutate(threshold = 0)
 }
 
-# a set of curve points (its column `column`) at k, for each prevalence level
-# in increasing order: a list of k x the level's settings
+# a set of curve points (its column `column`) at k, for each prevalence level in
+# increasing order: a list of k x the level's settings
 band_curves <- function(points, k, column = "effectiveness") {
   lapply(sort(unique(points$prevalence)), function(level) {
     band <- filter(points, prevalence == level)
@@ -63,10 +64,10 @@ band_curves <- function(points, k, column = "effectiveness") {
 
 # The map cells of Fig. 5's draws (compute_epi_draws()) and their regions
 # (compute_region_shares()): the raster cell, its band of PfPR in 2000, its
-# population at risk in 2025, whether it is in the East and within the limits
-# of transmission; the knots of k; and the probability of each interval
-# between knots of the cell's 2025 susceptibility (cells x intervals), from
-# its counts of draws at or below the knots, k taken as uniform between knots
+# population at risk in 2025, whether it is in the East and within the limits of
+# transmission; the knots of k; and the probability of each interval between
+# knots of the cell's 2025 susceptibility (cells x intervals), from its counts
+# of draws at or below the knots, k taken as uniform between knots
 map_cells <- function(draws, east) {
   list(
     cell = draws$cells$cell,
@@ -83,12 +84,12 @@ map_cells <- function(draws, east) {
   )
 }
 
-# The posterior probability p that pyrethroid-only nets are more
-# cost-effective in each cell in 2025, that their effectiveness is above the
-# break-even, averaged over the settings of its band's level (band, an index
-# into the curves' prevalence levels) of its region's curve points: the
-# probability of each interval between knots, times the share of the interval
-# where the curve is above the break-even (their difference linear across it)
+# The posterior probability p that pyrethroid-only nets are more cost-effective
+# in each cell in 2025, that their effectiveness is above the break-even,
+# averaged over the settings of its band's level (band, an index into the
+# curves' prevalence levels) of its region's curve points: the probability of
+# each interval between knots, times the share of the interval where the curve
+# is above the break-even (their difference linear across it)
 band_probability <- function(cells, points, band) {
   differences <- map2(
     band_curves(points, cells$knots),
@@ -179,9 +180,9 @@ cost_effective_panel <- function(cells, classes) {
     )
 }
 
-# the maps' legend, drawn as a plot so that the net types are left-aligned
-# and the probabilities right-aligned: the text at the size of the map
-# legends' (theme_ir_maps(), 0.7 and 0.8 of 11 pt), in npc of the inset
+# the maps' legend, drawn as a plot so that the net types are left-aligned and
+# the probabilities right-aligned: the text at the size of the map legends'
+# (theme_ir_maps(), 0.7 and 0.8 of 11 pt), in npc of the inset
 cost_effective_legend <- function(text_scale = 1) {
   rows <- tibble(
     class = factor(names(class_colours), levels = names(class_colours)),
@@ -222,8 +223,8 @@ cost_effective_legend <- function(text_scale = 1) {
 
 # The maps of the two-map figure (epi_impact_pinned_figure(),
 # R/fig_ento_epi_impact.R) and the sensitivity maps: sizes in inches on the
-# device (at ggsave()'s scale of 0.75), each map pinned_map_width wide, after
-# a column of 0.3 that clears the legend's overhang to the left of the map.
+# device (at ggsave()'s scale of 0.75), each map pinned_map_width wide, after a
+# column of 0.3 that clears the legend's overhang to the left of the map.
 # The legend's place is set so that it has the size and place relative to the
 # map that it has in the single-map figure
 pinned_map_width <- 4.46

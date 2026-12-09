@@ -1,40 +1,53 @@
-# Supplement figures of the final hut model: the fit to the data, the deviations of the arms from the typical trial, and
-# the modelled killing against resistance and net age. Predictions at a typical trial (site, trial, arm and 24 h share
-# trial effects zero), killing of the An. gambiae complex in West and Central Africa (resistance scaling 1): hut
-# mortality by 72 h 1 - exp(-(e^alpha + H)), by 24 h plogis(beta_t + gamma_t t) (1 - exp(-(e^alpha + H))), t net age
-# (years), beta_t, gamma_t by net type. Spline k form: pyrethroid hazard lambda(k) 2^(-t / T_pyr), PBO
-# phi (lambda(1) - lambda(k)) 2^(-t / T_PBO), chlorfenapyr eta_chl 2^(-t / T_chl); nets: pyrethroid-only lambda,
-# PBO ell_B lambda + PBO, dual-AI lambda + chlorfenapyr.
-# Survey product weights (survey_product_weights.csv: product shares within each net type, DHS/MIS 2017-22 pooled): a net
-# type's curves are the weighted average over its products of the proportion killed, each product's net hazard times
-# exp(nu_p); products not in the hut data get a new draw nu ~ N(0, sigma_nu^2). The stacked hazards are scaled by the
-# effective multiplier -log(1 - weighted proportion killed by the net) / H, per draw.
+# Supplement figures of the final hut model: the fit to the data, the deviations
+# of the arms from the typical trial, and the modelled killing against
+# resistance and net age. Predictions at a typical trial (site, trial, arm and
+# 24 h share trial effects zero), killing of the An. gambiae complex in West and
+# Central Africa (resistance scaling 1): hut mortality by 72 h 1 - exp(-(e^alpha
+# + H)), by 24 h plogis(beta_t + gamma_t t) (1 - exp(-(e^alpha + H))), t net age
+# (years), beta_t, gamma_t by net type. Spline k form: pyrethroid hazard
+# lambda(k) 2^(-t / T_pyr), PBO phi (lambda(1) - lambda(k)) 2^(-t / T_PBO),
+# chlorfenapyr eta_chl 2^(-t / T_chl); nets: pyrethroid-only lambda, PBO ell_B
+# lambda + PBO, dual-AI lambda + chlorfenapyr.
+# Survey product weights (survey_product_weights.csv: product shares within each
+# net type, DHS/MIS 2017-22 pooled): a net type's curves are the weighted
+# average over its products of the proportion killed, each product's net hazard
+# times exp(nu_p); products not in the hut data get a new draw nu ~ N(0,
+# sigma_nu^2). The stacked hazards are scaled by the effective multiplier -log(1
+# - weighted proportion killed by the net) / H, per draw.
 # Figures in FIGS.
-# - Fit to data (fit.png): hut mortality (background included), posterior mean and 95% interval, against k for
-#   new nets at 24 h and at 72 h, with the new-net arms that report that time point at the posterior mean of their
-#   population's fitted k, a horizontal line spanning its 95% interval (open points: no own bioassay of the population,
-#   k from the bioassay model and nearby bioassays); and at 72 h against t at the median bioassay mortality of the arms
-#   in trials that tested aged nets (those trials' arms pooled by trial, product and age, joined by trial and product;
-#   open points: trial-product series whose population has no bioassay). Every data point has a vertical Jeffreys 95%
-#   interval of its raw proportion; the data are drawn first, then the 95% ribbon on top at alpha 0.7 with its fill
-#   chosen so that over white it renders the ribbon colour at alpha 0.25 (per channel c = (t - (1 - a)) / a,
-#   t = 0.75 + 0.25 net colour), then the mean line.
-# - Population deviation (popdev.png): new nets, 24 h and 72 h by net type.
-#   Per arm a 30% normal ellipse of the posterior joint of (population k, the arm's fitted mortality at that time with
-#   all effects); grey raw point (x: pooled own bioassays for the net's pyrethroid, else all the population's;
-#   posterior-mean k when the population has none (open); y: d/n) joined by a solid line to the ellipse centre; dashed
-#   line from the centre to the typical-trial mortality averaged over the population's k draws. Typical curve and
-#   ribbon (alpha 0.25) beneath.
-# - Model behaviour (resistance.png against k for new nets; age.png against t at k = 50%): no data and no
-#   background; three columns, pyrethroid-only, pyrethroid-PBO, dual-AI, PBO at East African sites (phi_E). Top row:
-#   proportion killed by the net by 72 h, 1 - exp(-hazard) (labelled hut mortality by 72 h), posterior mean and 95%
-#   interval; bottom row: posterior means of the killing hazards, stacked (top to bottom: PBO, additional pyrethroid
-#   in PBO nets [the (ell_B - 1) part of the pyrethroid hazard of a PBO net: a difference in the pyrethroid's effect in
-#   that net type (concentration, bioavailability, design), not extra chemical], pyrethroid, chlorfenapyr), proportion
-#   killed on the right-hand axis.
-#   Dotted, PBO column: the PBO net at West and Central African sites (phi), posterior mean (top) and top of its hazard
-#   stack (bottom).
-#   Rscript R/fig_hut_fit.R
+# - Fit to data (fit.png): hut mortality (background included), posterior mean
+#   and 95% interval, against k for new nets at 24 h and at 72 h, with the
+#   new-net arms that report that time point at the posterior mean of their
+#   population's fitted k, a horizontal line spanning its 95% interval (open
+#   points: no own bioassay of the population, k from the bioassay model and
+#   nearby bioassays); and at 72 h against t at the median bioassay mortality of
+#   the arms in trials that tested aged nets (those trials' arms pooled by
+#   trial, product and age, joined by trial and product; open points:
+#   trial-product series whose population has no bioassay). Every data point has
+#   a vertical Jeffreys 95% interval of its raw proportion; the data are drawn
+#   first, then the 95% ribbon on top at alpha 0.7 with its fill chosen so that
+#   over white it renders the ribbon colour at alpha 0.25 (per channel c = (t -
+#   (1 - a)) / a, t = 0.75 + 0.25 net colour), then the mean line.
+# - Population deviation (popdev.png): new nets, 24 h and 72 h by net type. Per
+#   arm a 30% normal ellipse of the posterior joint of (population k, the arm's
+#   fitted mortality at that time with all effects); grey raw point (x: pooled
+#   own bioassays for the net's pyrethroid, else all the population's;
+#   posterior-mean k when the population has none (open); y: d/n) joined by a
+#   solid line to the ellipse centre; dashed line from the centre to the
+#   typical-trial mortality averaged over the population's k draws. Typical
+#   curve and ribbon (alpha 0.25) beneath.
+# - Model behaviour (resistance.png against k for new nets; age.png against t at
+#   k = 50%): no data and no background; three columns, pyrethroid-only,
+#   pyrethroid-PBO, dual-AI, PBO at East African sites (phi_E). Top row:
+#   proportion killed by the net by 72 h, 1 - exp(-hazard) (labelled hut
+#   mortality by 72 h), posterior mean and 95% interval; bottom row: posterior
+#   means of the killing hazards, stacked (top to bottom: PBO, additional
+#   pyrethroid in PBO nets [the (ell_B - 1) part of the pyrethroid hazard of a
+#   PBO net: a difference in the pyrethroid's effect in that net type
+#   (concentration, bioavailability, design), not extra chemical], pyrethroid,
+#   chlorfenapyr), proportion killed on the right-hand axis. Dotted, PBO column:
+#   the PBO net at West and Central African sites (phi), posterior mean (top)
+#   and top of its hazard stack (bottom). Rscript R/fig_hut_fit.R
 suppressMessages({
   library(tidyverse)
   library(patchwork)
@@ -59,8 +72,9 @@ k_grid <- seq(0, 1, by = 0.01)
 t_grid <- seq(0, 3, by = 0.05)
 k_behaviour <- 0.5
 
-# data: new-net arms (all treated); 72 h arms for the age row, with bioassay mortality pooled over the population's
-# bioassays for the net's pyrethroid (else all)
+# data: new-net arms (all treated); 72 h arms for the age row, with bioassay
+# mortality pooled over the population's bioassays for the net's pyrethroid
+# (else all)
 arms <- tb$arms
 trials <- tb$trials
 stopifnot(nrow(arms) == sd$A, all(arms$age_years == sd$age_a))
@@ -93,7 +107,8 @@ obs <- arms %>%
 new_all <- arms %>%
   filter(type != "untreated", age_years == 0) %>%
   mutate(has_bio = lat %in% sd$lat_b)
-# the new-net arms reporting time point h (24 or 72), at their fitted k (draws x latents)
+# the new-net arms reporting time point h (24 or 72), at their fitted k (draws x
+# latents)
 new_points <- function(k_draws, h) {
   new_all %>%
     filter(!is.na(.data[[paste0("d", h)]])) %>%
@@ -119,7 +134,8 @@ age_points <- age_arms %>%
     .groups = "drop"
   )
 
-# weighted proportion killed, background B: sum_p w_p (1 - exp(-B - exp(nu_p) H))
+# weighted proportion killed, background B: sum_p w_p (1 - exp(-B - exp(nu_p)
+# H))
 wkill <- function(draw, B, H, tk) {
   nu <- NU[[tk]]
   w <- W[[tk]]
@@ -129,7 +145,8 @@ wkill <- function(draw, B, H, tk) {
   }
   out
 }
-# hazards, and the proportion killed with (hut_*) and without (net_*) background mortality
+# hazards, and the proportion killed with (hut_*) and without (net_*) background
+# mortality
 hazards <- function(p, k, t) {
   crossing(p, k = k, t = t) %>%
     mutate(
@@ -178,7 +195,8 @@ mortality <- function(h, x, which) {
     ) %>%
     mutate(net = factor(nets[net], levels = nets))
 }
-# fill that renders over white as net colour at alpha 0.25 when drawn at alpha a_top
+# fill that renders over white as net colour at alpha 0.25 when drawn at alpha
+# a_top
 a_top <- 0.7
 top_cols <- sapply(net_cols, function(cl) {
   t <- 0.75 + 0.25 * col2rgb(cl)[, 1] / 255
@@ -224,7 +242,8 @@ curve_layers <- function(top = FALSE) {
     scale_fill_manual(values = if (top) top_cols else net_cols, guide = "none")
   )
 }
-# fit to data: curves with the arms; points of the same trial and product joined when `join` (the aged-net trials)
+# fit to data: curves with the arms; points of the same trial and product joined
+# when `join` (the aged-net trials)
 fit_row <- function(s, points, x_scale, h = 72, join = FALSE) {
   k_points <- "xmin" %in% names(points)
   ggplot(s, aes(x)) +
@@ -268,7 +287,8 @@ fit_row <- function(s, points, x_scale, h = 72, join = FALSE) {
     scale_size_area(max_size = 2.5, guide = "none") +
     theme_fig
 }
-# population deviation row at time h: ellipses, raw points, sample and population deviation lines
+# population deviation row at time h: ellipses, raw points, sample and
+# population deviation lines
 popdev_row <- function(s, h) {
   pts <- new_all %>%
     filter(!is.na(.data[[paste0("d", h)]])) %>%
@@ -446,8 +466,10 @@ p <- tibble(
   T_chl = d$T_half[i, 3]
 )
 L72 <- d$L72[i, ]
-lf <- d$lf[i, ] # arms' fitted 72 h hazard and logit share, all effects (popdev figure)
-# product effects per draw for each net type's survey products (columns in the order of W)
+# arms' fitted 72 h hazard and logit share, all effects (popdev figure)
+lf <- d$lf[i, ]
+# product effects per draw for each net type's survey products (columns in the
+# order of W)
 set.seed(11)
 products <- net_type_products(tb, d, i)
 W <- products$W
@@ -484,8 +506,8 @@ ggsave(
   bg = "white"
 )
 
-# model behaviour: each net type's killing hazards, PBO at East African sites; PBO at West and Central African sites
-# dotted
+# model behaviour: each net type's killing hazards, PBO at East African sites;
+# PBO at West and Central African sites dotted
 cols3 <- c(
   `Pyrethroid-only` = "#56B1F7",
   `Pyrethroid-PBO` = "#8279BE",

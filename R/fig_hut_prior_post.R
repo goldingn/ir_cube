@@ -1,10 +1,14 @@
-# Prior against posterior for every parameter of the final hut model, in groups, to judge which sets of parameters the
-# data inform. Per parameter: prior 95% interval (light grey line) and mean (mid grey point), posterior 95% interval
-# (dark grey thick line) and mean (black point), each parameter on its own axis (prior drawn just above). Priors
-# simulated from the model itself (greta::calculate() on hut_model()'s parameters, so derived parameters such as
-# sigma = sqrt(V s), c_spl and phi_E follow their definitions); product effects nu_p = sigma_nu z_p. Posteriors from the
-# fit's summary (nu_p from its draws). Left out: standardised random effects (z). Needs greta (R/greta_setup.R).
-#   Rscript R/fig_hut_prior_post.R   writes STATS/prior_post.csv, FIGS/prior_post_<group>.png
+# Prior against posterior for every parameter of the final hut model, in groups,
+# to judge which sets of parameters the data inform. Per parameter: prior 95%
+# interval (light grey line) and mean (mid grey point), posterior 95% interval
+# (dark grey thick line) and mean (black point), each parameter on its own axis
+# (prior drawn just above). Priors simulated from the model itself
+# (greta::calculate() on hut_model()'s parameters, so derived parameters such as
+# sigma = sqrt(V s), c_spl and phi_E follow their definitions); product effects
+# nu_p = sigma_nu z_p. Posteriors from the fit's summary (nu_p from its draws).
+# Left out: standardised random effects (z). Needs greta (R/greta_setup.R).
+#   Rscript R/fig_hut_prior_post.R   writes STATS/prior_post.csv,
+#                                    FIGS/prior_post_<group>.png
 source("R/greta_setup.R")
 start_greta(threads = 2)
 suppressMessages(library(tidyverse))
@@ -188,7 +192,8 @@ tab <- map_dfr(P, function(p) {
     po_hi = post[[3]]
   )
 }) %>%
-  mutate(shrink = (po_hi - po_lo) / (pr_hi - pr_lo)) # posterior / prior 95% width
+  # posterior / prior 95% width
+  mutate(shrink = (po_hi - po_lo) / (pr_hi - pr_lo))
 write_csv(tab, stat_file("prior_post.csv"))
 for (g in unique(tab$group)) {
   x <- tab %>%

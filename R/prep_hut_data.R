@@ -1,11 +1,17 @@
-# The data of the hut-trial model (#75), one stage per call, in order, from the repository root:
-#   Rscript R/prep_hut_data.R tables            the hut-trial data tables, from the extraction and decisions
-#   Rscript R/prep_hut_data.R nearby            the nearby IR cube bioassays of the hut sites (after tables)
-#   Rscript R/prep_hut_data.R model_data        the model data of the final fit and the k-form fits
-#   Rscript R/prep_hut_data.R product_weights   the survey weights of the products within net types (a tracked input
-#                                               of the others: data/raw/hut_trials/survey_product_weights.csv)
-# Inputs in data/raw/hut_trials/ (EX the extraction tables, DE the decisions); built tables in TAB,
-# temporary/hut_model/model_data/tables/ (TAB holds licensed records: it stays out of git).
+# The data of the hut-trial model (#75), one stage per call, in order, from the
+# repository root:
+#   Rscript R/prep_hut_data.R tables            the hut-trial data tables, from
+#                                               the extraction and decisions
+#   Rscript R/prep_hut_data.R nearby            the nearby IR cube bioassays of
+#                                               the hut sites (after tables)
+#   Rscript R/prep_hut_data.R model_data        the model data of the final fit
+#                                               and the k-form fits
+#   Rscript R/prep_hut_data.R product_weights
+#       the survey weights of the products within net types (a tracked input of
+#       the others: data/raw/hut_trials/survey_product_weights.csv)
+# Inputs in data/raw/hut_trials/ (EX the extraction tables, DE the decisions);
+# built tables in TAB, temporary/hut_model/model_data/tables/ (TAB holds
+# licensed records: it stays out of git).
 source("R/hut_model_functions.R")
 suppressMessages(library(tidyverse))
 stage <- commandArgs(TRUE)[1]
@@ -20,62 +26,90 @@ pyrethroids <- c(
   "lambda-cyhalothrin"
 )
 
-# ---- data tables -----------------------------------------------------------------------------------------------------
-# The hut-trial data tables: one table of trials, one of hut arms (each physical arm once, with its 24 h and/or 72 h
-# dead) and one of the trials' own bioassays (each test once), from the extraction tables in
-# data/raw/hut_trials/extraction/ and the decisions in data/raw/hut_trials/decisions/; with each arm's feeding and
-# entering counts and experiment block, each treated arm's product, and each trial's hut design and dominant species.
-# Writes temporary/hut_model/model_data/tables/: trials.csv, arms.csv, bioassays.csv, product_key.csv,
-# product_index.csv, which the model_data stage, the checks and the figures read.
-# Needs R/functions.R (infer_sample_size()) and outputs/bioassay_rho_hierarchical.csv (the IR cube's bioassay
-# overdispersion rho per insecticide, written by R/fig_illustrate_bioassay_variability.R; not in git).
+# ---- data tables -------------------------------------------------------------
+# The hut-trial data tables: one table of trials, one of hut arms (each physical
+# arm once, with its 24 h and/or 72 h dead) and one of the trials' own bioassays
+# (each test once), from the extraction tables in
+# data/raw/hut_trials/extraction/ and the decisions in
+# data/raw/hut_trials/decisions/; with each arm's feeding and entering counts
+# and experiment block, each treated arm's product, and each trial's hut design
+# and dominant species. Writes temporary/hut_model/model_data/tables/:
+# trials.csv, arms.csv, bioassays.csv, product_key.csv, product_index.csv, which
+# the model_data stage, the checks and the figures read.
+# Needs R/functions.R (infer_sample_size()) and
+# outputs/bioassay_rho_hierarchical.csv (the IR cube's bioassay overdispersion
+# rho per insecticide, written by R/fig_illustrate_bioassay_variability.R; not
+# in git).
 #
 # Sources (extraction/):
-#   data_pyr.csv                pyrethroid-only arms and their trial bioassays: Churcher et al. 2024's 51 rows of the
-#                               Nash et al. 2021 database, and newer trials
-#   data_dual_trials.csv        dual-AI trials (the pyrethroid-only comparator arm of each), data_dual_arms.csv the
-#                               dual-AI arms; dual_ai_eht_comparisons.csv trial dates and the comparators' 24 h counts
-#   data_pbo_trials.csv         PBO trials (comparator arms), data_pbo_arms.csv the PBO arms
-#   data_untreated_arms.csv     untreated arms; data_aged_arms.csv field-aged treated arms
-#   data_bioassays_all.csv      every trial bioassay read from its source; digitised.csv figure-only bioassays
-#   time_points_primary.csv, time_points_churcher.csv   24 h and 72 h hut counts read from the papers
-# Decisions (decisions/): fulltext_*.csv (the full-text check of every source: values set, rows added),
-# bioassay_audit.csv (bioassays on conditioned samples).
+#   data_pyr.csv                pyrethroid-only arms and their trial bioassays:
+#                               Churcher et al. 2024's 51 rows of the Nash et
+#                               al. 2021 database, and newer trials
+#   data_dual_trials.csv        dual-AI trials (the pyrethroid-only comparator
+#                               arm of each), data_dual_arms.csv the dual-AI
+#                               arms; dual_ai_eht_comparisons.csv trial dates
+#                               and the comparators' 24 h counts
+#   data_pbo_trials.csv         PBO trials (comparator arms), data_pbo_arms.csv
+#                               the PBO arms
+#   data_untreated_arms.csv     untreated arms; data_aged_arms.csv field-aged
+#                               treated arms
+#   data_bioassays_all.csv      every trial bioassay read from its source;
+#                               digitised.csv figure-only bioassays
+#   time_points_primary.csv, time_points_churcher.csv
+#       24 h and 72 h hut counts read from the papers
+# Decisions (decisions/): fulltext_*.csv (the full-text check of every source:
+# values set, rows added), bioassay_audit.csv (bioassays on conditioned
+# samples).
 #
 # Rules, in the order applied:
 #  Arms
-#   - a hut arm enters once: arms repeated across sources (Churcher's rows repeated per bioassay insecticide,
-#     comparators shared between data sets) are merged, keeping every time point printed; each arm carries its net's
+#   - a hut arm enters once: arms repeated across sources (Churcher's rows
+#     repeated per bioassay insecticide, comparators shared between data sets)
+#     are merged, keeping every time point printed; each arm carries its net's
 #     pyrethroid
-#   - Churcher's unpublished dual-AI rows: Interceptor G2 against Interceptor (both alpha-cypermethrin), year 2017,
-#     each its own site
-#   - Nash trial 34 is Nash trial 15 entered twice: its arms that match trial 15's (type, product, n) are dropped, the
-#     others move to trial 15; Nash trial 36 (cow-baited) is dropped
-#   - known errors: Bayili 2017 dual-AI arm (488 = 78% x 626 is the 24 h count; 72 h 80%, WHOPES 2017 Table 2.3);
-#     Tungu 2021 trial 1 Interceptor 72 h dead 34 (Table 2)
-#   - 24 h / 72 h counts: dual_w13 and dual_w15 dropped (Churcher rows 19, 21: Martin 2024a's mosquitoes, already in
-#     dual_w26, dual_w27); Camara 2018 (dual_w1) 24 h and 72 h read from Fig. 3; N'Guessan 2016 (Nash trial 13) 24 h =
-#     deaths at collection (S1 Table) for U13, P20; new 24 h counts for arms without one; Sovegnon 2024 trial 1
-#     (dual_w10) 72 h counts dropped (holding die-off: untreated 2/325 dead by 24 h, 167/325 by 72 h), 24 h kept
-#   - the full-text check: values set (fulltext_set.csv) and arms added (fulltext_new_arms.csv)
+#   - Churcher's unpublished dual-AI rows: Interceptor G2 against Interceptor
+#     (both alpha-cypermethrin), year 2017, each its own site
+#   - Nash trial 34 is Nash trial 15 entered twice: its arms that match trial
+#     15's (type, product, n) are dropped, the others move to trial 15; Nash
+#     trial 36 (cow-baited) is dropped
+#   - known errors: Bayili 2017 dual-AI arm (488 = 78% x 626 is the 24 h count;
+#     72 h 80%, WHOPES 2017 Table 2.3); Tungu 2021 trial 1 Interceptor 72 h dead
+#     34 (Table 2)
+#   - 24 h / 72 h counts: dual_w13 and dual_w15 dropped (Churcher rows 19, 21:
+#     Martin 2024a's mosquitoes, already in dual_w26, dual_w27); Camara 2018
+#     (dual_w1) 24 h and 72 h read from Fig. 3; N'Guessan 2016 (Nash trial 13)
+#     24 h = deaths at collection (S1 Table) for U13, P20; new 24 h counts for
+#     arms without one; Sovegnon 2024 trial 1 (dual_w10) 72 h counts dropped
+#     (holding die-off: untreated 2/325 dead by 24 h, 167/325 by 72 h), 24 h
+#     kept
+#   - the full-text check: values set (fulltext_set.csv) and arms added
+#     (fulltext_new_arms.csv)
 #  Trials
-#   - year: the trial start year, else the publication year minus 2 (year_imputed); N'Guessan 2016 2014 (WHOPES 2017);
-#     the full-text check's corrections; trials with neither arms nor bioassays dropped
-#   - trials that share a bioassay test form one population, named after its first trial (alphabetically), which
-#     carries the test; except Hughes 2020's 2018 test, which serves only the 2017 trial, and the Syme 2023b/2025 and
+#   - year: the trial start year, else the publication year minus 2
+#     (year_imputed); N'Guessan 2016 2014 (WHOPES 2017); the full-text check's
+#     corrections; trials with neither arms nor bioassays dropped
+#   - trials that share a bioassay test form one population, named after its
+#     first trial (alphabetically), which carries the test; except Hughes 2020's
+#     2018 test, which serves only the 2017 trial, and the Syme 2023b/2025 and
 #     Agbevo 2024 tests, which serve dual_w20 or dual_w21 by period
 #  Bioassays (WHO tube tests of the trials' own populations)
-#   - every row of data_bioassays_all.csv and digitised.csv, with these exceptions: bottle tests; Nash trials 34, 36;
-#     Oruni 2024's May 2023 tests (3 months before the hut trial); Hughes 2020 on the 2016 trial (above); tests on
-#     conditioned samples (bioassay_audit.csv verdict remove_conditioned: survivors of hut or net exposure)
+#   - every row of data_bioassays_all.csv and digitised.csv, with these
+#     exceptions: bottle tests; Nash trials 34, 36; Oruni 2024's May 2023 tests
+#     (3 months before the hut trial); Hughes 2020 on the 2016 trial (above);
+#     tests on conditioned samples (bioassay_audit.csv verdict
+#     remove_conditioned: survivors of hut or net exposure)
 #   - a test serving several trials of one population enters once
-#   - An. coluzzii and An. gambiae s.s. tests of one test occasion pooled (N and D summed)
-#   - where the source prints no result (flag not_in_source: Nash trial 33), the compiled value (data_pyr.csv)
-#   - where the source prints the % but not the number tested (flag N_not_printed, a stated range included; for a
-#     digitised test the % read from the figure): N = infer_sample_size(%) as the IR cube data preparation
+#   - An. coluzzii and An. gambiae s.s. tests of one test occasion pooled (N and
+#     D summed)
+#   - where the source prints no result (flag not_in_source: Nash trial 33), the
+#     compiled value (data_pyr.csv)
+#   - where the source prints the % but not the number tested (flag
+#     N_not_printed, a stated range included; for a digitised test the % read
+#     from the figure): N = infer_sample_size(%) as the IR cube data preparation
 #     (R/functions.R), D = round(N x % / 100)
-#   - the full-text check's tests (fulltext_new_bioassays.csv), species pooled as above: a test pooled with an existing
-#     row takes its place, the others are appended
+#   - the full-text check's tests (fulltext_new_bioassays.csv), species pooled
+#     as above: a test pooled with an existing row takes its place, the others
+#     are appended
 #   - rho: the IR cube's overdispersion of the test's insecticide
 if (stage == "tables") {
   source("R/functions.R") # infer_sample_size()
@@ -109,7 +143,7 @@ if (stage == "tables") {
     )
   }
 
-  # ------------------------------------------------------------------------------------------------ compiled arms
+  # -------------------------------------------------------------- compiled arms
   # one row per arm and source (an arm repeated across sources is merged below)
   arm_columns <- function(x) {
     select(x, arm_id, trial, type, product, pyrethroid, n, d24, d72, source)
@@ -138,7 +172,8 @@ if (stage == "tables") {
   trials <- list(pyr = pyr %>% distinct(trial, site = site_label, year))
   row_arm <- pyr$arm_id
   row_trial <- pyr$trial
-  # dual-AI trials: a comparator linked to a pyrethroid-only row is that row's arm; the others are new arms of the trial
+  # dual-AI trials: a comparator linked to a pyrethroid-only row is that row's
+  # arm; the others are new arms of the trial
   comp <- rd(EX, "dual_ai_eht_comparisons.csv") %>%
     select(
       comparison_id,
@@ -209,7 +244,8 @@ if (stage == "tables") {
       source = paste0("dual-AI arm ", k)
     ) %>%
     arm_columns()
-  # PBO trials: a comparator linked to a pyrethroid-only row or a dual-AI trial is that arm; the others are new
+  # PBO trials: a comparator linked to a pyrethroid-only row or a dual-AI trial
+  # is that arm; the others are new
   pt <- rd(EX, "data_pbo_trials.csv") %>%
     mutate(
       arm_id = case_when(
@@ -252,7 +288,8 @@ if (stage == "tables") {
       source = paste0("PBO arm ", k)
     ) %>%
     arm_columns()
-  # merge repeated arms: every record of one arm must agree on n and on each time point it prints
+  # merge repeated arms: every record of one arm must agree on n and on each
+  # time point it prints
   arms_raw <- bind_rows(
     pyr_arms,
     dual_comparators,
@@ -333,9 +370,10 @@ if (stage == "tables") {
       )
     )
 
-  # ------------------------------------------------------------------------------------------------ arm decisions
-  # Nash trial 34 = Nash trial 15 (Cove 2015): trial 34's arms with trial 15's type, product and n are duplicates
-  # (counts derived from the WHOPES 2017 report's rounded %; trial 15's are Ngufor 2017's printed counts)
+  # -------------------------------------------------------------- arm decisions
+  # Nash trial 34 = Nash trial 15 (Cove 2015): trial 34's arms with trial 15's
+  # type, product and n are duplicates (counts derived from the WHOPES 2017
+  # report's rounded %; trial 15's are Ngufor 2017's printed counts)
   a34 <- arms %>%
     filter(trial == "Nash trial 34") %>%
     left_join(
@@ -352,7 +390,8 @@ if (stage == "tables") {
     ) %>%
     mutate(trial = if_else(arm_id %in% a34$arm_id, "Nash trial 15", trial))
   trials <- trials %>% filter(!trial %in% c("Nash trial 34", "Nash trial 36"))
-  # Bayili 2017 dual-AI arm: 488 = 78% (abstract) x 626 (Table 1) is the 24 h count; WHOPES 2017 Table 2.3: 80% at 72 h
+  # Bayili 2017 dual-AI arm: 488 = 78% (abstract) x 626 (Table 1) is the 24 h
+  # count; WHOPES 2017 Table 2.3: 80% at 72 h
   k_bayili <- da %>% filter(key == "bayili2017")
   i <- which(arms$sources == paste("dual-AI arm", k_bayili$k))
   stopifnot(
@@ -409,7 +448,8 @@ if (stage == "tables") {
       d24 = case_when(
         is.na(tp_n) ~ d24,
         trial == "dual_w1" ~ tp_d24, # Camara 2018 Fig. 3
-        trial == "Nash trial 13" & arm_id %in% c("U13", "P20") ~ d_immediate, # N'Guessan 2016 S1 Table
+        # N'Guessan 2016 S1 Table
+        trial == "Nash trial 13" & arm_id %in% c("U13", "P20") ~ d_immediate,
         TRUE ~ coalesce(d24, tp_d24)
       ),
       d72 = case_when(
@@ -449,8 +489,9 @@ if (stage == "tables") {
     rd(DE, "fulltext_new_arms.csv") %>% select(all_of(names(arms)))
   )
 
-  # ------------------------------------------------------------------------------------------------ bioassays
-  # the full-text check's tests: extraction rows; the first row of a test that replaces an existing one is that row
+  # ------------------------------------------------------------------ bioassays
+  # the full-text check's tests: extraction rows; the first row of a test that
+  # replaces an existing one is that row
   nb <- rd(DE, "fulltext_new_bioassays.csv") %>%
     mutate(rows = map(str_split(extraction_rows, "\\+"), as.integer))
   added_rows <- setdiff(
@@ -600,14 +641,19 @@ if (stage == "tables") {
       source_rows = from
     )
 
-  # ------------------------------------------------------------------------------------------------ feeding and
-  # entering per arm, from the hut-outcome extraction (extraction/feeding/group_<k>_arms.csv; arms of unpublished trials
-  # have none): mosquitoes collected and hut-nights (entering), blood-fed (alive + dead) and its denominator (feeding).
-  # Fagbohoun 2026 S2 Table: A29 and A30 swapped, as their mortality (the full-text check). Not used for feeding or
-  # entering (kept in mortality): U12 (Mosha 2008's control is an untreated bed sheet, not a net, so not the
-  # untreated-net reference); B44, Q57 (Yewhalaw 2022: the per-hut fed % may be human-blood-fed only, 19 fed against 26
-  # in the text). Experiment block: the trial, except trials pooling separate experiments with their own untreated
-  # controls, nights and seasons (decisions/experiment_blocks.csv); the block carries the untreated feeding and entry.
+  # ---------------------------------------------------------------- feeding and
+  # entering per arm, from the hut-outcome extraction
+  # (extraction/feeding/group_<k>_arms.csv; arms of unpublished trials have
+  # none): mosquitoes collected and hut-nights (entering), blood-fed (alive +
+  # dead) and its denominator (feeding). Fagbohoun 2026 S2 Table: A29 and A30
+  # swapped, as their mortality (the full-text check). Not used for feeding or
+  # entering (kept in mortality): U12 (Mosha 2008's control is an untreated bed
+  # sheet, not a net, so not the untreated-net reference); B44, Q57 (Yewhalaw
+  # 2022: the per-hut fed % may be human-blood-fed only, 19 fed against 26 in
+  # the text). Experiment block: the trial, except trials pooling separate
+  # experiments with their own untreated controls, nights and seasons
+  # (decisions/experiment_blocks.csv); the block carries the untreated feeding
+  # and entry.
   beh_cols <- c("n_collected", "hut_nights", "fed_total", "fed_denominator")
   beh <- map_dfr(
     list.files(
@@ -635,12 +681,15 @@ if (stage == "tables") {
     left_join(beh, by = "arm_id") %>%
     mutate(block = coalesce(blocks$block[match(arm_id, blocks$arm_id)], trial))
 
-  # ------------------------------------------------------------------------------------------------ products
-  # each treated arm's product name mapped to one product: manufacturer and arm notes stripped (text in brackets after
-  # the name, ", unwashed", " unwashed", ", new, ...", " alone (no IRS)", " LN", " LLIN"); "Interceptor (G1)" and
-  # "Interceptor (assumed)" are Interceptor; "Olyset" is Olyset Net; "Veeralin"/"VEERALIN" one product. Brand versions
-  # stay separate (PermaNet vs PermaNet 2.0, Royal Sentry vs Royal Sentry 2.0, DawaPlus 2.0 / 3.0 / 4.0): different
-  # formulations. product_index.csv numbers the products (the order of the fit's product effects).
+  # ------------------------------------------------------------------- products
+  # each treated arm's product name mapped to one product: manufacturer and arm
+  # notes stripped (text in brackets after the name, ", unwashed", " unwashed",
+  # ", new, ...", " alone (no IRS)", " LN", " LLIN"); "Interceptor (G1)" and
+  # "Interceptor (assumed)" are Interceptor; "Olyset" is Olyset Net;
+  # "Veeralin"/"VEERALIN" one product. Brand versions stay separate (PermaNet vs
+  # PermaNet 2.0, Royal Sentry vs Royal Sentry 2.0, DawaPlus 2.0 / 3.0 / 4.0):
+  # different formulations. product_index.csv numbers the products (the order of
+  # the fit's product effects).
   key <- arms %>%
     filter(type != "untreated") %>%
     transmute(
@@ -664,7 +713,7 @@ if (stage == "tables") {
     key %>% distinct(product, type) %>% count(product) %>% pull(n) == 1
   )
 
-  # ------------------------------------------------------------------------------------------------ trials and checks
+  # ---------------------------------------------------------- trials and checks
   trials <- bind_rows(
     trials %>% mutate(population = unname(pop[trial])),
     rd(DE, "fulltext_new_trials.csv") %>%
@@ -718,22 +767,31 @@ if (stage == "tables") {
   print(count(arms, type, aged = age_years > 0))
 }
 
-# ---- nearby bioassays ------------------------------------------------------------------------------------------------
-# Nearby IR cube bioassays of the located hut sites: the pyrethroid WHO tube tests of the IR cube's modelled bioassay
-# set within 25 km of a hut site and within 3 years of a hut population at that site. Writes
-# temporary/hut_model/model_data/tables/nearby.csv (one row per bioassay, with its site group), which the model_data
-# stage reads.
-# Source: the IR cube's prepared bioassay data (data/clean/all_gambiae_complex_data.RDS, written by
-# R/prep_bioassays.R from the licensed MTM, IR Mapper and Vector Atlas data, and data/clean/raster_mask.tif; not in
-# git), subset as the IR cube model subsets it (R/bioassay_subset.R: An. gambiae complex, the modal concentration of
-# each insecticide, years from 1995, cells inside the mask), restricted to permethrin, deltamethrin,
-# alpha-cypermethrin and lambda-cyhalothrin. The output holds licensed records: it stays out of git.
-# Records never used (by rid, the record's row in that pyrethroid subset; decisions/ is data/raw/hut_trials/decisions/):
-#   decisions/nearby_own_matches.csv  copies of the trials' own bioassays (decision "removed": same place, year,
-#                                     insecticide and counts, or the same source paper; near matches decided by hand)
-#   decisions/nearby_exclusions.csv   copies of trial bioassays and other tests of the same paper on the same population
-# Each bioassay goes to the nearest located site (ties: all tied sites, equal weights; distances to 0.01 km); it is kept
-# only if within 3 years of some hut population at its site(s).
+# ---- nearby bioassays --------------------------------------------------------
+# Nearby IR cube bioassays of the located hut sites: the pyrethroid WHO tube
+# tests of the IR cube's modelled bioassay set within 25 km of a hut site and
+# within 3 years of a hut population at that site. Writes
+# temporary/hut_model/model_data/tables/nearby.csv (one row per bioassay, with
+# its site group), which the model_data stage reads.
+# Source: the IR cube's prepared bioassay data
+# (data/clean/all_gambiae_complex_data.RDS, written by R/prep_bioassays.R from
+# the licensed MTM, IR Mapper and Vector Atlas data, and
+# data/clean/raster_mask.tif; not in git), subset as the IR cube model subsets
+# it (R/bioassay_subset.R: An. gambiae complex, the modal concentration of each
+# insecticide, years from 1995, cells inside the mask), restricted to
+# permethrin, deltamethrin, alpha-cypermethrin and lambda-cyhalothrin. The
+# output holds licensed records: it stays out of git.
+# Records never used (by rid, the record's row in that pyrethroid subset;
+# decisions/ is data/raw/hut_trials/decisions/):
+#   decisions/nearby_own_matches.csv  copies of the trials' own bioassays
+#                                     (decision "removed": same place, year,
+#                                     insecticide and counts, or the same source
+#                                     paper; near matches decided by hand)
+#   decisions/nearby_exclusions.csv   copies of trial bioassays and other tests
+#                                     of the same paper on the same population
+# Each bioassay goes to the nearest located site (ties: all tied sites, equal
+# weights; distances to 0.01 km); it is kept only if within 3 years of some hut
+# population at its site(s).
 if (stage == "nearby") {
   suppressMessages(library(terra))
   source("R/functions.R")
@@ -767,7 +825,8 @@ if (stage == "nearby") {
     all(cube$D <= cube$N),
     all(cube$N > 0)
   )
-  # records never used; their recorded year and counts guard against a change in the IR cube data
+  # records never used; their recorded year and counts guard against a change in
+  # the IR cube data
   own <- read_csv(
     file.path(DE, "nearby_own_matches.csv"),
     show_col_types = FALSE
@@ -791,7 +850,8 @@ if (stage == "nearby") {
   ))
   cube <- cube %>% filter(!rid %in% drop$rid)
 
-  # nearest located site within KM (great-circle distance on sf's s2 sphere, rounded to 0.01 km)
+  # nearest located site within KM (great-circle distance on sf's s2 sphere,
+  # rounded to 0.01 km)
   sites <- read_csv(file.path(EX, "sites.csv"), show_col_types = FALSE) %>%
     filter(!is.na(latitude))
   points <- function(lon, lat) {
@@ -816,7 +876,8 @@ if (stage == "nearby") {
       km = first(km),
       .groups = "drop"
     )
-  # within WINDOW years of a hut population at its site(s) (a population's year: the mean of its trials' years)
+  # within WINDOW years of a hut population at its site(s) (a population's year:
+  # the mean of its trials' years)
   pops <- read_csv(file.path(TAB, "trials.csv"), show_col_types = FALSE) %>%
     group_by(population) %>%
     summarise(year = mean(year), site = first(site), .groups = "drop") %>%
@@ -853,12 +914,14 @@ if (stage == "nearby") {
   )
 }
 
-# ---- model data ------------------------------------------------------------------------------------------------------
-# Model data of the final fit (FIT) and of the five k-form comparison fits (KFORM_FITS), from the tables of
-# the tables stage and the nearby stage. Writes temporary/hut_model/model_data/<fit>.rds (fields:
+# ---- model data --------------------------------------------------------------
+# Model data of the final fit (FIT) and of the five k-form comparison fits
+# (KFORM_FITS), from the tables of the tables stage and the nearby stage. Writes
+# temporary/hut_model/model_data/<fit>.rds (fields:
 # doc/hut_model_data_fields.md).
-# The k-form fits are mortality only: PBO arms carry no likelihood (pbo_likelihood 0) and they have no feeding and
-# entering fields; their k form is k_form.
+# The k-form fits are mortality only: PBO arms carry no likelihood
+# (pbo_likelihood 0) and they have no feeding and entering fields; their k form
+# is k_form.
 if (stage == "model_data") {
   rd <- function(f) read_csv(file.path(TAB, f), show_col_types = FALSE)
   trials <- rd("trials.csv")
@@ -868,9 +931,9 @@ if (stage == "model_data") {
   key <- rd("product_key.csv")
   idx <- rd("product_index.csv")
 
-  # ------------------------------------------------------------------------------------------------ hut trials
-  # populations: trials sharing a bioassay test; latent pairs: (population, pyrethroid) of every treated arm's net and
-  # every bioassay
+  # ----------------------------------------------------------------- hut trials
+  # populations: trials sharing a bioassay test; latent pairs: (population,
+  # pyrethroid) of every treated arm's net and every bioassay
   sites <- unique(trials$site)
   pops <- trials %>%
     group_by(population) %>%
@@ -888,8 +951,9 @@ if (stage == "model_data") {
   lat_id <- function(tr, py) {
     match(paste(pop_of(tr), py), paste(lat$population, lat$pyrethroid))
   }
-  # bioassay regions by site country (unlocated Churcher compilation sites: none, the mean of the regions); Ethiopia's
-  # site level and slope fixed at 0, as the Churcher sites' slope
+  # bioassay regions by site country (unlocated Churcher compilation sites:
+  # none, the mean of the regions); Ethiopia's site level and slope fixed at 0,
+  # as the Churcher sites' slope
   regions <- c(
     "West of Ghana",
     "East of Ghana",
@@ -915,8 +979,10 @@ if (stage == "model_data") {
   # sites x regions: one-hot, or 1 / R in each region at the unlocated sites
   region_s <- 1 * outer(match(region, regions), seq_along(regions), "==")
   region_s[is.na(region), ] <- 1 / length(regions)
-  # East African sites (Ethiopia, Tanzania, Uganda, Kenya), and the two anonymous Churcher compilation sites whose huts
-  # Churcher et al. 2024 (appendix 1, Fig S7B) plot as East African (rows 20 and 22: dual_w14, dual_w16)
+  # East African sites (Ethiopia, Tanzania, Uganda, Kenya), and the two
+  # anonymous Churcher compilation sites whose huts Churcher et al. 2024
+  # (appendix 1, Fig S7B) plot as East African (rows 20 and 22: dual_w14,
+  # dual_w16)
   east_s <- as.integer(
     str_detect(sites, "_(Tanzania|Uganda|Ethopia|Ethiopia|Kenya)$") |
       sites %in% c("churcher_dual_20", "churcher_dual_22")
@@ -947,7 +1013,7 @@ if (stage == "model_data") {
     rho_b = bio$rho
   )
 
-  # ------------------------------------------------------------------------------------------------ nearby bioassays
+  # ----------------------------------------------------------- nearby bioassays
   groups <- unique(nb$site_group)
   W <- t(sapply(groups, function(g) {
     s <- str_split(g, ";")[[1]]
@@ -977,7 +1043,7 @@ if (stage == "model_data") {
     )
   )
 
-  # ------------------------------------------------------------------------------------------------ hut arms
+  # ------------------------------------------------------------------- hut arms
   prod_a <- coalesce(
     idx$p[match(key$product[match(arms$arm_id, key$arm_id)], idx$product)],
     0L
@@ -1007,9 +1073,10 @@ if (stage == "model_data") {
     all(d$x24[d$has24 & d$has72] >= d$x72[d$has24 & d$has72])
   )
 
-  # ------------------------------------------------------------------------------------------------ k form
-  # spline k form: 12 cubic B-splines on clamped knots over [0, 1]. Churcher et al. 2024's curves (k form
-  # churcher_fixed): their medians of the pyrethroid-only log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
+  # --------------------------------------------------------------------- k form
+  # spline k form: 12 cubic B-splines on clamped knots over [0, 1]. Churcher et
+  # al. 2024's curves (k form churcher_fixed): their medians of the
+  # pyrethroid-only log-logistic a, b and the dual-AI logistic alpha_1, alpha_2
   NBS <- 12L
   ch <- read_csv(
     "data/raw/hut_trials/churcher_scenario.csv",
@@ -1027,11 +1094,13 @@ if (stage == "model_data") {
     )
   )
 
-  # ------------------------------------------------------------------------------------------------ feeding and
-  # entering feeding: arms with a blood-fed count and its denominator; entering: arms with the number collected and
-  # hut-nights, in experiment blocks with at least two such arms (the comparison is within block). Hut design of each
-  # feeding observation: West African, or East African with Ifakara (all three Ifakara-hut trials are at one site,
-  # Lupiro, so a separate Ifakara level would be identified by one site and confounded with its site effect)
+  # ---------------------------------------------------------------- feeding and
+  # entering feeding: arms with a blood-fed count and its denominator; entering:
+  # arms with the number collected and hut-nights, in experiment blocks with at
+  # least two such arms (the comparison is within block). Hut design of each
+  # feeding observation: West African, or East African with Ifakara (all three
+  # Ifakara-hut trials are at one site, Lupiro, so a separate Ifakara level
+  # would be identified by one site and confounded with its site effect)
   x <- arms %>% mutate(a = row_number(), b = as.integer(factor(block)))
   fe <- x %>%
     filter(!is.na(fed_total), !is.na(fed_denominator), fed_denominator > 0) %>%
@@ -1075,8 +1144,9 @@ if (stage == "model_data") {
     off_d = de$off
   )
 
-  # ------------------------------------------------------------------------------------------------ the fits
-  # k_form: the k form, a name of KFORM_FITS (spline, linear, churcher_fixed, churcher_refit, nash_logistic)
+  # ------------------------------------------------------------------- the fits
+  # k_form: the k form, a name of KFORM_FITS (spline, linear, churcher_fixed,
+  # churcher_refit, nash_logistic)
   fit_data <- function(k_form, final) {
     c(
       d,
@@ -1118,21 +1188,26 @@ if (stage == "model_data") {
   )
 }
 
-# ---- survey product weights ------------------------------------------------------------------------------------------
-# Net product weights within each net type, from the DHS/MIS household survey nets of 2017-2022 (the window and data
-# of R/calculate_ingredient_fractions.R), pooled over countries and years. Writes
+# ---- survey product weights --------------------------------------------------
+# Net product weights within each net type, from the DHS/MIS household survey
+# nets of 2017-2022 (the window and data of R/calculate_ingredient_fractions.R),
+# pooled over countries and years. Writes
 # data/raw/hut_trials/survey_product_weights.csv.
 # Reads data/raw/nets_by_ingredients_20240625.csv (not in git).
 # Rules, in order:
-#   1. brand -> family (regex on the brand name); unknown or generic brands are dropped (missing at random);
-#   2. net type from the recorded active ingredient(s), unless the family has a single type (then that type);
-#      an ingredient recorded as ambiguous ("A or A, B") or not recorded ("LLIN") gives no type;
-#   3. family + type -> product (the hut data's product names, product_index.csv, where the product is in the hut
-#      data; otherwise the family name);
-#   4. nets of a family with no type are split over that family's products in proportion to its typed nets
-#      (dropped if the family has none);
-#   5. weights: each product's share of its net type's nets. Pyriproxyfen dual-AI nets (Royal Guard) are reported but
-#      not part of the chlorfenapyr dual-AI type of the hut model.
+#   1. brand -> family (regex on the brand name); unknown or generic brands are
+#      dropped (missing at random);
+#   2. net type from the recorded active ingredient(s), unless the family has a
+#      single type (then that type); an ingredient recorded as ambiguous ("A or
+#      A, B") or not recorded ("LLIN") gives no type;
+#   3. family + type -> product (the hut data's product names,
+#      product_index.csv, where the product is in the hut data; otherwise the
+#      family name);
+#   4. nets of a family with no type are split over that family's products in
+#      proportion to its typed nets (dropped if the family has none);
+#   5. weights: each product's share of its net type's nets. Pyriproxyfen
+#      dual-AI nets (Royal Guard) are reported but not part of the chlorfenapyr
+#      dual-AI type of the hut model.
 if (stage == "product_weights") {
   OUT <- "data/raw/hut_trials"
   IDX <- file.path(OUT, "product_index.csv")

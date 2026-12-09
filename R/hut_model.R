@@ -1,28 +1,36 @@
-# The hut-trial model in greta (#75): the model, its greta extensions and its sampler.
+# The hut-trial model in greta (#75): the model, its greta extensions and its
+# sampler.
 #
-# The model: hut mortality, blood feeding and entry, and the bioassays of the local mosquitoes
-# (supplement notes, not in git). For a model data list d of
+# The model: hut mortality, blood feeding and entry, and the bioassays of the
+# local mosquitoes (supplement notes, not in git). For a model data list d of
 # R/prep_hut_data.R model_data (fields: doc/hut_model_data_fields.md):
-#   m <- hut_model(d)               m$draws the greta arrays a fit saves; m$likelihood the quantities of the hut-trial
-#                                   likelihood (R/hut_model_functions.R); m$start the variables given starting values
+#   m <- hut_model(d)               m$draws the greta arrays a fit saves;
+#                                   m$likelihood the quantities of the hut-trial
+#                                   likelihood (R/hut_model_functions.R);
+#                                   m$start the variables given starting values
 #                                   (the sampler, below)
-#   m <- hut_model(d, weight = t)   every hut-trial likelihood to the power t (a stepping-stone rung)
-# The k form is d$k_form (one of k_forms). Feeding and entry are in the model when d has their counts (the final fit);
-# the k-form fits have none.
+#   m <- hut_model(d, weight = t)   every hut-trial likelihood to the power t (a
+#                                   stepping-stone rung)
+# The k form is d$k_form (one of k_forms). Feeding and entry are in the model
+# when d has their counts (the final fit); the k-form fits have none.
 #
-# Free state. Positive parameters are sampled on the log scale and (0, 1) parameters on the logit scale; rho_h and
-# rho_fed as their logits, with logit-normal priors. The site and trial SDs of the background, exposure, feeding and
-# entry are sampled as total variance V and share s, with the effects of a site with one trial rotated so that one
-# coordinate carries their identified sum (site_trial_effects()); the spline through its 4th coefficient. None of these
-# changes the model.
+# Free state. Positive parameters are sampled on the log scale and (0, 1)
+# parameters on the logit scale; rho_h and rho_fed as their logits, with
+# logit-normal priors. The site and trial SDs of the background, exposure,
+# feeding and entry are sampled as total variance V and share s, with the
+# effects of a site with one trial rotated so that one coordinate carries their
+# identified sum (site_trial_effects()); the spline through its 4th coefficient.
+# None of these changes the model.
 
-# ---- greta extensions -----------------------------------------------------------------------------------------------
-# greta extensions for the hut model (below): two count distributions that greta does not have in the form the
-# model needs, and the cubic B-spline basis as a greta operation. Both distributions take `weight`, a fixed power on
-# the likelihood (the log density times weight) for the stepping stones; weight = 1 leaves the log density as it is.
-# Built on greta::.internals (greta 0.6).
+# ---- greta extensions --------------------------------------------------------
+# greta extensions for the hut model (below): two count distributions that greta
+# does not have in the form the model needs, and the cubic B-spline basis as a
+# greta operation. Both distributions take `weight`, a fixed power on the
+# likelihood (the log density times weight) for the stepping stones; weight = 1
+# leaves the log density as it is. Built on greta::.internals (greta 0.6).
 
-# probabilities are clamped to [p_floor, 1 - p_floor], so that the shapes stay positive
+# probabilities are clamped to [p_floor, 1 - p_floor], so that the shapes stay
+# positive
 p_floor <- 1e-12
 
 # a distribution's log density times `weight`, with its sampler unchanged
@@ -33,8 +41,9 @@ weighted <- function(distribution, weight) {
   )
 }
 
-# x of `size`, beta-binomial with mean p and intra-class correlation rho: greta's beta-binomial with shapes
-# a = p (1 / rho - 1), b = (1 - p) (1 / rho - 1)
+# x of `size`, beta-binomial with mean p and intra-class correlation rho:
+# greta's beta-binomial with shapes a = p (1 / rho - 1), b = (1 - p) (1 / rho -
+# 1)
 beta_binomial_icc <- function(size, p, rho, weight = 1, dim = NULL) {
   greta::.internals$nodes$constructors$distrib(
     "beta_binomial_icc",
@@ -83,9 +92,11 @@ beta_binomial_icc_distribution <- R6::R6Class(
   )
 )
 
-# Counts x, negative binomial with log mean eta and size phi: TensorFlow Probability's negative binomial with logits
-# eta - log phi. greta's negative_binomial(size, prob) takes prob = phi / (phi + exp(eta)), which rounds to 1 when a
-# large insecticide term makes eta very negative, and its log density is then -Inf where the count's is finite.
+# Counts x, negative binomial with log mean eta and size phi: TensorFlow
+# Probability's negative binomial with logits eta - log phi. greta's
+# negative_binomial(size, prob) takes prob = phi / (phi + exp(eta)), which
+# rounds to 1 when a large insecticide term makes eta very negative, and its log
+# density is then -Inf where the count's is finite.
 negative_binomial_log <- function(eta, phi, weight = 1, dim = NULL) {
   greta::.internals$nodes$constructors$distrib(
     "negative_binomial_log",
@@ -124,8 +135,9 @@ negative_binomial_log_distribution <- R6::R6Class(
   )
 )
 
-# The cubic B-spline basis (Cox-de Boor) at each element of the column vector x, on the clamped knot vector `knots`
-# (nb + 4 knots), x clamped to [knots[1], knots[nb + 4] - 1e-10]: a greta array, length(x) x nb.
+# The cubic B-spline basis (Cox-de Boor) at each element of the column vector x,
+# on the clamped knot vector `knots` (nb + 4 knots), x clamped to [knots[1],
+# knots[nb + 4] - 1e-10]: a greta array, length(x) x nb.
 # R/hut_model_functions.R's spline_basis() is the same basis in R.
 bspline_basis <- function(x, knots, nb) {
   stopifnot(length(knots) == nb + 4)
@@ -139,8 +151,8 @@ bspline_basis <- function(x, knots, nb) {
   )
 }
 
-# the basis in TensorFlow: x of shape (batch, n, 1), the result (batch, n, nb); the knots are data, so the tests on
-# their spacing are made in R
+# the basis in TensorFlow: x of shape (batch, n, 1), the result (batch, n, nb);
+# the knots are data, so the tests on their spacing are made in R
 tf_bspline_basis <- function(x, knots, nb) {
   tf <- tensorflow::tf
   constant <- function(v) tf$constant(v, dtype = x$dtype)
@@ -176,7 +188,7 @@ tf_bspline_basis <- function(x, knots, nb) {
   tf$concat(B[seq_len(nb)], axis = -1L)
 }
 
-# ---- the model ------------------------------------------------------------------------------------------------------
+# ---- the model ---------------------------------------------------------------
 k_forms <- c(
   "spline",
   "linear",
@@ -196,18 +208,22 @@ decay <- function(age, half_life) exp(-log(2) * age / half_life)
 # max(x, 0), elementwise: exactly 0 where x <= 0 (greta has no pmax)
 positive_part <- function(x) (x + abs(x)) / 2
 
-# x^g for x >= 0, with 0 where `positive` (data, 0 or 1) is 0, from log x: x^g at a hazard that underflows to 0 has an
-# infinite gradient in x. Where positive is 0, log x is replaced by -1e4 before the exponential, so x^g underflows to 0
+# x^g for x >= 0, with 0 where `positive` (data, 0 or 1) is 0, from log x: x^g
+# at a hazard that underflows to 0 has an infinite gradient in x. Where positive
+# is 0, log x is replaced by -1e4 before the exponential, so x^g underflows to 0
 power_of_log <- function(log_x, g, positive) {
   exp(g * (positive * log_x - (1 - positive) * 1e4))
 }
 
-# Site and trial effects with SDs sigma_site, sigma_trial ~ N+(0, sd^2), sampled as total variance
-# V = sigma_site^2 + sigma_trial^2 ~ Exp(1 / (2 sd^2)) and share s = sigma_site^2 / V ~ Beta(1/2, 1/2) (the same
-# prior), and standard normal raw effects. At a site with one trial only the sum of its site and trial effects is
-# identified: there (z_site, z_trial) is the rotation of the raw pair by the angle of (sigma_site, sigma_trial), so the
-# first raw coordinate carries the sum, sigma_site z_site + sigma_trial z_trial = sqrt(V) raw_site. effect(site, trial):
-# the sum of the effects of sites and trials (index vectors).
+# Site and trial effects with SDs sigma_site, sigma_trial ~ N+(0, sd^2), sampled
+# as total variance V = sigma_site^2 + sigma_trial^2 ~ Exp(1 / (2 sd^2)) and
+# share s = sigma_site^2 / V ~ Beta(1/2, 1/2) (the same prior), and standard
+# normal raw effects. At a site with one trial only the sum of its site and
+# trial effects is identified: there (z_site, z_trial) is the rotation of the
+# raw pair by the angle of (sigma_site, sigma_trial), so the first raw
+# coordinate carries the sum, sigma_site z_site + sigma_trial z_trial = sqrt(V)
+# raw_site. effect(site, trial): the sum of the effects of sites and trials
+# (index vectors).
 site_trial_effects <- function(d, sd) {
   V <- exponential(1 / (2 * sd^2))
   s <- beta(0.5, 0.5)
@@ -235,10 +251,11 @@ site_trial_effects <- function(d, sd) {
   )
 }
 
-# ---- bioassay mortality ----
-# site trajectory u_s(y) = mu_r + (beta_r + b_s) (y - 2015) / 10 + a_s, region r of the site (the mean of the regions
-# for unlocated sites; a_s = 0 and b_s = 0 where free_a, free_b are 0); u logit survival of a population and
-# pyrethroid, k = 1 - inv_logit(u)
+# ---- bioassay mortality ------------------------------------------------------
+# site trajectory u_s(y) = mu_r + (beta_r + b_s) (y - 2015) / 10 + a_s, region r
+# of the site (the mean of the regions for unlocated sites; a_s = 0 and b_s = 0
+# where free_a, free_b are 0); u logit survival of a population and pyrethroid,
+# k = 1 - inv_logit(u)
 bioassays <- function(d) {
   mu <- normal(0, 2, dim = d$R)
   beta <- normal(0, 2, dim = d$R)
@@ -266,7 +283,8 @@ bioassays <- function(d) {
     ilogit(u_lat[d$lat_b]),
     d$rho_b
   )
-  # nearby bioassays: the mean trajectory of the site group, and a grid-cell effect
+  # nearby bioassays: the mean trajectory of the site group, and a grid-cell
+  # effect
   eta_n <- (d$W_g %*% lev_s)[d$grp_n] +
     m[d$pyr_n] +
     (d$W_g %*% slope_s)[d$grp_n] * d$t_n +
@@ -292,7 +310,7 @@ bioassays <- function(d) {
   )
 }
 
-# ---- the arms: background hazard and exposure ----
+# ---- the arms: background hazard and exposure --------------------------------
 background_exposure <- function(d, arm) {
   alpha <- normal(-2.8, 1.5) # log background hazard to 72 h
   background_re <- site_trial_effects(d, sd = 1)
@@ -316,14 +334,17 @@ background_exposure <- function(d, arm) {
   )
 }
 
-# ---- net hazards, by k form ----
-# the net parameters of every k form: half-lives, PBO shares and the PBO net's pyrethroid level
+# ---- net hazards, by k form --------------------------------------------------
+# the net parameters of every k form: half-lives, PBO shares and the PBO net's
+# pyrethroid level
 net_parameters <- function() {
-  T_half <- lognormal(log(3), 1.5, dim = 3) # half-lives (years): pyrethroid, PBO, chlorfenapyr
+  # half-lives (years): pyrethroid, PBO, chlorfenapyr
+  T_half <- lognormal(log(3), 1.5, dim = 3)
   phi <- uniform(0, 1) # PBO share, West and Central Africa
   delta_E <- normal(0, 0.5) # East African deviation of logit phi
   logit_phi <- log(phi / (1 - phi))
-  ell_B <- lognormal(0, 0.5) # pyrethroid level of PBO nets relative to pyrethroid-only nets
+  # pyrethroid level of PBO nets relative to pyrethroid-only nets
+  ell_B <- lognormal(0, 0.5)
   list(
     T_half = T_half,
     phi = phi,
@@ -336,8 +357,9 @@ net_parameters <- function() {
 
 # spline and linear k forms g(k): log g(k) of each arm, and log g(1)
 spline_form <- function(d, k, arm) {
-  # coefficients c_1 + tau_s (0, cumulative increments), increments dz ~ N+(0, 1); sampled through c_4, whose prior
-  # given the increments is c_1's, N(log 0.1, 1.5^2), shifted. log 0.1: a hazard of 0.1, which alone kills about 10%
+  # coefficients c_1 + tau_s (0, cumulative increments), increments dz ~ N+(0,
+  # 1); sampled through c_4, whose prior given the increments is c_1's, N(log
+  # 0.1, 1.5^2), shifted. log 0.1: a hazard of 0.1, which alone kills about 10%
   tau_s <- half_normal(1)
   dz_s <- half_normal(1, dim = d$NBS - 1)
   c_anc_s <- normal(log(0.1) + tau_s * sum(dz_s[1:3]), 1.5)
@@ -361,10 +383,12 @@ linear_form <- function(d, k, arm) {
   )
 }
 
-# Spline and linear forms: each arm's net hazard by outcome (killing, feeding, entry: Hn, Hf, Hd), with the outcome's
-# resistance scaling: pyrethroid g(1) R_o(k), decaying at T_pyr; PBO restoring a share phi of the hazard lost to
-# resistance, decaying at T_PBO; chlorfenapyr Hc. log_P (by outcome) and log_Hc are the logs of the hazard less Hc and
-# of Hc, from their factors: the hazards can underflow to 0 where feeding and entry take their powers
+# Spline and linear forms: each arm's net hazard by outcome (killing, feeding,
+# entry: Hn, Hf, Hd), with the outcome's resistance scaling: pyrethroid g(1)
+# R_o(k), decaying at T_pyr; PBO restoring a share phi of the hazard lost to
+# resistance, decaying at T_PBO; chlorfenapyr Hc. log_P (by outcome) and log_Hc
+# are the logs of the hazard less Hc and of Hc, from their factors: the hazards
+# can underflow to 0 where feeding and entry take their powers
 scaled_hazards <- function(d, k, arm, exposure, net) {
   form <- if (d$k_form == "spline") {
     spline_form(d, k, arm)
@@ -372,8 +396,9 @@ scaled_hazards <- function(d, k, arm, exposure, net) {
     linear_form(d, k, arm)
   }
   is_type <- arm$is_type
-  # resistance scaling psi: log psi = lr_main effects of feeding or entry (outcome o = 2, 3), East and An. funestus;
-  # lrc, log psi by cell 1 + 4 (o - 1) + 2 East + funestus
+  # resistance scaling psi: log psi = lr_main effects of feeding or entry
+  # (outcome o = 2, 3), East and An. funestus; lrc, log psi by cell 1 + 4 (o -
+  # 1) + 2 East + funestus
   lr_main <- normal(0, 0.5, dim = 4) # feeding, entry, East, An. funestus
   cells <- expand.grid(funestus = 0:1, east = 0:1, outcome = 1:3)
   lrc <- cbind(
@@ -386,16 +411,19 @@ scaled_hazards <- function(d, k, arm, exposure, net) {
   eta_chl <- half_normal(1.5) # chlorfenapyr hazard of an unused net
   sigma_nu <- half_normal(0.5)
   z_nu <- normal(0, 1, dim = d$NP)
-  log_net <- exposure$log_exposure + sigma_nu * z_nu[pmax(d$prod_a, 1)] # exposure and product effect
+  # exposure and product effect
+  log_net <- exposure$log_exposure + sigma_nu * z_nu[pmax(d$prod_a, 1)]
   phi_a <- ilogit(net$logit_phi + net$delta_E * arm$east)
   g1 <- exp(form$log_g1)
   log_pyr_part <- function(o) {
-    # log g(1) R_o(k) = log g(k) + (psi - 1) (log g(k) - log g(1)), with outcome o's psi
+    # log g(1) R_o(k) = log g(k) + (psi - 1) (log g(k) - log g(1)), with outcome
+    # o's psi
     log_g_r <- form$log_g +
       expm1(lrc[1 + 4 * (o - 1) + 2 * arm$east + arm$funestus]) *
         (form$log_g - form$log_g1)
     log_pyr <- log_g_r - log(2) * arm$age / net$T_half[1]
-    # PBO nets: log(ell_B pyr + pbo); log 1 at other arms, so that its unused value stays finite
+    # PBO nets: log(ell_B pyr + pbo); log 1 at other arms, so that its unused
+    # value stays finite
     log_pbo_net <- log(
       is_type(2) *
         (net$ell_B *
@@ -431,10 +459,12 @@ scaled_hazards <- function(d, k, arm, exposure, net) {
   )
 }
 
-# Churcher et al. (2024): pyrethroid-only hut mortality P(k) = 1 / (1 + (k / b)^-a), its logit a (log k - log b);
-# Nash et al. (2021): logit P(k) = beta_N (k - alpha_N). Dual-AI hut mortality inv_logit(alpha_1 + alpha_2 P(k)). As
-# hazards, -log(1 - inv_logit(x)) = log(1 + e^x), log1pe(): finite where the probability rounds to 1 (at the extremes
-# of the priors, which the stepping stones reach)
+# Churcher et al. (2024): pyrethroid-only hut mortality P(k) = 1 / (1 + (k /
+# b)^-a), its logit a (log k - log b);
+# Nash et al. (2021): logit P(k) = beta_N (k - alpha_N). Dual-AI hut mortality
+# inv_logit(alpha_1 + alpha_2 P(k)). As hazards, -log(1 - inv_logit(x)) = log(1
+# + e^x), log1pe(): finite where the probability rounds to 1 (at the extremes of
+# the priors, which the stepping stones reach)
 churcher_hazards <- function(d, k, arm, exposure, net) {
   ka <- k[arm$lat]
   draws <- list()
@@ -443,12 +473,14 @@ churcher_hazards <- function(d, k, arm, exposure, net) {
     alpha_1 <- d$chf_v[3]
     alpha_2 <- d$chf_v[4]
   } else {
-    chf_al1 <- normal(0, 10) # the dual-AI logistic: Churcher et al.'s priors, N(0, 10^2)
+    # the dual-AI logistic: Churcher et al.'s priors, N(0, 10^2)
+    chf_al1 <- normal(0, 10)
     chf_al2 <- normal(0, 10)
     alpha_1 <- chf_al1
     alpha_2 <- chf_al2
     if (d$k_form == "churcher_refit") {
-      chf_a <- half_normal(2) # Nash et al.'s priors, as Churcher et al. (2024) used them
+      # Nash et al.'s priors, as Churcher et al. (2024) used them
+      chf_a <- half_normal(2)
       chf_b <- cauchy(0, 1, truncation = c(0, Inf))
       logit_P <- chf_a * (log(ka) - log(chf_b))
       draws <- list(chf_a = chf_a, chf_b = chf_b)
@@ -462,9 +494,10 @@ churcher_hazards <- function(d, k, arm, exposure, net) {
   }
   H_P <- log1pe(logit_P)
   H_D <- log1pe(alpha_1 + alpha_2 * ilogit(logit_P))
-  # pyrethroid-only nets H_P, PBO nets ell_B H_P, dual-AI nets min(H_P, H_D), decaying at T_pyr, and the rest of the
-  # dual-AI hazard, max(H_D - H_P, 0), at T_chl (exactly 0 where H_D <= H_P, so no hazard is negative). The curves
-  # are total hut mortality: treated arms have no background hazard
+  # pyrethroid-only nets H_P, PBO nets ell_B H_P, dual-AI nets min(H_P, H_D),
+  # decaying at T_pyr, and the rest of the dual-AI hazard, max(H_D - H_P, 0), at
+  # T_chl (exactly 0 where H_D <= H_P, so no hazard is negative). The curves are
+  # total hut mortality: treated arms have no background hazard
   is_type <- arm$is_type
   H_rest <- positive_part(H_D - H_P)
   pyr <- (is_type(1) *
@@ -484,11 +517,13 @@ churcher_hazards <- function(d, k, arm, exposure, net) {
   )
 }
 
-# ---- mortality: 24 h share and counts ----
-# 24 h deaths a share f of the 72 h deaths, logit f by net type, trial, era and net age. Counts (dead by 24 h, dead
-# 24-72 h, alive at 72 h) Dirichlet-multinomial with concentration (1 - rho_h) / rho_h: survivors to 72 h, then the
-# 24 h deaths among the 72 h deaths, whose intra-class correlation is 1 / (1 + m72 (1 - rho_h) / rho_h); arms with 24 h
-# counts only, survivors to 24 h. PBO arms carry no likelihood in fits without pbo_likelihood
+# ---- mortality: 24 h share and counts ----------------------------------------
+# 24 h deaths a share f of the 72 h deaths, logit f by net type, trial, era and
+# net age. Counts (dead by 24 h, dead 24-72 h, alive at 72 h)
+# Dirichlet-multinomial with concentration (1 - rho_h) / rho_h: survivors to 72
+# h, then the 24 h deaths among the 72 h deaths, whose intra-class correlation
+# is 1 / (1 + m72 (1 - rho_h) / rho_h); arms with 24 h counts only, survivors to
+# 24 h. PBO arms carry no likelihood in fits without pbo_likelihood
 mortality <- function(d, arm, L72, weight) {
   beta_f <- normal(1.5, 1, dim = 4) # untreated, pyrethroid-only, PBO, dual-AI
   gamma_f <- normal(0, 1, dim = 3) # per year of use, treated types
@@ -542,11 +577,13 @@ mortality <- function(d, arm, L72, weight) {
   )
 }
 
-# ---- feeding and entry ----
-# Feeding: P(fed) = exp(-(baseline hazard + insecticide term)), baseline by hut design with site and trial effects;
-# insecticide term lam_fed X^zeta_fc[1] + lam_fed_c Hc^zeta_fc[2], X = H_feed - Hc. Entry: negative binomial with log
-# mean log c - lam_det X^zeta_dc[1] - lam_det_c Hc^zeta_dc[2], X = H_enter - Hc, log c with block, site and trial
-# effects and log hut-nights; size 1 / isp_det^2
+# ---- feeding and entry -------------------------------------------------------
+# Feeding: P(fed) = exp(-(baseline hazard + insecticide term)), baseline by hut
+# design with site and trial effects; insecticide term lam_fed X^zeta_fc[1] +
+# lam_fed_c Hc^zeta_fc[2], X = H_feed - Hc. Entry: negative binomial with log
+# mean log c - lam_det X^zeta_dc[1] - lam_det_c Hc^zeta_dc[2], X = H_enter - Hc,
+# log c with block, site and trial effects and log hut-nights; size 1 /
+# isp_det^2
 feeding_entry <- function(d, arm, hazards, weight) {
   alpha_f <- normal(log(0.7), 1, dim = d$NH)
   feed_re <- site_trial_effects(d, sd = 1)
@@ -628,7 +665,8 @@ feeding_entry <- function(d, arm, hazards, weight) {
 
 hut_model <- function(d, weight = 1) {
   stopifnot(d$k_form %in% k_forms, all(d$age_a[d$type_a == 0] == 0))
-  scaled <- d$k_form %in% c("spline", "linear") # resistance scaling, product effects and chlorfenapyr hazard
+  # resistance scaling, product effects and chlorfenapyr hazard
+  scaled <- d$k_form %in% c("spline", "linear")
   joint <- !is.null(d$y_f) # feeding and entry
   stopifnot(!joint || scaled)
   type <- d$type_a
@@ -639,7 +677,8 @@ hut_model <- function(d, weight = 1) {
     east = d$east_s[d$site_t[d$trial_a]],
     funestus = d$fun_t[d$trial_a],
     age = d$age_a,
-    lat = pmax(d$lat_a, 1), # the arm's k (untreated arms: a placeholder, multiplied by 0)
+    # the arm's k (untreated arms: a placeholder, multiplied by 0)
+    lat = pmax(d$lat_a, 1),
     treated = as.numeric(type > 0),
     is_type = function(t) as.numeric(type == t)
   )
@@ -679,17 +718,22 @@ hut_model <- function(d, weight = 1) {
   )
 }
 
-# ---- the sampler ----------------------------------------------------------------------------------------------------
-# Sampling the hut model with greta's hmc(): 4 chains, 1000 warm-up iterations, the number of leapfrog steps drawn from
-# 30-60 afresh for each batch of 10 iterations, a few variables started near the posterior (starting_values). Used by
-# R/fit_hut_model.R (fits and stepping-stone rungs), after start_greta() (R/greta_setup.R).
-#   draws <- sample_hut_model(m, arrays, start, n_samples, seed)   m from hut_model(); greta draws of the named greta
-#                                                                   arrays `arrays` (the model's targets)
-#   q <- draws_of(draws, names)   named arrays at every draw: draws first, scalars as vectors
+# ---- the sampler -------------------------------------------------------------
+# Sampling the hut model with greta's hmc(): 4 chains, 1000 warm-up iterations,
+# the number of leapfrog steps drawn from 30-60 afresh for each batch of 10
+# iterations, a few variables started near the posterior (starting_values). Used
+# by R/fit_hut_model.R (fits and stepping-stone rungs), after start_greta()
+# (R/greta_setup.R).
+#   draws <- sample_hut_model(m, arrays, start, n_samples, seed)
+#       m from hut_model(); greta draws of the named greta arrays `arrays` (the
+#       model's targets)
+#   q <- draws_of(draws, names)   named arrays at every draw: draws first,
+#                                 scalars as vectors
 CHAINS <- 4
 
-# Starting values near the posterior, by fit, of the variables of hut_model()'s m$start: warm-up starts there rather
-# than at greta's default (the free state near 0). They do not change the model.
+# Starting values near the posterior, by fit, of the variables of hut_model()'s
+# m$start: warm-up starts there rather than at greta's default (the free state
+# near 0). They do not change the model.
 starting_values <- list(
   final = list(
     alpha = -2.36,
@@ -706,14 +750,17 @@ starting_values <- list(
   kform_nash_logistic = list(alpha = -2.39, logit_rho_h = -3.40)
 )
 
-# greta's model() names its target arrays by the expressions in its call, so it is called with one name per array
+# greta's model() names its target arrays by the expressions in its call, so it
+# is called with one name per array
 model_of <- function(arrays) {
   eval(as.call(c(quote(greta::model), lapply(names(arrays), as.name))), arrays)
 }
 
-# The starting values of each chain: `values` of the variables `vars` (hut_model()'s m$start), with the jitter greta
-# gives the other variables' starting values, N(0, 0.1^2) on the free scale, which each variable's constraint sets:
-# log(v - lower) for a variable bounded below, v for an unbounded one
+# The starting values of each chain: `values` of the variables `vars`
+# (hut_model()'s m$start), with the jitter greta gives the other variables'
+# starting values, N(0, 0.1^2) on the free scale, which each variable's
+# constraint sets: log(v - lower) for a variable bounded below, v for an
+# unbounded one
 chain_initials <- function(values, vars, chains) {
   lower <- lapply(names(values), function(name) {
     node <- attr(vars[[name]], "node")
@@ -742,7 +789,8 @@ sample_hut_model <- function(m, arrays, start, n_samples, seed) {
   set.seed(seed)
   model <- model_of(arrays)
   inits <- chain_initials(start, m$start, chains = CHAINS)
-  # greta finds the variables named in initials() where mcmc() is called: among m$start
+  # greta finds the variables named in initials() where mcmc() is called: among
+  # m$start
   with(
     m$start,
     mcmc(
@@ -763,8 +811,8 @@ numerical_rejections <- function(draws) {
   attr(draws, "model_info")$samplers[[1]]$numerical_rejections
 }
 
-# each named array of greta draws `draws`, chains stacked: draws first, then the array's elements in column-major order
-# (scalars as vectors)
+# each named array of greta draws `draws`, chains stacked: draws first, then the
+# array's elements in column-major order (scalars as vectors)
 draws_of <- function(draws, names) {
   rv <- posterior::as_draws_rvars(draws)
   sapply(

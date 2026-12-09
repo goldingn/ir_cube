@@ -1,9 +1,12 @@
-# The emulator of the simulations behind Fig. 5 (#75) and the effectiveness curves read from it, one stage per call,
-# from the repository root:
-#   Rscript R/net_sim_emulator.R fit                 the emulator, fitted to the runs (R/net_sim_runs.R; with OpenBLAS,
-#                                                    about 70 minutes)
-#   Rscript R/net_sim_emulator.R curves <east | west>  each region's effectiveness curves and break-even k* (OpenBLAS)
-#   Rscript R/net_sim_emulator.R ratio_panel         the data of Fig. 5's ratio panel (B)
+# The emulator of the simulations behind Fig. 5 (#75) and the effectiveness
+# curves read from it, one stage per call, from the repository root:
+#   Rscript R/net_sim_emulator.R fit
+#       the emulator, fitted to the runs (R/net_sim_runs.R; with OpenBLAS, about
+#       70 minutes)
+#   Rscript R/net_sim_emulator.R curves <east | west>
+#       each region's effectiveness curves and break-even k* (OpenBLAS)
+#   Rscript R/net_sim_emulator.R ratio_panel
+#       the data of Fig. 5's ratio panel (B)
 source("R/net_sim_functions.R")
 suppressMessages({
   library(tidyverse)
@@ -13,30 +16,42 @@ args <- commandArgs(trailingOnly = TRUE)
 stage <- args[1]
 stopifnot(stage %in% c("fit", "curves", "ratio_panel"))
 
-# ---- the emulator ----------------------------------------------------------------------------------------------------
-# The emulator of the simulations (R/net_sim_setup.R design; runs in temporary/hut_model/sim/runs), per stratum. EIR is
-# the no-intervention EIR throughout: malariasimulation's init_EIR, the EIR at equilibrium without vector control, which
-# fixes the mosquito population for the whole run (the EIR during and after the history is lower, an output)
-#   effect      y = log(cases with the switch's campaign / cases without it, branch 0 of the same burn-in), a
-#               tensor-product smooth of log EIR, the bioassay mortality k (which sets the history's nets), the new
-#               net's feeding success s = s_n0, the share of blocked attempts killed q = dn0 / (dn0 + rn0), log gamman
-#               and rnm: te(log_eir, k, s_n0, q_kill, log_g, rnm), cubic regression splines, basis effect_basis,
-#               fitted for speed by fast REML with discretised covariates (bam(), method fREML, discrete), or by
+# ---- the emulator ------------------------------------------------------------
+# The emulator of the simulations (R/net_sim_setup.R design; runs in
+# temporary/hut_model/sim/runs), per stratum. EIR is the no-intervention EIR
+# throughout: malariasimulation's init_EIR, the EIR at equilibrium without
+# vector control, which fixes the mosquito population for the whole run (the EIR
+# during and after the history is lower, an output)
+#   effect      y = log(cases with the switch's campaign / cases without it,
+#               branch 0 of the same burn-in), a tensor-product smooth of log
+#               EIR, the bioassay mortality k (which sets the history's nets),
+#               the new net's feeding success s = s_n0, the share of blocked
+#               attempts killed q = dn0 / (dn0 + rn0), log gamman and rnm:
+#               te(log_eir, k, s_n0, q_kill, log_g, rnm), cubic regression
+#               splines, basis effect_basis, fitted for speed by fast REML with
+#               discretised covariates (bam(), method fREML, discrete), or by
 #               gam()'s REML where bam() does not converge
-#   prevalence  logit PfPR2-10 without nets (R/net_sim_runs.R no_nets: the annual mean in the last year), a smooth of
-#   log
-#               EIR fitted to the stratum's no-net runs: s(log_eir), cubic regression spline, basis 10, REML.
-#               It takes prevalence without vector control (a map cell's PfPR in 2000, or a prevalence level) to the
-#               log EIR of the simulations
-# Also printed: the range of the burn-ins' annual mean PfPR2-10 in the year before the switch, with the history's nets.
-# Validation: 5-fold cross-validation by burn-in within each stratum (fold = Sobol index mod 5), every burn-in's
-# branches predicted from the fit without it, and by no-net run within each stratum (fold = run number mod 5).
-# Reported held-out errors: in y; in the share of cases averted, A = 1 - exp(y); and in logit prevalence without
-# nets. The errors in A also by prevalence band: each burn-in's prevalence without nets at its EIR (the stratum's
-# prevalence smooth), in the band of its nearest prevalence level (breaks at the levels' midpoints, as the map's
-# cells), from 2.5% to 65% (half a band beyond the lowest and highest levels), the strata pooled.
-# Writes temporary/hut_model/sim/emulator.rds, outputs/epi_impact/emulator_validation.csv,
-# outputs/epi_impact/emulator_validation_bands.csv and figures/epi_impact/emulator_validation.png.
+#   prevalence  logit PfPR2-10 without nets (R/net_sim_runs.R no_nets: the
+#               annual mean in the last year), a smooth of log EIR fitted to the
+#               stratum's no-net runs: s(log_eir), cubic regression spline,
+#               basis 10, REML. It takes prevalence without vector control (a
+#               map cell's PfPR in 2000, or a prevalence level) to the log EIR
+#               of the simulations
+# Also printed: the range of the burn-ins' annual mean PfPR2-10 in the year
+# before the switch, with the history's nets. Validation: 5-fold
+# cross-validation by burn-in within each stratum (fold = Sobol index mod 5),
+# every burn-in's branches predicted from the fit without it, and by no-net run
+# within each stratum (fold = run number mod 5).
+# Reported held-out errors: in y; in the share of cases averted, A = 1 - exp(y);
+# and in logit prevalence without nets. The errors in A also by prevalence band:
+# each burn-in's prevalence without nets at its EIR (the stratum's prevalence
+# smooth), in the band of its nearest prevalence level (breaks at the levels'
+# midpoints, as the map's cells), from 2.5% to 65% (half a band beyond the
+# lowest and highest levels), the strata pooled.
+# Writes temporary/hut_model/sim/emulator.rds,
+# outputs/epi_impact/emulator_validation.csv,
+# outputs/epi_impact/emulator_validation_bands.csv and
+# figures/epi_impact/emulator_validation.png.
 if (stage == "fit") {
   suppressMessages(library(patchwork))
   # the runs, and the burn-ins' prevalence before the switch
@@ -69,9 +84,10 @@ if (stage == "fit") {
     no_nets <- filter(no_nets, pfpr_2_10_last > 0)
   }
 
-  # the net branches, with y = log(cases with the switch's campaign / cases without it), branch 0 of the same burn-in.
-  # Cases are floored at one case in 3 years in 100,000 people (the simulated population), so that a branch without
-  # cases keeps a finite y; reported when it happens
+  # the net branches, with y = log(cases with the switch's campaign / cases
+  # without it), branch 0 of the same burn-in. Cases are floored at one case in
+  # 3 years in 100,000 people (the simulated population), so that a branch
+  # without cases keeps a finite y; reported when it happens
   floor_cases <- 1 / (malsim_population * post_years)
   if (any(runs$cases < floor_cases)) {
     message(
@@ -108,10 +124,12 @@ if (stage == "fit") {
     as.data.frame() %>%
     print(digits = 3, row.names = FALSE)
 
-  # the bases of the effect's margins: log EIR, k, s_n0, q_kill, log gamman, rnm (1,728 coefficients)
+  # the bases of the effect's margins: log EIR, k, s_n0, q_kill, log gamman, rnm
+  # (1,728 coefficients)
   effect_basis <- c(4, 3, 4, 3, 4, 3)
-  # bam()'s fREML iteration can fail to converge, with one smoothing parameter running off to infinity, and leave a
-  # poor fit: then the fit is redone by gam()'s REML, slower but reliable (reported)
+  # bam()'s fREML iteration can fail to converge, with one smoothing parameter
+  # running off to infinity, and leave a poor fit: then the fit is redone by
+  # gam()'s REML, slower but reliable (reported)
   fit_effect <- function(data) {
     form <- y ~ te(
       log_eir,
@@ -131,8 +149,9 @@ if (stage == "fit") {
       }
     )
   }
-  # the effect's fit without what prediction does not use, its penalty and covariance matrices (each 1,728 x 1,728),
-  # which would make the emulator about 2 GB
+  # the effect's fit without what prediction does not use, its penalty and
+  # covariance matrices (each 1,728 x 1,728), which would make the emulator
+  # about 2 GB
   for_prediction <- function(fit) {
     fit$smooth <- lapply(fit$smooth, function(sm) {
       sm$S <- NULL
@@ -159,11 +178,13 @@ if (stage == "fit") {
   })
   saveRDS(emulator, file.path(sim_dir, "emulator.rds"))
   cat(format(Sys.time(), "%H:%M"), "emulator fitted\n")
-  # the no-intervention EIR at no-net PfPR2-10 5%, 10% and 60%, against the burn-ins' range (the curves stage stops if a
-  # prevalence level lies outside it)
+  # the no-intervention EIR at no-net PfPR2-10 5%, 10% and 60%, against the
+  # burn-ins' range (the curves stage stops if a prevalence level lies outside
+  # it)
   eir_at <- function(s, p) {
     em <- emulator[[s]]
-    grid <- seq(min(no_nets$log_eir), max(no_nets$log_eir), length.out = 2001) # the no-net runs' range
+    # the no-net runs' range
+    grid <- seq(min(no_nets$log_eir), max(no_nets$log_eir), length.out = 2001)
     z <- as.vector(predict(em$prevalence, tibble(log_eir = grid)))
     if (qlogis(p) < min(z) || qlogis(p) > max(z)) {
       return(NA_real_)
@@ -293,7 +314,8 @@ if (stage == "fit") {
   )
   print(as.data.frame(cv_bands), digits = 3, row.names = FALSE)
 
-  # the figure: held-out against simulated (y, a), and the error in y against log EIR and against the half-life
+  # the figure: held-out against simulated (y, a), and the error in y against
+  # log EIR and against the half-life
   blues <- c("#C6DBEF", "#08306B")
   colour_m <- scale_colour_gradient(
     low = blues[1],
@@ -351,25 +373,32 @@ if (stage == "fit") {
   cat("wrote", file, "\n")
 }
 
-# ---- effectiveness curves --------------------------------------------------------------------------------------------
-# Effectiveness curves and break-even susceptibility of one region's nets, from the emulator (R/net_sim_emulator.R) at
-# the hut-model draws of each net type's new-net feeding success s = s_n0, killed share of blocked attempts
-# q = dn0 / (dn0 + rn0), insecticidal decay gamman and rnm against bioassay mortality k (R/net_sim_setup.R nets; types
-# pyr, pbo_east, pbo_west, dual). The draws are clamped to the design's ranges (R/net_sim_functions.R: s <= s_max,
-# q <= q_max, half-life in half_life_range, rnm in rnm_range), as the emulator is not extrapolated; the shares clamped are
-# reported. At each prevalence level, read as the annual mean PfPR2-10 without nets, each stratum's log
-# no-intervention EIR (R/net_sim_emulator.R) giving that prevalence (the inverse of its no-net prevalence smooth), and
-# there, with the history's nets at each k, the share of cases averted by the switch's campaign, A = 1 - exp(y),
-# relative to pyrethroid-only nets against susceptible mosquitoes (k = 1):
+# ---- effectiveness curves ----------------------------------------------------
+# Effectiveness curves and break-even susceptibility of one region's nets, from
+# the emulator (R/net_sim_emulator.R) at the hut-model draws of each net type's
+# new-net feeding success s = s_n0, killed share of blocked attempts q = dn0 /
+# (dn0 + rn0), insecticidal decay gamman and rnm against bioassay mortality k
+# (R/net_sim_setup.R nets; types pyr, pbo_east, pbo_west, dual). The draws are
+# clamped to the design's ranges (R/net_sim_functions.R: s <= s_max, q <= q_max,
+# half-life in half_life_range, rnm in rnm_range), as the emulator is not
+# extrapolated; the shares clamped are reported. At each prevalence level, read
+# as the annual mean PfPR2-10 without nets, each stratum's log no-intervention
+# EIR (R/net_sim_emulator.R) giving that prevalence (the inverse of its no-net
+# prevalence smooth), and there, with the history's nets at each k, the share of
+# cases averted by the switch's campaign, A = 1 - exp(y), relative to
+# pyrethroid-only nets against susceptible mosquitoes (k = 1):
 #   e(k)          = A(pyr(k)) / A(pyr(1))         pyrethroid-only nets
 #   e_d(k)        = A(dual(k)) / A(pyr(1))        dual-AI nets
 #   e_pbo_east(k) = A(pbo_east(k)) / A(pyr(1))    pyrethroid-PBO nets, East
-#   e_pbo_west(k) = A(pbo_west(k)) / A(pyr(1))    pyrethroid-PBO nets, West and Central
-# on k = 0, 0.01, ..., 1; then, with the 8 strata averaged with equal weight as in Fig. 5, the break-even k* of each
-# draw, where e(k) = e* e_d(k) (break_even and break_even_susceptibility() of R/net_effectiveness.R: 1 = none,
-# dual-AI nets more cost-effective at every k).
-# Writes temporary/hut_model/fig5/curves_<region>.rds (stratum_curves: every stratum, prevalence, draw and k; levels:
-# each stratum's log EIR at each prevalence level; break_even) and outputs/epi_impact/k_star_<region>.csv.
+#   e_pbo_west(k) = A(pbo_west(k)) / A(pyr(1))    pyrethroid-PBO nets, West and
+#                                                 Central
+# on k = 0, 0.01, ..., 1; then, with the 8 strata averaged with equal weight as
+# in Fig. 5, the break-even k* of each draw, where e(k) = e* e_d(k) (break_even
+# and break_even_susceptibility() of R/net_effectiveness.R: 1 = none, dual-AI
+# nets more cost-effective at every k).
+# Writes temporary/hut_model/fig5/curves_<region>.rds (stratum_curves: every
+# stratum, prevalence, draw and k; levels: each stratum's log EIR at each
+# prevalence level; break_even) and outputs/epi_impact/k_star_<region>.csv.
 if (stage == "curves") {
   source("R/net_effectiveness.R")
   region <- args[2]
@@ -391,7 +420,8 @@ if (stage == "curves") {
     ),
     all(near(sort(unique(hut$k)), k_grid))
   )
-  # the simulations' history nets are these draws' posterior-mean pyrethroid-only nets (R/net_sim_setup.R design)
+  # the simulations' history nets are these draws' posterior-mean
+  # pyrethroid-only nets (R/net_sim_setup.R design)
   history <- read_csv(
     file.path(sim_dir, "history_nets.csv"),
     show_col_types = FALSE
@@ -419,7 +449,8 @@ if (stage == "curves") {
     )
   }
 
-  # A at every draw, k and type, per stratum and level; relative to the draw's pyrethroid-only net at k = 1
+  # A at every draw, k and type, per stratum and level; relative to the draw's
+  # pyrethroid-only net at k = 1
   stratum_curves <- strata_curves(emulator, hut_long, levels)
 
   curves <- stratum_curves %>%
@@ -509,25 +540,33 @@ if (stage == "curves") {
     print(digits = 3, row.names = FALSE)
 }
 
-# ---- Fig. 5's ratio panel --------------------------------------------------------------------------------------------
-# The data of Fig. 5's ratio panel (B; drawn by R/fig_ento_epi_impact.R): the ratio of the effective coverage of
-# dual-AI to pyrethroid-only nets, e_d(k) / e(k), against bioassay mortality k, at one pre-intervention prevalence: the
-# mean PfPR2-10 in 2000 over the population at risk in 2025 (population in 2025 times PfPR in 2000, at the cells in a
-# country within the 2025 resistance map, as Fig. 5's map shares), read as prevalence without nets. Curves from the
-# emulator (R/net_sim_emulator.R) at the log EIR giving that prevalence, with the history's nets at each k, for the 200
-# hut-model draws of each region's nets (R/net_sim_setup.R nets), clamped to the design and with the 8 strata averaged
-# with equal weight, as the curves stage; the regions' e and e_d mixed by the East's share of the population at risk
-# in 2025 (UN M49 Eastern and Southern Africa, and Sudan, as Fig. 5's regions), draw by draw, then the ratio: the
-# convention of Fig. 5's panels over Africa. Spread over the draws, pointwise in k: the 95% band and the posterior mean.
-# Break-even: dual-AI nets are more cost-effective where e_d / e > 1 / e* (pyrethroid-only nets where e > e* e_d).
+# ---- Fig. 5's ratio panel ----------------------------------------------------
+# The data of Fig. 5's ratio panel (B; drawn by R/fig_ento_epi_impact.R): the
+# ratio of the effective coverage of dual-AI to pyrethroid-only nets, e_d(k) /
+# e(k), against bioassay mortality k, at one pre-intervention prevalence: the
+# mean PfPR2-10 in 2000 over the population at risk in 2025 (population in 2025
+# times PfPR in 2000, at the cells in a country within the 2025 resistance map,
+# as Fig. 5's map shares), read as prevalence without nets. Curves from the
+# emulator (R/net_sim_emulator.R) at the log EIR giving that prevalence, with
+# the history's nets at each k, for the 200 hut-model draws of each region's
+# nets (R/net_sim_setup.R nets), clamped to the design and with the 8 strata
+# averaged with equal weight, as the curves stage; the regions' e and e_d mixed
+# by the East's share of the population at risk in 2025 (UN M49 Eastern and
+# Southern Africa, and Sudan, as Fig. 5's regions), draw by draw, then the
+# ratio: the convention of Fig. 5's panels over Africa. Spread over the draws,
+# pointwise in k: the 95% band and the posterior mean. Break-even: dual-AI nets
+# are more cost-effective where e_d / e > 1 / e* (pyrethroid-only nets where e >
+# e* e_d).
 # Where the mean and the band's edges cross 1 / e*.
-# Writes temporary/hut_model/fig5/ratio_quantiles.csv (k, lo95, hi95, mean, prevalence) and ratio_crossings.csv
-# (quantity, value: threshold, prevalence, cross_<mean|lo95|hi95>).
+# Writes temporary/hut_model/fig5/ratio_quantiles.csv (k, lo95, hi95, mean,
+# prevalence) and ratio_crossings.csv (quantity, value: threshold, prevalence,
+# cross_<mean|lo95|hi95>).
 if (stage == "ratio_panel") {
   suppressMessages(library(terra))
   source("R/net_effectiveness.R")
 
-  # --- the mean pre-intervention prevalence over the population at risk, and the East's share of it ---------------
+  # --- the mean pre-intervention prevalence over the population at risk, and
+  #     the East's share of it
   ir <- rast(file.path(
     "outputs/two_stage/ir_maps/llin_effective",
     "ir_2025_susceptibility.tif"
@@ -539,7 +578,8 @@ if (stage == "ratio_panel") {
   )
   names(pop) <- str_remove(names(pop), "^pop_")
   par_2025 <- mask(pop[["2025"]] * pr2000, ir)
-  people <- values(par_2025, mat = FALSE) # the population at risk in 2025, by raster cell
+  # the population at risk in 2025, by raster cell
+  people <- values(par_2025, mat = FALSE)
   pfpr <- values(pr2000, mat = FALSE)
   at_risk <- !is.na(people) & !is.na(pfpr) & people > 0
   country <- as.character(
@@ -548,7 +588,8 @@ if (stage == "ratio_panel") {
       which(at_risk)
     )$country_name
   )
-  # only cells in a country, as Fig. 5's (compute_epi_draws(), R/fig_ento_epi_impact.R)
+  # only cells in a country, as Fig. 5's (compute_epi_draws(),
+  # R/fig_ento_epi_impact.R)
   at_risk[which(at_risk)[is.na(country)]] <- FALSE
   country <- country[!is.na(country)]
   prev <- sum(people[at_risk] * pfpr[at_risk]) / sum(people[at_risk])
@@ -556,7 +597,8 @@ if (stage == "ratio_panel") {
     "mean PfPR2-10 in 2000 over the population at risk in 2025: %.4f\n",
     prev
   ))
-  # the UN M49 regions (country_region_lookup(), R/functions.R, read into its own environment for this one function)
+  # the UN M49 regions (country_region_lookup(), R/functions.R, read into its
+  # own environment for this one function)
   functions <- new.env()
   sys.source("R/functions.R", envir = functions)
   regions <- functions$country_region_lookup()
@@ -570,7 +612,7 @@ if (stage == "ratio_panel") {
   ))
   rm(ir, pr2000, pop, par_2025, people, pfpr, at_risk)
 
-  # --- curves at that prevalence (as the curves stage) -------------------------------------------------------
+  # --- curves at that prevalence (as the curves stage) ------------------------
   e_star <- break_even
   emulator <- read_emulator()
   levels <- eir_levels(emulator, prev)

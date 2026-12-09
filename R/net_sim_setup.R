@@ -1,25 +1,35 @@
-# The set-up of the transmission simulations behind Fig. 5 (#75), one stage per call, from the repository root:
-#   Rscript R/net_sim_setup.R retention           the simulations' net retention, from the PMI durability cohorts
-#   Rscript R/net_sim_setup.R nets <east | west>  the nets of Fig. 5 from the hut-trial model, for one region (with
-#                                                 OpenBLAS)
-#   Rscript R/net_sim_setup.R design              the simulation design, after both regions' nets
+# The set-up of the transmission simulations behind Fig. 5 (#75), one stage per
+# call, from the repository root:
+#   Rscript R/net_sim_setup.R retention           the simulations' net
+#                                                 retention, from the PMI
+#                                                 durability cohorts
+#   Rscript R/net_sim_setup.R nets <east | west>  the nets of Fig. 5 from the
+#                                                 hut-trial model, for one
+#                                                 region (with OpenBLAS)
+#   Rscript R/net_sim_setup.R design              the simulation design, after
+#                                                 both regions' nets
 # The settings are in R/net_sim_functions.R; the runs in R/net_sim_runs.R.
 source("R/net_sim_functions.R")
 args <- commandArgs(trailingOnly = TRUE)
 stage <- args[1]
 stopifnot(stage %in% c("retention", "nets", "design"))
 
-# ---- retention -------------------------------------------------------------------------------------------------------
-# The simulations' net retention (R/net_sim_functions.R): the share of campaign nets still held at net age t, from the
-# PMI durability-monitoring cohorts (data/raw/durability: one row per cohort net, its status at rounds 0-3, 13
-# countries; not in git). A net fails when it is no longer in the household for any reason (given away, discarded or
-# used otherwise, used by family elsewhere, lost; households that moved or refused are censored), and its failure time
-# is interval-censored between the last round it was present and the round it was found gone (months since
-# distribution, the round's median where missing). Fitted by maximum likelihood, all countries pooled: the compact
-# sigmoid of Bhatt et al. 2015 (malariasimulation's logistic retention),
-#   S(t) = exp(k - k / (1 - (t / tau)^2)) for t < tau, 0 after, median tau sqrt(log 2 / (k + log 2)).
-# The simulations take its median, rounded to 2.5 years, with k 20; printed: the fit, and the shares held at 1, 2 and
-# 3 years under it and under the simulations' curve.
+# ---- retention ---------------------------------------------------------------
+# The simulations' net retention (R/net_sim_functions.R): the share of campaign
+# nets still held at net age t, from the PMI durability-monitoring cohorts
+# (data/raw/durability: one row per cohort net, its status at rounds 0-3, 13
+# countries; not in git). A net fails when it is no longer in the household for
+# any reason (given away, discarded or used otherwise, used by family elsewhere,
+# lost; households that moved or refused are censored), and its failure time is
+# interval-censored between the last round it was present and the round it was
+# found gone (months since distribution, the round's median where missing).
+# Fitted by maximum likelihood, all countries pooled: the compact sigmoid of
+# Bhatt et al. 2015 (malariasimulation's logistic retention),
+#   S(t) = exp(k - k / (1 - (t / tau)^2)) for t < tau, 0 after, median tau
+#   sqrt(log 2 / (k + log 2)).
+# The simulations take its median, rounded to 2.5 years, with k 20; printed: the
+# fit, and the shares held at 1, 2 and 3 years under it and under the
+# simulations' curve.
 if (stage == "retention") {
   library(data.table)
   root <- "data/raw/durability"
@@ -39,7 +49,8 @@ if (stage == "retention") {
     Zanzibar = "Zanzibar DM csv datasets/Zanzibar_cnet_master_m36_anonym.csv"
   )
 
-  # some rows carry an unquoted date "Month D, YYYY" whose comma splits the field; rejoin it before parsing
+  # some rows carry an unquoted date "Month D, YYYY" whose comma splits the
+  # field; rejoin it before parsing
   read_dm <- function(path) {
     x <- readLines(path, warn = FALSE, encoding = "latin1")
     x <- gsub(
@@ -59,7 +70,8 @@ if (stage == "retention") {
     stopifnot(ncol(d) == length(strsplit(x[1], ",")[[1]]))
     as.data.frame(d)
   }
-  # the status codes of a net at a round, from codes or their labels; a net fails (is lost) with codes fail_codes
+  # the status codes of a net at a round, from codes or their labels; a net
+  # fails (is lost) with codes fail_codes
   status_codes <- c(
     "net present" = 0,
     "given away to others" = 1,
@@ -74,12 +86,15 @@ if (stage == "retention") {
   }
   fail_codes <- c(1, 2, 3, 5)
 
-  # per net: the interval (l, r] of its loss, in years since distribution (r = Inf if it was not seen lost), and the
-  # code of the loss (0 if present when last seen and not seen lost; NA if never seen present or lost)
+  # per net: the interval (l, r] of its loss, in years since distribution (r =
+  # Inf if it was not seen lost), and the code of the loss (0 if present when
+  # last seen and not seen lost; NA if never seen present or lost)
   net_intervals <- function(d) {
     rounds <- (0:3)[paste0("attr", 0:3) %in% names(d)]
-    status <- sapply(rounds, function(r) to_code(d[[paste0("attr", r)]])) # nets x rounds
-    months <- sapply(rounds, function(r) d[[paste0("tdistr", r)]]) # nets x rounds, since distribution
+    # nets x rounds
+    status <- sapply(rounds, function(r) to_code(d[[paste0("attr", r)]]))
+    # nets x rounds, since distribution
+    months <- sapply(rounds, function(r) d[[paste0("tdistr", r)]])
     round_median <- apply(months, 2, median, na.rm = TRUE)
     for (j in seq_along(rounds)) {
       months[is.na(months[, j]), j] <- round_median[j]
@@ -104,8 +119,10 @@ if (stage == "retention") {
     data.frame(l = out[, 1] / 12, r = out[, 2] / 12, code = out[, 3])
   }
 
-  # the retention with log shape and log end p = (log k, log l), l in years (compact_sigmoid(), R/net_sim_functions.R);
-  # the negative log-likelihood of the nets' intervals; the maximum likelihood fit, the best of three starts; its median
+  # the retention with log shape and log end p = (log k, log l), l in years
+  # (compact_sigmoid(), R/net_sim_functions.R); the negative log-likelihood of
+  # the nets' intervals; the maximum likelihood fit, the best of three starts;
+  # its median
   retention_of <- function(t, p) compact_sigmoid(t, exp(p[1]), exp(p[2]))
   negative_log_likelihood <- function(p, x) {
     held_l <- retention_of(x$l, p)
@@ -171,54 +188,73 @@ if (stage == "retention") {
   )
 }
 
-# ---- nets ------------------------------------------------------------------------------------------------------------
-# The nets of Fig. 5 from the hut-trial model (supplement notes, not in git: "Probabilities that a net kills, repels or
-# allows feeding"): for 200 evenly spaced posterior draws of the final fit and bioassay mortality k = 0, 0.01, ..., 1,
-# each net type's new-net probabilities that a mosquito attempting to feed is killed (dn0), repelled (rn0) or feeds
-# successfully (s = s_n0), q = dn0 / (dn0 + rn0), and the mean lifetime gamman (days) of its insecticidal effect, as
-# the simulations take them (R/net_sim_functions.R).
+# ---- nets --------------------------------------------------------------------
+# The nets of Fig. 5 from the hut-trial model (supplement notes, not in git:
+# "Probabilities that a net kills, repels or allows feeding"): for 200 evenly
+# spaced posterior draws of the final fit and bioassay mortality k = 0, 0.01,
+# ..., 1, each net type's new-net probabilities that a mosquito attempting to
+# feed is killed (dn0), repelled (rn0) or feeds successfully (s = s_n0), q = dn0
+# / (dn0 + rn0), and the mean lifetime gamman (days) of its insecticidal effect,
+# as the simulations take them (R/net_sim_functions.R).
 #
-# East African huts, typical site and trial, feeding success without a net K0 = 0.699, as in Churcher et al. (2024)
-# (Lines et al. 1987; Curtis et al. 1996; Mathenge et al. 2001); for a net with pyrethroid-part hazard Hp and
+# East African huts, typical site and trial, feeding success without a net K0 =
+# 0.699, as in Churcher et al. (2024) (Lines et al. 1987; Curtis et al. 1996;
+# Mathenge et al. 2001); for a net with pyrethroid-part hazard Hp and
 # chlorfenapyr hazard Hc
-#   p_enter = exp(-(lam_det Hp^a_d + lam_det_c Hc^b_d)), p_survive = exp(-(Hp + Hc)),
-#   p_feed = exp(-(lam_fed Hp^a_f + lam_fed_c Hc^b_f)),   (a_f, b_f) = zeta_fc, (a_d, b_d) = zeta_dc
-#   p_succeed_untreated_net = exp(-exp(alpha_f[East])) exp(-exp(alpha)),
-#   s_n0 = p_enter p_survive p_feed p_succeed_untreated_net / K0, dn0 = p_enter (1 - p_survive), rn0 = 1 - s_n0 - dn0.
+#   p_enter = exp(-(lam_det Hp^a_d + lam_det_c Hc^b_d)), p_survive = exp(-(Hp +
+#   Hc)),
+#   p_feed = exp(-(lam_fed Hp^a_f + lam_fed_c Hc^b_f)),
+#       (a_f, b_f) = zeta_fc, (a_d, b_d) = zeta_dc p_succeed_untreated_net =
+#       exp(-exp(alpha_f[East])) exp(-exp(alpha)), s_n0 = p_enter p_survive
+#       p_feed p_succeed_untreated_net / K0, dn0 = p_enter (1 - p_survive), rn0
+#       = 1 - s_n0 - dn0.
 # Each type's probabilities are the survey-weighted averages over its products
-# (data/raw/hut_trials/survey_product_weights.csv), each product's whole net hazard times exp(nu_p), nu_p fitted for
-# products in the hut data, else one new draw N(0, sigma_nu^2) per posterior draw (seed 11).
+# (data/raw/hut_trials/survey_product_weights.csv), each product's whole net
+# hazard times exp(nu_p), nu_p fitted for products in the hut data, else one new
+# draw N(0, sigma_nu^2) per posterior draw (seed 11).
 #
-# Resistance scaling: each outcome o (killing, feeding, entering) and region r has its own pyrethroid term
-# g(1) R_o,r(k), R_o,r(k) = exp(psi_o,r Delta(k)), Delta(k) = log g(k) - log g(1), g the spline k form; psi_kill,West = 1
-# and the other five psi = exp(lrc) (kill East, feed West, feed East, enter West, enter East), the fit's An. gambiae
-# complex cells, so the nets are those of An. gambiae-dominated settings. The pyrethroid part of a net at age t:
+# Resistance scaling: each outcome o (killing, feeding, entering) and region r
+# has its own pyrethroid term g(1) R_o,r(k), R_o,r(k) = exp(psi_o,r Delta(k)),
+# Delta(k) = log g(k) - log g(1), g the spline k form; psi_kill,West = 1 and the
+# other five psi = exp(lrc) (kill East, feed West, feed East, enter West, enter
+# East), the fit's An. gambiae complex cells, so the nets are those of An.
+# gambiae-dominated settings. The pyrethroid part of a net at age t:
 #   pyrethroid-only  g(1) R 2^(-t/T_pyr)
 #   dual-AI          g(1) R 2^(-t/T_pyr), and Hc = eta_chl 2^(-t/T_chl)
 #   PBO              g(1) [ell_B R 2^(-t/T_pyr) + phi_r (1 - R) 2^(-t/T_PBO)]
-# p_survive takes the killing term, p_enter the entering term, p_feed the feeding term. Net types: pyr
-# (pyrethroid-only) and dual (dual-AI, chlorfenapyr) with the region's psi; pbo_east (PBO, the East's psi and phi_E)
-# and pbo_west (PBO, West and Central's psi and phi) in both regions' files. Regions: east (UN M49 Eastern and
-# Southern Africa, and Sudan) and west (West and Central Africa: the rest), as Fig. 5's maps.
+# p_survive takes the killing term, p_enter the entering term, p_feed the
+# feeding term. Net types: pyr (pyrethroid-only) and dual (dual-AI,
+# chlorfenapyr) with the region's psi; pbo_east (PBO, the East's psi and phi_E)
+# and pbo_west (PBO, West and Central's psi and phi) in both regions' files.
+# Regions: east (UN M49 Eastern and Southern Africa, and Sudan) and west (West
+# and Central Africa: the rest), as Fig. 5's maps.
 #
-# Decay: the hazards at net age t decay as above, giving the hut model's d_n0(t) and r_n0(t). malariasimulation has one
-# exponential per net, dn(t) = dn0 exp(-t/gamman) and rn(t) = (rn0 - rnm) exp(-t/gamman) + rnm, which cannot follow a
-# net whose insecticides decay at different rates; so gamman and rnm, the net's own end point, are fitted together, by
-# least squares on both killing and repelling,
-#   sum_t w(t) [(dn(t) - d_n0(t))^2 + (rn(t) - r_n0(t))^2],   t = 0, 0.01, ..., 3 years,
-# dn0 and rn0 fixed at the new net's, w(t) trapezoid weights times the share of nets still held, S(t) of the
-# simulations' logistic retention (R/net_sim_functions.R). For a given gamman the best rnm is the weighted least-squares
-# value, clamped to rnm_range, the design's range of rnm; gamman (searched over 1-1e6 days) is the minimum of that
-# profile, from the best of a grid of 61 values refined by optimize(). d_n0(t) is insecticide killing only (no
-# background mortality, which malariasimulation has separately), so no floor is subtracted. Checks (printed, and in
-# net_draws_<region>_check.csv): the weighted RMS over age of the misfit of dn, rn and s = 1 - rn - dn; fits at a
+# Decay: the hazards at net age t decay as above, giving the hut model's d_n0(t)
+# and r_n0(t). malariasimulation has one exponential per net, dn(t) = dn0
+# exp(-t/gamman) and rn(t) = (rn0 - rnm) exp(-t/gamman) + rnm, which cannot
+# follow a net whose insecticides decay at different rates; so gamman and rnm,
+# the net's own end point, are fitted together, by least squares on both killing
+# and repelling,
+#   sum_t w(t) [(dn(t) - d_n0(t))^2 + (rn(t) - r_n0(t))^2],
+#       t = 0, 0.01, ..., 3 years,
+# dn0 and rn0 fixed at the new net's, w(t) trapezoid weights times the share of
+# nets still held, S(t) of the simulations' logistic retention
+# (R/net_sim_functions.R). For a given gamman the best rnm is the weighted
+# least-squares value, clamped to rnm_range, the design's range of rnm; gamman
+# (searched over 1-1e6 days) is the minimum of that profile, from the best of a
+# grid of 61 values refined by optimize(). d_n0(t) is insecticide killing only
+# (no background mortality, which malariasimulation has separately), so no floor
+# is subtracted. Checks (printed, and in net_draws_<region>_check.csv): the
+# weighted RMS over age of the misfit of dn, rn and s = 1 - rn - dn; fits at a
 # bound of gamman or rnm; and s, q against the design's ranges.
 #
-# Writes temporary/hut_model/fig5/net_draws_<region>.csv (draw, k, s_<type>, q_<type>, dn0_<type>, rn0_<type>,
-# gamman_<type>, days, rnm_<type>), and net_draws_<region>_permanet_dual.csv, the same with the dual-AI net as PermaNet
-# Dual alone (its nu), for the tornado; and, for east only, net_decay_curves_east.csv, the hut model's dn, rn and s of
-# the four net types at k = 0.2, 0.5, 0.8 every 0.05 years with each draw's dn0, rn0, gamman and rnm, for the decay-fit
-# figure (R/fig_epi_impact_supplement.R net_decay).
+# Writes temporary/hut_model/fig5/net_draws_<region>.csv (draw, k, s_<type>,
+# q_<type>, dn0_<type>, rn0_<type>, gamman_<type>, days, rnm_<type>), and
+# net_draws_<region>_permanet_dual.csv, the same with the dual-AI net as
+# PermaNet Dual alone (its nu), for the tornado; and, for east only,
+# net_decay_curves_east.csv, the hut model's dn, rn and s of the four net types
+# at k = 0.2, 0.5, 0.8 every 0.05 years with each draw's dn0, rn0, gamman and
+# rnm, for the decay-fit figure (R/fig_epi_impact_supplement.R net_decay).
 if (stage == "nets") {
   suppressMessages({
     library(tidyverse)
@@ -233,8 +269,9 @@ if (stage == "nets") {
   cores <- 4
   dual_product <- "PermaNet Dual"
 
-  # the decay fit's weights over age: trapezoid weights times the share of nets still held (the simulations' retention,
-  # compact_sigmoid(), R/net_sim_functions.R, in years)
+  # the decay fit's weights over age: trapezoid weights times the share of nets
+  # still held (the simulations' retention, compact_sigmoid(),
+  # R/net_sim_functions.R, in years)
   retention_end_years <- compact_sigmoid_end(
     net_retention_half_life_days / year,
     net_retention_k
@@ -255,17 +292,19 @@ if (stage == "nets") {
   p_succeed_untreated <- exp(-exp(draws$alpha_f[, hut_east])) *
     exp(-exp(draws$alpha))
 
-  # The hazards, probabilities and fits below are on rows of (draw, k), draw fastest, then k; and, where they vary with
-  # age, on columns of net age
+  # The hazards, probabilities and fits below are on rows of (draw, k), draw
+  # fastest, then k; and, where they vary with age, on columns of net age
   rows <- tibble(draw = rep(draw_index, n_k), k = rep(k_grid, each = n_draws))
   per_row <- function(x) rep(x, n_k) # a per-draw vector on the rows
 
-  # the spline k form: the pyrethroid hazard of an unused net, exp(sum_j B_j(k) c_j) (draws x k)
+  # the spline k form: the pyrethroid hazard of an unused net, exp(sum_j B_j(k)
+  # c_j) (draws x k)
   pyrethroid_hazard <- function(k) {
     exp(draws$c_spl %*% t(spline_basis(k, ncol(draws$c_spl))))
   }
 
-  # each net type's products: their effects nu (draws x products) and their weights within the type
+  # each net type's products: their effects nu (draws x products) and their
+  # weights within the type
   tables <- hut_tables()
   set.seed(11)
   type_products <- function(weights) {
@@ -286,8 +325,9 @@ if (stage == "nets") {
     weight = 1
   ))
 
-  # resistance scaling psi_o,r per draw: exp(lrc) at the fit's An. gambiae complex cell (lrc_column(),
-  # R/hut_model_functions.R), except killing in West and Central Africa, the reference, 1
+  # resistance scaling psi_o,r per draw: exp(lrc) at the fit's An. gambiae
+  # complex cell (lrc_column(), R/hut_model_functions.R), except killing in West
+  # and Central Africa, the reference, 1
   outcomes <- c("kill", "feed", "enter")
   psi <- function(outcome, region) {
     if (outcome == "kill" && region == "west") {
@@ -306,9 +346,11 @@ if (stage == "nets") {
   decay <- function(half_life) 2^(-outer(1 / rep(half_life, n_k), age_years))
   decay_pyrethroid <- decay(draws$T_half[, 1])
   decay_pbo <- decay(draws$T_half[, 2])
-  # the pyrethroid part of a net's hazard at age t for one outcome: g(1) R(k), R = exp(psi Delta(k)), times decay
+  # the pyrethroid part of a net's hazard at age t for one outcome: g(1) R(k), R
+  # = exp(psi Delta(k)), times decay
   pyrethroid_part <- function(net, psi_or, phi = NULL) {
-    g_r <- as.vector(exp(log(g_1) + psi_or * (log(g_k) - log(g_1)))) # g(1) R(k), rows
+    # g(1) R(k), rows
+    g_r <- as.vector(exp(log(g_1) + psi_or * (log(g_k) - log(g_1))))
     switch(
       net,
       pyr = g_r * decay_pyrethroid,
@@ -364,8 +406,9 @@ if (stage == "nets") {
   zeta_det_chlorfenapyr <- per_row(draws$zeta_dc[, 2])
   p_succeed_untreated_rows <- per_row(p_succeed_untreated)
 
-  # The joint fit of gamman and rnm to the hut model's killing x and repelling y (at the ages): for each log gamman, rnm
-  # is the weighted least-squares value, clamped to rnm_range; log gamman minimises that profile, from the best of a
+  # The joint fit of gamman and rnm to the hut model's killing x and repelling y
+  # (at the ages): for each log gamman, rnm is the weighted least-squares value,
+  # clamped to rnm_range; log gamman minimises that profile, from the best of a
   # grid refined by optimize()
   age_days <- age_years * year
   log_gamman_limits <- log(c(1, 1e6))
@@ -411,7 +454,8 @@ if (stage == "nets") {
     )
   }
   weighted_rms <- function(e) sqrt(sum(age_weights * e^2))
-  # a row's fit and its misfit: the weighted RMS over age in dn, rn and s, and the largest absolute misfit in dn
+  # a row's fit and its misfit: the weighted RMS over age in dn, rn and s, and
+  # the largest absolute misfit in dn
   fit_row <- function(killed, repelled) {
     fit <- fit_decay(killed[1], repelled[1], killed, repelled)
     e <- exp(-age_days / fit[1])
@@ -430,16 +474,17 @@ if (stage == "nets") {
   out <- list()
   check <- list()
   curves <- list()
-  # the hut model's decay curves at three bioassay mortalities, every 0.05 years, for the decay-fit figure
-  # (R/fig_epi_impact_supplement.R net_decay: East African settings, the four net types)
+  # the hut model's decay curves at three bioassay mortalities, every 0.05
+  # years, for the decay-fit figure (R/fig_epi_impact_supplement.R net_decay:
+  # East African settings, the four net types)
   curve_rows <- which(round(rows$k, 2) %in% c(0.2, 0.5, 0.8))
   curve_ages <- seq(1, n_ages, by = 5)
   for (type in names(types)) {
     t0 <- Sys.time()
     net <- types[[type]]
     nu <- products[[net$products]]
-    # the probabilities that a mosquito attempting to feed is killed or feeds, the survey-weighted average over the
-    # type's products (rows x ages)
+    # the probabilities that a mosquito attempting to feed is killed or feeds,
+    # the survey-weighted average over the type's products (rows x ages)
     killed <- 0
     fed <- 0
     for (q in seq_along(nu$w)) {
@@ -661,21 +706,27 @@ if (stage == "nets") {
   )
 }
 
-# ---- design ----------------------------------------------------------------------------------------------------------
-# The simulation design (R/net_sim_functions.R): per stratum, n_burn_ins burn-ins at log EIRs and bioassay mortalities k
-# from a scrambled 2-D Sobol sequence, ordered by their Sobol index (burn_in_index), so that the first n of each stratum
-# are a space-filling design on their own; each branching into no campaign at the switch (branch 0) and n_nets nets
-# placed by a scrambled 4-D Sobol sequence over s_n0, q_kill, the half-life and rnm. Each burn-in has its own seed; its
-# branches add their branch number to it.
+# ---- design ------------------------------------------------------------------
+# The simulation design (R/net_sim_functions.R): per stratum, n_burn_ins
+# burn-ins at log EIRs and bioassay mortalities k from a scrambled 2-D Sobol
+# sequence, ordered by their Sobol index (burn_in_index), so that the first n of
+# each stratum are a space-filling design on their own; each branching into no
+# campaign at the switch (branch 0) and n_nets nets placed by a scrambled 4-D
+# Sobol sequence over s_n0, q_kill, the half-life and rnm. Each burn-in has its
+# own seed; its branches add their branch number to it.
 #
-# The history's net at each burn-in's k is the hut model's posterior-mean pyrethroid-only net: the means over
-# the nets stage's draws of dn0, rn0, the decay rate 1 / gamman (gamman is its inverse; the mean of gamman itself
-# is dominated by the few draws whose killing barely decays) and rnm, in each region (net_draws_<region>.csv), then the
-# mean of the two regions, which differ by less than region_tolerance in dn0 and s_n0 at every k (checked here),
-# linearly interpolated between the draws' k. So the nets stage runs first.
-# Writes temporary/hut_model/sim/design.csv (the burn-in's history net in hist_dn0, hist_rn0, hist_gamman, hist_rnm) and
-# temporary/hut_model/sim/history_nets.csv (the posterior-mean pyrethroid-only net by region and k; rate = 1 / gamman,
-# per day).
+# The history's net at each burn-in's k is the hut model's posterior-mean
+# pyrethroid-only net: the means over the nets stage's draws of dn0, rn0, the
+# decay rate 1 / gamman (gamman is its inverse; the mean of gamman itself is
+# dominated by the few draws whose killing barely decays) and rnm, in each
+# region (net_draws_<region>.csv), then the mean of the two regions, which
+# differ by less than region_tolerance in dn0 and s_n0 at every k (checked
+# here), linearly interpolated between the draws' k. So the nets stage runs
+# first.
+# Writes temporary/hut_model/sim/design.csv (the burn-in's history net in
+# hist_dn0, hist_rn0, hist_gamman, hist_rnm) and
+# temporary/hut_model/sim/history_nets.csv (the posterior-mean pyrethroid-only
+# net by region and k; rate = 1 / gamman, per day).
 if (stage == "design") {
   region_tolerance <- 0.02
 

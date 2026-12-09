@@ -1,37 +1,50 @@
-# The k-form comparison (supplement notes, not in git): the evidence table, then the panels.
-#   Rscript R/fig_hut_kform.R   writes temporary/hut_model/results/kform_evidence.csv (and a copy in STATS) and
-#   FIGS/kform_panels.png
+# The k-form comparison (supplement notes, not in git): the evidence table, then
+# the panels.
+#   Rscript R/fig_hut_kform.R   writes
+#                               temporary/hut_model/results/kform_evidence.csv
+#                               (and a copy in STATS) and FIGS/kform_panels.png
 #
-# Evidence table: the stepping-stone log marginal likelihoods (R/fit_hut_model.R rung, ml; ml/<fit>.csv) of the five
-# k-form fits (KFORM_FITS), their differences from the best (d, nats) and posterior model probabilities with equal
-# prior weights (w).
+# Evidence table: the stepping-stone log marginal likelihoods (R/fit_hut_model.R
+# rung, ml; ml/<fit>.csv) of the five k-form fits (KFORM_FITS), their
+# differences from the best (d, nats) and posterior model probabilities with
+# equal prior weights (w).
 #
-# Panels of the k-form comparison: hut mortality of unused dual-AI and pyrethroid-only nets under the k forms, from the
-# mortality-only k-form fits (KFORM_FITS). Columns: spline, linear, and Churcher et al. refitted, with their curves
-# at their medians (the fixed model) dashed and, behind, Nash et al.'s logistic in Churcher et al.'s model
-# (orange) in that column; posterior model probabilities (equal prior weights over the five models; the evidence table
-# above) in the column titles. Caption: supplement notes (not in git). Rows,
-# unused nets at a typical trial (all trial, site and arm effects 0), 72 h: (1) dual-AI / pyrethroid-only hut mortality
-# against bioassay mortality k; (2) dual-AI against pyrethroid-only hut mortality (each draw's dual-AI mortality
-# interpolated at fixed pyrethroid-only mortality over the draws covering it, shown where at least half do); (3) dual-AI
-# and (4) pyrethroid-only hut mortality against k. Posterior mean and pointwise 95% interval (2000 draws). Spline and
-# linear: killing of the An. gambiae complex in West and Central Africa (resistance scaling 1), background e^alpha
-# included, each net type's killing the survey-weighted average over its products (as R/fig_hut_fit.R). Churcher
-# columns: their curves as the model uses them (each draw's a, b or beta_N, alpha_N, and alpha_1, alpha_2), treated arms
-# without background, no product effects; dashed, their curves at their medians, as they define them: hut mortality, no
-# background added. Data: unused arms with 72 h counts (24 h-only arms, squares, their 24 h counts); points at the
-# posterior mean k of the arm's population (of the column's fit) with its 95% interval, vertical Jeffreys 95% interval
-# of the raw proportion, size by mosquitoes, open = population without own bioassays; data under the ribbon, mean line
-# on top. Pairs: a trial's dual-AI arm with its pyrethroid-only arms of the same pyrethroid (else all), pooled; row 1 at
-# the dual-AI arm's k, vertical 95% Monte Carlo interval of the ratio (independent Jeffreys Beta draws of both
-# proportions, 10^4), row 2 with Jeffreys intervals on both axes from the pooled counts.
+# Panels of the k-form comparison: hut mortality of unused dual-AI and
+# pyrethroid-only nets under the k forms, from the mortality-only k-form fits
+# (KFORM_FITS). Columns: spline, linear, and Churcher et al. refitted, with
+# their curves at their medians (the fixed model) dashed and, behind, Nash et
+# al.'s logistic in Churcher et al.'s model (orange) in that column; posterior
+# model probabilities (equal prior weights over the five models; the evidence
+# table above) in the column titles. Caption: supplement notes (not in git).
+# Rows, unused nets at a typical trial (all trial, site and arm effects 0), 72
+# h: (1) dual-AI / pyrethroid-only hut mortality against bioassay mortality k;
+# (2) dual-AI against pyrethroid-only hut mortality (each draw's dual-AI
+# mortality interpolated at fixed pyrethroid-only mortality over the draws
+# covering it, shown where at least half do); (3) dual-AI and (4)
+# pyrethroid-only hut mortality against k. Posterior mean and pointwise 95%
+# interval (2000 draws). Spline and linear: killing of the An. gambiae complex
+# in West and Central Africa (resistance scaling 1), background e^alpha
+# included, each net type's killing the survey-weighted average over its
+# products (as R/fig_hut_fit.R). Churcher columns: their curves as the model
+# uses them (each draw's a, b or beta_N, alpha_N, and alpha_1, alpha_2), treated
+# arms without background, no product effects; dashed, their curves at their
+# medians, as they define them: hut mortality, no background added. Data: unused
+# arms with 72 h counts (24 h-only arms, squares, their 24 h counts); points at
+# the posterior mean k of the arm's population (of the column's fit) with its
+# 95% interval, vertical Jeffreys 95% interval of the raw proportion, size by
+# mosquitoes, open = population without own bioassays; data under the ribbon,
+# mean line on top. Pairs: a trial's dual-AI arm with its pyrethroid-only arms
+# of the same pyrethroid (else all), pooled; row 1 at the dual-AI arm's k,
+# vertical 95% Monte Carlo interval of the ratio (independent Jeffreys Beta
+# draws of both proportions, 10^4), row 2 with Jeffreys intervals on both axes
+# from the pooled counts.
 suppressMessages({
   library(tidyverse)
   library(patchwork)
 })
 source("R/hut_model_functions.R")
 
-# ---- evidence table -------------------------------------------------------------------------------------------------
+# ---- evidence table ----------------------------------------------------------
 ev <- map_dfr(
   unname(KFORM_FITS),
   ~ read_csv(
@@ -57,7 +70,7 @@ print(
     as.data.frame()
 )
 
-# ---- panels ---------------------------------------------------------------------------------------------------------
+# ---- panels ------------------------------------------------------------------
 tb <- hut_tables()
 ch <- tb$churcher
 cols <- c(
@@ -66,7 +79,8 @@ cols <- c(
   cfree = KFORM_FITS[["churcher_refit"]],
   nash = KFORM_FITS[["nash_logistic"]]
 )
-# column titles: posterior model probabilities, the Churcher column's the largest of its three models
+# column titles: posterior model probabilities, the Churcher column's the
+# largest of its three models
 w <- function(f) ev$w[match(f, ev$model)]
 pct <- function(w) {
   if (w < 0.001) {
@@ -112,8 +126,10 @@ curves <- map_dfr(names(cols), function(m) {
   set.seed(11)
   i <- round(seq(1, length(d$alpha), length.out = 2000))
   chf <- m %in% c("cfree", "nash")
-  bg <- if (chf) 0 else exp(d$alpha[i]) # Churcher et al., Nash et al.: no background on treated arms
-  # pyrethroid-only hut mortality: Churcher et al.'s 1 / (1 + (k / b)^-a), Nash et al.'s inv_logit(beta_N (k - alpha_N))
+  # Churcher et al., Nash et al.: no background on treated arms
+  bg <- if (chf) 0 else exp(d$alpha[i])
+  # pyrethroid-only hut mortality: Churcher et al.'s 1 / (1 + (k / b)^-a), Nash
+  # et al.'s inv_logit(beta_N (k - alpha_N))
   Pk <- switch(
     m,
     cfree = plogis(d$chf_a[i] * outer(-log(d$chf_b[i]), log(k_grid), "+")),
@@ -130,7 +146,8 @@ curves <- map_dfr(names(cols), function(m) {
   } else {
     hp + d$eta_chl[i]
   }
-  # product effects (spline, linear): survey-weighted average over each type's products; Churcher et al.: none
+  # product effects (spline, linear): survey-weighted average over each type's
+  # products; Churcher et al.: none
   nu_of <- function(type) {
     w <- filter(wts, type == .env$type)
     list(
@@ -180,7 +197,8 @@ curves <- map_dfr(names(cols), function(m) {
   ) %>%
     mutate(model = m)
 })
-# Churcher et al.'s curves at their medians, as they define them: no background added
+# Churcher et al.'s curves at their medians, as they define them: no background
+# added
 P <- 1 / (1 + (k_grid / ch$churcher_b)^(-ch$churcher_a))
 m_D <- plogis(ch$alpha_1 + ch$alpha_2 * P)
 churcher <- bind_rows(
@@ -194,7 +212,8 @@ churcher <- bind_rows(
 # data
 arms <- tb$arms
 stopifnot(nrow(arms) == sd$A)
-# arms with 72 h counts use them; 24 h-only arms (squares) their 24 h counts, on the same axes (scales differ)
+# arms with 72 h counts use them; 24 h-only arms (squares) their 24 h counts, on
+# the same axes (scales differ)
 new <- arms %>%
   mutate(lat = sd$lat_a, has_bio = lat %in% sd$lat_b) %>%
   filter(
@@ -219,7 +238,8 @@ pairs <- new %>%
   mutate(n = n_d + n_p)
 jlo <- function(x, n) qbeta(0.025, x + 0.5, n - x + 0.5)
 jhi <- function(x, n) qbeta(0.975, x + 0.5, n - x + 0.5)
-# ratio intervals: Monte Carlo from independent Jeffreys posteriors of the dual-AI arm and its pooled pyrethroid-only arms
+# ratio intervals: Monte Carlo from independent Jeffreys posteriors of the
+# dual-AI arm and its pooled pyrethroid-only arms
 set.seed(7)
 rq <- t(mapply(
   function(dd, nd, dp, np) {

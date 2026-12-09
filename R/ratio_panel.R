@@ -1,7 +1,6 @@
 # Fig. 5's panels' axes and its ratio panel (B), shared by
-# R/fig_ento_epi_impact.R and
-# R/fig_epi_impact_supplement.R ratio_churcher. Needs the tidyverse and
-# break_even (R/net_effectiveness.R).
+# R/fig_ento_epi_impact.R and R/fig_epi_impact_supplement.R ratio_churcher.
+# Needs the tidyverse and break_even (R/net_effectiveness.R).
 
 # the panels' axes: no grid, thin grey axis lines and ticks
 axis_theme <- theme_minimal() +
@@ -12,18 +11,18 @@ axis_theme <- theme_minimal() +
   )
 
 
-# The ratio of the effective coverage of dual-AI to pyrethroid-only nets,
-# e_d(k) / e(k), against bioassay mortality k, at the mean PfPR2-10 in 2000
-# over the population at risk in 2025 (about 50%); the spread over the
-# hut-model draws (strata averaged, the regions mixed) as a 95% band; the
-# break-even 1 / e*(D), above which dual-AI nets are more cost-effective
-# (R/net_sim_emulator.R ratio_panel: ratio_quantiles.csv, k, lo95,
-# hi95, mean, prevalence; ratio_crossings.csv, quantity and value of
-# threshold, prevalence, cross_mean, cross_lo95, cross_hi95). Styled as
-# panel C: the posterior mean of the ratio as a solid line, the break-even
-# solid, and the drops where the mean (dashed, as panel C's break-even) and
-# the 95% band's edges (dotted) cross it, with one label at the mean's: its k
-# with the edges' in brackets. fig5_dir: the folder of those files. churcher:
+# The ratio of the effective coverage of dual-AI to pyrethroid-only nets, e_d(k)
+# / e(k), against bioassay mortality k, at the mean PfPR2-10 in 2000 over the
+# population at risk in 2025 (about 50%); the spread over the hut-model draws
+# (strata averaged, the regions mixed) as a 95% band; the break-even 1 / e*(D),
+# above which dual-AI nets are more cost-effective (R/net_sim_emulator.R
+# ratio_panel: ratio_quantiles.csv, k, lo95, hi95, mean, prevalence;
+# ratio_crossings.csv, quantity and value of threshold, prevalence, cross_mean,
+# cross_lo95, cross_hi95). Styled as panel C: the posterior mean of the ratio as
+# a solid line, the break-even solid, and the drops where the mean (dashed, as
+# panel C's break-even) and the 95% band's edges (dotted) cross it, with one
+# label at the mean's: its k with the edges' in brackets. fig5_dir: the folder
+# of those files. churcher:
 # optional, the ratio with Churcher et al. (2024)'s nets (k, ratio; one curve,
 # decreasing in k), drawn dashed; cut at the top of the panel, which is set by
 # the band alone

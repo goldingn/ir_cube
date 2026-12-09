@@ -3,19 +3,20 @@
 # maps' classes of the more cost-effective net (#75). Used by
 # R/fig_ento_epi_impact.R, R/cost_effective_maps.R, R/net_sim_emulator.R curves,
 # R/net_sim_emulator.R ratio_panel, R/fig_epi_impact_supplement.R tornado and
-# R/fig_epi_impact_supplement.R sensitivity_maps; needs the tidyverse (R/packages.R)
+# R/fig_epi_impact_supplement.R sensitivity_maps; needs the tidyverse
+# (R/packages.R)
 
 # The break-even effectiveness of a pyrethroid-only net (#75). For a fixed
 # budget, a net of price P with delivery cost D (the cost of delivering a net,
 # without the net itself) buys budget / (P + D) nets. A pyrethroid-only net of
-# relative effectiveness e then gives more effective coverage than a dual-AI
-# net of relative effectiveness e_d where e / (P_pyr + D) > e_d / (P_dual + D),
-# that is where
+# relative effectiveness e then gives more effective coverage than a dual-AI net
+# of relative effectiveness e_d where e / (P_pyr + D) > e_d / (P_dual + D), that
+# is where
 #   e > e*(D) e_d,  e*(D) = (P_pyr + D) / (P_dual + D),
 # both relative to a pyrethroid-only net against susceptible mosquitoes; e_d
-# varies with susceptibility k, so the break-even does too. This assumes a
-# fixed budget, the same delivery cost for every net type, and effective
-# coverage as the outcome
+# varies with susceptibility k, so the break-even does too. This assumes a fixed
+# budget, the same delivery cost for every net type, and effective coverage as
+# the outcome
 break_even_effectiveness <- function(
   delivery,
   price_pyrethroid,
@@ -35,17 +36,17 @@ cost_value <- function(quantity, item) {
   value
 }
 
-# The delivery cost D per net in a mass campaign: all its costs except the
-# nets, per net delivered (USD). Central: US$2.00, a round indicative value,
-# PMI's planning figure ("about $2.00" for free-standing distributions of more
-# than 5 million nets; US President's Malaria Initiative, FY 2020 Technical
-# Guidance), from the systematic review of Wisniewski et al. 2020 (Acta
-# Tropica 202:105229), whose median financial cost of mass campaigns is
-# US$2.01 per net (2016 USD). Sensitivity: low, US$1.00, the measured costs of
-# recent large campaigns (Nigeria, Eigbiremolen et al. 2026, Malaria Journal;
+# The delivery cost D per net in a mass campaign: all its costs except the nets,
+# per net delivered (USD). Central: US$2.00, a round indicative value, PMI's
+# planning figure ("about $2.00" for free-standing distributions of more than 5
+# million nets; US President's Malaria Initiative, FY 2020 Technical Guidance),
+# from the systematic review of Wisniewski et al. 2020 (Acta Tropica
+# 202:105229), whose median financial cost of mass campaigns is US$2.01 per net
+# (2016 USD). Sensitivity: low, US$1.00, the measured costs of recent large
+# campaigns (Nigeria, Eigbiremolen et al. 2026, Malaria Journal;
 # Mozambique and Nigeria, the New Nets Project's final report, PATH 2023);
-# high, US$3.50, the measured cost of a campaign in a high-cost setting,
-# Kasai Occidental, DR Congo (Ntuku et al. 2017, Malaria Journal 16:22;
+# high, US$3.50, the measured cost of a campaign in a high-cost setting, Kasai
+# Occidental, DR Congo (Ntuku et al. 2017, Malaria Journal 16:22;
 # US$2.50-2.53 per net in 2016 USD, Wisniewski et al. 2020, appendix B)
 delivery_costs <- c(low = 1.00, central = 2.00, high = 3.50)
 delivery <- delivery_costs[["central"]]
@@ -78,10 +79,10 @@ break_even_susceptibility <- function(susceptibility, difference) {
       diff(difference[i + 0:1])
 }
 
-# The maps' classes of the more cost-effective net in a cell, from the
-# posterior probability p that pyrethroid-only nets are: pyrethroid-only where
-# p is at least `confidence`, or else at least `probable`; dual-AI likewise
-# where 1 - p is; uncertain between (1 to 5, in the order of class_names)
+# The maps' classes of the more cost-effective net in a cell, from the posterior
+# probability p that pyrethroid-only nets are: pyrethroid-only where p is at
+# least `confidence`, or else at least `probable`; dual-AI likewise where 1 - p
+# is; uncertain between (1 to 5, in the order of class_names)
 confidence <- 0.9
 probable <- 0.75
 class_names <- c(
@@ -118,9 +119,8 @@ class_colours <- c(
   dual_ai = dual_ai_colour
 )
 
-# the share of each interval between two points of k where a difference
-# between effectiveness and break-even, linear across it from e0 to e1, is
-# above e_star
+# the share of each interval between two points of k where a difference between
+# effectiveness and break-even, linear across it from e0 to e1, is above e_star
 above_share <- function(e0, e1, e_star) {
   share <- (pmax(e0, e1) - e_star) / abs(e1 - e0)
   share[e0 == e1] <- (e0 > e_star)[e0 == e1]
