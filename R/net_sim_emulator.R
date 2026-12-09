@@ -89,7 +89,10 @@ if (stage == "fit") {
   # the net branches, with y = log(cases with the switch's campaign / cases
   # without it), branch 0 of the same burn-in. Cases are floored at one case in
   # 3 years in 100,000 people (the simulated population), so that a branch
-  # without cases keeps a finite y; reported when it happens
+  # without cases keeps a finite y; reported when it happens. (nets: the runs
+  # of the net branches. It, form in fit_effect() and s, the stratum, in the
+  # emulator's lapply() keep their short names because mgcv saves the call and
+  # the formula's environment, with these names, in emulator.rds.)
   floor_cases <- 1 / (malsim_population * post_years)
   if (any(runs$cases < floor_cases)) {
     message(
@@ -99,7 +102,7 @@ if (stage == "fit") {
       " per person per year"
     )
   }
-  net_branches <- runs %>%
+  nets <- runs %>%
     group_by(burn_in) %>%
     mutate(cases_0 = cases[branch == 0]) %>%
     ungroup() %>%
@@ -113,7 +116,7 @@ if (stage == "fit") {
   cat(
     n_distinct(runs$burn_in),
     "burn-ins,",
-    nrow(net_branches),
+    nrow(nets),
     "net branches\n"
   )
   cat(
@@ -141,7 +144,7 @@ if (stage == "fit") {
   # running off to infinity, and leave a poor fit: then the fit is redone by
   # gam()'s REML, slower but reliable (reported)
   fit_effect <- function(data) {
-    effect_formula <- y ~ te(
+    form <- y ~ te(
       log_eir,
       k,
       s_n0,
@@ -152,10 +155,10 @@ if (stage == "fit") {
       k = effect_basis
     )
     tryCatch(
-      bam(effect_formula, data = data, method = "fREML", discrete = TRUE),
+      bam(form, data = data, method = "fREML", discrete = TRUE),
       warning = function(w) {
         message("bam() warned (", conditionMessage(w), "): refitted by gam()")
-        gam(effect_formula, data = data, method = "REML")
+        gam(form, data = data, method = "REML")
       }
     )
   }
@@ -177,16 +180,16 @@ if (stage == "fit") {
   }
 
   # each stratum's emulator: the two smooths, and the design's ranges of the
-  # covariates (the curves stage clamps the net draws to them)
-  emulator <- lapply(strata$stratum, function(stratum_id) {
+  # covariates (the curves stage clamps the net draws to them); s the stratum
+  emulator <- lapply(strata$stratum, function(s) {
     list(
       effect = for_prediction(fit_effect(filter(
-        net_branches,
-        stratum == stratum_id
+        nets,
+        stratum == s
       ))),
-      prevalence = fit_no_net(filter(no_nets, stratum == stratum_id)),
-      log_eir_range = range(net_branches$log_eir[
-        net_branches$stratum == stratum_id
+      prevalence = fit_no_net(filter(no_nets, stratum == s)),
+      log_eir_range = range(nets$log_eir[
+        nets$stratum == s
       ]),
       s_range = c(0, s_max),
       q_range = c(0, q_max),
@@ -251,12 +254,12 @@ if (stage == "fit") {
   cv <- map_dfr(strata$stratum, function(stratum_id) {
     held_out <- map_dfr(0:(n_folds - 1), function(test_fold) {
       train <- filter(
-        net_branches,
+        nets,
         stratum == stratum_id,
         burn_in_index %% n_folds != test_fold
       )
       test <- filter(
-        net_branches,
+        nets,
         stratum == stratum_id,
         burn_in_index %% n_folds == test_fold
       )
